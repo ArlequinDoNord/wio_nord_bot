@@ -24,7 +24,7 @@ from database.db import (
     get_player_armor_with_bonus, get_player_dodge, get_equipped_weapon,
     get_player_crit_chance, get_pilot_crit_chance,
     user_is_tourist, UNTRANSFERABLE_ITEMS,
-    bump_achievement, add_city_storage,
+    bump_achievement, add_city_storage, message_block_applies,
 )
 from utils.helpers import (
     rarity_emoji, rarity_label, plural_nordmark, is_main_menu_text,
@@ -32,6 +32,7 @@ from utils.helpers import (
     row_get,
 )
 from keyboards.keyboards import cancel_keyboard, main_menu_kb
+from utils.permissions import log_action
 from config import TOURIST_BOOKLET_NAME, PASSPORT_CATEGORY, FRIED_FISH_NAMES
 from utils.localization import t
 
@@ -1874,6 +1875,13 @@ async def inv_transfer_message(message: Message, state: FSMContext):
         return
     await add_inventory_item(target_id, item_id, amount)
 
+    muted_text = ""
+    if text and await message_block_applies(target_id, from_user):
+        muted_text = text
+        text = ""
+        await log_action(from_user, "message_blocked", target_id,
+                         f"передача {amount} шт. «{data['item_name']}», текст: {muted_text}")
+
     target_user = await get_user(target_id)
     target_name = f"@{target_user['username']}" if target_user and target_user['username'] else f"#{target_id}"
     await state.clear()
@@ -1899,4 +1907,6 @@ async def inv_transfer_message(message: Message, state: FSMContext):
     )
     if text:
         reply += f"\n📨 Сообщение: «{text}»"
+    if muted_text:
+        reply += f"\n🚫 {t('blacklist.muted_notice')}"
     await message.answer(reply, reply_markup=await main_menu_kb(message.from_user.id))

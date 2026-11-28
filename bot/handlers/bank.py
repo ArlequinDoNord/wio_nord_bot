@@ -3,6 +3,8 @@ from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKe
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from database.db import get_user, transfer_nordmarks, get_transactions_history, get_all_users, transfer_to_treasury, get_treasury_balance, log_activity, user_is_tourist
+from database.db import message_block_applies, add_message_block, remove_message_block, list_message_blocks
+from utils.permissions import log_action
 from database.db import get_report_tax_percent, report_tax_percent_for, get_sale_tax_percent, HOUSING_TYPES, HOUSING_ORDER
 from config import TOURIST_BALANCE_LIMIT, HOUSING_TAX, AWARD_MIN_REPORT_TAX
 from keyboards.keyboards import bank_keyboard, cancel_keyboard, main_menu_kb
@@ -19,6 +21,7 @@ class BankStates(StatesGroup):
     waiting_message = State()
     waiting_treasury_amount = State()
     waiting_fine_amount = State()
+    waiting_blacklist_user = State()
 
 
 def tx_type_label(tx_type: str) -> str:
@@ -156,6 +159,71 @@ async def bank_transfer_manual(callback: CallbackQuery, state: FSMContext):
         "💸 Введи username игрока (без @, например: Ivanov):",
         reply_markup=cancel_keyboard()
     )
+
+
+async def _blacklist_screen(callback):
+    rows = await list_message_blocks(callback.from_user.id)
+    buttons = []
+    for r in rows:
+        label = r['first_name'] or r['callsign'] or str(r['blocked_id'])
+        if r['username']:
+            label += f" (@{r['username']})"
+        buttons.append([InlineKeyboardButton(
+            text=f"❌ {label}", callback_data=f"bank:bl:del:{r['blocked_id']}")])
+    buttons.append([InlineKeyboardButton(text=t("blacklist.add_btn"), callback_data="bank:bl:add")])
+    buttons.append([InlineKeyboardButton(text=t("bank.back"), callback_data="bank:menu")])
+    text = t("blacklist.title") if rows else t("blacklist.empty")
+    await callback.message.answer(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))
+
+
+@router.callback_query(F.data == "bank:blacklist")
+async def bank_blacklist(callback: CallbackQuery):
+    await callback.answer()
+    await _blacklist_screen(callback)
+
+
+@router.callback_query(F.data == "bank:bl:add")
+async def bank_blacklist_add(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    await state.set_state(BankStates.waiting_blacklist_user)
+    await callback.message.answer(t("blacklist.ask_username"), reply_markup=cancel_keyboard())
+
+
+@router.callback_query(F.data.startswith("bank:bl:del:"))
+async def bank_blacklist_del(callback: CallbackQuery):
+    await callback.answer()
+    blocked_id = int(callback.data.split(":")[3])
+    await remove_message_block(callback.from_user.id, blocked_id)
+    await callback.message.answer(t("blacklist.removed"))
+    await _blacklist_screen(callback)
+
+
+@router.message(BankStates.waiting_blacklist_user, ~F.text.func(is_main_menu_text))
+async def process_blacklist_user(message: Message, state: FSMContext):
+    username = message.text.strip()
+    if not username or username == "Отмена":
+        await state.clear()
+        await message.answer("Операция отменена", reply_markup=await main_menu_kb(message.from_user.id))
+        return
+
+    target = None
+    for u in await get_all_users():
+        if u['username'] and u['username'].lower() == username.lower().lstrip('@'):
+            target = u
+            break
+    if not target:
+        await message.answer(t("blacklist.not_found"))
+        return
+
+    await state.clear()
+    result = await add_message_block(message.from_user.id, target['user_id'])
+    key = {
+        'ok': "blacklist.added",
+        'exists': "blacklist.already",
+        'self': "blacklist.self",
+        'exempt': "blacklist.exempt",
+    }[result]
+    await message.answer(t(key), reply_markup=await main_menu_kb(message.from_user.id))
 
 
 async def set_recipient(message, state, target):
@@ -390,6 +458,13 @@ async def process_message(message: Message, state: FSMContext):
         )
         return
 
+    muted_text = ""
+    if text and await message_block_applies(recipient_id, message.from_user.id):
+        muted_text = text
+        text = ""
+        await log_action(message.from_user.id, "message_blocked", recipient_id,
+                         f"перевод {amount} НМ, текст: {muted_text}")
+
     sender_label = sender['first_name'] or f"#{message.from_user.id}"
     if sender.get('username'):
         sender_label += f" (@{sender['username']})"
@@ -444,6 +519,8 @@ async def process_message(message: Message, state: FSMContext):
     )
     if text:
         reply += f"\n📨 Сообщение: «{text}»"
+    if muted_text:
+        reply += f"\n🚫 {t('blacklist.muted_notice')}"
     await message.answer(reply, reply_markup=await main_menu_kb(message.from_user.id))
 
 

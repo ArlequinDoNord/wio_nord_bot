@@ -561,6 +561,13 @@ async def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
+        CREATE TABLE IF NOT EXISTS user_message_blocks (
+            owner_id INTEGER NOT NULL,
+            blocked_id INTEGER NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (owner_id, blocked_id)
+        );
+
         CREATE TABLE IF NOT EXISTS wing_deputies (
         wing TEXT PRIMARY KEY,
         user_id INTEGER NOT NULL,
@@ -8169,6 +8176,70 @@ async def wing_members_report_farms(wing: str) -> list:
         d['region_troops'] = region_info[1] if region_info else None
         result.append(d)
     return result
+
+
+# Чёрный список сообщений: эти пилоты не попадают под блокировку ни при каких условиях.
+MESSAGE_EXEMPT_ROLES = {'super_admin', 'representative', 'moderator', 'mvd_helper', 'wing_commander'}
+
+
+async def message_block_exempt(user_id: int) -> bool:
+    """Пилота нельзя занести в чёрный список и его сообщения не блокируются:
+    супер-админ, представитель, МВД (модератор/помощник) и командующие крыльев."""
+    from config import ADMIN_IDS
+    if user_id in ADMIN_IDS:
+        return True
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT role FROM user_roles WHERE telegram_id = ?", (user_id,))
+    roles = {row['role'] for row in await cursor.fetchall()}
+    if roles & MESSAGE_EXEMPT_ROLES:
+        return True
+    cursor = await conn.execute(
+        "SELECT 1 FROM wing_commanders WHERE user_id = ?", (user_id,))
+    return await cursor.fetchone() is not None
+
+
+async def add_message_block(owner_id: int, blocked_id: int) -> str:
+    """Занести пилота в чёрный список. Возвращает 'ok', 'exists', 'self' или 'exempt'."""
+    if owner_id == blocked_id:
+        return 'self'
+    if await message_block_exempt(blocked_id):
+        return 'exempt'
+    conn = await get_db()
+    cursor = await conn.execute(
+        "INSERT OR IGNORE INTO user_message_blocks (owner_id, blocked_id) VALUES (?, ?)",
+        (owner_id, blocked_id))
+    await conn.commit()
+    return 'ok' if cursor.rowcount else 'exists'
+
+
+async def remove_message_block(owner_id: int, blocked_id: int) -> bool:
+    conn = await get_db()
+    cursor = await conn.execute(
+        "DELETE FROM user_message_blocks WHERE owner_id = ? AND blocked_id = ?",
+        (owner_id, blocked_id))
+    await conn.commit()
+    return cursor.rowcount > 0
+
+
+async def list_message_blocks(owner_id: int) -> list:
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT b.blocked_id, u.username, u.first_name, u.callsign "
+        "FROM user_message_blocks b LEFT JOIN users u ON u.user_id = b.blocked_id "
+        "WHERE b.owner_id = ? ORDER BY b.created_at, b.blocked_id", (owner_id,))
+    return [dict(row) for row in await cursor.fetchall()]
+
+
+async def message_block_applies(recipient_id: int, sender_id: int) -> bool:
+    """True, если получатель заблокировал отправителя и отправитель не под защитой."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT 1 FROM user_message_blocks WHERE owner_id = ? AND blocked_id = ?",
+        (recipient_id, sender_id))
+    if await cursor.fetchone() is None:
+        return False
+    return not await message_block_exempt(sender_id)
 
 
 async def add_user_role(user_id: int, role: str, granted_by: int = None):

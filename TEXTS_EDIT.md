@@ -768,6 +768,102 @@
 - ✏️ НОВЫЙ EN:
 
 
+### blacklist.add_btn
+
+- ТЕКУЩИЙ RU: `"➕ Добавить пилота"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"➕ Add pilot"`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.added
+
+- ТЕКУЩИЙ RU: `"✅ Пилот добавлен в чёрный список. Его сообщения к переводам и передачам больше не доходят."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Pilot added to your blacklist. Their attached messages will no longer reach you."`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.already
+
+- ТЕКУЩИЙ RU: `"ℹ️ Этот пилот уже в чёрном списке."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"ℹ️ This pilot is already on your blacklist."`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.ask_username
+
+- ТЕКУЩИЙ RU: `"Введи username пилота (без @), которого добавить в чёрный список:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Enter the pilot's username (without @) to add to your blacklist:"`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.empty
+
+- ТЕКУЩИЙ RU: `"🚫 Чёрный список пуст."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚫 Your blacklist is empty."`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.exempt
+
+- ТЕКУЩИЙ RU: `"❌ Этого пилота нельзя занести в чёрный список (служебная роль: супер-админ, представитель, МВД или командующий)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This pilot can't be blacklisted (service role: super admin, representative, MVD or commander)."`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.menu_btn
+
+- ТЕКУЩИЙ RU: `"🚫 Чёрный список"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚫 Blacklist"`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.muted_notice
+
+- ТЕКУЩИЙ RU: `"Сообщение не доставлено: получатель ограничил сообщения от тебя."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Message not delivered: the recipient has blocked messages from you."`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.not_found
+
+- ТЕКУЩИЙ RU: `"❌ Пилот не найден. Попробуй ещё раз:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Pilot not found. Try again:"`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.removed
+
+- ТЕКУЩИЙ RU: `"✅ Пилот убран из чёрного списка."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Pilot removed from your blacklist."`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.self
+
+- ТЕКУЩИЙ RU: `"❌ Нельзя занести в чёрный список себя."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ You can't blacklist yourself."`
+- ✏️ НОВЫЙ EN:
+
+
+### blacklist.title
+
+- ТЕКУЩИЙ RU: `"🚫 Чёрный список: сообщения от этих пилотов не доходят до тебя (деньги и предметы приходят как обычно). Нажми на пилота, чтобы убрать его из списка."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚫 Blacklist: messages attached from these pilots won't reach you (money and items still arrive). Tap a pilot to remove them."`
+- ✏️ НОВЫЙ EN:
+
+
 ### btn.admin
 
 - ТЕКУЩИЙ RU: `"👑 Админ-панель"`

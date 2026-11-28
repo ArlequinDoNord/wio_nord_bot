@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **60**; полей-состояний: **259**; уникальных `callback_data`: **294**.
+Всего классов состояний: **60**; полей-состояний: **260**; уникальных `callback_data`: **295**.
 
 ## 1. Классы состояний по модулям
 
@@ -367,11 +367,12 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `waiting_recipient` | `bot/handlers/bank.py:154` `bank_transfer_manual` | `bot/handlers/bank.py:297` `process_recipient` |
-| `waiting_amount` | `bot/handlers/bank.py:166` `set_recipient` | `bot/handlers/bank.py:319` `process_amount` |
-| `waiting_message` | `bot/handlers/bank.py:362` `process_amount` | `bot/handlers/bank.py:371` `process_message` |
-| `waiting_treasury_amount` | `bot/handlers/bank.py:248` `bank_treasury` | `bot/handlers/bank.py:258` `process_treasury_amount` |
-| `waiting_fine_amount` | `bot/handlers/bank.py:502` `bank_fine_pay_part` | `bot/handlers/bank.py:508` `bank_fine_amount` |
+| `waiting_recipient` | `bot/handlers/bank.py:157` `bank_transfer_manual` | `bot/handlers/bank.py:365` `process_recipient` |
+| `waiting_amount` | `bot/handlers/bank.py:234` `set_recipient` | `bot/handlers/bank.py:387` `process_amount` |
+| `waiting_message` | `bot/handlers/bank.py:430` `process_amount` | `bot/handlers/bank.py:439` `process_message` |
+| `waiting_treasury_amount` | `bot/handlers/bank.py:316` `bank_treasury` | `bot/handlers/bank.py:326` `process_treasury_amount` |
+| `waiting_fine_amount` | `bot/handlers/bank.py:579` `bank_fine_pay_part` | `bot/handlers/bank.py:585` `bank_fine_amount` |
+| `waiting_blacklist_user` | `bot/handlers/bank.py:188` `bank_blacklist_add` | `bot/handlers/bank.py:202` `process_blacklist_user` |
 
 ### `ClanHallAdminPhoto` — `bot/handlers/clan_hall.py`
 
@@ -440,9 +441,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/inventory.py:1772` `inv_transfer_start` | `bot/handlers/inventory.py:1781` `inv_transfer_target` |
-| `amount` | `bot/handlers/inventory.py:1788` `inv_transfer_target` | `bot/handlers/inventory.py:1796` `inv_transfer_amount` |
-| `message` | `bot/handlers/inventory.py:1828` `inv_transfer_amount` | `bot/handlers/inventory.py:1837` `inv_transfer_message` |
+| `target` | `bot/handlers/inventory.py:1773` `inv_transfer_start` | `bot/handlers/inventory.py:1782` `inv_transfer_target` |
+| `amount` | `bot/handlers/inventory.py:1789` `inv_transfer_target` | `bot/handlers/inventory.py:1797` `inv_transfer_amount` |
+| `message` | `bot/handlers/inventory.py:1829` `inv_transfer_amount` | `bot/handlers/inventory.py:1838` `inv_transfer_message` |
 
 ### `KgbPassport` — `bot/handlers/kgb.py`
 
@@ -584,7 +585,7 @@
 | `aw_confirm:` | 1 | `aw_confirm` |
 | `aw_kind:` | 2 | `aw_kind:ach`, `aw_kind:reg` |
 | `back:` | 2 | `back:main`, `back:to_main` |
-| `bank:` | 3 | `bank:menu`, `bank:noop`, `bank:transfer_manual` |
+| `bank:` | 4 | `bank:bl:add`, `bank:menu`, `bank:noop`, `bank:transfer_manual` |
 | `booklet:` | 1 | `booklet:claim` |
 | `cancel:` | 1 | `cancel` |
 | `city:` | 6 | `city:clans`, `city:menu`, `city:pilots`, `city:pilots:list`, `city:quarter`, `city:vote` |
@@ -687,14 +688,16 @@
 - `aw_comment:skip`: `bot/handlers/admin.py:4657`
 - `aw_confirm`: `bot/handlers/admin.py:4215`
 - `back:main`: `bot/handlers/admin.py:5824`
-- `bank:balance`: `bot/handlers/bank.py:76`
-- `bank:fines`: `bot/handlers/bank.py:473`
-- `bank:menu`: `bot/handlers/bank.py:195`
-- `bank:noop`: `bot/handlers/bank.py:578`
-- `bank:taxes`: `bot/handlers/bank.py:231`
-- `bank:transfer`: `bot/handlers/bank.py:135`
-- `bank:transfer_manual`: `bot/handlers/bank.py:151`
-- `bank:treasury`: `bot/handlers/bank.py:244`
+- `bank:balance`: `bot/handlers/bank.py:79`
+- `bank:bl:add`: `bot/handlers/bank.py:185`
+- `bank:blacklist`: `bot/handlers/bank.py:179`
+- `bank:fines`: `bot/handlers/bank.py:550`
+- `bank:menu`: `bot/handlers/bank.py:263`
+- `bank:noop`: `bot/handlers/bank.py:655`
+- `bank:taxes`: `bot/handlers/bank.py:299`
+- `bank:transfer`: `bot/handlers/bank.py:138`
+- `bank:transfer_manual`: `bot/handlers/bank.py:154`
+- `bank:treasury`: `bot/handlers/bank.py:312`
 - `booklet:claim`: `bot/handlers/tourist_booklet.py:71`
 - `booklet:menu`: `bot/handlers/tourist_booklet.py:65`
 - `cancel`: `bot/handlers/admin.py:5832`
@@ -762,8 +765,8 @@
 - `hq:wingcmd`: `bot/handlers/hq.py:582`
 - `hq:wingcmd_send`: `bot/handlers/hq.py:718`
 - `hq:wings`: `bot/handlers/hq.py:1046`
-- `inventory:eq`: `bot/handlers/inventory.py:516`
-- `inventory:list`: `bot/handlers/inventory.py:610`
+- `inventory:eq`: `bot/handlers/inventory.py:517`
+- `inventory:list`: `bot/handlers/inventory.py:611`
 - `kgb:archive`: `bot/handlers/kgb.py:232`
 - `kgb:cancel`: `bot/handlers/kgb.py:420`
 - `kgb:confirm`: `bot/handlers/kgb.py:395`
@@ -911,9 +914,10 @@
 - `aw_pick:`: `bot/handlers/admin.py:4641`
 - `awr_grant:`: `bot/handlers/admin.py:4708`
 - `bait:set:`: `bot/handlers/fishing.py:183`
-- `bank:history`: `bot/handlers/bank.py:528`
-- `bank:pickrecipient:`: `bot/handlers/bank.py:181`
-- `bank:transfer:list:`: `bot/handlers/bank.py:141`
+- `bank:bl:del:`: `bot/handlers/bank.py:192`
+- `bank:history`: `bot/handlers/bank.py:605`
+- `bank:pickrecipient:`: `bot/handlers/bank.py:249`
+- `bank:transfer:list:`: `bot/handlers/bank.py:144`
 - `berry:add:(glade|clearing)$`: `bot/handlers/admin_berries.py:117`
 - `berry:chance:(glade|clearing):.+$`: `bot/handlers/admin_berries.py:83`
 - `berry:del:(glade|clearing):.+$`: `bot/handlers/admin_berries.py:107`
@@ -1063,17 +1067,17 @@
 - `enemy:tog:`: `bot/handlers/admin.py:10585`
 - `enemy_drops:`: `bot/handlers/admin.py:7048`
 - `enemy_field:`: `bot/handlers/admin.py:6481`
-- `eqequip:[a-z0-9_]+:\d+$`: `bot/handlers/inventory.py:534`
-- `eqlock:[a-z0-9_]+$`: `bot/handlers/inventory.py:522`
+- `eqequip:[a-z0-9_]+:\d+$`: `bot/handlers/inventory.py:535`
+- `eqlock:[a-z0-9_]+$`: `bot/handlers/inventory.py:523`
 - `eqpart:`: `bot/handlers/admin.py:1614`
-- `eqslot:[a-z0-9_]+$`: `bot/handlers/inventory.py:527`
-- `equnequip:[a-z0-9_]+$`: `bot/handlers/inventory.py:566`
+- `eqslot:[a-z0-9_]+$`: `bot/handlers/inventory.py:528`
+- `equnequip:[a-z0-9_]+$`: `bot/handlers/inventory.py:567`
 - `field:`: `bot/handlers/admin.py:2333`
 - `field:required_status`: `bot/handlers/admin.py:2061`
 - `field_req:`: `bot/handlers/admin.py:2094`
 - `fin:`: `bot/handlers/admin.py:2789`
-- `fine:part:`: `bot/handlers/bank.py:497`
-- `fine:payall:`: `bot/handlers/bank.py:486`
+- `fine:part:`: `bot/handlers/bank.py:574`
+- `fine:payall:`: `bot/handlers/bank.py:563`
 - `fines:cancel:`: `bot/handlers/admin.py:3011`
 - `finh:h:`: `bot/handlers/admin.py:3150`
 - `finh:list:`: `bot/handlers/admin.py:3126`
@@ -1099,8 +1103,8 @@
 - `fish:cast:\d+$`: `bot/handlers/fishing.py:573`
 - `fish:lake:\d+$`: `bot/handlers/fishing.py:500`
 - `fishbuy:`: `bot/handlers/shop.py:839`
-- `fishcatch:`: `bot/handlers/inventory.py:1402`
-- `fishgo:`: `bot/handlers/inventory.py:1653`
+- `fishcatch:`: `bot/handlers/inventory.py:1403`
+- `fishgo:`: `bot/handlers/inventory.py:1654`
 - `fishing:addfish:`: `bot/handlers/admin.py:8065`
 - `fishing:addlist:`: `bot/handlers/admin.py:8035`
 - `fishing:del:`: `bot/handlers/admin.py:8088`
@@ -1118,11 +1122,11 @@
 - `fishing_jx:new:`: `bot/handlers/admin.py:7818`
 - `fishing_jx:pick:`: `bot/handlers/admin.py:7770`
 - `fishing_jx:pool:`: `bot/handlers/admin.py:7741`
-- `fishmarket:`: `bot/handlers/inventory.py:1555`
+- `fishmarket:`: `bot/handlers/inventory.py:1556`
 - `fishoffer:`: `bot/handlers/shop.py:764`
-- `fishprice:`: `bot/handlers/inventory.py:1635`
-- `fishsell:`: `bot/handlers/inventory.py:1711`
-- `fishuse:`: `bot/handlers/inventory.py:1410`
+- `fishprice:`: `bot/handlers/inventory.py:1636`
+- `fishsell:`: `bot/handlers/inventory.py:1712`
+- `fishuse:`: `bot/handlers/inventory.py:1411`
 - `forest:add:`: `bot/handlers/admin.py:8818`
 - `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:448`
 - `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1195`
@@ -1171,25 +1175,25 @@
 - `hq:wingfarm:`: `bot/handlers/hq.py:462`
 - `hq:wingtake:`: `bot/handlers/hq.py:764`
 - `http`: `bot/handlers/library.py:360`
-- `inv_equip:`: `bot/handlers/inventory.py:838`
-- `inv_sell:`: `bot/handlers/inventory.py:973`
-- `inv_sell_ask:`: `bot/handlers/inventory.py:1101`
-- `inv_sell_keep1:`: `bot/handlers/inventory.py:993`
-- `inv_sell_ok:`: `bot/handlers/inventory.py:1123`
-- `inv_sellall:`: `bot/handlers/inventory.py:983`
-- `inv_sellmore:`: `bot/handlers/inventory.py:1242`
-- `inv_slot:`: `bot/handlers/inventory.py:892`
-- `inv_transfer:`: `bot/handlers/inventory.py:1744`
-- `inv_unequip:`: `bot/handlers/inventory.py:868`
-- `inv_unslot:`: `bot/handlers/inventory.py:927`
-- `inv_use:`: `bot/handlers/inventory.py:949`
-- `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:629`
-- `invitem:`: `bot/handlers/inventory.py:831`
+- `inv_equip:`: `bot/handlers/inventory.py:839`
+- `inv_sell:`: `bot/handlers/inventory.py:974`
+- `inv_sell_ask:`: `bot/handlers/inventory.py:1102`
+- `inv_sell_keep1:`: `bot/handlers/inventory.py:994`
+- `inv_sell_ok:`: `bot/handlers/inventory.py:1124`
+- `inv_sellall:`: `bot/handlers/inventory.py:984`
+- `inv_sellmore:`: `bot/handlers/inventory.py:1243`
+- `inv_slot:`: `bot/handlers/inventory.py:893`
+- `inv_transfer:`: `bot/handlers/inventory.py:1745`
+- `inv_unequip:`: `bot/handlers/inventory.py:869`
+- `inv_unslot:`: `bot/handlers/inventory.py:928`
+- `inv_use:`: `bot/handlers/inventory.py:950`
+- `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:630`
+- `invitem:`: `bot/handlers/inventory.py:832`
 - `itembuy:`: `bot/handlers/shop.py:968`
-- `itemgo:`: `bot/handlers/inventory.py:1340`
-- `itemmarket:`: `bot/handlers/inventory.py:1250`
+- `itemgo:`: `bot/handlers/inventory.py:1341`
+- `itemmarket:`: `bot/handlers/inventory.py:1251`
 - `itemoffer:`: `bot/handlers/shop.py:900`
-- `itemprice:`: `bot/handlers/inventory.py:1329`
+- `itemprice:`: `bot/handlers/inventory.py:1330`
 - `kgb:arch:`: `bot/handlers/kgb.py:241`
 - `kgb:archcard:`: `bot/handlers/kgb.py:270`
 - `kgb:pick:`: `bot/handlers/kgb.py:216`
