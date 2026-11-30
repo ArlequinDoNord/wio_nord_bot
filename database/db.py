@@ -4895,6 +4895,51 @@ async def set_city_fire_photo(file_id: str | None):
         await conn.commit()
 
 
+CITY_SEASON_SETTING = "city_season_photos"
+CITY_TOD_ORDER = ("dawn", "day", "sunset", "night")
+
+
+async def get_city_season_photos() -> dict:
+    """Картинки общего вида города по сезонам: {сезон: {время суток: file_id}}."""
+    raw = await get_setting(CITY_SEASON_SETTING)
+    try:
+        data = json.loads(raw) if raw else {}
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+async def update_city_season_photo(season: str, tod: str, file_id: str | None):
+    """Задать (file_id) или убрать (None) картинку города для сезона и времени суток."""
+    data = await get_city_season_photos()
+    slot = data.setdefault(season, {})
+    if file_id:
+        slot[tod] = file_id
+    else:
+        slot.pop(tod, None)
+    if not slot:
+        data.pop(season, None)
+    conn = await get_db()
+    if data:
+        await set_setting(CITY_SEASON_SETTING, json.dumps(data, ensure_ascii=False))
+    else:
+        await conn.execute("DELETE FROM settings WHERE key = ?", (CITY_SEASON_SETTING,))
+        await conn.commit()
+
+
+async def city_season_photo_now(now=None) -> str | None:
+    """Картинка города для текущего сезона и времени суток (по МСК).
+    Если на это время суток слота нет, берётся другой слот того же сезона."""
+    from utils.helpers import season_key, time_of_day_key
+    season = season_key(now)
+    tod = time_of_day_key(now)
+    slots = (await get_city_season_photos()).get(season) or {}
+    for key in (tod,) + tuple(k for k in CITY_TOD_ORDER if k != tod):
+        if slots.get(key):
+            return slots[key]
+    return None
+
+
 async def get_setting(key: str, default: str = None) -> str | None:
     """Строковое значение из таблицы settings (или default, если ключа нет)."""
     conn = await get_db()

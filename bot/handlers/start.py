@@ -125,6 +125,9 @@ async def _city_photo():
         fire = await db.get_city_fire_photo()
         if fire:
             return fire
+    season_photo = await db.city_season_photo_now()
+    if season_photo:
+        return season_photo
     return FSInputFile(resolve_image("city/arkholm"))
 
 
