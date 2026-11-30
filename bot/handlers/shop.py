@@ -10,6 +10,7 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
+from database.db import recipe_item_already_learned
 from database.db import (
     get_available_items, get_item, add_inventory_item, get_inventory_item,
     get_user, remove_nordmarks, add_nordmarks, get_db, user_has_status_tag, get_status_by_tag,
@@ -302,8 +303,11 @@ async def items_page_markup(items, category, page: int, user_id: int = None):
         if it['armor'] > 0:
             stats += f" 🛡{it['armor']}"
         price = await shop_price_for(user_id, it['price'], it.get('category')) if user_id else it['price']
+        learned = ""
+        if user_id is not None and await recipe_item_already_learned(user_id, it):
+            learned = " · ✅ изучено"
         buttons.append([InlineKeyboardButton(
-            text=f"{emoji} {it['name']}{stats} — {price} НМ",
+            text=f"{emoji} {it['name']}{stats} — {price} НМ{learned}",
             callback_data=f"shopitem:{it['id']}"
         )])
 
@@ -628,6 +632,10 @@ async def _buy_item_impl(callback: CallbackQuery, item_id: int, qty: int, specia
 
     if item['stock'] == 0:
         await callback.answer("❌ Товар распродан.", show_alert=True)
+        return
+
+    if await recipe_item_already_learned(user_id, item):
+        await callback.answer("✅ Этот рецепт уже изучен — покупать его не нужно.", show_alert=True)
         return
 
     if item['stock'] != -1 and item['stock'] < qty:

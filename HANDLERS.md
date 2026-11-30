@@ -26,31 +26,32 @@
 | 13 | `polls_router` | `bot/handlers/polls.py` |
 | 14 | `poll_archive_router` | `bot/handlers/poll_archive.py` |
 | 15 | `representative_router` | `bot/handlers/representative.py` |
-| 16 | `library_router` | `bot/handlers/library.py` |
-| 17 | `locations_router` | `bot/handlers/locations.py` |
-| 18 | `park_router` | `bot/handlers/park.py` |
-| 19 | `fishing_router` | `bot/handlers/fishing.py` |
-| 20 | `forest_router` | `bot/handlers/forest.py` |
-| 21 | `mine_router` | `bot/handlers/mine.py` |
-| 22 | `logging_site_router` | `bot/handlers/logging_site.py` |
-| 23 | `storage_router` | `bot/handlers/storage.py` |
-| 24 | `housing_router` | `bot/handlers/housing.py` |
-| 25 | `news_router` | `bot/handlers/news.py` |
-| 26 | `kvp_router` | `bot/handlers/kvp.py` |
-| 27 | `wall_router` | `bot/handlers/wall.py` |
-| 28 | `hq_router` | `bot/handlers/hq.py` |
-| 29 | `clans_router` | `bot/handlers/clans.py` |
-| 30 | `clan_hall_router` | `bot/handlers/clan_hall.py` |
-| 31 | `admin_shop_clan_router` | `bot/handlers/admin_shop_clan.py` |
-| 32 | `admin_clanphotos_router` | `bot/handlers/admin_clanphotos.py` |
-| 33 | `admin_firephotos_router` | `bot/handlers/admin_firephotos.py` |
-| 34 | `admin_berries_router` | `bot/handlers/admin_berries.py` |
-| 35 | `fire_event_router` | `bot/handlers/fire_event.py` |
-| 36 | `nii_router` | `bot/handlers/nii.py` |
-| 37 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
-| 38 | `duel_router` | `bot/handlers/duel.py` |
-| 39 | `mvd_router` | `bot/handlers/mvd.py` |
-| 40 | `kgb_router` | `bot/handlers/kgb.py` |
+| 16 | `snow_router` | `bot/handlers/snow.py` |
+| 17 | `library_router` | `bot/handlers/library.py` |
+| 18 | `locations_router` | `bot/handlers/locations.py` |
+| 19 | `park_router` | `bot/handlers/park.py` |
+| 20 | `fishing_router` | `bot/handlers/fishing.py` |
+| 21 | `forest_router` | `bot/handlers/forest.py` |
+| 22 | `mine_router` | `bot/handlers/mine.py` |
+| 23 | `logging_site_router` | `bot/handlers/logging_site.py` |
+| 24 | `storage_router` | `bot/handlers/storage.py` |
+| 25 | `housing_router` | `bot/handlers/housing.py` |
+| 26 | `news_router` | `bot/handlers/news.py` |
+| 27 | `kvp_router` | `bot/handlers/kvp.py` |
+| 28 | `wall_router` | `bot/handlers/wall.py` |
+| 29 | `hq_router` | `bot/handlers/hq.py` |
+| 30 | `clans_router` | `bot/handlers/clans.py` |
+| 31 | `clan_hall_router` | `bot/handlers/clan_hall.py` |
+| 32 | `admin_shop_clan_router` | `bot/handlers/admin_shop_clan.py` |
+| 33 | `admin_clanphotos_router` | `bot/handlers/admin_clanphotos.py` |
+| 34 | `admin_firephotos_router` | `bot/handlers/admin_firephotos.py` |
+| 35 | `admin_berries_router` | `bot/handlers/admin_berries.py` |
+| 36 | `fire_event_router` | `bot/handlers/fire_event.py` |
+| 37 | `nii_router` | `bot/handlers/nii.py` |
+| 38 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
+| 39 | `duel_router` | `bot/handlers/duel.py` |
+| 40 | `mvd_router` | `bot/handlers/mvd.py` |
+| 41 | `kgb_router` | `bot/handlers/kgb.py` |
 
 ## Сводка по модулям
 
@@ -58,7 +59,7 @@
 |---|---|---:|---:|---:|---|---|
 | `start.py` | — | `router` | 4 | 1 | `city:` | — |
 | `changelog.py` | Команда /changelog — «что нового» в боте. | `router` | 1 | 0 | — | — |
-| `profile.py` | — | `router` | 5 | 20 | `prof:`, `prof_sel_status:`, `profile:` | `ProfileStates` |
+| `profile.py` | — | `router` | 5 | 22 | `prof:`, `prof_sel_status:`, `profile:` | `ProfileStates` |
 | `bank.py` | — | `router` | 7 | 16 | `bank:`, `fine:` | `BankStates` |
 | `admin.py` | Админ-панель: управление магазином, финансами, отчётами, ролями и логами. | `router` | 100 | 245 | `\d+$:`, `act:`, `addreq:`, `admin:`, `aw:`, `aw_comment:`, `aw_confirm:`, `aw_del:`, `aw_edit:`, `aw_ei:`, `aw_kind:`, `aw_pick:`, `awr_grant:`, `back:`, `cancel:`, `cat:`, `confirm_del_photo:`, `del_item:`, `drinksel:`, `dungeon:`, `eddrop:`, `eddrop_del:`, `eddrop_desc:`, `eddrop_photo:`, `eddrop_set_ch:`, `eddrop_set_q:`, `eddrop_stat:`, `eddrop_stats:`, `eddrop_weff:`, `eddrop_weff_set:`, `edit_item:`, `editem_add:`, `editem_new:`, `editem_pick:`, `editset:`, `enemy:`, `enemy_drops:`, `enemy_field:`, `eqpart:`, `field:`, `field_req:`, `fin:`, `fines:`, `finh:`, `finuser:`, `fishing:`, `fishing_field:`, `fishing_j:`, `fishing_jx:`, `forest:`, `forest_field:`, `loc:`, `locstat:`, `lootonly:`, `marketok:`, `news:`, `noop:`, `pickuser:`, `prod:`, `rank_pick:`, `rank_promote:`, `rar:`, `rep:`, `rep_fix:`, `rep_no:`, `rep_ok:`, `rep_rej_del:`, `rep_rej_del_ok:`, `rep_rej_list:`, `rep_rej_view:`, `role:`, `rolop:`, `salary:`, `shop_admin:`, `shop_del:`, `shop_edit:`, `st:`, `st_del:`, `st_key:`, `st_op:`, `st_pick:`, `st_rev:`, `storage:`, `treasury:`, `weff:`, `wing_set:` | `AdminAddItem`, `AdminSaleTax`, `AdminSpecialCode`, `AdminEditItem`, `AdminFinance`, `AdminTreasury`, `AdminStorageRestock`, `AdminRestockAuto`, `AdminShopLimit`, `AdminStorageDelete`, `AdminTax`, `AdminReportAutoApprove`, `AdminReportPayCap`, `AdminReportFix`, `AdminReportReject`, `AdminRoles`, `AdminStatuses`, `AdminAwards`, `AdminFishing`, `AdminForest`, `AdminEnemy`, `AdminCallsign`, `AdminWing`, `AdminStates`, `AdminPlayerLog`, `AdminSalary`, `AdminLocation`, `AdminCityPhoto`, `AdminDungeon`, `AdminFine` |
 | `admin_recipes.py` | Менеджер рецептов крафта (v0.22.13): создание, правка и удаление рецептов. | `router` | 19 | 44 | `recadm:` | `RecipeManager` |
@@ -71,6 +72,7 @@
 | `polls.py` | Голосование: показ активных опросов, участие в них и создание новых (Хранитель/Представитель). | `router` | 2 | 8 | `city:`, `vote:` | `PollCreate` |
 | `poll_archive.py` | Архив опросов Ратуши — раздел библиотеки «Опросы». | `router` | 0 | 3 | `pollarch:` | — |
 | `representative.py` | Голос Представителя — ежедневное обращение к городу. | `router` | 1 | 3 | `rep:` | `RepSpeech` |
+| `snow.py` | Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота. | `router` | 0 | 4 | `snow:` | — |
 | `library.py` | Библиотека Нордхайма: разделы, чтение книг, управление книгами, архив опросов. | `router` | 5 | 11 | `city:`, `lib:`, `libadmin:`, `libadmin_del:`, `libadmin_sec:`, `libbook:`, `libdl:`, `libsec:` | `AdminAddBook` |
 | `locations.py` | Универсальные локации города: превью (всем) + вход (по доступу). | `router` | 0 | 5 | `city:`, `location:` | — |
 | `park.py` | Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй. | `router` | 7 | 14 | `park:` | `AdminStatue`, `AdminStatueEdit` |
@@ -113,10 +115,10 @@
 ### `profile.py` — —
 
 - Роутеры: `router`
-- Хендлеры: message=5, callback_query=20
+- Хендлеры: message=5, callback_query=22
 - FSM: `ProfileStates`
-- `F.data.startswith`: `prof_sel_status:`, `profile:award:`, `profile:awards:(ach|awd)$`, `profile:recipe:\d+$`, `profile:recipes:\d+$`
-- `F.data ==`: `prof:back`, `profile`, `profile:achievements`, `profile:awards`, `profile:callsign`, `profile:callsign_buy`, `profile:callsign_cancel`, `profile:choose_status`, `profile:edit_about`, `profile:notify_toggle`, `profile:open`, `profile:pilot_card`, `profile:public_toggle`, `profile:recipes`, `profile:set_photo`
+- `F.data.startswith`: `prof_sel_status:`, `profile:award:`, `profile:awards:(ach|awd)$`, `profile:gender_set:`, `profile:recipe:\d+$`, `profile:recipes:\d+$`
+- `F.data ==`: `prof:back`, `profile`, `profile:achievements`, `profile:awards`, `profile:callsign`, `profile:callsign_buy`, `profile:callsign_cancel`, `profile:choose_status`, `profile:edit_about`, `profile:gender`, `profile:notify_toggle`, `profile:open`, `profile:pilot_card`, `profile:public_toggle`, `profile:recipes`, `profile:set_photo`
 
 ### `bank.py` — —
 
@@ -210,6 +212,13 @@
 - Хендлеры: message=1, callback_query=3
 - FSM: `RepSpeech`
 - `F.data ==`: `rep:speech`, `rep:speech:delete`, `rep:speech:write`
+
+### `snow.py` — Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота.
+
+- Роутеры: `router`
+- Хендлеры: message=0, callback_query=4
+- `F.data.startswith`: `snow:pick:`
+- `F.data ==`: `snow:make`, `snow:menu`, `snow:throw`
 
 ### `library.py` — Библиотека Нордхайма: разделы, чтение книг, управление книгами, архив опросов.
 

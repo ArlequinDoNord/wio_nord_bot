@@ -6472,6 +6472,54 @@
 - ✏️ НОВЫЙ EN:
 
 
+### profile.gender_ask
+
+- ТЕКУЩИЙ RU: `"Укажи пол. От него зависят окончания в оповещениях о тебе."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Choose your gender. It sets word endings in notifications about you."`
+- ✏️ НОВЫЙ EN:
+
+
+### profile.gender_btn
+
+- ТЕКУЩИЙ RU: `"⚧ Пол: {value}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚧ Gender: {value}"`
+- ✏️ НОВЫЙ EN:
+
+
+### profile.gender_f
+
+- ТЕКУЩИЙ RU: `"👩 Женский"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👩 Female"`
+- ✏️ НОВЫЙ EN:
+
+
+### profile.gender_m
+
+- ТЕКУЩИЙ RU: `"👨 Мужской"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👨 Male"`
+- ✏️ НОВЫЙ EN:
+
+
+### profile.gender_none
+
+- ТЕКУЩИЙ RU: `"не указан"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"not set"`
+- ✏️ НОВЫЙ EN:
+
+
+### profile.gender_saved
+
+- ТЕКУЩИЙ RU: `"✅ Пол сохранён."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Gender saved."`
+- ✏️ НОВЫЙ EN:
+
+
 ### profile.passport
 
 - ТЕКУЩИЙ RU: `"🛂 Паспорт: серия {series} № {number}"`
@@ -7701,6 +7749,150 @@
 - ТЕКУЩИЙ RU: `"✅ «{name}»: лимит на руках {n} шт. (0 — без лимита)."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"✅ «{name}»: hand limit is {n} (0 — no limit)."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.btn_make
+
+- ТЕКУЩИЙ RU: `"🧊 Слепить снежок"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧊 Make a snowball"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.btn_throw
+
+- ТЕКУЩИЙ RU: `"🎯 Кинуть снежок"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎯 Throw a snowball"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.chat_hit
+
+- ТЕКУЩИЙ RU: `"❄️ {thrower} {verb} снежком в {target}! −{ap} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ {thrower} hit {target} with a snowball! −{ap} AP."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.city_btn
+
+- ТЕКУЩИЙ RU: `"❄️ Снежки"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ Snowballs"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.hit_self
+
+- ТЕКУЩИЙ RU: `"🎯 Попадание в {target}! Он теряет {ap} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎯 Hit on {target}! They lose {ap} AP."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.level_up
+
+- ТЕКУЩИЙ RU: `"🏅 Новый уровень «Снежков»: {name}!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏅 New Snowball rank: {name}!"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.made
+
+- ТЕКУЩИЙ RU: `"🧊 Снежок слеплен (сила {power} ОД). Теперь его можно кинуть."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧊 Snowball made (power {power} AP). You can throw it now."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.menu
+
+- ТЕКУЩИЙ RU: `"❄️ СНЕЖКИ\n\nСнежков у тебя: {count}. Сила следующего: {power} ОД.\nСлепить снежок стоит {ap} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ SNOWBALLS\n\nSnowballs you have: {count}. Next one's power: {power} AP.\nMaking a snowball costs {ap} AP."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.miss_self
+
+- ТЕКУЩИЙ RU: `"💨 Мимо: {target} увернулся (шанс был {chance}%)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💨 Missed: {target} dodged (chance was {chance}%)."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.no_ap
+
+- ТЕКУЩИЙ RU: `"❌ Не хватает ОД, чтобы слепить снежок."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Not enough AP to make a snowball."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.no_snowballs
+
+- ТЕКУЩИЙ RU: `"❌ У тебя нет снежков. Сначала слепи."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ You have no snowballs. Make one first."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.no_targets
+
+- ТЕКУЩИЙ RU: `"❌ Некого закидать: никто не заходил в бота за последние {days} суток."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ No targets: nobody has been in the bot during the last {days} days."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.no_user
+
+- ТЕКУЩИЙ RU: `"Сначала нажми /start"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Press /start first"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.not_season
+
+- ТЕКУЩИЙ RU: `"❄️ Зима начнётся 1 декабря в 10:00 по МСК. Пока снежков нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ Winter starts on December 1 at 10:00 MSK. No snowballs until then."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.pick_title
+
+- ТЕКУЩИЙ RU: `"🎯 Кому кинуть снежок? Показаны пилоты, заходившие за последние {days} суток."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎯 Who do you throw at? Pilots active in the last {days} days."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.target_gone
+
+- ТЕКУЩИЙ RU: `"❌ Этот пилот уже не в списке целей."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This pilot is no longer a target."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.verb_hit_f
+
+- ТЕКУЩИЙ RU: `"попала"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"hit"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.verb_hit_m
+
+- ТЕКУЩИЙ RU: `"попал"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"hit"`
 - ✏️ НОВЫЙ EN:
 
 

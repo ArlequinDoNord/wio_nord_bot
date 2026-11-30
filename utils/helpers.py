@@ -66,6 +66,11 @@ DAWN = (8, 0, 8, 10)    # рассвет: 08:00–08:10
 SUNSET = (19, 0, 19, 10)  # закат: 19:00–19:10
 
 
+def pick_by_gender(gender, masc: str, fem: str) -> str:
+    """Окончание/форма слова по полу пилота: fem для 'f', иначе masc (по умолчанию мужская)."""
+    return fem if gender == 'f' else masc
+
+
 def plural_nordmark(n: int) -> str:
     """Склонение слова «нордмарка» в зависимости от числа."""
     n_abs = abs(n)

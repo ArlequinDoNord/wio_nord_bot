@@ -561,6 +561,13 @@ async def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
+        CREATE TABLE IF NOT EXISTS snowballs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            power INTEGER NOT NULL DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
         CREATE TABLE IF NOT EXISTS user_message_blocks (
             owner_id INTEGER NOT NULL,
             blocked_id INTEGER NOT NULL,
@@ -1458,6 +1465,7 @@ async def init_db():
     await _ensure_column(conn, "users", "fishing_bait", "TEXT DEFAULT ''")
     # Позывной пилота (игровой ник, выставляется админом; показывается в карточке)
     await _ensure_column(conn, "users", "callsign", "TEXT")
+    await _ensure_column(conn, "users", "gender", "TEXT")
     # v0.43.17: старым отчётам (решения до миграции) подставляем имя проверяющего из
     # users по ID — в карточке и в архиве вместо номера должно быть имя в боте.
     # reviewed_by = 0 — автоодобрение, имени нет. Только NULL — повторный старт безвреден.
@@ -7399,6 +7407,15 @@ async def get_user_statuses(user_id: int):
     return await cursor.fetchall()
 
 
+async def visible_user_statuses(user_id: int) -> list:
+    """Статусы, которые игрок может выбрать для показа. Статус «Турист» скрыт у тех,
+    кто уже не турист (рекрут и выше): строка статуса могла остаться от регистрации."""
+    rows = await get_user_statuses(user_id)
+    if await user_is_tourist(user_id):
+        return rows
+    return [r for r in rows if r['access_tag'] != 'tourist']
+
+
 async def get_selected_status(user_id: int):
     conn = await get_db()
     cursor = await conn.execute("""
@@ -7407,7 +7424,16 @@ async def get_selected_status(user_id: int):
         WHERE us.user_id = ? AND us.is_selected = 1
         LIMIT 1
     """, (user_id,))
-    return await cursor.fetchone()
+    row = await cursor.fetchone()
+    if row and row['access_tag'] == 'tourist' and not await user_is_tourist(user_id):
+        cursor = await conn.execute("""
+            SELECT s.* FROM user_statuses us
+            JOIN statuses s ON us.status_id = s.id
+            WHERE us.user_id = ? AND COALESCE(s.access_tag, '') != 'tourist'
+            ORDER BY s.sort_order DESC, s.id DESC LIMIT 1
+        """, (user_id,))
+        row = await cursor.fetchone()
+    return row
 
 
 async def set_selected_status(user_id: int, status_id: int):
@@ -8240,6 +8266,107 @@ async def message_block_applies(recipient_id: int, sender_id: int) -> bool:
     if await cursor.fetchone() is None:
         return False
     return not await message_block_exempt(sender_id)
+
+
+def snow_season_started(now_msk=None) -> bool:
+    """Сезон снежков уже начался (по МСК, с SNOW_SEASON_START_MSK)."""
+    from datetime import datetime
+    from utils.helpers import MOSCOW_TZ
+    start = datetime.strptime(config.SNOW_SEASON_START_MSK, "%Y-%m-%d %H:%M").replace(tzinfo=MOSCOW_TZ)
+    now = now_msk or datetime.now(MOSCOW_TZ)
+    return now >= start
+
+
+async def snow_level(user_id: int) -> int:
+    """Уровень достижения «Снежки» (0 — ещё нет)."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT level FROM user_achievements WHERE user_id = ? AND akey = 'snowball'", (user_id,))
+    row = await cursor.fetchone()
+    return int(row['level'] or 0) if row else 0
+
+
+def snow_ap_drop(level: int) -> int:
+    """ОД, которые снимает удачный снежок: 1 на старте, дальше +1 за уровень (до 4)."""
+    return max(1, min(4, level))
+
+
+def snow_accuracy(level: int) -> int:
+    return config.SNOW_ACC_PER_LEVEL * max(0, level)
+
+
+async def make_snowball(user_id: int):
+    """Слепить снежок за SNOW_LEPKA_AP ОД. Сила снежка — по уровню лепящего.
+    Возвращает (ok, сила снежка) или (False, код ошибки: no_user / no_ap)."""
+    user = await get_user(user_id)
+    if not user:
+        return False, "no_user"
+    if (user['ap'] or 0) < config.SNOW_LEPKA_AP:
+        return False, "no_ap"
+    power = snow_ap_drop(await snow_level(user_id))
+    conn = await get_db()
+    await conn.execute("UPDATE users SET ap = ap - ? WHERE user_id = ?",
+                       (config.SNOW_LEPKA_AP, user_id))
+    await conn.execute("INSERT INTO snowballs (user_id, power) VALUES (?, ?)", (user_id, power))
+    await conn.commit()
+    return True, power
+
+
+async def snowball_count(user_id: int) -> int:
+    conn = await get_db()
+    cursor = await conn.execute("SELECT COUNT(*) AS c FROM snowballs WHERE user_id = ?", (user_id,))
+    return int((await cursor.fetchone())['c'] or 0)
+
+
+async def snow_targets(user_id: int, limit: int = 30) -> list:
+    """Пилоты, заходившие в бота за последние SNOW_TARGET_DAYS суток (кроме себя)."""
+    cutoff = time.time() - config.SNOW_TARGET_DAYS * 86400
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT user_id, username, first_name, callsign, gender FROM users "
+        "WHERE user_id != ? AND last_active >= ? ORDER BY last_active DESC LIMIT ?",
+        (user_id, cutoff, limit))
+    return [dict(r) for r in await cursor.fetchall()]
+
+
+async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
+    """Кинуть самый старый снежок в цель.
+
+    Шанс попадания = SNOW_BASE_HIT + точность лепящего − уклонение цели (в границах
+    SNOW_HIT_MIN..SNOW_HIT_MAX). roll — 0..100 для тестов, иначе случайный.
+    Снежок тратится в любом случае. При попадании цель теряет ОД по силе снежка и
+    засчитывается прогресс достижения «Снежки».
+    Возвращает dict или None, если снежков нет.
+    """
+    import random
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT id, power FROM snowballs WHERE user_id = ? ORDER BY id LIMIT 1", (thrower_id,))
+    row = await cursor.fetchone()
+    if not row:
+        return None
+    await conn.execute("DELETE FROM snowballs WHERE id = ?", (row['id'],))
+    await conn.commit()
+
+    level = await snow_level(thrower_id)
+    dodge = await get_player_dodge(target_id)
+    chance = max(config.SNOW_HIT_MIN,
+                 min(config.SNOW_HIT_MAX, config.SNOW_BASE_HIT + snow_accuracy(level) - dodge))
+    value = (random.random() * 100) if roll is None else roll
+    hit = value < chance
+    result = {"hit": hit, "power": int(row['power']), "chance": chance,
+              "ap_taken": 0, "new_level": None}
+    if hit:
+        cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
+        before = int((await cursor.fetchone())['ap'] or 0)
+        after = max(0, before - result["power"])
+        await conn.execute("UPDATE users SET ap = ? WHERE user_id = ?", (after, target_id))
+        await conn.commit()
+        result["ap_taken"] = before - after
+        new_level, new_name, _lost = await bump_achievement(thrower_id, "snowball", 1)
+        if new_level:
+            result["new_level"] = new_name
+    return result
 
 
 async def add_user_role(user_id: int, role: str, granted_by: int = None):
@@ -14699,6 +14826,8 @@ async def set_housing_slot(user_id: int, slot_index: int, expansion_type: str = 
 # рованная описания и бонусы на старте бота.
 
 BONUS_BONUS_LABELS = {
+    "snow_ap": "ОД с удачного попадания снежком",
+    "snow_acc": "точность снежков, п.п.",
     "heal_pct": "к лечению",
     "craft_ap_pct": "скидка ОД крафта",
     "ap_bonus": "к восстановлению ОД",
@@ -14735,6 +14864,19 @@ def describe_achievement_bonus(bonus: dict) -> str:
 
 
 ACHIEVEMENTS_DEF = {
+    "snowball": {
+        "title": "Снежки", "emoji": "❄️", "metric": "удачных попаданий",
+        "levels": [
+            {"level": 1, "threshold": 10, "name": "Снежный хулиган",
+             "bonus": {"snow_ap": 1, "snow_acc": 3}},
+            {"level": 2, "threshold": 25, "name": "Морозный проказник",
+             "bonus": {"snow_ap": 2, "snow_acc": 6}},
+            {"level": 3, "threshold": 50, "name": "Ледяной снайпер",
+             "bonus": {"snow_ap": 3, "snow_acc": 9}},
+            {"level": 4, "threshold": 100, "name": "Северный каратель",
+             "bonus": {"snow_ap": 4, "snow_acc": 12}},
+        ],
+    },
     "cooking": {
         "title": "Готовка", "emoji": "🍳", "metric": "приготовлено блюд",
         "levels": [
@@ -16706,6 +16848,34 @@ async def learn_recipe(user_id: int, recipe_id: int):
         "INSERT OR IGNORE INTO user_recipes (user_id, recipe_id) VALUES (?, ?)",
         (user_id, recipe_id))
     await conn.commit()
+
+
+async def recipe_item_already_learned(user_id: int, item) -> bool:
+    """Носитель рецепта (свиток или книга) уже не даёт ничего нового: все его рецепты выучены."""
+    if not item or item.get('category') != 'recipes':
+        return False
+    book_recipes = await get_recipe_book_recipes(item['id'])
+    if book_recipes:
+        flags = [await has_user_recipe(user_id, r['id']) for r in book_recipes]
+        return all(flags)
+    name = item['name']
+    if name.startswith(RECIPE_ITEM_PREFIX):
+        name = name[len(RECIPE_ITEM_PREFIX):]
+    conn = await get_db()
+    cursor = await conn.execute("SELECT id FROM recipes WHERE name = ?", (name,))
+    recipe = await cursor.fetchone()
+    return bool(recipe) and await has_user_recipe(user_id, recipe['id'])
+
+
+async def recipe_unit_sell_value(user_id: int, item) -> int:
+    """Цена продажи за штуку. Лишняя копия уже выученного рецепта уходит не ниже
+    RECIPE_SCRAP_PRICE; остальные предметы — по sell_price."""
+    if not item:
+        return 0
+    base = item.get('sell_price') or 0
+    if item.get('category') == 'recipes' and await recipe_item_already_learned(user_id, item):
+        return max(base, config.RECIPE_SCRAP_PRICE)
+    return base
 
 
 async def has_user_recipe(user_id: int, recipe_id: int) -> bool:

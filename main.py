@@ -55,6 +55,7 @@ from bot.handlers.pilots import router as pilots_router
 from bot.handlers.polls import router as polls_router
 from bot.handlers.poll_archive import router as poll_archive_router
 from bot.handlers.representative import router as representative_router
+from bot.handlers.snow import router as snow_router
 from bot.handlers.library import router as library_router
 from bot.handlers.locations import router as locations_router
 from bot.handlers.park import router as park_router
@@ -716,6 +717,7 @@ async def main():
     dp.include_router(polls_router)
     dp.include_router(poll_archive_router)
     dp.include_router(representative_router)
+    dp.include_router(snow_router)
     dp.include_router(library_router)
     dp.include_router(locations_router)
     dp.include_router(park_router)
@@ -747,7 +749,7 @@ async def main():
 
     for r in (start_router, changelog_router, profile_router, bank_router, admin_router, admin_recipes_router, shop_router,
               inventory_router, reports_router, dungeon_router, pilots_router,
-              polls_router, poll_archive_router, representative_router, library_router,
+              polls_router, poll_archive_router, representative_router, snow_router, library_router,
               locations_router, park_router,
               fishing_router, forest_router, mine_router, logging_site_router,
               storage_router, housing_router, news_router, kvp_router,

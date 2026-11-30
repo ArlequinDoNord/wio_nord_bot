@@ -5,7 +5,7 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from database.db import (
-    get_user, update_user, get_user_statuses, get_selected_status, set_selected_status,
+    get_user, update_user, get_user_statuses, visible_user_statuses, get_selected_status, set_selected_status,
     user_has_status_tag, user_is_tourist, get_equipment, get_item, get_equipment_slot_items, get_user_awards,
     set_callsign, set_callsign_free_used, get_callsign_free_used, get_db, get_user_clan,
     get_user_medals,
@@ -191,6 +191,7 @@ async def render_profile(where, user_id: int):
         has_callsign=bool(user.get('callsign') and str(user.get('callsign')).strip()),
         clan_id=clan['id'] if clan else None,
         clan_name=clan['name'] if clan else None,
+        gender=user['gender'] if 'gender' in user.keys() else None,
     )
     if photo:
         await out.answer_photo(
@@ -313,7 +314,7 @@ async def process_about(message: Message, state: FSMContext):
 @router.callback_query(F.data == "profile:choose_status")
 async def choose_status(callback: CallbackQuery):
     await callback.answer()
-    statuses = await get_user_statuses(callback.from_user.id)
+    statuses = await visible_user_statuses(callback.from_user.id)
     if not statuses:
         await callback.message.answer(
             "🎖️ У тебя пока нет статусов. Их выдают админы (например, МВД за заслуги)."
@@ -343,11 +344,35 @@ async def select_status_cb(callback: CallbackQuery):
     # с реально выданными: иначе нажатие на устаревшую или подделанную кнопку
     # молча сбрасывало бы выбор (все is_selected → 0, а выбрать нечего), и игрок
     # получал «✅ Статус обновлён» вместо правды.
-    if not any(s['id'] == status_id for s in await get_user_statuses(callback.from_user.id)):
+    if not any(s['id'] == status_id for s in await visible_user_statuses(callback.from_user.id)):
         await callback.message.answer("❌ Этот статус тебе не выдан.")
         return
     await set_selected_status(callback.from_user.id, status_id)
     await callback.message.answer("✅ Статус обновлён в профиле!")
+
+
+@router.callback_query(F.data == "profile:gender")
+async def gender_choose(callback: CallbackQuery):
+    from utils.localization import t
+    await callback.answer()
+    rows = [
+        [InlineKeyboardButton(text=t("profile.gender_m"), callback_data="profile:gender_set:m")],
+        [InlineKeyboardButton(text=t("profile.gender_f"), callback_data="profile:gender_set:f")],
+        [InlineKeyboardButton(text=t("bank.back"), callback_data="prof:back")],
+    ]
+    await callback.message.answer(t("profile.gender_ask"),
+                                  reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("profile:gender_set:"))
+async def gender_set(callback: CallbackQuery):
+    from utils.localization import t
+    await callback.answer()
+    value = callback.data.split(":")[2]
+    if value not in ("m", "f"):
+        return
+    await update_user(callback.from_user.id, gender=value)
+    await callback.message.answer(t("profile.gender_saved"))
 
 
 @router.callback_query(F.data == "prof:back")
@@ -449,6 +474,7 @@ async def pilot_card(callback: CallbackQuery):
         has_callsign=bool(user.get('callsign') and str(user.get('callsign')).strip()),
         clan_id=clan['id'] if clan else None,
         clan_name=clan['name'] if clan else None,
+        gender=user.get('gender'),
     )
     kb.inline_keyboard.insert(0, [
         InlineKeyboardButton(text="🔙 В профиль", callback_data="profile:open")])

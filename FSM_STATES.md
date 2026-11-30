@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **60**; полей-состояний: **260**; уникальных `callback_data`: **295**.
+Всего классов состояний: **60**; полей-состояний: **260**; уникальных `callback_data`: **300**.
 
 ## 1. Классы состояний по модулям
 
@@ -441,9 +441,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/inventory.py:1773` `inv_transfer_start` | `bot/handlers/inventory.py:1782` `inv_transfer_target` |
-| `amount` | `bot/handlers/inventory.py:1789` `inv_transfer_target` | `bot/handlers/inventory.py:1797` `inv_transfer_amount` |
-| `message` | `bot/handlers/inventory.py:1829` `inv_transfer_amount` | `bot/handlers/inventory.py:1838` `inv_transfer_message` |
+| `target` | `bot/handlers/inventory.py:1775` `inv_transfer_start` | `bot/handlers/inventory.py:1784` `inv_transfer_target` |
+| `amount` | `bot/handlers/inventory.py:1791` `inv_transfer_target` | `bot/handlers/inventory.py:1799` `inv_transfer_amount` |
+| `message` | `bot/handlers/inventory.py:1831` `inv_transfer_amount` | `bot/handlers/inventory.py:1840` `inv_transfer_message` |
 
 ### `KgbPassport` — `bot/handlers/kgb.py`
 
@@ -539,9 +539,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `waiting_photo` | `bot/handlers/profile.py:266` `set_photo` | `bot/handlers/profile.py:274` `process_photo` |
-| `waiting_about` | `bot/handlers/profile.py:287` `edit_about` | `bot/handlers/profile.py:295` `process_about` |
-| `waiting_callsign` | `bot/handlers/profile.py:779` `profile_callsign`<br>`bot/handlers/profile.py:791` `profile_callsign`<br>`bot/handlers/profile.py:910` `profile_callsign_buy` | `bot/handlers/profile.py:828` `profile_callsign_input` |
+| `waiting_photo` | `bot/handlers/profile.py:267` `set_photo` | `bot/handlers/profile.py:275` `process_photo` |
+| `waiting_about` | `bot/handlers/profile.py:288` `edit_about` | `bot/handlers/profile.py:296` `process_about` |
+| `waiting_callsign` | `bot/handlers/profile.py:805` `profile_callsign`<br>`bot/handlers/profile.py:817` `profile_callsign`<br>`bot/handlers/profile.py:936` `profile_callsign_buy` | `bot/handlers/profile.py:854` `profile_callsign_input` |
 
 ### `ReportSubmit` — `bot/handlers/reports.py`
 
@@ -562,7 +562,7 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `code` | `bot/handlers/shop.py:531` `_start_special_dept_buy` | `bot/handlers/shop.py:543` `special_dept_enter_code` |
+| `code` | `bot/handlers/shop.py:535` `_start_special_dept_buy` | `bot/handlers/shop.py:547` `special_dept_enter_code` |
 
 ### `WallWrite` — `bot/handlers/wall.py`
 
@@ -629,7 +629,7 @@
 | `pollarch:` | 1 | `pollarch:list` |
 | `prod:` | 2 | `prod:player`, `prod:state` |
 | `prof:` | 1 | `prof:back` |
-| `profile:` | 7 | `profile`, `profile:awards:ach`, `profile:awards:awd`, `profile:callsign_buy`, `profile:callsign_cancel`, `profile:open`, `profile:recipes` |
+| `profile:` | 9 | `profile`, `profile:awards:ach`, `profile:awards:awd`, `profile:callsign_buy`, `profile:callsign_cancel`, `profile:gender_set:f`, `profile:gender_set:m`, `profile:open`, `profile:recipes` |
 | `recadm:` | 17 | `recadm:book_done`, `recadm:bookpage:0`, `recadm:books`, `recadm:cancel`, `recadm:create`, `recadm:ing_done`, `recadm:ing_more`, `recadm:ingcats`, `recadm:kind:book`, `recadm:kind:scroll`, `recadm:list`, `recadm:menu`, `recadm:no_photo`, `recadm:noop`, `recadm:res_existing`, `recadm:res_new`, `recadm:save` |
 | `rep:` | 5 | `rep:auto_approve_edit`, `rep:pay_cap_edit`, `rep:speech`, `rep:speech:delete`, `rep:speech:write` |
 | `report:` | 1 | `report:menu` |
@@ -639,6 +639,7 @@
 | `shop:` | 1 | `shop:catalog` |
 | `shop_admin:` | 2 | `shop_admin:add`, `shop_admin:edit` |
 | `shopcat:` | 2 | `shopcat:license`, `shopcat:market` |
+| `snow:` | 3 | `snow:make`, `snow:menu`, `snow:throw` |
 | `st:` | 7 | `st:create`, `st:delete`, `st:grant`, `st:legioner`, `st:list`, `st:more`, `st:revoke` |
 | `st_op:` | 2 | `st_op:clear`, `st_op:set` |
 | `storage:` | 4 | `storage:cats`, `storage:create`, `storage:menu`, `storage:noop` |
@@ -831,21 +832,22 @@
 - `park:menu`: `bot/handlers/park.py:101`
 - `park:statues`: `bot/handlers/park.py:242`
 - `pollarch:list`: `bot/handlers/poll_archive.py:125`
-- `prof:back`: `bot/handlers/profile.py:353`
-- `profile`: `bot/handlers/profile.py:255`
-- `profile:achievements`: `bot/handlers/profile.py:590`
-- `profile:awards`: `bot/handlers/profile.py:566`
-- `profile:callsign`: `bot/handlers/profile.py:764`
-- `profile:callsign_buy`: `bot/handlers/profile.py:896`
-- `profile:callsign_cancel`: `bot/handlers/profile.py:820`
-- `profile:choose_status`: `bot/handlers/profile.py:313`
-- `profile:edit_about`: `bot/handlers/profile.py:284`
-- `profile:notify_toggle`: `bot/handlers/profile.py:360`
-- `profile:open`: `bot/handlers/profile.py:757`
-- `profile:pilot_card`: `bot/handlers/profile.py:400`
-- `profile:public_toggle`: `bot/handlers/profile.py:380`
-- `profile:recipes`: `bot/handlers/profile.py:729`
-- `profile:set_photo`: `bot/handlers/profile.py:263`
+- `prof:back`: `bot/handlers/profile.py:378`
+- `profile`: `bot/handlers/profile.py:256`
+- `profile:achievements`: `bot/handlers/profile.py:616`
+- `profile:awards`: `bot/handlers/profile.py:592`
+- `profile:callsign`: `bot/handlers/profile.py:790`
+- `profile:callsign_buy`: `bot/handlers/profile.py:922`
+- `profile:callsign_cancel`: `bot/handlers/profile.py:846`
+- `profile:choose_status`: `bot/handlers/profile.py:314`
+- `profile:edit_about`: `bot/handlers/profile.py:285`
+- `profile:gender`: `bot/handlers/profile.py:354`
+- `profile:notify_toggle`: `bot/handlers/profile.py:385`
+- `profile:open`: `bot/handlers/profile.py:783`
+- `profile:pilot_card`: `bot/handlers/profile.py:425`
+- `profile:public_toggle`: `bot/handlers/profile.py:405`
+- `profile:recipes`: `bot/handlers/profile.py:755`
+- `profile:set_photo`: `bot/handlers/profile.py:264`
 - `recadm:book_done`: `bot/handlers/admin_recipes.py:990`
 - `recadm:books`: `bot/handlers/admin_recipes.py:569`
 - `recadm:cancel`: `bot/handlers/admin_recipes.py:1473`
@@ -873,13 +875,16 @@
 - `resv:recover`: `bot/handlers/dungeon.py:2306`
 - `salary:choose`: `bot/handlers/admin.py:6016`
 - `salary:pay`: `bot/handlers/admin.py:6028`
-- `shop:catalog`: `bot/handlers/shop.py:233`
+- `shop:catalog`: `bot/handlers/shop.py:234`
 - `shop_admin:add`: `bot/handlers/admin.py:1430`
 - `shop_admin:delete`: `bot/handlers/admin.py:1890`
 - `shop_admin:edit`: `bot/handlers/admin.py:2013`
 - `shop_admin:special_code`: `bot/handlers/admin.py:2733`
 - `shop_del:cats`: `bot/handlers/admin.py:2007`
 - `shop_edit:cats`: `bot/handlers/admin.py:1992`
+- `snow:make`: `bot/handlers/snow.py:45`
+- `snow:menu`: `bot/handlers/snow.py:27`
+- `snow:throw`: `bot/handlers/snow.py:58`
 - `st:create`: `bot/handlers/admin.py:3560`
 - `st:delete`: `bot/handlers/admin.py:3633`
 - `st:grant`: `bot/handlers/admin.py:3836`
@@ -925,10 +930,10 @@
 - `berry:pick:(glade|clearing):\d+$`: `bot/handlers/admin_berries.py:135`
 - `berry:row:(glade|clearing):.+$`: `bot/handlers/admin_berries.py:63`
 - `berry:zone:(glade|clearing)$`: `bot/handlers/admin_berries.py:54`
-- `buy5_nord:`: `bot/handlers/shop.py:498`
-- `buy_housing:`: `bot/handlers/shop.py:1137`
-- `buy_housing_cancel:`: `bot/handlers/shop.py:1128`
-- `buy_nord:`: `bot/handlers/shop.py:488`
+- `buy5_nord:`: `bot/handlers/shop.py:502`
+- `buy_housing:`: `bot/handlers/shop.py:1145`
+- `buy_housing_cancel:`: `bot/handlers/shop.py:1136`
+- `buy_nord:`: `bot/handlers/shop.py:492`
 - `cat:`: `bot/handlers/admin.py:1503`
 - `city/`: `bot/handlers/locations.py:93`
 - `city:pilots:list:`: `bot/handlers/pilots.py:135`
@@ -1102,9 +1107,9 @@
 - `fish:bait:set:\d+:[a-z]+$`: `bot/handlers/fishing.py:563`
 - `fish:cast:\d+$`: `bot/handlers/fishing.py:573`
 - `fish:lake:\d+$`: `bot/handlers/fishing.py:500`
-- `fishbuy:`: `bot/handlers/shop.py:839`
-- `fishcatch:`: `bot/handlers/inventory.py:1403`
-- `fishgo:`: `bot/handlers/inventory.py:1654`
+- `fishbuy:`: `bot/handlers/shop.py:847`
+- `fishcatch:`: `bot/handlers/inventory.py:1405`
+- `fishgo:`: `bot/handlers/inventory.py:1656`
 - `fishing:addfish:`: `bot/handlers/admin.py:8065`
 - `fishing:addlist:`: `bot/handlers/admin.py:8035`
 - `fishing:del:`: `bot/handlers/admin.py:8088`
@@ -1122,11 +1127,11 @@
 - `fishing_jx:new:`: `bot/handlers/admin.py:7818`
 - `fishing_jx:pick:`: `bot/handlers/admin.py:7770`
 - `fishing_jx:pool:`: `bot/handlers/admin.py:7741`
-- `fishmarket:`: `bot/handlers/inventory.py:1556`
-- `fishoffer:`: `bot/handlers/shop.py:764`
-- `fishprice:`: `bot/handlers/inventory.py:1636`
-- `fishsell:`: `bot/handlers/inventory.py:1712`
-- `fishuse:`: `bot/handlers/inventory.py:1411`
+- `fishmarket:`: `bot/handlers/inventory.py:1558`
+- `fishoffer:`: `bot/handlers/shop.py:772`
+- `fishprice:`: `bot/handlers/inventory.py:1638`
+- `fishsell:`: `bot/handlers/inventory.py:1714`
+- `fishuse:`: `bot/handlers/inventory.py:1413`
 - `forest:add:`: `bot/handlers/admin.py:8818`
 - `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:448`
 - `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1195`
@@ -1175,25 +1180,25 @@
 - `hq:wingfarm:`: `bot/handlers/hq.py:462`
 - `hq:wingtake:`: `bot/handlers/hq.py:764`
 - `http`: `bot/handlers/library.py:360`
-- `inv_equip:`: `bot/handlers/inventory.py:839`
-- `inv_sell:`: `bot/handlers/inventory.py:974`
-- `inv_sell_ask:`: `bot/handlers/inventory.py:1102`
-- `inv_sell_keep1:`: `bot/handlers/inventory.py:994`
-- `inv_sell_ok:`: `bot/handlers/inventory.py:1124`
-- `inv_sellall:`: `bot/handlers/inventory.py:984`
-- `inv_sellmore:`: `bot/handlers/inventory.py:1243`
-- `inv_slot:`: `bot/handlers/inventory.py:893`
-- `inv_transfer:`: `bot/handlers/inventory.py:1745`
-- `inv_unequip:`: `bot/handlers/inventory.py:869`
-- `inv_unslot:`: `bot/handlers/inventory.py:928`
-- `inv_use:`: `bot/handlers/inventory.py:950`
+- `inv_equip:`: `bot/handlers/inventory.py:841`
+- `inv_sell:`: `bot/handlers/inventory.py:976`
+- `inv_sell_ask:`: `bot/handlers/inventory.py:1104`
+- `inv_sell_keep1:`: `bot/handlers/inventory.py:996`
+- `inv_sell_ok:`: `bot/handlers/inventory.py:1126`
+- `inv_sellall:`: `bot/handlers/inventory.py:986`
+- `inv_sellmore:`: `bot/handlers/inventory.py:1245`
+- `inv_slot:`: `bot/handlers/inventory.py:895`
+- `inv_transfer:`: `bot/handlers/inventory.py:1747`
+- `inv_unequip:`: `bot/handlers/inventory.py:871`
+- `inv_unslot:`: `bot/handlers/inventory.py:930`
+- `inv_use:`: `bot/handlers/inventory.py:952`
 - `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:630`
-- `invitem:`: `bot/handlers/inventory.py:832`
-- `itembuy:`: `bot/handlers/shop.py:968`
-- `itemgo:`: `bot/handlers/inventory.py:1341`
-- `itemmarket:`: `bot/handlers/inventory.py:1251`
-- `itemoffer:`: `bot/handlers/shop.py:900`
-- `itemprice:`: `bot/handlers/inventory.py:1330`
+- `invitem:`: `bot/handlers/inventory.py:834`
+- `itembuy:`: `bot/handlers/shop.py:976`
+- `itemgo:`: `bot/handlers/inventory.py:1343`
+- `itemmarket:`: `bot/handlers/inventory.py:1253`
+- `itemoffer:`: `bot/handlers/shop.py:908`
+- `itemprice:`: `bot/handlers/inventory.py:1332`
 - `kgb:arch:`: `bot/handlers/kgb.py:241`
 - `kgb:archcard:`: `bot/handlers/kgb.py:270`
 - `kgb:pick:`: `bot/handlers/kgb.py:216`
@@ -1251,8 +1256,8 @@
 - `news:view:`: `bot/handlers/news.py:199`
 - `nii:set:`: `bot/handlers/nii.py:319`
 - `nii:view:`: `bot/handlers/nii.py:284`
-- `offercancel:fish:`: `bot/handlers/shop.py:1020`
-- `offercancel:item:`: `bot/handlers/shop.py:1025`
+- `offercancel:fish:`: `bot/handlers/shop.py:1028`
+- `offercancel:item:`: `bot/handlers/shop.py:1033`
 - `page`: `bot/handlers/admin.py:453`
 - `park:admin:del:`: `bot/handlers/park.py:390`
 - `park:admin:delyes:`: `bot/handlers/park.py:410`
@@ -1263,11 +1268,12 @@
 - `pollarch:day:\d{4}-\d{2}-\d{2}(?::\d+)?$`: `bot/handlers/poll_archive.py:176`
 - `pollarch:days:\d+$`: `bot/handlers/poll_archive.py:154`
 - `prod:`: `bot/handlers/admin.py:1694`
-- `prof_sel_status:`: `bot/handlers/profile.py:338`
-- `profile:award:`: `bot/handlers/profile.py:598`
-- `profile:awards:(ach|awd)$`: `bot/handlers/profile.py:574`
-- `profile:recipe:\d+$`: `bot/handlers/profile.py:744`
-- `profile:recipes:\d+$`: `bot/handlers/profile.py:736`
+- `prof_sel_status:`: `bot/handlers/profile.py:339`
+- `profile:award:`: `bot/handlers/profile.py:624`
+- `profile:awards:(ach|awd)$`: `bot/handlers/profile.py:600`
+- `profile:gender_set:`: `bot/handlers/profile.py:367`
+- `profile:recipe:\d+$`: `bot/handlers/profile.py:770`
+- `profile:recipes:\d+$`: `bot/handlers/profile.py:762`
 - `rank_pick:`: `bot/handlers/admin.py:5618`
 - `rank_promote:`: `bot/handlers/admin.py:5577`
 - `rar:`: `bot/handlers/admin.py:1494`
@@ -1326,9 +1332,10 @@
 - `rolop:`: `bot/handlers/admin.py:3309`
 - `shop_del:cat:`: `bot/handlers/admin.py:1998`
 - `shop_edit:cat:`: `bot/handlers/admin.py:1983`
-- `shopcat:[^:]+$`: `bot/handlers/shop.py:253`
-- `shopcat:[^:]+:\d+$`: `bot/handlers/shop.py:343`
-- `shopitem:`: `bot/handlers/shop.py:354`
+- `shopcat:[^:]+$`: `bot/handlers/shop.py:254`
+- `shopcat:[^:]+:\d+$`: `bot/handlers/shop.py:347`
+- `shopitem:`: `bot/handlers/shop.py:358`
+- `snow:pick:`: `bot/handlers/snow.py:80`
 - `st_del:`: `bot/handlers/admin.py:3652`
 - `st_key:`: `bot/handlers/admin.py:5917`
 - `st_op:`: `bot/handlers/admin.py:5884`

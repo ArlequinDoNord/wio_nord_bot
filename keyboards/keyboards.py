@@ -85,12 +85,14 @@ def admin_panel_keyboard(permissions: dict):
 
 
 def profile_keyboard(notify_enabled: bool = True, profile_public: bool = True, can_toggle_visibility: bool = False, has_callsign: bool = False,
-                     clan_id: int | None = None, clan_name: str | None = None):
+                     clan_id: int | None = None, clan_name: str | None = None, gender: str | None = None):
     from utils.localization import t
     rows = [
         [InlineKeyboardButton(text=t("profile.set_photo"), callback_data="profile:set_photo")],
         [InlineKeyboardButton(text=t("profile.choose_status"), callback_data="profile:choose_status")],
         [InlineKeyboardButton(text=t("profile.about"), callback_data="profile:edit_about")],
+        [InlineKeyboardButton(text=t("profile.gender_btn", value=t(f"profile.gender_{gender or 'none'}")),
+                              callback_data="profile:gender")],
     ]
     callsign_text = "📡 Сменить позывной" if has_callsign else "📡 Установить позывной"
     rows.append([InlineKeyboardButton(text=callsign_text, callback_data="profile:callsign")])
@@ -262,6 +264,9 @@ def city_keyboard(is_pilot: bool = True, locations: list = None,
     if event_visible:
         buttons.append([InlineKeyboardButton(
             text="🪔 Дни Пламенного Круговорота", callback_data="fireevent:enter")])
+    from database.db import snow_season_started
+    if snow_season_started():
+        buttons.append([InlineKeyboardButton(text=t("snow.city_btn"), callback_data="snow:menu")])
     for loc in (locations or []):
         if loc.get('key') in QUARTER_HIDDEN_KEYS:
             continue

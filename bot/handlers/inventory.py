@@ -24,7 +24,7 @@ from database.db import (
     get_player_armor_with_bonus, get_player_dodge, get_equipped_weapon,
     get_player_crit_chance, get_pilot_crit_chance,
     user_is_tourist, UNTRANSFERABLE_ITEMS,
-    bump_achievement, add_city_storage, message_block_applies,
+    bump_achievement, add_city_storage, message_block_applies, recipe_unit_sell_value,
 )
 from utils.helpers import (
     rarity_emoji, rarity_label, plural_nordmark, is_main_menu_text,
@@ -732,7 +732,8 @@ async def _render_item_card(message, user_id: int, item_id: int, note: str = "")
         except (TypeError, ValueError):
             pass
 
-    text += f"💵 Продажа: {item['sell_price']} {plural_nordmark(item['sell_price'])}"
+    unit_sell = await recipe_unit_sell_value(user_id, item)
+    text += f"💵 Продажа: {unit_sell} {plural_nordmark(unit_sell)}"
 
     # Суточный лимит выкупа грибов казной (v0.18.16) — как у рыбы, только свои 250 НМ.
     if await is_forest_mushroom(item):
@@ -787,6 +788,7 @@ async def _render_item_card(message, user_id: int, item_id: int, note: str = "")
                 occ_item = await get_item(occ_id)
                 occupied[slot] = occ_item['name'] if occ_item else f"#{occ_id}"
 
+    unit_sell = await recipe_unit_sell_value(user_id, item)
     can_use = (
         item['category'] == "recipes"
         or item['name'] == TOURIST_BOOKLET_NAME
@@ -802,7 +804,7 @@ async def _render_item_card(message, user_id: int, item_id: int, note: str = "")
     markup = inv_item_markup(item_id, item['category'], can_use=can_use,
                              is_equipped=is_equipped, equip_slot=equip_slot,
                              potion_slots=(None if is_smoke else potion_slots),
-                             sellable=(item['sell_price'] or 0) > 0 and sellable_qty > 0,
+                             sellable=unit_sell > 0 and sellable_qty > 0,
                              qty=sellable_qty,
                              occupied=occupied,
                              transferable=item['name'] not in UNTRANSFERABLE_ITEMS,
@@ -1081,7 +1083,7 @@ async def _sell_confirm(callback: CallbackQuery, item_id: int, qty: int):
             )
             return
 
-    total = item['sell_price'] * qty
+    total = await recipe_unit_sell_value(user_id, item) * qty
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     from config import SALE_CONFIRM_MIN_RARITY
     rare = int(item['rarity'] or 1) >= SALE_CONFIRM_MIN_RARITY
@@ -1183,7 +1185,7 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
         await callback.answer()
 
     await remove_inventory_item(user_id, item_id, qty)
-    total = item['sell_price'] * qty
+    total = await recipe_unit_sell_value(user_id, item) * qty
     await add_nordmarks(user_id, total, "shop_sale", f"Продажа: {item['name']} x{qty}")
     await log_activity(user_id, "shop_sale", f"Продал «{item['name']}» x{qty} за {total} НМ")
     if await is_forest_mushroom(item):
