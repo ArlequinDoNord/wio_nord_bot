@@ -1466,6 +1466,8 @@ async def init_db():
     # Позывной пилота (игровой ник, выставляется админом; показывается в карточке)
     await _ensure_column(conn, "users", "callsign", "TEXT")
     await _ensure_column(conn, "users", "gender", "TEXT")
+    await _ensure_column(conn, "users", "frost_hits", "INTEGER DEFAULT 0")
+    await _ensure_column(conn, "users", "frost_day", "TEXT")
     # v0.43.17: старым отчётам (решения до миграции) подставляем имя проверяющего из
     # users по ID — в карточке и в архиве вместо номера должно быть имя в боте.
     # reviewed_by = 0 — автоодобрение, имени нет. Только NULL — повторный старт безвреден.
@@ -1864,6 +1866,7 @@ async def init_db():
         await _drop_column(conn, _enemy_table, "player_dmg_max")
     await conn.commit()
     await seed_locations(conn)
+    await ensure_frost_location_blocks(conn)
     # Снятые с игры предметы (T-Меч, T-Броня, учебные машины) — полное удаление.
     await purge_retired_items()
     # v0.18.13: казна платит награды → исторические выплаты значков списываем
@@ -8268,6 +8271,75 @@ async def message_block_applies(recipient_id: int, sender_id: int) -> bool:
     return not await message_block_exempt(sender_id)
 
 
+FROST_STATE_MINUTES = 1440
+FROST_STATE_NAMES = ("снежная корка", "обморожение", "ледяной покров", "ледяная глыба")
+# порог попаданий за игровые сутки -> какие состояния выдаются
+FROST_THRESHOLDS = {
+    3: ("снежная корка",),
+    6: ("обморожение", "ледяной покров"),
+    12: ("ледяная глыба",),
+}
+# места, куда «ледяная глыба» не пускает: парк, лес, копи, курс выживания, доска контрактов (подземелья)
+FROST_BLOCKED_LOCATIONS = ("park", "forest", "mine", "kvp", "contracts")
+
+
+async def ensure_frost_location_blocks(conn=None):
+    """Добавляет «ледяную глыбу» в блокирующие состояния нужных мест (разово, идемпотентно)."""
+    own = conn is None
+    if own:
+        conn = await get_db()
+    for key in FROST_BLOCKED_LOCATIONS:
+        cursor = await conn.execute("SELECT blocking_states FROM locations WHERE key = ?", (key,))
+        row = await cursor.fetchone()
+        if not row:
+            continue
+        blocks = json.loads(row['blocking_states'] or '[]')
+        if "ледяная глыба" not in blocks:
+            blocks.append("ледяная глыба")
+            await conn.execute("UPDATE locations SET blocking_states = ? WHERE key = ?",
+                               (json.dumps(blocks, ensure_ascii=False), key))
+    await conn.commit()
+
+
+async def add_frost_hit(user_id: int) -> list:
+    """Засчитывает попадание снежком за игровые сутки (сброс в 10:00 МСК).
+    Возвращает список состояний, выданных именно на этом попадании (по порогам)."""
+    day = today_report_day()
+    conn = await get_db()
+    cursor = await conn.execute("SELECT frost_hits, frost_day FROM users WHERE user_id = ?", (user_id,))
+    row = await cursor.fetchone()
+    if not row:
+        return []
+    hits = (int(row['frost_hits'] or 0) if row['frost_day'] == day else 0) + 1
+    await conn.execute("UPDATE users SET frost_hits = ?, frost_day = ? WHERE user_id = ?",
+                       (hits, day, user_id))
+    await conn.commit()
+    applied = []
+    for threshold, names in FROST_THRESHOLDS.items():
+        if hits == threshold:
+            for name in names:
+                await set_user_state(user_id, name, FROST_STATE_MINUTES,
+                                     reason=f"снежки: {hits} попаданий за сутки")
+                applied.append(name)
+    return applied
+
+
+async def cure_frost(user_id: int) -> list:
+    """Снимает морозные состояния (душ любого уровня). Возвращает снятые."""
+    conn = await get_db()
+    cursor = await conn.execute("SELECT state, state_effects FROM users WHERE user_id = ?", (user_id,))
+    row = await cursor.fetchone()
+    if not row:
+        return []
+    effects = _load_state_effects(row['state'], row['state_effects'])
+    removed = []
+    for name in FROST_STATE_NAMES:
+        if name in effects:
+            await remove_user_state(user_id, name, reason="отогрелся: душ")
+            removed.append(name)
+    return removed
+
+
 def snow_season_started(now_msk=None) -> bool:
     """Сезон снежков уже начался (по МСК, с SNOW_SEASON_START_MSK)."""
     from datetime import datetime
@@ -8355,7 +8427,7 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     value = (random.random() * 100) if roll is None else roll
     hit = value < chance
     result = {"hit": hit, "power": int(row['power']), "chance": chance,
-              "ap_taken": 0, "new_level": None}
+              "ap_taken": 0, "new_level": None, "frost": []}
     if hit:
         cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
         before = int((await cursor.fetchone())['ap'] or 0)
@@ -8366,6 +8438,7 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
         new_level, new_name, _lost = await bump_achievement(thrower_id, "snowball", 1)
         if new_level:
             result["new_level"] = new_name
+        result["frost"] = await add_frost_hit(target_id)
     return result
 
 

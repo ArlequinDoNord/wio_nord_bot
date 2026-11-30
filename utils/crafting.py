@@ -255,13 +255,17 @@ async def use_shower(user_id: int, level: int, *, ap_by_level: dict,
     await mark_shower_used(user_id)
     changes = await reduce_state_minutes(
         user_id, DRUNK_STATES, sober, reason=f"{reason}: протрезвел")
+    from database.db import cure_frost
+    frost_cured = await cure_frost(user_id)
 
     note = f"+{ap_gain} ОД"
     if changes:
         note += f", опьянение −{sober} мин."
+    if frost_cured:
+        note += f", морозные состояния сняты: {', '.join(frost_cured)}"
     await log_activity(user_id, "shower", note)
 
-    return {"ap_gain": ap_gain, "sober": sober, "changes": changes}
+    return {"ap_gain": ap_gain, "sober": sober, "changes": changes, "frost_cured": frost_cured}
 
 
 # ── Переработка сырых грибов в порошок и эссенцию (на кухне, без рецепта) ──────

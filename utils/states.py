@@ -92,6 +92,30 @@ STATE_CONF = {
         "blocks_consumables": True,  # расходники/зелья запрещены
         "enemy_appliable": True,     # враг может наложить в бою (на ходы)
     },
+    # Морозные состояния (зимние снежки, PLAN «Зима 2026»). Значения эффектов —
+    # стартовые, их меняет владелец. Снимаются душем (любого уровня) и горячим напитком.
+    # Блокировка мест для «ледяной глыбы» — в locations.blocking_states (db.py).
+    "снежная корка": {
+        "emoji": "🧊",
+        "default_minutes": 1440,
+        "attack_mult": 0.95,
+    },
+    "обморожение": {
+        "emoji": "🥶",
+        "default_minutes": 1440,
+        "attack_mult": 0.9,
+    },
+    "ледяной покров": {
+        "emoji": "🧊",
+        "default_minutes": 1440,
+        "dodge_mult": 0.8,
+    },
+    "ледяная глыба": {
+        "emoji": "🧊",
+        "default_minutes": 1440,
+        "attack_mult": 0.7,
+        "dodge_mult": 0.7,
+    },
 }
 
 

@@ -1947,6 +1947,18 @@ STRINGS = {
         "en": "💀 {boss} unleashes a blow! −{dmg} HP\n❤️ Left: {hp}/100",
     },
     # Состояния игрока (utils/states.py): название и подсказка, по имени состояния.
+    "state.снежная корка.title": {"ru": "Снежная корка", "en": "Snow crust"},
+    "state.снежная корка.hint": {"ru": "В тебя попали снежками несколько раз. Чуть хуже бьёшь. Душ или горячий напиток снимают.",
+                                 "en": "Hit by snowballs a few times. You hit a bit weaker. A shower or a hot drink clears it."},
+    "state.обморожение.title": {"ru": "Обморожение", "en": "Frostbite"},
+    "state.обморожение.hint": {"ru": "Тебя хорошо промочило и прихватило морозом. Хуже бьёшь. Душ любого уровня лечит.",
+                               "en": "Soaked and frozen. You hit weaker. A shower of any level cures it."},
+    "state.ледяной покров.title": {"ru": "Ледяной покров", "en": "Ice coat"},
+    "state.ледяной покров.hint": {"ru": "Одежда покрылась льдом: хуже уворачиваешься. Душ любого уровня лечит.",
+                                  "en": "Your clothes are iced over: you dodge worse. A shower of any level cures it."},
+    "state.ледяная глыба.title": {"ru": "Ледяная глыба", "en": "Ice block"},
+    "state.ледяная глыба.hint": {"ru": "Ты превратился в глыбу льда. Лес, копи, парк, курс выживания и подземелья закрыты, пока не отогреешься в душе или горячим напитком.",
+                                 "en": "You're a block of ice. Forest, mines, park, survival course and dungeons are closed until you warm up in a shower or with a hot drink."},
     "state.пьян.title": {"ru": "Пьян", "en": "Drunk"},
     "state.пьян.hint": {
         "ru": "Выпил лишнего. В Ратушу, Библиотеку и Лабиринт не пускают, в бою руки не слушаются.",
