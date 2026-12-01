@@ -82,6 +82,11 @@ async def run():
         # 5. Дуэль: каждый платит свою цену
         check("дуэль: баф у своего пилота — 14 ОД", await D.ap_cost_active(ACTIVE, DUEL_AP_COST) == DUEL_AP_COST - 1)
         check("дуэль: соперник без бафа платит 15 ОД", await D.ap_cost_active(PLAIN, DUEL_AP_COST) == DUEL_AP_COST)
+        from bot.handlers.duel import _invite_text
+        challenger = {"username": None, "first_name": "Вызов", "callsign": None}
+        check("приглашение показывает цену получателя (14 с бафом)",
+              "14" in _invite_text({}, challenger, DUEL_AP_COST - 1))
+        check("приглашение без бафа — 15", "15" in _invite_text({}, challenger, DUEL_AP_COST))
     finally:
         D.report_day_credited_total = original
         await D.close_db()

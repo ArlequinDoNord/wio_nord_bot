@@ -195,7 +195,7 @@ async def _render_menu(callback: CallbackQuery):
         "duel.menu", rating=stats['rating'], wins=stats['wins'], losses=stats['losses'],
         card=_LT("duel.card.yes") if has_card else _LT("duel.card.no"),
         gear=_LT("duel.gear.on", dmg=gear) if gear else _LT("duel.gear.off"),
-        nm=nm, ap=DUEL_AP_COST)
+        nm=nm, ap=await ap_cost_active(uid, DUEL_AP_COST))
     rows = []
     if has_card:
         rows.append([InlineKeyboardButton(text=_LT("duel.btn.invite"),
@@ -326,13 +326,15 @@ async def duel_invite(callback: CallbackQuery):
 
     duel = await get_duel(duel_id)
     challenger = await get_user(uid)
-    await _push(callback, opp_id, _invite_text(duel, challenger), _invite_kb(duel))
+    invite_cost = await ap_cost_active(opp_id, DUEL_AP_COST)
+    await _push(callback, opp_id, _invite_text(duel, challenger, invite_cost), _invite_kb(duel))
     await _ack(callback, _LT("duel.invite.sent"))
     await _render_invite(callback, duel, acting_uid=uid)
 
 
-def _invite_text(duel, challenger) -> str:
-    return _LT("duel.invite.text", name=_pilot_name(challenger), ap=DUEL_AP_COST)
+def _invite_text(duel, challenger, cost: int = DUEL_AP_COST) -> str:
+    """cost — цена для получателя приглашения (у пилота с бафом она ниже)."""
+    return _LT("duel.invite.text", name=_pilot_name(challenger), ap=cost)
 
 
 def _invite_kb(duel) -> InlineKeyboardMarkup:
@@ -345,14 +347,16 @@ def _invite_kb(duel) -> InlineKeyboardMarkup:
 async def _render_invite(callback: CallbackQuery, duel, acting_uid: int):
     if acting_uid == duel['challenger_id']:
         op = await get_user(duel['opponent_id'])
-        text = _LT("duel.challenge.sent", name=_pilot_name(op), ap=DUEL_AP_COST)
+        own_cost = await ap_cost_active(acting_uid, DUEL_AP_COST)
+        text = _LT("duel.challenge.sent", name=_pilot_name(op), ap=own_cost)
         kb = InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text=_LT("duel.btn.cancel_invite"),
                                   callback_data=f"duel:cancel:{duel['id']}")]])
         await _show(callback, text, kb)
     else:
         ch = await get_user(duel['challenger_id'])
-        await _show(callback, _invite_text(duel, ch), _invite_kb(duel))
+        own_cost = await ap_cost_active(acting_uid, DUEL_AP_COST)
+        await _show(callback, _invite_text(duel, ch, own_cost), _invite_kb(duel))
 
 
 @router.callback_query(F.data.startswith("duel:cancel:"))
