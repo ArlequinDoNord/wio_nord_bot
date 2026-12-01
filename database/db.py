@@ -8479,6 +8479,43 @@ def snow_lepka_cost(snowmen: int) -> int:
     return config.SNOW_LEPKA_AP - (1 if snowmen >= SNOWMAN_MAX else 0)
 
 
+async def snow_lepka_cost_for(user_id: int) -> int:
+    """ОД за лепку с учётом снеговиков и бафа «Активный пилот» (минимум 1 ОД)."""
+    base = snow_lepka_cost((await get_snow_defense(user_id))["snowmen"])
+    return max(1, base - await active_pilot_discount(user_id))
+
+
+SNOW_DEFENSE_STATES = ("empty", "snowman1", "snowman2", "fort", "fort_snowman1", "fort_snowman2")
+SNOW_DEFENSE_SETTING = "snow_defense_photos"
+
+
+async def get_snow_defense_photos() -> dict:
+    """Картинки вкладки «Снежная оборона»: {состояние площадки: file_id}."""
+    raw = await get_setting(SNOW_DEFENSE_SETTING)
+    try:
+        data = json.loads(raw) if raw else {}
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+async def update_snow_defense_photo(state: str, file_id: str | None):
+    """Задать (file_id) или убрать (None) картинку состояния площадки."""
+    if state not in SNOW_DEFENSE_STATES:
+        raise ValueError(f"unknown snow defense state: {state}")
+    data = await get_snow_defense_photos()
+    if file_id:
+        data[state] = file_id
+    else:
+        data.pop(state, None)
+    conn = await get_db()
+    if data:
+        await set_setting(SNOW_DEFENSE_SETTING, json.dumps(data, ensure_ascii=False))
+    else:
+        await conn.execute("DELETE FROM settings WHERE key = ?", (SNOW_DEFENSE_SETTING,))
+        await conn.commit()
+
+
 def snow_defense_state(defense: dict) -> str:
     """Ключ картинки вкладки «Снежная оборона» (см. bot/handlers/snow.py)."""
     fort = bool(defense.get("fort"))
@@ -8546,7 +8583,7 @@ async def make_snowball(user_id: int):
     user = await get_user(user_id)
     if not user:
         return False, "no_user"
-    cost = snow_lepka_cost((await get_snow_defense(user_id))["snowmen"])
+    cost = await snow_lepka_cost_for(user_id)
     if (user['ap'] or 0) < cost:
         return False, "no_ap"
     power = snow_ap_drop(await snow_level(user_id))
@@ -15587,14 +15624,26 @@ async def get_achievement_bonus(user_id: int, akey: str, key: str) -> int:
     return 0
 
 
-async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
-    """Стоимость попытки рубки/руды с учётом уровня достижения (бонус *_ap, отрицательный).
+async def is_active_pilot(user_id: int) -> bool:
+    """Баф «Активный пилот»: за текущие игровые сутки отчёт засчитан не ниже
+    ACTIVE_PILOT_MIN_TROOPS (та же сумма, что идёт в выплату)."""
+    total = await report_day_credited_total(user_id)
+    return int(total or 0) >= config.ACTIVE_PILOT_MIN_TROOPS
 
-    Минимум 1 ОД. Бонус зависит только от текущего уровня, поэтому при повышении
-    уровня старый бонус не копится.
+
+async def active_pilot_discount(user_id: int) -> int:
+    return config.ACTIVE_PILOT_AP_DISCOUNT if await is_active_pilot(user_id) else 0
+
+
+async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
+    """Стоимость попытки рубки/руды: базовая − бонус достижения (*_ap) − баф «Активный пилот».
+
+    Бонусы складываются. Минимум 1 ОД. Бонус достижения зависит только от текущего
+    уровня, поэтому при повышении уровня старый бонус не копится.
     """
     bonus = await get_achievement_bonus(user_id, activity, f"{activity}_ap")
-    return max(1, int(base) + int(bonus))
+    discount = await active_pilot_discount(user_id)
+    return max(1, int(base) + int(bonus) - discount)
 
 
 async def get_user_achievements(user_id: int) -> list:

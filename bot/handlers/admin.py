@@ -316,6 +316,10 @@ class AdminLakeSlotPhoto(StatesGroup):
     photo = State()         # картинка озера для сезона и времени суток
 
 
+class AdminSnowDefPhoto(StatesGroup):
+    photo = State()         # картинка состояния снежной обороны
+
+
 class AdminDungeon(StatesGroup):
     """Редактирование подземелья: входная картинка по времени суток; правка врагов."""
     target_id = State()
@@ -6119,6 +6123,7 @@ async def admin_locations(callback: CallbackQuery):
         [InlineKeyboardButton(text="🏛 Редактировать здание", callback_data="loc:building_pick")],
         [InlineKeyboardButton(text="🏙 Картинка города по сезонам", callback_data="loc:city_seasons")],
         [InlineKeyboardButton(text="🎣 Картинка озера по сезонам", callback_data="loc:lake_seasons")],
+        [InlineKeyboardButton(text="❄️ Снежная оборона (картинки)", callback_data="loc:snowdef")],
         [InlineKeyboardButton(text="🏙 Картинка города (праздник)", callback_data="loc:city_fire")],
         [InlineKeyboardButton(text="🔙 В меню", callback_data="admin:menu")],
     ])
@@ -9545,6 +9550,14 @@ async def _loc_photos_pick_send(source, loc_id: int):
         glade_line += (
             f"Зал склада: {'своя картинка' if has_storage else 'локальный файл по сезону'}\n"
         )
+    # Парк: озеро (рыбалка) — картинки по сезонам и времени суток, как у остальных локаций.
+    if loc.get("key") == "park":
+        from database.db import get_season_photos
+        lake = await get_season_photos("lake")
+        lake_count = len([v for s in lake.values() for v in (s or {}).values() if v])
+        rows.append([InlineKeyboardButton(
+            text=f"{'✅' if lake_count else '—'} 🎣 Озеро по сезонам и времени суток ({lake_count}/16)",
+            callback_data="loc:lake_seasons")])
     rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data="loc:building_pick")])
     kb = InlineKeyboardMarkup(inline_keyboard=rows)
     season_line = " | ".join(
@@ -9905,6 +9918,78 @@ async def loc_lake_slot_save(message: Message, state: FSMContext):
     await message.answer(
         f"✅ Слот озера «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» сохранён." if file_id
         else f"✅ Слот озера «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» очищен.")
+
+
+SNOW_DEF_LABEL = {
+    "empty": "🟫 Пустая площадка",
+    "snowman1": "⛄ Один снеговик",
+    "snowman2": "⛄⛄ Два снеговика",
+    "fort": "🏰 Крепость",
+    "fort_snowman1": "🏰 Крепость и снеговик",
+    "fort_snowman2": "🏰 Крепость и два снеговика",
+}
+
+
+@router.callback_query(F.data == "loc:snowdef")
+async def loc_snowdef(callback: CallbackQuery):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from database.db import get_snow_defense_photos, SNOW_DEFENSE_STATES
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    photos = await get_snow_defense_photos()
+    rows = [[InlineKeyboardButton(
+        text=f"{'✅' if photos.get(s) else '—'} {SNOW_DEF_LABEL[s]}",
+        callback_data=f"loc:snowdef_slot:{s}")] for s in SNOW_DEFENSE_STATES]
+    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data="admin:locations")])
+    await callback.message.answer(
+        "❄️ Картинки снежной обороны. Выбери состояние площадки и отправь фото. "
+        "Пока картинки нет, показывается локальный файл assets/img/snow или текст.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("loc:snowdef_slot:"))
+async def loc_snowdef_slot(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from database.db import SNOW_DEFENSE_STATES
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    key = callback.data.split(":")[2]
+    if key not in SNOW_DEFENSE_STATES:
+        return
+    await state.update_data(snowdef_state=key)
+    await state.set_state(AdminSnowDefPhoto.photo)
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="❌ Отмена", callback_data="loc:snowdef")]
+    ])
+    await callback.message.answer(
+        f"❄️ Фото для состояния «{SNOW_DEF_LABEL[key]}».\n"
+        f"Отправь фото или «-» чтобы убрать картинку этого состояния.", reply_markup=kb)
+
+
+@router.message(AdminSnowDefPhoto.photo)
+async def loc_snowdef_save(message: Message, state: FSMContext):
+    if not await has_permission(message.from_user.id, "can_manage_locations"):
+        await state.clear()
+        return
+    from database.db import update_snow_defense_photo
+    data = await state.get_data()
+    key = data.get("snowdef_state")
+    if message.photo:
+        file_id = message.photo[-1].file_id
+    elif message.text and message.text.strip() in ("-", "—"):
+        file_id = None
+    else:
+        await message.answer("❌ Отправь именно фото (или «-» для очистки).")
+        return
+    await update_snow_defense_photo(key, file_id)
+    await log_action(message.from_user.id, 'edit_location', None,
+                     f"snow_defense {key}={'file_id' if file_id else 'cleared'}")
+    await state.clear()
+    await message.answer(
+        f"✅ Картинка «{SNOW_DEF_LABEL[key]}» сохранена." if file_id
+        else f"✅ Картинка «{SNOW_DEF_LABEL[key]}» очищена.")
 
 
 @router.message(AdminCityPhoto.photo)

@@ -18,6 +18,7 @@ from database.db import (snow_season_started, make_snowball, snowball_count, sno
                          snow_ap_drop, snow_targets, throw_snowball, get_user,
                          get_snow_defense, snow_defense_state, snow_lepka_cost,
                          build_snow_fort, build_snowman, snow_stats, snow_is_icy,
+                         get_snow_defense_photos, snow_lepka_cost_for,
                          SNOW_FORT_COST, SNOW_FORT_ABSORB, SNOWMAN_COST, SNOWMAN_MAX,
                          SNOWMAN_ATTACK_PCT, SNOWMAN_DODGE_PCT)
 from utils.helpers import pick_by_gender
@@ -64,9 +65,8 @@ async def snow_menu(callback: CallbackQuery):
     uid = callback.from_user.id
     count = await snowball_count(uid)
     power = snow_ap_drop(await snow_level(uid))
-    defense = await get_snow_defense(uid)
     await callback.message.answer(
-        t("snow.menu", count=count, power=power, ap=snow_lepka_cost(defense["snowmen"])),
+        t("snow.menu", count=count, power=power, ap=await snow_lepka_cost_for(uid)),
         reply_markup=_menu_markup())
 
 
@@ -129,6 +129,7 @@ async def snow_pick(callback: CallbackQuery):
     if not result["hit"]:
         await callback.message.answer(
             t("snow.miss_self", target=target_name, chance=result["chance"]))
+        await _throw_followup(callback.message, uid, target_id, target_name)
         return
 
     thrower = await get_user(uid)
@@ -148,6 +149,20 @@ async def snow_pick(callback: CallbackQuery):
         await callback.message.answer(t("snow.hit_self", target=target_name, ap=result["ap_taken"]))
     if result["new_level"]:
         await callback.message.answer(t("snow.level_up", name=result["new_level"]))
+    await _throw_followup(callback.message, uid, target_id, target_name)
+
+
+async def _throw_followup(message, uid: int, target_id: int, target_name: str):
+    """После броска: сколько снежков осталось и что делать дальше."""
+    left = await snowball_count(uid)
+    rows = []
+    if left > 0:
+        rows.append([InlineKeyboardButton(text=t("snow.btn_again", target=target_name),
+                                          callback_data=f"snow:pick:{target_id}")])
+        rows.append([InlineKeyboardButton(text=t("snow.btn_other_target"), callback_data="snow:throw")])
+    rows.append([InlineKeyboardButton(text=t("city.back"), callback_data="snow:menu")])
+    await message.answer(t("snow.left", count=left),
+                         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
 def _defense_photo_path(state: str):
@@ -167,7 +182,7 @@ async def _defense_text(uid: int) -> str:
              absorb=defense["fort_absorb"], absorb_max=SNOW_FORT_ABSORB,
              atk=SNOWMAN_ATTACK_PCT * defense["snowmen"],
              dodge=SNOWMAN_DODGE_PCT * defense["snowmen"],
-             ap=snow_lepka_cost(defense["snowmen"]),
+             ap=await snow_lepka_cost_for(uid),
              count=count,
              hits=stats["hits"], misses=stats["misses"])
 
@@ -188,7 +203,12 @@ async def _show_defense(message, uid: int):
     defense = await get_snow_defense(uid)
     text = await _defense_text(uid)
     markup = _defense_markup(defense)
-    path = _defense_photo_path(snow_defense_state(defense))
+    state = snow_defense_state(defense)
+    file_id = (await get_snow_defense_photos()).get(state)
+    if file_id:
+        await message.answer_photo(file_id, caption=text, reply_markup=markup)
+        return
+    path = _defense_photo_path(state)
     if path:
         await message.answer_photo(FSInputFile(path), caption=text, reply_markup=markup)
     else:
