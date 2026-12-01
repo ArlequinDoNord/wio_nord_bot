@@ -8436,6 +8436,13 @@ def snow_ap_drop(level: int) -> int:
     return max(1, min(4, level))
 
 
+SNOW_ICY_POWER = 4  # снежок силы 4 ОД — только при 4 уровне «Снежков» → «ледяной снежок»
+
+
+def snow_is_icy(power: int) -> bool:
+    return int(power or 0) >= SNOW_ICY_POWER
+
+
 def snow_accuracy(level: int) -> int:
     return config.SNOW_ACC_PER_LEVEL * max(0, level)
 

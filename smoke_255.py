@@ -153,7 +153,15 @@ async def run():
         check("статистика попаданий не растёт при промахе",
               (await snow_stats(A))["hits"] >= 1)
 
-        # 11. Тексты
+        # 11. Ледяной снежок: сила 4 — только на 4 уровне «Снежков»
+        from database.db import snow_is_icy, bump_achievement
+        check("сила 4 — ледяной снежок", snow_is_icy(4))
+        check("сила 3 — обычный снежок", not snow_is_icy(3))
+        await bump_achievement(A, "snowball", 100)
+        ok, power = await make_snowball(A)
+        check("лепка на 4 уровне даёт ледяной снежок", ok and snow_is_icy(power))
+
+        # 12. Тексты
         for key in ("snow.btn_def", "snow.btn_make_again", "snow.def_text",
                     "snow.state.empty", "snow.state.fort_snowman2", "snow.fort_done",
                     "snow.chat_fort", "snow.hit_fort_self", "snow.fort_destroyed_self"):

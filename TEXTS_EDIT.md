@@ -7816,6 +7816,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### snow.chat_hit_icy
+
+- ТЕКУЩИЙ RU: `"❄️ {thrower} {verb} ледяным снежком в {target}! −{ap} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ {thrower} hit {target} with an ice snowball! −{ap} AP."`
+- ✏️ НОВЫЙ EN:
+
+
 ### snow.city_btn
 
 - ТЕКУЩИЙ RU: `"❄️ Снежки"`
@@ -7885,6 +7893,14 @@
 - ТЕКУЩИЙ RU: `"🧊 Снежок слеплен (сила {power} ОД). Теперь его можно кинуть."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🧊 Snowball made (power {power} AP). You can throw it now."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.made_icy
+
+- ТЕКУЩИЙ RU: `"❄️ Ледяной снежок слеплен (сила {power} ОД). Теперь его можно кинуть."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ Ice snowball made (power {power} AP). You can throw it now."`
 - ✏️ НОВЫЙ EN:
 
 

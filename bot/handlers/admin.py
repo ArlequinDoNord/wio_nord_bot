@@ -5374,6 +5374,10 @@ async def report_approve(callback: CallbackQuery, bot: Bot):
         await callback.message.answer("❌ Нет прав.")
         return
     report = await get_report_safe(report_id)
+    from config import ADMIN_IDS
+    if report and report['user_id'] == callback.from_user.id and callback.from_user.id not in ADMIN_IDS:
+        await callback.message.answer("❌ Свой отчёт нельзя одобрить. Его проверит другой пилот с правом проверки.")
+        return
     queue_pos = await _queue_index_of(report_id)
     # Сумма пересчитывается в approve_report по текущему остатку суточного лимита
     # (отчёт мог провисеть, пока пилот сдавал другие за эти же сутки).

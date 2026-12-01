@@ -24,6 +24,16 @@ def _callsign(user) -> str:
     return f"@{username}" if username else "—"
 
 
+FORBIDDEN_CALLSIGNS = ("админпанель",)
+
+
+def callsign_forbidden(callsign: str) -> bool:
+    """Запрещённые позывные: сравнение без регистра, пробелов, дефисов и смайликов.
+    «👑 Админ-панель», «админ панель», «Админ-Панель» — один и тот же позывной."""
+    letters = "".join(ch for ch in (callsign or "").lower() if ch.isalpha())
+    return letters in FORBIDDEN_CALLSIGNS
+
+
 def _pilot_name(user) -> str:
     """Имя пилота: @username, иначе позывной, иначе реальное имя."""
     username = (user.get('username') or '').strip()
@@ -861,6 +871,10 @@ async def profile_callsign_input(message: Message, state: FSMContext):
 
     if len(callsign) < 2:
         await message.answer("Позывной должен быть не короче 2 символов. Попробуй ещё раз:")
+        return
+
+    if callsign_forbidden(callsign):
+        await message.answer("Этот позывной нельзя использовать. Попробуй ещё раз:")
         return
 
     user = await get_user(user_id)

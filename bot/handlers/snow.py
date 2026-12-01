@@ -17,7 +17,7 @@ from config import SNOW_TARGET_DAYS
 from database.db import (snow_season_started, make_snowball, snowball_count, snow_level,
                          snow_ap_drop, snow_targets, throw_snowball, get_user,
                          get_snow_defense, snow_defense_state, snow_lepka_cost,
-                         build_snow_fort, build_snowman, snow_stats,
+                         build_snow_fort, build_snowman, snow_stats, snow_is_icy,
                          SNOW_FORT_COST, SNOW_FORT_ABSORB, SNOWMAN_COST, SNOWMAN_MAX,
                          SNOWMAN_ATTACK_PCT, SNOWMAN_DODGE_PCT)
 from utils.helpers import pick_by_gender
@@ -80,7 +80,8 @@ async def snow_make(callback: CallbackQuery):
     if not ok:
         await callback.message.answer(t(f"snow.{res}"))
         return
-    await callback.message.answer(t("snow.made", power=res), reply_markup=_after_make_markup())
+    key = "snow.made_icy" if snow_is_icy(res) else "snow.made"
+    await callback.message.answer(t(key, power=res), reply_markup=_after_make_markup())
 
 
 @router.callback_query(F.data == "snow:throw")
@@ -141,7 +142,8 @@ async def snow_pick(callback: CallbackQuery):
         if result["fort_destroyed"]:
             await callback.message.answer(t("snow.fort_destroyed_self", target=target_name))
     else:
-        await notify(callback.bot, t("snow.chat_hit", thrower=thrower_name,
+        chat_key = "snow.chat_hit_icy" if snow_is_icy(result["power"]) else "snow.chat_hit"
+        await notify(callback.bot, t(chat_key, thrower=thrower_name,
                                      verb=t(verb_key), target=target_name, ap=result["ap_taken"]))
         await callback.message.answer(t("snow.hit_self", target=target_name, ap=result["ap_taken"]))
     if result["new_level"]:
