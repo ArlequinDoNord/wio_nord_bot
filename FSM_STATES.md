@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **62**; полей-состояний: **262**; уникальных `callback_data`: **302**.
+Всего классов состояний: **62**; полей-состояний: **262**; уникальных `callback_data`: **305**.
 
 ## 1. Классы состояний по модулям
 
@@ -651,7 +651,7 @@
 | `shop:` | 1 | `shop:catalog` |
 | `shop_admin:` | 2 | `shop_admin:add`, `shop_admin:edit` |
 | `shopcat:` | 2 | `shopcat:license`, `shopcat:market` |
-| `snow:` | 3 | `snow:make`, `snow:menu`, `snow:throw` |
+| `snow:` | 6 | `snow:def`, `snow:fort_build`, `snow:make`, `snow:menu`, `snow:snowman_build`, `snow:throw` |
 | `st:` | 7 | `st:create`, `st:delete`, `st:grant`, `st:legioner`, `st:list`, `st:more`, `st:revoke` |
 | `st_op:` | 2 | `st_op:clear`, `st_op:set` |
 | `storage:` | 4 | `storage:cats`, `storage:create`, `storage:menu`, `storage:noop` |
@@ -896,9 +896,12 @@
 - `shop_admin:special_code`: `bot/handlers/admin.py:2741`
 - `shop_del:cats`: `bot/handlers/admin.py:2015`
 - `shop_edit:cats`: `bot/handlers/admin.py:2000`
-- `snow:make`: `bot/handlers/snow.py:45`
-- `snow:menu`: `bot/handlers/snow.py:27`
-- `snow:throw`: `bot/handlers/snow.py:58`
+- `snow:def`: `bot/handlers/snow.py:196`
+- `snow:fort_build`: `bot/handlers/snow.py:205`
+- `snow:make`: `bot/handlers/snow.py:73`
+- `snow:menu`: `bot/handlers/snow.py:58`
+- `snow:snowman_build`: `bot/handlers/snow.py:215`
+- `snow:throw`: `bot/handlers/snow.py:86`
 - `st:create`: `bot/handlers/admin.py:3568`
 - `st:delete`: `bot/handlers/admin.py:3641`
 - `st:grant`: `bot/handlers/admin.py:3844`
@@ -1353,7 +1356,7 @@
 - `shopcat:[^:]+$`: `bot/handlers/shop.py:254`
 - `shopcat:[^:]+:\d+$`: `bot/handlers/shop.py:347`
 - `shopitem:`: `bot/handlers/shop.py:358`
-- `snow:pick:`: `bot/handlers/snow.py:80`
+- `snow:pick:`: `bot/handlers/snow.py:108`
 - `st_del:`: `bot/handlers/admin.py:3660`
 - `st_key:`: `bot/handlers/admin.py:5925`
 - `st_op:`: `bot/handlers/admin.py:5892`

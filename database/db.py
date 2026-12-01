@@ -568,6 +568,13 @@ async def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
+        CREATE TABLE IF NOT EXISTS snow_defense (
+            user_id INTEGER PRIMARY KEY,
+            snowmen INTEGER NOT NULL DEFAULT 0,
+            fort INTEGER NOT NULL DEFAULT 0,
+            fort_absorb INTEGER NOT NULL DEFAULT 0
+        );
+
         CREATE TABLE IF NOT EXISTS user_message_blocks (
             owner_id INTEGER NOT NULL,
             blocked_id INTEGER NOT NULL,
@@ -1468,6 +1475,7 @@ async def init_db():
     await _ensure_column(conn, "users", "gender", "TEXT")
     await _ensure_column(conn, "users", "frost_hits", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "users", "frost_day", "TEXT")
+    await _ensure_column(conn, "users", "snow_misses", "INTEGER DEFAULT 0")
     # v0.43.17: старым отчётам (решения до миграции) подставляем имя проверяющего из
     # users по ID — в карточке и в архиве вместо номера должно быть имя в боте.
     # reviewed_by = 0 — автоодобрение, имени нет. Только NULL — повторный старт безвреден.
@@ -8432,18 +8440,111 @@ def snow_accuracy(level: int) -> int:
     return config.SNOW_ACC_PER_LEVEL * max(0, level)
 
 
+SNOW_FORT_COST = 20          # снежков на строительство крепости
+SNOW_FORT_ABSORB = 15        # снежков, которые крепость принимает без урона пилоту
+SNOWMAN_COST = 10            # снежков на одного снеговика
+SNOWMAN_MAX = 2              # полный комплект
+SNOWMAN_ATTACK_PCT = 4       # +п.п. к шансу попасть за каждый снеговик
+SNOWMAN_DODGE_PCT = 3        # +п.п. к уклонению от чужого снежка за каждый снеговик
+
+
+async def get_snow_defense(user_id: int) -> dict:
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT snowmen, fort, fort_absorb FROM snow_defense WHERE user_id = ?", (user_id,))
+    row = await cursor.fetchone()
+    if not row:
+        return {"snowmen": 0, "fort": 0, "fort_absorb": 0}
+    return {"snowmen": int(row['snowmen'] or 0), "fort": int(row['fort'] or 0),
+            "fort_absorb": int(row['fort_absorb'] or 0)}
+
+
+async def _save_snow_defense(conn, user_id: int, snowmen: int, fort: int, fort_absorb: int):
+    await conn.execute(
+        "INSERT INTO snow_defense (user_id, snowmen, fort, fort_absorb) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(user_id) DO UPDATE SET snowmen = excluded.snowmen, "
+        "fort = excluded.fort, fort_absorb = excluded.fort_absorb",
+        (user_id, snowmen, fort, fort_absorb))
+
+
+def snow_lepka_cost(snowmen: int) -> int:
+    """ОД за лепку: при полном комплекте снеговиков на 1 меньше."""
+    return config.SNOW_LEPKA_AP - (1 if snowmen >= SNOWMAN_MAX else 0)
+
+
+def snow_defense_state(defense: dict) -> str:
+    """Ключ картинки вкладки «Снежная оборона» (см. bot/handlers/snow.py)."""
+    fort = bool(defense.get("fort"))
+    snowmen = int(defense.get("snowmen") or 0)
+    base = "fort" if fort else "empty"
+    if snowmen <= 0:
+        return base if fort else "empty"
+    return f"{base}_snowman{snowmen}" if fort else f"snowman{snowmen}"
+
+
+async def _take_snowballs(conn, user_id: int, count: int) -> bool:
+    cursor = await conn.execute("SELECT COUNT(*) AS c FROM snowballs WHERE user_id = ?", (user_id,))
+    if int((await cursor.fetchone())['c'] or 0) < count:
+        return False
+    await conn.execute(
+        "DELETE FROM snowballs WHERE id IN "
+        "(SELECT id FROM snowballs WHERE user_id = ? ORDER BY id LIMIT ?)", (user_id, count))
+    return True
+
+
+async def build_snow_fort(user_id: int):
+    """Построить крепость за SNOW_FORT_COST снежков. Возвращает (ok, код)."""
+    defense = await get_snow_defense(user_id)
+    if defense["fort"]:
+        return False, "fort_built"
+    conn = await get_db()
+    if not await _take_snowballs(conn, user_id, SNOW_FORT_COST):
+        await conn.rollback()
+        return False, "no_snowballs"
+    await _save_snow_defense(conn, user_id, defense["snowmen"], 1, SNOW_FORT_ABSORB)
+    await conn.commit()
+    return True, "ok"
+
+
+async def build_snowman(user_id: int):
+    """Слепить снеговика за SNOWMAN_COST снежков. Возвращает (ok, код)."""
+    defense = await get_snow_defense(user_id)
+    if defense["snowmen"] >= SNOWMAN_MAX:
+        return False, "max_snowmen"
+    conn = await get_db()
+    if not await _take_snowballs(conn, user_id, SNOWMAN_COST):
+        await conn.rollback()
+        return False, "no_snowballs"
+    await _save_snow_defense(conn, user_id, defense["snowmen"] + 1, defense["fort"],
+                             defense["fort_absorb"])
+    await conn.commit()
+    return True, "ok"
+
+
+async def snow_stats(user_id: int) -> dict:
+    """Статистика бросков: попадания (прогресс «Снежков») и промахи."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT progress FROM user_achievements WHERE user_id = ? AND akey = 'snowball'", (user_id,))
+    row = await cursor.fetchone()
+    cursor = await conn.execute("SELECT snow_misses FROM users WHERE user_id = ?", (user_id,))
+    urow = await cursor.fetchone()
+    return {"hits": int(row['progress'] or 0) if row else 0,
+            "misses": int(urow['snow_misses'] or 0) if urow else 0}
+
+
 async def make_snowball(user_id: int):
-    """Слепить снежок за SNOW_LEPKA_AP ОД. Сила снежка — по уровню лепящего.
-    Возвращает (ok, сила снежка) или (False, код ошибки: no_user / no_ap)."""
+    """Слепить снежок. ОД — snow_lepka_cost (3, при полном комплекте снеговиков 2).
+    Сила снежка — по уровню лепящего. Возвращает (ok, сила) или (False, код ошибки)."""
     user = await get_user(user_id)
     if not user:
         return False, "no_user"
-    if (user['ap'] or 0) < config.SNOW_LEPKA_AP:
+    cost = snow_lepka_cost((await get_snow_defense(user_id))["snowmen"])
+    if (user['ap'] or 0) < cost:
         return False, "no_ap"
     power = snow_ap_drop(await snow_level(user_id))
     conn = await get_db()
-    await conn.execute("UPDATE users SET ap = ap - ? WHERE user_id = ?",
-                       (config.SNOW_LEPKA_AP, user_id))
+    await conn.execute("UPDATE users SET ap = ap - ? WHERE user_id = ?", (cost, user_id))
     await conn.execute("INSERT INTO snowballs (user_id, power) VALUES (?, ?)", (user_id, power))
     await conn.commit()
     return True, power
@@ -8487,23 +8588,43 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
 
     level = await snow_level(thrower_id)
     dodge = await get_player_dodge(target_id)
+    attacker = await get_snow_defense(thrower_id)
+    victim = await get_snow_defense(target_id)
+    attack_bonus = SNOWMAN_ATTACK_PCT * attacker["snowmen"]
+    defense_bonus = SNOWMAN_DODGE_PCT * victim["snowmen"]
     chance = max(config.SNOW_HIT_MIN,
-                 min(config.SNOW_HIT_MAX, config.SNOW_BASE_HIT + snow_accuracy(level) - dodge))
+                 min(config.SNOW_HIT_MAX,
+                     config.SNOW_BASE_HIT + snow_accuracy(level) + attack_bonus
+                     - dodge - defense_bonus))
     value = (random.random() * 100) if roll is None else roll
     hit = value < chance
     result = {"hit": hit, "power": int(row['power']), "chance": chance,
-              "ap_taken": 0, "new_level": None, "frost": []}
-    if hit:
-        cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
-        before = int((await cursor.fetchone())['ap'] or 0)
-        after = max(0, before - result["power"])
-        await conn.execute("UPDATE users SET ap = ? WHERE user_id = ?", (after, target_id))
+              "ap_taken": 0, "new_level": None, "frost": [],
+              "absorbed": False, "fort_destroyed": False}
+    if not hit:
+        await conn.execute("UPDATE users SET snow_misses = snow_misses + 1 WHERE user_id = ?",
+                           (thrower_id,))
         await conn.commit()
-        result["ap_taken"] = before - after
-        new_level, new_name, _lost = await bump_achievement(thrower_id, "snowball", 1)
-        if new_level:
-            result["new_level"] = new_name
-        result["frost"] = await add_frost_hit(target_id)
+        return result
+    new_level, new_name, _lost = await bump_achievement(thrower_id, "snowball", 1)
+    if new_level:
+        result["new_level"] = new_name
+    if victim["fort"] and victim["fort_absorb"] > 0:
+        # Крепость принимает попадание: без урона по ОД и без холода
+        left = victim["fort_absorb"] - 1
+        result["absorbed"] = True
+        result["fort_destroyed"] = left <= 0
+        await _save_snow_defense(conn, target_id, victim["snowmen"],
+                                 0 if left <= 0 else 1, max(0, left))
+        await conn.commit()
+        return result
+    cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
+    before = int((await cursor.fetchone())['ap'] or 0)
+    after = max(0, before - result["power"])
+    await conn.execute("UPDATE users SET ap = ? WHERE user_id = ?", (after, target_id))
+    await conn.commit()
+    result["ap_taken"] = before - after
+    result["frost"] = await add_frost_hit(target_id)
     return result
 
 

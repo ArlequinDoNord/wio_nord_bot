@@ -72,7 +72,7 @@
 | `polls.py` | Голосование: показ активных опросов, участие в них и создание новых (Хранитель/Представитель). | `router` | 2 | 8 | `city:`, `vote:` | `PollCreate` |
 | `poll_archive.py` | Архив опросов Ратуши — раздел библиотеки «Опросы». | `router` | 0 | 3 | `pollarch:` | — |
 | `representative.py` | Голос Представителя — ежедневное обращение к городу. | `router` | 1 | 3 | `rep:` | `RepSpeech` |
-| `snow.py` | Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота. | `router` | 0 | 4 | `snow:` | — |
+| `snow.py` | Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота. | `router` | 0 | 7 | `snow:` | — |
 | `library.py` | Библиотека Нордхайма: разделы, чтение книг, управление книгами, архив опросов. | `router` | 5 | 11 | `city:`, `lib:`, `libadmin:`, `libadmin_del:`, `libadmin_sec:`, `libbook:`, `libdl:`, `libsec:` | `AdminAddBook` |
 | `locations.py` | Универсальные локации города: превью (всем) + вход (по доступу). | `router` | 0 | 5 | `city:`, `location:` | — |
 | `park.py` | Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй. | `router` | 7 | 14 | `park:` | `AdminStatue`, `AdminStatueEdit` |
@@ -216,9 +216,9 @@
 ### `snow.py` — Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота.
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=4
+- Хендлеры: message=0, callback_query=7
 - `F.data.startswith`: `snow:pick:`
-- `F.data ==`: `snow:make`, `snow:menu`, `snow:throw`
+- `F.data ==`: `snow:def`, `snow:fort_build`, `snow:make`, `snow:menu`, `snow:snowman_build`, `snow:throw`
 
 ### `library.py` — Библиотека Нордхайма: разделы, чтение книг, управление книгами, архив опросов.
 

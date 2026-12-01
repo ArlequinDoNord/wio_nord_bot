@@ -1,22 +1,32 @@
 """Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота.
 
-Попадание: шанс зависит от уворота цели и точности лепящего (см. db.throw_snowball).
-Удачный бросок снимает ОД у цели по силе снежка, засчитывает прогресс достижения
-«Снежки» и пишется в общий чат. Промах — только лепившему.
+Попадание: шанс зависит от уворота цели, точности лепящего и снеговиков
+(см. db.throw_snowball). Удачный бросок снимает ОД у цели по силе снежка, засчитывает
+прогресс достижения «Снежки» и пишется в общий чат. Промах — только лепившему.
+Крепость цели принимает попадания без урона; снеговики дают бонусы к броскам и уворту.
+Вкладка «Снежная оборона» показывает картинку по состоянию площадки (файлы
+assets/img/snow/defense_<состояние>.jpg), бонусы и статистику бросков.
 """
+import os
 import time
 
 from aiogram import Router, F
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, FSInputFile
 
-from config import SNOW_LEPKA_AP, SNOW_TARGET_DAYS
+from config import SNOW_TARGET_DAYS
 from database.db import (snow_season_started, make_snowball, snowball_count, snow_level,
-                         snow_ap_drop, snow_targets, throw_snowball, get_user)
+                         snow_ap_drop, snow_targets, throw_snowball, get_user,
+                         get_snow_defense, snow_defense_state, snow_lepka_cost,
+                         build_snow_fort, build_snowman, snow_stats,
+                         SNOW_FORT_COST, SNOW_FORT_ABSORB, SNOWMAN_COST, SNOWMAN_MAX,
+                         SNOWMAN_ATTACK_PCT, SNOWMAN_DODGE_PCT)
 from utils.helpers import pick_by_gender
 from utils.localization import t
 from utils.notify import notify
 
 router = Router()
+
+SNOW_DEFENSE_DIR = "assets/img/snow"
 
 
 def _name(user) -> str:
@@ -24,42 +34,60 @@ def _name(user) -> str:
     return _pilot_name(user)
 
 
+def _not_season_guard_text():
+    return t("snow.not_season")
+
+
+def _menu_markup() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t("snow.btn_make"), callback_data="snow:make")],
+        [InlineKeyboardButton(text=t("snow.btn_throw"), callback_data="snow:throw")],
+        [InlineKeyboardButton(text=t("snow.btn_def"), callback_data="snow:def")],
+        [InlineKeyboardButton(text=t("city.back"), callback_data="city:menu")],
+    ])
+
+
+def _after_make_markup() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t("snow.btn_make_again"), callback_data="snow:make")],
+        [InlineKeyboardButton(text=t("snow.btn_throw"), callback_data="snow:throw")],
+        [InlineKeyboardButton(text=t("city.back"), callback_data="snow:menu")],
+    ])
+
+
 @router.callback_query(F.data == "snow:menu")
 async def snow_menu(callback: CallbackQuery):
     await callback.answer()
     if not snow_season_started():
-        await callback.message.answer(t("snow.not_season"))
+        await callback.message.answer(_not_season_guard_text())
         return
     uid = callback.from_user.id
     count = await snowball_count(uid)
     power = snow_ap_drop(await snow_level(uid))
-    markup = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=t("snow.btn_make"), callback_data="snow:make")],
-        [InlineKeyboardButton(text=t("snow.btn_throw"), callback_data="snow:throw")],
-        [InlineKeyboardButton(text=t("city.back"), callback_data="city:menu")],
-    ])
+    defense = await get_snow_defense(uid)
     await callback.message.answer(
-        t("snow.menu", count=count, power=power, ap=SNOW_LEPKA_AP), reply_markup=markup)
+        t("snow.menu", count=count, power=power, ap=snow_lepka_cost(defense["snowmen"])),
+        reply_markup=_menu_markup())
 
 
 @router.callback_query(F.data == "snow:make")
 async def snow_make(callback: CallbackQuery):
     await callback.answer()
     if not snow_season_started():
-        await callback.message.answer(t("snow.not_season"))
+        await callback.message.answer(_not_season_guard_text())
         return
     ok, res = await make_snowball(callback.from_user.id)
     if not ok:
         await callback.message.answer(t(f"snow.{res}"))
         return
-    await callback.message.answer(t("snow.made", power=res))
+    await callback.message.answer(t("snow.made", power=res), reply_markup=_after_make_markup())
 
 
 @router.callback_query(F.data == "snow:throw")
 async def snow_throw_list(callback: CallbackQuery):
     await callback.answer()
     if not snow_season_started():
-        await callback.message.answer(t("snow.not_season"))
+        await callback.message.answer(_not_season_guard_text())
         return
     uid = callback.from_user.id
     if await snowball_count(uid) <= 0:
@@ -81,7 +109,7 @@ async def snow_throw_list(callback: CallbackQuery):
 async def snow_pick(callback: CallbackQuery):
     await callback.answer()
     if not snow_season_started():
-        await callback.message.answer(t("snow.not_season"))
+        await callback.message.answer(_not_season_guard_text())
         return
     uid = callback.from_user.id
     target_id = int(callback.data.split(":")[2])
@@ -105,8 +133,89 @@ async def snow_pick(callback: CallbackQuery):
     thrower = await get_user(uid)
     gender = thrower['gender'] if thrower and 'gender' in thrower.keys() else None
     verb_key = pick_by_gender(gender, "snow.verb_hit_m", "snow.verb_hit_f")
-    await notify(callback.bot, t("snow.chat_hit", thrower=_name(thrower) if thrower else "—",
-                                 verb=t(verb_key), target=target_name, ap=result["ap_taken"]))
-    await callback.message.answer(t("snow.hit_self", target=target_name, ap=result["ap_taken"]))
+    thrower_name = _name(thrower) if thrower else "—"
+    if result["absorbed"]:
+        await notify(callback.bot, t("snow.chat_fort", thrower=thrower_name,
+                                     verb=t(verb_key), target=target_name))
+        await callback.message.answer(t("snow.hit_fort_self", target=target_name))
+        if result["fort_destroyed"]:
+            await callback.message.answer(t("snow.fort_destroyed_self", target=target_name))
+    else:
+        await notify(callback.bot, t("snow.chat_hit", thrower=thrower_name,
+                                     verb=t(verb_key), target=target_name, ap=result["ap_taken"]))
+        await callback.message.answer(t("snow.hit_self", target=target_name, ap=result["ap_taken"]))
     if result["new_level"]:
         await callback.message.answer(t("snow.level_up", name=result["new_level"]))
+
+
+def _defense_photo_path(state: str):
+    path = os.path.join(SNOW_DEFENSE_DIR, f"defense_{state}.jpg")
+    return path if os.path.isfile(path) else None
+
+
+async def _defense_text(uid: int) -> str:
+    defense = await get_snow_defense(uid)
+    stats = await snow_stats(uid)
+    count = await snowball_count(uid)
+    state_title = t(f"snow.state.{snow_defense_state(defense)}")
+    return t("snow.def_text",
+             state=state_title,
+             snowmen=defense["snowmen"], snowmen_max=SNOWMAN_MAX,
+             fort="✅" if defense["fort"] else "—",
+             absorb=defense["fort_absorb"], absorb_max=SNOW_FORT_ABSORB,
+             atk=SNOWMAN_ATTACK_PCT * defense["snowmen"],
+             dodge=SNOWMAN_DODGE_PCT * defense["snowmen"],
+             ap=snow_lepka_cost(defense["snowmen"]),
+             count=count,
+             hits=stats["hits"], misses=stats["misses"])
+
+
+def _defense_markup(defense: dict) -> InlineKeyboardMarkup:
+    rows = []
+    if not defense["fort"]:
+        rows.append([InlineKeyboardButton(text=t("snow.btn_fort", cost=SNOW_FORT_COST),
+                                          callback_data="snow:fort_build")])
+    if defense["snowmen"] < SNOWMAN_MAX:
+        rows.append([InlineKeyboardButton(text=t("snow.btn_snowman", cost=SNOWMAN_COST),
+                                          callback_data="snow:snowman_build")])
+    rows.append([InlineKeyboardButton(text=t("city.back"), callback_data="snow:menu")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+async def _show_defense(message, uid: int):
+    defense = await get_snow_defense(uid)
+    text = await _defense_text(uid)
+    markup = _defense_markup(defense)
+    path = _defense_photo_path(snow_defense_state(defense))
+    if path:
+        await message.answer_photo(FSInputFile(path), caption=text, reply_markup=markup)
+    else:
+        await message.answer(text, reply_markup=markup)
+
+
+@router.callback_query(F.data == "snow:def")
+async def snow_defense_view(callback: CallbackQuery):
+    await callback.answer()
+    if not snow_season_started():
+        await callback.message.answer(_not_season_guard_text())
+        return
+    await _show_defense(callback.message, callback.from_user.id)
+
+
+@router.callback_query(F.data == "snow:fort_build")
+async def snow_fort_build(callback: CallbackQuery):
+    uid = callback.from_user.id
+    ok, code = await build_snow_fort(uid)
+    text = t("snow.fort_done", absorb=SNOW_FORT_ABSORB) if ok else t(f"snow.{code}")
+    await callback.answer(text, show_alert=not ok)
+    if ok:
+        await _show_defense(callback.message, uid)
+
+
+@router.callback_query(F.data == "snow:snowman_build")
+async def snow_snowman_build(callback: CallbackQuery):
+    uid = callback.from_user.id
+    ok, code = await build_snowman(uid)
+    await callback.answer(t(f"snow.{'snowman_done' if ok else code}"), show_alert=not ok)
+    if ok:
+        await _show_defense(callback.message, uid)

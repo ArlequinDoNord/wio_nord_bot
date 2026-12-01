@@ -7752,6 +7752,22 @@
 - ✏️ НОВЫЙ EN:
 
 
+### snow.btn_def
+
+- ТЕКУЩИЙ RU: `"🏰 Снежная оборона"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 Snow defense"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.btn_fort
+
+- ТЕКУЩИЙ RU: `"🏰 Построить крепость ({cost} снежков)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 Build a fort ({cost} snowballs)"`
+- ✏️ НОВЫЙ EN:
+
+
 ### snow.btn_make
 
 - ТЕКУЩИЙ RU: `"🧊 Слепить снежок"`
@@ -7760,11 +7776,35 @@
 - ✏️ НОВЫЙ EN:
 
 
+### snow.btn_make_again
+
+- ТЕКУЩИЙ RU: `"🧊 Слепить ещё один"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧊 Make one more"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.btn_snowman
+
+- ТЕКУЩИЙ RU: `"⛄ Слепить снеговика ({cost} снежков)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛄ Make a snowman ({cost} snowballs)"`
+- ✏️ НОВЫЙ EN:
+
+
 ### snow.btn_throw
 
 - ТЕКУЩИЙ RU: `"🎯 Кинуть снежок"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🎯 Throw a snowball"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.chat_fort
+
+- ТЕКУЩИЙ RU: `"🏰 {thrower} {verb} снежком в крепость {target}! Крепость выдержала."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 {thrower} hit {target}'s snow fort! The fort held."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -7781,6 +7821,46 @@
 - ТЕКУЩИЙ RU: `"❄️ Снежки"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❄️ Snowballs"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.def_text
+
+- ТЕКУЩИЙ RU: `"❄️ СНЕЖНАЯ ОБОРОНА\n\nПлощадка: {state}\nСнеговики: {snowmen}/{snowmen_max}\nКрепость: {fort} (принимает {absorb} из {absorb_max})\n\nБОНУСЫ СНЕГОВИКОВ\n+{atk}% к шансу попасть\n+{dodge}% к шансу увернуться\nЛепка снежка: {ap} ОД\n\nСНЕЖКИ И СТАТИСТИКА\nСнежков у тебя: {count}\nПопаданий: {hits}\nПромахов: {misses}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ SNOW DEFENSE\n\nSite: {state}\nSnowmen: {snowmen}/{snowmen_max}\nFort: {fort} (takes {absorb} of {absorb_max})\n\nSNOWMAN BONUSES\n+{atk}% to hit\n+{dodge}% to dodge\nSnowball making: {ap} AP\n\nSNOWBALLS AND STATS\nSnowballs you have: {count}\nHits: {hits}\nMisses: {misses}"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.fort_built
+
+- ТЕКУЩИЙ RU: `"Крепость уже построена."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The fort is already built."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.fort_destroyed_self
+
+- ТЕКУЩИЙ RU: `"💥 Крепость {target} не выдержала и рухнула. Нужна новая."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💥 {target}'s fort collapsed. A new one is needed."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.fort_done
+
+- ТЕКУЩИЙ RU: `"🏰 Крепость построена: примет до {absorb} снежков без урона."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 Fort built: it takes up to {absorb} snowballs without damage."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.hit_fort_self
+
+- ТЕКУЩИЙ RU: `"🏰 Попадание в крепость {target}: урона нет, крепость приняла снежок."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 Hit on {target}'s fort: no damage, the fort took the snowball."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -7805,6 +7885,14 @@
 - ТЕКУЩИЙ RU: `"🧊 Снежок слеплен (сила {power} ОД). Теперь его можно кинуть."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🧊 Snowball made (power {power} AP). You can throw it now."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.max_snowmen
+
+- ТЕКУЩИЙ RU: `"Полный комплект снеговиков уже есть (2)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You already have a full set of snowmen (2)."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -7869,6 +7957,62 @@
 - ТЕКУЩИЙ RU: `"🎯 Кому кинуть снежок? Показаны пилоты, заходившие за последние {days} суток."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🎯 Who do you throw at? Pilots active in the last {days} days."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.snowman_done
+
+- ТЕКУЩИЙ RU: `"⛄ Снеговик слеплен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛄ Snowman made."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.empty
+
+- ТЕКУЩИЙ RU: `"пустая снежная площадка"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"empty snow field"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.fort
+
+- ТЕКУЩИЙ RU: `"крепость"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"fort"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.fort_snowman1
+
+- ТЕКУЩИЙ RU: `"крепость и снеговик"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"fort and a snowman"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.fort_snowman2
+
+- ТЕКУЩИЙ RU: `"крепость и два снеговика"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"fort and two snowmen"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.snowman1
+
+- ТЕКУЩИЙ RU: `"один снеговик"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"one snowman"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.snowman2
+
+- ТЕКУЩИЙ RU: `"два снеговика"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"two snowmen"`
 - ✏️ НОВЫЙ EN:
 
 

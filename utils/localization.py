@@ -45,6 +45,36 @@ STRINGS = {
                   "en": "❄️ SNOWBALLS\n\nSnowballs you have: {count}. Next one's power: {power} AP.\nMaking a snowball costs {ap} AP."},
     "snow.btn_make": {"ru": "🧊 Слепить снежок", "en": "🧊 Make a snowball"},
     "snow.btn_throw": {"ru": "🎯 Кинуть снежок", "en": "🎯 Throw a snowball"},
+    "snow.btn_def": {"ru": "🏰 Снежная оборона", "en": "🏰 Snow defense"},
+    "snow.btn_make_again": {"ru": "🧊 Слепить ещё один", "en": "🧊 Make one more"},
+    "snow.btn_fort": {"ru": "🏰 Построить крепость ({cost} снежков)", "en": "🏰 Build a fort ({cost} snowballs)"},
+    "snow.btn_snowman": {"ru": "⛄ Слепить снеговика ({cost} снежков)", "en": "⛄ Make a snowman ({cost} snowballs)"},
+    "snow.fort_built": {"ru": "Крепость уже построена.", "en": "The fort is already built."},
+    "snow.max_snowmen": {"ru": "Полный комплект снеговиков уже есть (2).", "en": "You already have a full set of snowmen (2)."},
+    "snow.fort_done": {"ru": "🏰 Крепость построена: примет до {absorb} снежков без урона.", "en": "🏰 Fort built: it takes up to {absorb} snowballs without damage."},
+    "snow.snowman_done": {"ru": "⛄ Снеговик слеплен.", "en": "⛄ Snowman made."},
+    "snow.def_text": {"ru": ("❄️ СНЕЖНАЯ ОБОРОНА\n\nПлощадка: {state}\n"
+                            "Снеговики: {snowmen}/{snowmen_max}\nКрепость: {fort} (принимает {absorb} из {absorb_max})\n\n"
+                            "БОНУСЫ СНЕГОВИКОВ\n+{atk}% к шансу попасть\n+{dodge}% к шансу увернуться\n"
+                            "Лепка снежка: {ap} ОД\n\n"
+                            "СНЕЖКИ И СТАТИСТИКА\nСнежков у тебя: {count}\nПопаданий: {hits}\nПромахов: {misses}"),
+                      "en": ("❄️ SNOW DEFENSE\n\nSite: {state}\n"
+                             "Snowmen: {snowmen}/{snowmen_max}\nFort: {fort} (takes {absorb} of {absorb_max})\n\n"
+                             "SNOWMAN BONUSES\n+{atk}% to hit\n+{dodge}% to dodge\n"
+                             "Snowball making: {ap} AP\n\n"
+                             "SNOWBALLS AND STATS\nSnowballs you have: {count}\nHits: {hits}\nMisses: {misses}")},
+    "snow.state.empty": {"ru": "пустая снежная площадка", "en": "empty snow field"},
+    "snow.state.snowman1": {"ru": "один снеговик", "en": "one snowman"},
+    "snow.state.snowman2": {"ru": "два снеговика", "en": "two snowmen"},
+    "snow.state.fort": {"ru": "крепость", "en": "fort"},
+    "snow.state.fort_snowman1": {"ru": "крепость и снеговик", "en": "fort and a snowman"},
+    "snow.state.fort_snowman2": {"ru": "крепость и два снеговика", "en": "fort and two snowmen"},
+    "snow.chat_fort": {"ru": "🏰 {thrower} {verb} снежком в крепость {target}! Крепость выдержала.",
+                       "en": "🏰 {thrower} hit {target}'s snow fort! The fort held."},
+    "snow.hit_fort_self": {"ru": "🏰 Попадание в крепость {target}: урона нет, крепость приняла снежок.",
+                           "en": "🏰 Hit on {target}'s fort: no damage, the fort took the snowball."},
+    "snow.fort_destroyed_self": {"ru": "💥 Крепость {target} не выдержала и рухнула. Нужна новая.",
+                                 "en": "💥 {target}'s fort collapsed. A new one is needed."},
     "snow.not_season": {"ru": "❄️ Зима начнётся 1 декабря в 10:00 по МСК. Пока снежков нет.",
                         "en": "❄️ Winter starts on December 1 at 10:00 MSK. No snowballs until then."},
     "snow.no_ap": {"ru": "❌ Не хватает ОД, чтобы слепить снежок.", "en": "❌ Not enough AP to make a snowball."},
