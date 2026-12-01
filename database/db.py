@@ -4895,13 +4895,20 @@ async def set_city_fire_photo(file_id: str | None):
         await conn.commit()
 
 
-CITY_SEASON_SETTING = "city_season_photos"
+SEASON_PHOTO_KINDS = ("city", "lake")
 CITY_TOD_ORDER = ("dawn", "day", "sunset", "night")
 
 
-async def get_city_season_photos() -> dict:
-    """Картинки общего вида города по сезонам: {сезон: {время суток: file_id}}."""
-    raw = await get_setting(CITY_SEASON_SETTING)
+def _season_setting_key(kind: str) -> str:
+    if kind not in SEASON_PHOTO_KINDS:
+        raise ValueError(f"unknown season photo kind: {kind}")
+    return f"{kind}_season_photos"
+
+
+async def get_season_photos(kind: str = "city") -> dict:
+    """Картинки по сезонам для вида («city» — общий вид города, «lake» — озеро):
+    {сезон: {время суток: file_id}}."""
+    raw = await get_setting(_season_setting_key(kind))
     try:
         data = json.loads(raw) if raw else {}
     except ValueError:
@@ -4909,9 +4916,10 @@ async def get_city_season_photos() -> dict:
     return data if isinstance(data, dict) else {}
 
 
-async def update_city_season_photo(season: str, tod: str, file_id: str | None):
-    """Задать (file_id) или убрать (None) картинку города для сезона и времени суток."""
-    data = await get_city_season_photos()
+async def update_season_photo(season: str, tod: str, file_id: str | None, kind: str = "city"):
+    """Задать (file_id) или убрать (None) картинку вида для сезона и времени суток."""
+    key = _season_setting_key(kind)
+    data = await get_season_photos(kind)
     slot = data.setdefault(season, {})
     if file_id:
         slot[tod] = file_id
@@ -4921,23 +4929,35 @@ async def update_city_season_photo(season: str, tod: str, file_id: str | None):
         data.pop(season, None)
     conn = await get_db()
     if data:
-        await set_setting(CITY_SEASON_SETTING, json.dumps(data, ensure_ascii=False))
+        await set_setting(key, json.dumps(data, ensure_ascii=False))
     else:
-        await conn.execute("DELETE FROM settings WHERE key = ?", (CITY_SEASON_SETTING,))
+        await conn.execute("DELETE FROM settings WHERE key = ?", (key,))
         await conn.commit()
 
 
-async def city_season_photo_now(now=None) -> str | None:
-    """Картинка города для текущего сезона и времени суток (по МСК).
+async def season_photo_now(kind: str = "city", now=None) -> str | None:
+    """Картинка вида для текущего сезона и времени суток (по МСК).
     Если на это время суток слота нет, берётся другой слот того же сезона."""
     from utils.helpers import season_key, time_of_day_key
     season = season_key(now)
     tod = time_of_day_key(now)
-    slots = (await get_city_season_photos()).get(season) or {}
+    slots = (await get_season_photos(kind)).get(season) or {}
     for key in (tod,) + tuple(k for k in CITY_TOD_ORDER if k != tod):
         if slots.get(key):
             return slots[key]
     return None
+
+
+async def get_city_season_photos() -> dict:
+    return await get_season_photos("city")
+
+
+async def update_city_season_photo(season: str, tod: str, file_id: str | None):
+    await update_season_photo(season, tod, file_id, "city")
+
+
+async def city_season_photo_now(now=None) -> str | None:
+    return await season_photo_now("city", now)
 
 
 async def get_setting(key: str, default: str = None) -> str | None:

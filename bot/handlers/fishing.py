@@ -149,6 +149,15 @@ def _lake_path() -> str:
     return path
 
 
+async def _lake_media() -> dict:
+    """Картинка озера для _paint: слот сезона и времени суток (админка) или локальный файл."""
+    from database.db import season_photo_now
+    fid = await season_photo_now("lake")
+    if fid:
+        return {"photo_id": fid}
+    return {"media_path": _lake_path()}
+
+
 # Отслеживаемое сообщение окна рыбалки: user_id -> (chat_id, message_id).
 # Все отрисовки переиспользуют одно сообщение, чтобы не копились старые
 # кнопки «Забросить/Ещё раз», которые можно спамить.
@@ -494,7 +503,7 @@ async def fishing_lake_menu(callback: CallbackQuery):
         f"Заброс стоит {FISH_AP_COST} ОД, результат через 7–15 секунд.\n\n"
         f"{fishing_company_line(callback.from_user.id)}"
     )
-    await _paint(callback, text=caption, media_path=_lake_path(), kb=_lake_markup(token))
+    await _paint(callback, text=caption, **await _lake_media(), kb=_lake_markup(token))
 
 
 @router.callback_query(F.data.regexp(r"^fish:lake:\d+$"))
@@ -555,7 +564,7 @@ async def fish_bait_menu(callback: CallbackQuery):
         f"⚠️ Без наживки рыба не клюёт: со дна только мусор "
         f"{await junk_hint('lake')}."
     )
-    await _paint(callback, text=text, media_path=_lake_path(),
+    await _paint(callback, text=text, **await _lake_media(),
                  kb=_bait_markup(callback.from_user.id, chosen, worms_qty, spider_qty, combined_qty,
                                  token=FISH_TOKEN.get(callback.from_user.id, "")))
 
@@ -603,7 +612,7 @@ async def fish_cast(callback: CallbackQuery):
             await _paint(
                 callback,
                 text="❌ У тебя нет удочки. Купи «Удочка из орешника» в магазине (категория «Рыбалка»).",
-                media_path=_lake_path(),
+                **await _lake_media(),
                 kb=_lake_markup(FISH_TOKEN.get(user_id, "")),
             )
             return
@@ -612,7 +621,7 @@ async def fish_cast(callback: CallbackQuery):
             await _paint(
                 callback,
                 text=f"❌ Не хватает ОД: нужно {FISH_AP_COST}, доступно меньше. Восстановление — в новые сутки.",
-                media_path=_lake_path(),
+                **await _lake_media(),
                 kb=_lake_markup(FISH_TOKEN.get(user_id, "")),
             )
             return
@@ -631,7 +640,7 @@ async def fish_cast(callback: CallbackQuery):
             f"🎣 Ты забросил удочку{bait_part}...\n"
             f"Результат через {delay} секунд. Наберись терпения!"
         )
-        await _paint(callback, text=cast_text, media_path=_lake_path(), kb=_wait_markup())
+        await _paint(callback, text=cast_text, **await _lake_media(), kb=_wait_markup())
         await log_activity(user_id, "fishing",
                            f"Заброс: наживка={'—' if not bait_name else bait_name}, шанс {chance}%")
         await asyncio.sleep(delay)
@@ -710,7 +719,7 @@ async def fish_cast(callback: CallbackQuery):
                                          kb=_result_markup(FISH_TOKEN.get(user_id, "")))
                             return
                         text += ap_block
-                        await _paint(callback, text=text, media_path=_lake_path(),
+                        await _paint(callback, text=text, **await _lake_media(),
                                      kb=_result_markup(FISH_TOKEN.get(user_id, "")))
                         return
                 text = (
@@ -756,7 +765,7 @@ async def fish_cast(callback: CallbackQuery):
                 )
         # Счётчик ОД перед следующим забросом
         text += ap_block
-        await _paint(callback, text=text, media_path=_lake_path(),
+        await _paint(callback, text=text, **await _lake_media(),
                      kb=_result_markup(FISH_TOKEN.get(user_id, "")))
     finally:
         FISHING_CASTING.discard(user_id)
