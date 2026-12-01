@@ -24,6 +24,7 @@ from config import (
     DUEL_MIN_DAMAGE, DUEL_RATING_FORFEIT, DUEL_RATING_FORFEIT_WIN,
     DUEL_CLUB_CARD_NAME, DUEL_CLUB_CARD_PRICE, DUEL_ACCESS_TAG,
 )
+from database.db import ap_cost_active
 from database.db import (
     get_user, get_item_by_name, add_inventory_item, remove_nordmarks,
     has_duel_club_card, get_user_duel_stats, get_active_duel, get_duel,
@@ -404,20 +405,23 @@ async def duel_accept(callback: CallbackQuery):
 
     ch = await get_user(duel['challenger_id'])
     op = await get_user(uid)
-    if (ch['ap'] or 0) < DUEL_AP_COST:
+    # Баф «Активный пилот» — только у своего пилота: каждый платит свою цену.
+    ch_cost = await ap_cost_active(duel['challenger_id'], DUEL_AP_COST)
+    op_cost = await ap_cost_active(uid, DUEL_AP_COST)
+    if (ch['ap'] or 0) < ch_cost:
         await decline_duel(duel_id)
         await _push(callback, duel['challenger_id'],
                     _LT("duel.accept.push_ap"), None)
         await _show(callback, _LT("duel.accept.ap_now"))
         return
-    if (op['ap'] or 0) < DUEL_AP_COST:
-        await _show(callback, _LT("duel.accept.need_ap", ap=DUEL_AP_COST))
+    if (op['ap'] or 0) < op_cost:
+        await _show(callback, _LT("duel.accept.need_ap", ap=op_cost))
         return
 
     ch_max = (await _duel_stats(duel['challenger_id']))['hp_max']
     op_max = (await _duel_stats(uid))['hp_max']
-    await remove_ap(duel['challenger_id'], DUEL_AP_COST, "Дуэль на арене")
-    await remove_ap(uid, DUEL_AP_COST, "Дуэль на арене")
+    await remove_ap(duel['challenger_id'], ch_cost, "Дуэль на арене")
+    await remove_ap(uid, op_cost, "Дуэль на арене")
 
     if not await accept_duel(duel_id, uid, ch_max, ch_max, op_max, op_max):
         await _show(callback, _LT("duel.accept.failed"))

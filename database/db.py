@@ -15635,6 +15635,15 @@ async def active_pilot_discount(user_id: int) -> int:
     return config.ACTIVE_PILOT_AP_DISCOUNT if await is_active_pilot(user_id) else 0
 
 
+async def ap_cost_active(user_id: int, base: int) -> int:
+    """Цена активности для конкретного пилота: база − баф «Активный пилот», минимум 1 ОД.
+    Для тех, у кого бафа нет, цена остаётся базовой."""
+    base = int(base)
+    if base <= 0:
+        return base
+    return max(1, base - await active_pilot_discount(user_id))
+
+
 async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
     """Стоимость попытки рубки/руды: базовая − бонус достижения (*_ap) − баф «Активный пилот».
 

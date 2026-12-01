@@ -30,7 +30,7 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from database.db import (
     get_user, remove_ap, get_active_run, add_inventory_item,
     get_award_bonus, get_item, get_item_by_name,
-    get_forest_mushroom_pool, get_forest_zone, get_forest_zones, FOREST_AREAS,
+    get_forest_mushroom_pool, get_forest_zone, get_forest_zones, FOREST_AREAS, ap_cost_active,
     get_forest_setting,
     get_forest_boar_attempts, set_forest_boar_attempts, reset_forest_boar_counter,
     get_forest_wolf_attempts, set_forest_wolf_attempts, reset_forest_wolf_counter,
@@ -378,7 +378,7 @@ async def _show_area(callback: CallbackQuery, area: str, prefix: str = ""):
     zone = await get_forest_zone(area)
     emoji = FOREST_AREA_EMOJI[area]
     title = (zone.get("title") or FOREST_AREA_NAME[area]).upper()
-    ap_cost = int(zone.get("ap_cost") or FOREST_AP_COST)
+    ap_cost = await ap_cost_active(callback.from_user.id, int(zone.get("ap_cost") or FOREST_AP_COST))
 
     # Зона выключена админом.
     if not zone.get("enabled"):
@@ -563,7 +563,7 @@ async def forest_cast(callback: CallbackQuery):
             return
 
         zone = await get_forest_zone(area)
-        ap_cost = int(zone.get("ap_cost") or FOREST_AP_COST)
+        ap_cost = await ap_cost_active(user_id, int(zone.get("ap_cost") or FOREST_AP_COST))
         area_emoji = FOREST_AREA_EMOJI[area]
         area_name = (zone.get("title") or FOREST_AREA_NAME[area]).lower()
 
@@ -746,7 +746,7 @@ async def forest_berry(callback: CallbackQuery):
             return
 
         zone = await get_forest_zone(area)
-        ap_cost = int(zone.get("ap_cost") or FOREST_AP_COST)
+        ap_cost = await ap_cost_active(user_id, int(zone.get("ap_cost") or FOREST_AP_COST))
         area_name = (zone.get("title") or FOREST_AREA_NAME[area]).lower()
         head = f"{FOREST_AREA_EMOJI[area]} {FOREST_AREA_NAME[area]}"
         if not await remove_ap(user_id, ap_cost, reason=f"поиск ягод ({area_name})"):

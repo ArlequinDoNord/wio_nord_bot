@@ -9,6 +9,7 @@ from aiogram.types import Message, CallbackQuery, FSInputFile, InputMediaPhoto
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import StatesGroup, State
 
+from database.db import ap_cost_active
 from database.db import (
     get_all_dungeons, get_dungeon, get_dungeon_rooms_map, get_floor_enemies,
     get_dungeon_enemies,
@@ -592,11 +593,12 @@ def post_captain_keyboard(step: int = 0):
     ])
 
 
-def reservoir_keyboard(step: int = 0):
-    """Меню подземного водохранилища: рыбалка, наживка, снаряжение, дальше, выход."""
+def reservoir_keyboard(step: int = 0, cast_cost: int = RESERVOIR_AP_COST):
+    """Меню подземного водохранилища: рыбалка, наживка, снаряжение, дальше, выход.
+    cast_cost — цена заброса для пилота (с бафом «Активный пилот» она ниже)."""
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=_LT("resv.btn.cast", ap=RESERVOIR_AP_COST), callback_data=f"resv:cast:{step}")],
+        [InlineKeyboardButton(text=_LT("resv.btn.cast", ap=cast_cost), callback_data=f"resv:cast:{step}")],
         [InlineKeyboardButton(text=_LT("resv.btn.bait"), callback_data=f"resv:bait:{step}")],
         [InlineKeyboardButton(text=_LT("resv.btn.gear"), callback_data=f"resv:eq:{step}")],
         [InlineKeyboardButton(text=_LT("resv.btn.deeper"), callback_data=f"resv:deeper:{step}")],
@@ -1087,8 +1089,9 @@ async def show_reservoir(where, user_id: int, state: FSMContext):
     ap = user.get('ap', 0) or 0
     ap_max = user.get('ap_max', ap) or ap
     text += _LT("resv.ap", ap=ap, ap_max=ap_max)
-    if ap < RESERVOIR_AP_COST:
-        text += _LT("resv.ap_short", cost=RESERVOIR_AP_COST)
+    cast_cost = await ap_cost_active(user_id, RESERVOIR_AP_COST)
+    if ap < cast_cost:
+        text += _LT("resv.ap_short", cost=cast_cost)
 
     caught = await get_fish_catches(user_id)
     names = {r['name'] for r in await get_water_fish_pool("reservoir")}
@@ -1106,7 +1109,7 @@ async def show_reservoir(where, user_id: int, state: FSMContext):
     photo = _reservoir_photo()
     if photo and not os.path.isfile(photo):
         photo = None
-    await _resv_answer(user_id, where, text, reservoir_keyboard(step), photo=photo)
+    await _resv_answer(user_id, where, text, reservoir_keyboard(step, cast_cost), photo=photo)
 
 
 async def resume_dungeon(where, run, user_id: int, state: FSMContext):
@@ -2128,12 +2131,13 @@ async def resv_cast(callback: CallbackQuery, state: FSMContext):
             await callback.message.answer(_LT("resv.msg.no_rod"))
             return
 
-        if user['ap'] < RESERVOIR_AP_COST:
+        cast_cost = await ap_cost_active(user_id, RESERVOIR_AP_COST)
+        if user['ap'] < cast_cost:
             await callback.message.answer(
-                _LT("resv.msg.no_ap", cost=RESERVOIR_AP_COST, ap=user['ap'])
+                _LT("resv.msg.no_ap", cost=cast_cost, ap=user['ap'])
             )
             return
-        ok = await remove_ap(user_id, RESERVOIR_AP_COST, reason="рыбалка в водохранилище")
+        ok = await remove_ap(user_id, cast_cost, reason="рыбалка в водохранилище")
         if not ok:
             await callback.message.answer(_LT("resv.msg.ap_fail"))
             return
@@ -2186,8 +2190,8 @@ async def resv_cast(callback: CallbackQuery, state: FSMContext):
         _ap = fresh.get('ap', 0) or 0
         _ap_max = fresh.get('ap_max', _ap) or _ap
         ap_line = _LT("forest.ap_line", ap=_ap, ap_max=_ap_max)
-        if _ap < RESERVOIR_AP_COST:
-            ap_line += _LT("resv.ap_next_short", cost=RESERVOIR_AP_COST)
+        if _ap < cast_cost:
+            ap_line += _LT("resv.ap_next_short", cost=cast_cost)
         else:
             ap_line += _LT("resv.ap_next_ok")
         bait = await _bait_line(user_id, chosen)

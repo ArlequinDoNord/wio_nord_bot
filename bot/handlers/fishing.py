@@ -15,6 +15,7 @@ from aiogram import Router, F
 from aiogram.types import CallbackQuery, FSInputFile
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
+from database.db import ap_cost_active
 from database.db import (
     get_item_by_name, get_inventory_item, remove_inventory_item,
     add_fish_catch, get_user, update_user,
@@ -140,6 +141,11 @@ async def junk_photo(water: str, name: str):
         return photo
     item = await get_item_by_name(name)
     return item["photo_file_id"] if item and item["photo_file_id"] else None
+
+
+async def lake_cast_cost(user_id: int) -> int:
+    """Цена заброса на озеро для пилота: база − баф «Активный пилот»."""
+    return await ap_cost_active(user_id, FISH_AP_COST)
 
 
 def _lake_path() -> str:
@@ -489,8 +495,9 @@ async def fishing_lake_menu(callback: CallbackQuery):
     ap = user.get('ap', 0) or 0
     ap_max = user.get('ap_max', ap) or ap
     ap_line = f"⚡ ОД: {ap}/{ap_max}"
-    if ap < FISH_AP_COST:
-        ap_line += f" — не хватит на заброс ({FISH_AP_COST} ОД), придёт с новыми сутками"
+    cast_cost = await lake_cast_cost(callback.from_user.id)
+    if ap < cast_cost:
+        ap_line += f" — не хватит на заброс ({cast_cost} ОД), придёт с новыми сутками"
 
     caption = (
         "🌊 ОЗЕРО В ПАРКЕ\n\n"
@@ -500,7 +507,7 @@ async def fishing_lake_menu(callback: CallbackQuery):
         f"{bait_line}\n"
         f"{chance_line}\n\n"
         f"{ap_line}\n\n"
-        f"Заброс стоит {FISH_AP_COST} ОД, результат через 7–15 секунд.\n\n"
+        f"Заброс стоит {cast_cost} ОД, результат через 7–15 секунд.\n\n"
         f"{fishing_company_line(callback.from_user.id)}"
     )
     await _paint(callback, text=caption, **await _lake_media(), kb=_lake_markup(token))
@@ -617,10 +624,11 @@ async def fish_cast(callback: CallbackQuery):
             )
             return
 
-        if not await remove_ap(user_id, FISH_AP_COST, reason="заброс удочки"):
+        cast_cost = await lake_cast_cost(user_id)
+        if not await remove_ap(user_id, cast_cost, reason="заброс удочки"):
             await _paint(
                 callback,
-                text=f"❌ Не хватает ОД: нужно {FISH_AP_COST}, доступно меньше. Восстановление — в новые сутки.",
+                text=f"❌ Не хватает ОД: нужно {cast_cost}, доступно меньше. Восстановление — в новые сутки.",
                 **await _lake_media(),
                 kb=_lake_markup(FISH_TOKEN.get(user_id, "")),
             )
@@ -650,8 +658,8 @@ async def fish_cast(callback: CallbackQuery):
         _ap = fresh.get('ap', 0) or 0
         _ap_max = fresh.get('ap_max', _ap) or _ap
         ap_line = f"⚡ ОД: {_ap}/{_ap_max}"
-        if _ap < FISH_AP_COST:
-            ap_line += f" — на следующий заброс не хватит ({FISH_AP_COST} ОД)"
+        if _ap < cast_cost:
+            ap_line += f" — на следующий заброс не хватит ({cast_cost} ОД)"
         else:
             ap_line += f" — можно забрасывать"
         # Остаток наживки (аналог ОД)
