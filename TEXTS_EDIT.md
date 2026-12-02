@@ -3944,6 +3944,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### fish.lake.head_winter
+
+- ТЕКУЩИЙ RU: `"❄️ ОЗЕРО ВО ЛЬДУ — рыбалка через лунку"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ LAKE UNDER ICE — ice-hole fishing"`
+- ✏️ НОВЫЙ EN:
+
+
+### fish.lake.no_rod_winter
+
+- ТЕКУЩИЙ RU: `"🎣 Удочка: нет — зимой нужна «Удочка для зимней рыбалки» (магазин → Рыбалка)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎣 Rod: none — in winter you need the «Winter fishing rod» (shop → Fishing)"`
+- ✏️ НОВЫЙ EN:
+
+
+### fish.lake.no_rod_winter_cast
+
+- ТЕКУЩИЙ RU: `"❌ Зимой озеро во льду: нужна «Удочка для зимней рыбалки» (магазин → Рыбалка), чтобы ловить через лунку."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ In winter the lake is under ice: you need the «Winter fishing rod» (shop → Fishing) to fish through the hole."`
+- ✏️ НОВЫЙ EN:
+
+
 ### forest.alert.busy_any
 
 - ТЕКУЩИЙ RU: `"Ты уже что-то ищешь — дождись результата!"`

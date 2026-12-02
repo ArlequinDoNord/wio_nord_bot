@@ -25,7 +25,7 @@ from database.db import (
     bump_achievement, get_achievement_bonus,
 )
 from utils.helpers import resolve_image, time_of_day_key, plural_nordmark, item_local_photo, fish_weight_tier, fish_sell_price
-from config import FISH_AP_COST, FISH_WEIGHTS, FISH_BAIT_SEAWEED_CHANCE
+from config import FISH_AP_COST, FISH_WEIGHTS, FISH_BAIT_SEAWEED_CHANCE, WINTER_ROD_NAME
 
 router = Router()
 
@@ -262,6 +262,31 @@ async def _rod_for(user_id: int):
     return item
 
 
+def lake_is_winter(now=None) -> bool:
+    """Зимой (декабрь–февраль, по МСК) озеро во льду: рыбачат через лунку."""
+    from utils.helpers import season_key
+    return season_key(now) == "winter"
+
+
+def _lake_no_rod_cast_text() -> str:
+    from utils.localization import t
+    if lake_is_winter():
+        return t("fish.lake.no_rod_winter_cast")
+    return "❌ У тебя нет удочки. Купи «Удочка из орешника» в магазине (категория «Рыбалка»)."
+
+
+async def _lake_rod_for(user_id: int, now=None):
+    """Удочка для озера: зимой — «Удочка для зимней рыбалки», летом — обычная."""
+    name = WINTER_ROD_NAME if lake_is_winter(now) else ROD_NAME
+    item = await get_item_by_name(name)
+    if not item:
+        return None
+    inv = await get_inventory_item(user_id, item['id'])
+    if not inv or inv['quantity'] < 1:
+        return None
+    return item
+
+
 BAIT_BY_CODE = {
     "worms": WORMS_NAME,
     "spider": SPIDER_LEG_NAME,
@@ -473,7 +498,7 @@ async def fishing_lake_menu(callback: CallbackQuery):
     user = user or {}
     chosen = (user.get('fishing_bait') or "").strip()
 
-    rod = await _rod_for(callback.from_user.id)
+    rod = await _lake_rod_for(callback.from_user.id)
     if rod:
         rank = rod['rarity'] or 1
         bait_label = await _bait_label(callback.from_user.id, chosen)
@@ -488,7 +513,9 @@ async def fishing_lake_menu(callback: CallbackQuery):
                 f"Со дна можно выловить только мусор: {await junk_hint('lake')}."
             )
     else:
-        rod_line = "🎣 Удочка: нет — купи «Удочка из орешника» (магазин → Рыбалка)"
+        from utils.localization import t as _tl
+        rod_line = (_tl("fish.lake.no_rod_winter") if lake_is_winter()
+                    else "🎣 Удочка: нет — купи «Удочка из орешника» (магазин → Рыбалка)")
         bait_line = "🪱 Наживка: нужна удочка"
         chance_line = ""
 
@@ -499,8 +526,10 @@ async def fishing_lake_menu(callback: CallbackQuery):
     if ap < cast_cost:
         ap_line += f" — не хватит на заброс ({cast_cost} ОД), придёт с новыми сутками"
 
+    from utils.localization import t as _tl2
+    head = _tl2("fish.lake.head_winter") if lake_is_winter() else "🌊 ОЗЕРО В ПАРКЕ"  # noqa
     caption = (
-        "🌊 ОЗЕРО В ПАРКЕ\n\n"
+        f"{head}\n\n"
         "Зеркальная гладь среди деревьев. Кто тут водится — узнаешь лишь по клёву: "
         "говорят, из глубины порой поднимается редкая рыба. Какая — сюрприз.\n\n"
         f"{rod_line}\n"
@@ -614,11 +643,11 @@ async def fish_cast(callback: CallbackQuery):
             await callback.answer("Сначала нажми /start", show_alert=True)
             return
 
-        rod = await _rod_for(user_id)
+        rod = await _lake_rod_for(user_id)
         if not rod:
             await _paint(
                 callback,
-                text="❌ У тебя нет удочки. Купи «Удочка из орешника» в магазине (категория «Рыбалка»).",
+                text=_lake_no_rod_cast_text(),
                 **await _lake_media(),
                 kb=_lake_markup(FISH_TOKEN.get(user_id, "")),
             )
