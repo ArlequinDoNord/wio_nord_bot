@@ -11,7 +11,8 @@ import config
 from config import (DB_PATH, SPECIAL_DEPT_ATTEMPTS_LIMIT, SPECIAL_DEPT_BLOCK_MINUTES,
                     DUNGEON_RUN_STALE_SEC, FOREST_BOAR_SEED, FOREST_WHITE_WOLF_SEED, FOREST_BOAR_HP, MOLLUSK_SEED,
                     MOLLUSK_ITEM_SEEDS, MOLLUSK_ENEMY_DROPS, PILOT_CRIT_MULT,
-                    MINE_BAT_SEED, MINE_ITEM_SEEDS, MINE_L2_ITEM_SEEDS, MINE_ENEMY_DROPS, MINE_SHOP_ITEMS,
+                    MINE_BAT_SEED, MINE_WORM_SEED, MINE_ITEM_SEEDS, MINE_L2_ITEM_SEEDS, MINE_ENEMY_DROPS, MINE_SHOP_ITEMS,
+                    MINE_ALL_ORE_NAMES,
                     MINE_PICKAXE_NAME, MINE_ORE_NAME, MINE_BAT_SPOT, MINE_MARKET_ORES,
                     LOGGING_SNAKE_SEED, LOGGING_OWL_SEED, LOGGING_ITEM_SEEDS,
                     LOGGING_ENEMY_DROPS, LOGGING_SHOP_ITEMS,
@@ -1593,6 +1594,8 @@ async def init_db():
     # v0.32.0: отдельная картинка 1-го уровня шахт (Железная копь) — по аналогии
     # с опушкой/прогалиной леса: вход в копь и спуск внутрь — разные картинки.
     await _ensure_column(conn, "locations", "mine_level_photo", "TEXT DEFAULT NULL")
+    await _ensure_column(conn, "locations", "mine_level2_photo", "TEXT DEFAULT NULL")
+    await _ensure_column(conn, "locations", "mine_level3_photo", "TEXT DEFAULT NULL")
     # v0.32.1: внутренняя картинка Городских складов (отдельно от превью)
     await _ensure_column(conn, "locations", "storage_photo", "TEXT DEFAULT NULL")
     # v0.37.1: внутренняя картинка Лесозаготовки (фон окна рубки) — по аналогии
@@ -2771,7 +2774,12 @@ async def count_items_by_category():
     conn = await get_db()
     cursor = await conn.execute("SELECT category, COUNT(*) AS c FROM items GROUP BY category")
     rows = await cursor.fetchall()
-    return {r['category']: r['c'] for r in rows}
+    counts = {r['category']: r['c'] for r in rows}
+    marks = ",".join("?" * len(MINE_ALL_ORE_NAMES))
+    cursor = await conn.execute(f"SELECT COUNT(*) AS c FROM items WHERE name IN ({marks})",
+                                MINE_ALL_ORE_NAMES)
+    counts["mine_ore"] = (await cursor.fetchone())["c"]
+    return counts
 
 
 RESTOCK_SETTING_KEY = "restock_last_week"
@@ -9214,31 +9222,36 @@ async def update_location_clearing_photo(location_id: int, file_id):
     return True
 
 
-def location_mine_level_photo(loc):
-    """file_id отдельной картинки 1-го уровня шахт (None → локальный файл по сезону).
+MINE_LEVEL_PHOTO_COLUMNS = {1: "mine_level_photo", 2: "mine_level2_photo", 3: "mine_level3_photo"}
 
-    Уровень шахт намеренно не наследует фото входа в копь: это самостоятельная
-    картинка (место добычи руды), задаётся админом отдельной кнопкой в редакторе.
+
+def location_mine_level_photo(loc, level: int = 1):
+    """file_id отдельной картинки уровня шахт 1–3 (None → локальный файл по сезону).
+
+    Уровни шахт намеренно не наследуют фото входа в копь: это самостоятельные
+    картинки, задаются админом отдельными кнопками в редакторе локации.
     """
     if not loc:
         return None
+    column = MINE_LEVEL_PHOTO_COLUMNS.get(level, "mine_level_photo")
     if isinstance(loc, dict):
-        return loc.get('mine_level_photo') or None
+        return loc.get(column) or None
     try:
-        return loc['mine_level_photo']
+        return loc[column]
     except Exception:
         try:
-            return dict(loc).get('mine_level_photo')
+            return dict(loc).get(column)
         except Exception:
             return None
 
 
-async def update_location_mine_level_photo(location_id: int, file_id):
-    """Задать (file_id) или убрать (None) картинку 1-го уровня шахт."""
+async def update_location_mine_level_photo(location_id: int, file_id, level: int = 1):
+    """Задать (file_id) или убрать (None) картинку уровня шахт 1–3."""
     conn = await get_db()
     if not await get_location(location_id):
         return False
-    await conn.execute("UPDATE locations SET mine_level_photo = ? WHERE id = ?",
+    column = MINE_LEVEL_PHOTO_COLUMNS.get(level, "mine_level_photo")
+    await conn.execute(f"UPDATE locations SET {column} = ? WHERE id = ?",
                        (file_id, location_id))
     await conn.commit()
     return True
@@ -10568,7 +10581,9 @@ async def ensure_mine_enemies():
     Сначала создаёт предметы добычи, чтобы дропы мыши нашли свои item_id.
     """
     await ensure_mine_items()
-    return await _ensure_source_enemies("mine", MINE_BAT_SEED)
+    bat = await _ensure_source_enemies("mine", MINE_BAT_SEED)
+    worm = await _ensure_source_enemies("mine", MINE_WORM_SEED)
+    return bat or worm
 
 
 async def ensure_logging_items():
@@ -11102,7 +11117,7 @@ SOURCE_ENEMY_FIELDS = ("name", "hp", "dmg_min", "dmg_max", "dodge", "armor",
 ENEMY_SEED_FIELDS = ("key", "spot", "name", "hp", "dmg_min", "dmg_max", "dodge",
                      "loss_ap", "bleed_chance", "bleed_dmg", "chance",
                      "pity_target", "reward_nm", "description", "photo_key",
-                     "on_hit_effects")
+                     "on_hit_effects", "armor")
 
 
 def _enemy_source_table(source: str) -> str:
@@ -11907,6 +11922,7 @@ async def _ensure_source_enemies(source: str, seed: dict) -> bool:
     if await cursor.fetchone():
         return False
     values = {k: seed.get(k) for k in ENEMY_SEED_FIELDS}
+    values["armor"] = int(values.get("armor") or 0)
     # v0.38.0: эффекты при ударе — JSON-массив на строке врага.
     if isinstance(values.get("on_hit_effects"), list):
         values["on_hit_effects"] = json.dumps(values["on_hit_effects"],

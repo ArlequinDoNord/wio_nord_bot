@@ -15,6 +15,7 @@ from utils.notify import notify, notify_user_t
 
 TOTAL_KEY = "mine_ore_total"
 OPENED_KEY = "mine_level2_opened_at"
+L2_TOTAL_KEY = "mine_l2_ore_total"
 
 
 async def _count_from_log() -> int:
@@ -39,6 +40,22 @@ async def get_ore_total() -> int:
 
 async def is_level2_open() -> bool:
     return bool(await get_setting(OPENED_KEY))
+
+
+async def get_l2_ore_total() -> int:
+    """Руда, добытая на втором уровне (общий счётчик для открытия третьего уровня)."""
+    return int(await get_setting(L2_TOTAL_KEY) or 0)
+
+
+async def add_l2_ore(count: int = 1) -> int:
+    total = await get_l2_ore_total() + count
+    await set_setting(L2_TOTAL_KEY, str(total))
+    return total
+
+
+async def l2_ore_left() -> int:
+    from config import MINE_L3_ORE_TARGET
+    return max(0, MINE_L3_ORE_TARGET - await get_l2_ore_total())
 
 
 async def add_ore(count: int = 1) -> bool:

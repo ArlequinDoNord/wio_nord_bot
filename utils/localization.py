@@ -1844,6 +1844,68 @@ STRINGS = {
     "mine.btn.level1": {"ru": "⛏ Уровень 1 шахт", "en": "⛏ Mine level 1"},
     "mine.btn.dig": {"ru": "⛏ Добыть руду", "en": "⛏ Mine ore"},
     "mine.btn.deeper": {"ru": "🪜 Спуститься глубже", "en": "🪜 Go deeper"},
+    "mine.l2.btn_down": {"ru": "🪜 Спуститься ниже", "en": "🪜 Go deeper"},
+    "mine.l2.btn_down_locked": {"ru": "🔒 Спуститься ниже: ещё {left} руды", "en": "🔒 Go deeper: {left} more ore"},
+    "mine.l2.btn_city": {"ru": "🏙 Вернуться в город", "en": "🏙 Back to town"},
+    "mine.l3.locked": {
+        "ru": ("🔒 Третий уровень откроется, когда на втором уровне будет добыто {target} руды.\n"
+               "Добыто: {mined}. Осталось: {left}."),
+        "en": ("🔒 The third level opens when {target} ore is mined on the second level.\n"
+               "Mined: {mined}. Left: {left}."),
+    },
+    "mine.l3.stub": {"ru": "⏳ Третий уровень ещё не обустроен.", "en": "⏳ The third level is not built yet."},
+    "mine.worm_appears": {
+        "ru": "Из породы второго уровня медленно выползает кольчатое тело в броне — Червь!\n\n",
+        "en": "A segmented armored body slowly crawls out of the second-level rock — a Worm!\n\n",
+    },
+    "battle.hp.worm": {"ru": "Червь HP", "en": "Worm   HP"},
+    "battle.mine.worm.title": {"ru": "{emoji} БОЙ С ЧЕРВЁМ", "en": "{emoji} BATTLE WITH THE WORM"},
+    "battle.mine.worm.miss": {
+        "ru": "Ты бьёшь — но червь уходит в сторону и зарывается в породу.\n\n",
+        "en": "You strike — but the worm slips aside and burrows into the rock.\n\n",
+    },
+    "battle.mine.worm.hit": {
+        "ru": "Ты бьёшь по панцирю: −{dmg} HP по черву! {extra}\n\n",
+        "en": "You strike the armor: −{dmg} HP to the worm! {extra}\n\n",
+    },
+    "battle.mine.worm.armor": {
+        "ru": "🛡️ {amount} урона поглотил панцирь. ",
+        "en": "🛡️ {amount} damage absorbed by its armor. ",
+    },
+    "battle.mine.worm.dodged": {
+        "ru": "💨 Ты уклоняешься от челюстей! (−0 HP)\n\n",
+        "en": "💨 You dodge the jaws! (−0 HP)\n\n",
+    },
+    "battle.mine.worm.counter": {
+        "ru": "Червь обрушивается всем телом: −{dmg} HP. {extra}\n\n",
+        "en": "The worm lashes out with its whole body: −{dmg} HP. {extra}\n\n",
+    },
+    "battle.mine.worm.down": {
+        "ru": "Червь затихает и сворачивается в комок — в штольне снова тихо.\n\n",
+        "en": "The worm goes still and curls up — the mine is quiet again.\n\n",
+    },
+    "battle.mine.worm.loot": {
+        "ru": "Из вывороченной породы под червём ты достал:\n{loot}\n\nПоложено в инвентарь.",
+        "en": "From the torn rock under the worm you pulled out:\n{loot}\n\nAdded to your inventory.",
+    },
+    "battle.mine.worm.loot_none": {
+        "ru": "Червь повержен, но в его породе ничего ценного не нашлось.",
+        "en": "The worm is down, but there was nothing valuable in its rock.",
+    },
+    "battle.mine.worm.defeat": {
+        "ru": ("В глазах темнеет, земля уходит из-под ног...\n\n"
+               "Ты приходишь в себя на полу штольни. Червь ушёл в глубину — добычу "
+               "придётся начать заново (−{removed} ОД)."),
+        "en": ("Darkness closes in, the ground slips away...\n\n"
+               "You come to on the mine floor. The worm has burrowed deeper — you'll have to "
+               "start the haul over (−{removed} AP)."),
+    },
+    "battle.mine.worm.flee": {
+        "ru": ("🏃 Ты отступаешь к выходу, оставляя червя в глубине.\n\n"
+               "Червь не преследует — но и добычи не будет. Попробуй ещё раз!"),
+        "en": ("🏃 You back out, leaving the worm in the depths.\n\n"
+               "The worm doesn't follow — but there'll be no haul. Try again!"),
+    },
     "mine.l2.btn_dig": {"ru": "⛏ Копать", "en": "⛏ Dig"},
     "mine.l2.btn_up": {"ru": "🔙 Наверх, на 1 уровень", "en": "🔙 Back up to level 1"},
     "mine.l2.locked": {"ru": "⛔ Второй уровень ещё не открыт: соберите больше руды.",

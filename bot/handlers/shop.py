@@ -625,6 +625,14 @@ async def _buy_item_impl(callback: CallbackQuery, item_id: int, qty: int, specia
         await callback.answer("❌ Тебе нужен статус, чтобы купить этот товар.", show_alert=True)
         return
 
+    from config import MINE_PICKAXE2_NAME, MINE_PICKAXE2_ACH_LEVEL
+    from database.db import get_achievement_level
+    if item['name'] == MINE_PICKAXE2_NAME and \
+            await get_achievement_level(user_id, "mining") < MINE_PICKAXE2_ACH_LEVEL:
+        await callback.answer("❌ Кирка второго ранга — после второго уровня добычи руды "
+                              "(достижение «Шахты» 2 ур.).", show_alert=True)
+        return
+
     # Спец-отдел: без подтверждённого кода покупка не проходит (кроме попытки из FSM)
     if not special_verified and item['category'] == "special_dept":
         await callback.answer("🔐 Покупка в спец-отделе только по коду доступа.", show_alert=True)

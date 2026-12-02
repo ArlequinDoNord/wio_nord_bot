@@ -1005,6 +1005,8 @@ def storage_main_markup(counts: dict | None = None) -> InlineKeyboardMarkup:
     for key, label in sorted(ITEM_CATEGORIES.items(), key=lambda x: x[1]):
         c = counts.get(key, 0)
         rows.append([InlineKeyboardButton(text=f"{label} ({c})", callback_data=f"storage:cat:{key}:page:0")])
+    rows.append([InlineKeyboardButton(text=f"⛏ Руда из шахты ({counts.get('mine_ore', 0)})",
+                                      callback_data="storage:cat:mine_ore:page:0")])
     rows.append([InlineKeyboardButton(text="📦 Все предметы", callback_data=f"storage:cat:all:page:0")])
     rows.append([InlineKeyboardButton(text="🔙 Админ-панель", callback_data="admin:menu")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -1050,8 +1052,13 @@ async def storage_category(callback: CallbackQuery):
     parts = callback.data.split(":")
     cat_key = parts[2] if len(parts) > 2 else "all"
     page = int(parts[4]) if len(parts) > 4 else int(parts[3]) if len(parts) > 3 else 0
-    items = await get_items_by_category(cat_key)
-    cat_name = ITEM_CATEGORIES.get(cat_key, cat_key) if cat_key != "all" else "Все предметы"
+    if cat_key == "mine_ore":
+        from config import MINE_ALL_ORE_NAMES
+        items = [it for it in await get_all_items() if it['name'] in MINE_ALL_ORE_NAMES]
+        cat_name = "⛏ Руда из шахты"
+    else:
+        items = await get_items_by_category(cat_key)
+        cat_name = ITEM_CATEGORIES.get(cat_key, cat_key) if cat_key != "all" else "Все предметы"
     await callback.message.edit_text(
         f"📦 {cat_name}\nВсего: {len(items)}\n\n"
         "🟢 — в продаже, 🟡 — почти распродан, 🔴 — снят с продажи, "
@@ -9536,13 +9543,14 @@ async def _loc_photos_pick_send(source, loc_id: int):
     # Железная копь — картинка 1-го уровня шахт (место добычи руды), отдельная
     # от картинки входа в копь, задаётся своей кнопкой (как опушка у леса).
     if loc.get("key") == "mine":
-        has_level = bool(location_mine_level_photo(loc))
-        rows.append([InlineKeyboardButton(
-            text=f"{'✅' if has_level else '—'} ⛏ Уровень 1 шахт (добыча руды)",
-            callback_data="loc:mine_set")])
-        glade_line += (
-            f"Уровень 1 шахт: {'своя картинка' if has_level else 'локальный файл по сезону'}\n"
-        )
+        for lvl in (1, 2, 3):
+            has_level = bool(location_mine_level_photo(loc, lvl))
+            rows.append([InlineKeyboardButton(
+                text=f"{'✅' if has_level else '—'} ⛏ Уровень {lvl} шахт",
+                callback_data="loc:mine_set" if lvl == 1 else f"loc:mine_set:{lvl}")])
+            glade_line += (
+                f"Уровень {lvl} шахт: {'своя картинка' if has_level else 'локальный файл по сезону'}\n"
+            )
     # Городские склады — картинка зала склада (таблица ресурсов), отдельная от
     # картинки входа, задаётся своей кнопкой (как уровень шахт у копи).
     if loc.get("key") == "storage":
@@ -10255,9 +10263,9 @@ async def loc_logging_clear(callback: CallbackQuery, state: FSMContext):
     await _loc_photos_pick_send(callback, loc_id)
 
 
-@router.callback_query(F.data == "loc:mine_set")
+@router.callback_query(F.data.regexp(r"^loc:mine_set(:[23])?$"))
 async def loc_mine_set(callback: CallbackQuery, state: FSMContext):
-    """Запрос картинки 1-го уровня шахт — отдельной от картинки входа в копь."""
+    """Запрос картинки уровня шахт (1–3) — отдельной от картинки входа в копь."""
     await callback.answer()
     if not await has_permission(callback.from_user.id, "can_manage_locations"):
         return
@@ -10265,35 +10273,37 @@ async def loc_mine_set(callback: CallbackQuery, state: FSMContext):
     loc_id = data.get('target_id')
     if not loc_id:
         return
+    level = int(callback.data.split(":")[2]) if callback.data.count(":") == 2 else 1
     loc = await get_location(loc_id)
     if not loc or loc.get("key") != "mine":
-        await callback.message.edit_text("❌ Уровень шахт есть только у локации «Железная копь».")
+        await callback.message.edit_text("❌ Уровни шахт есть только у локации «Железная копь».")
         return
     await state.set_state(AdminLocation.preview)
-    await state.update_data(photo_kind="mine", photo_tod=None, photo_season=None)
+    kind = "mine" if level == 1 else f"mine{level}"
+    await state.update_data(photo_kind=kind, photo_tod=None, photo_season=None)
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="❌ Отмена", callback_data="loc:photos")]
     ])
-    has_photo = bool(location_mine_level_photo(loc))
-    caption = (f"⛏ Уровень 1 шахт «Железная копь» — сейчас есть картинка.\n"
+    has_photo = bool(location_mine_level_photo(loc, level))
+    caption = (f"⛏ Уровень {level} шахт «{loc['name']}» — сейчас есть картинка.\n"
                f"Отправь новую (или «-» чтобы убрать и вернуть локальный файл по сезону):")
     if has_photo:
         try:
             await callback.message.answer_photo(
-                location_mine_level_photo(loc), caption=caption, reply_markup=kb)
+                location_mine_level_photo(loc, level), caption=caption, reply_markup=kb)
             return
         except Exception:
             pass
     await callback.message.edit_text(
-        f"⛏ Уровень 1 шахт «{loc['name']}» "
+        f"⛏ Уровень {level} шахт «{loc['name']}» "
         f"(сейчас: {'своя картинка' if has_photo else 'локальный файл по сезону'}).\n"
         f"Отправь фото (или «-» чтобы убрать):",
         reply_markup=kb
     )
 
 
-@router.callback_query(F.data == "loc:mine_clear")
+@router.callback_query(F.data.regexp(r"^loc:mine_clear(:[23])?$"))
 async def loc_mine_clear(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     if not await has_permission(callback.from_user.id, "can_manage_locations"):
@@ -10302,7 +10312,8 @@ async def loc_mine_clear(callback: CallbackQuery, state: FSMContext):
     loc_id = data.get('target_id')
     if not loc_id:
         return
-    await update_location_mine_level_photo(loc_id, None)
+    level = int(callback.data.split(":")[2]) if callback.data.count(":") == 2 else 1
+    await update_location_mine_level_photo(loc_id, None, level)
     await _loc_photos_pick_send(callback, loc_id)
 
 
@@ -10502,10 +10513,12 @@ async def loc_step_photo(message: Message, state: FSMContext):
         await state.clear()
         await _loc_photos_pick_send(message, loc_id)
         return
-    if data.get('photo_kind') == 'mine':
-        await update_location_mine_level_photo(loc_id, file_id)
+    if data.get('photo_kind') in ('mine', 'mine2', 'mine3'):
+        kind = data.get('photo_kind')
+        level = 1 if kind == 'mine' else int(kind[-1])
+        await update_location_mine_level_photo(loc_id, file_id, level)
         await log_action(message.from_user.id, 'edit_location', loc_id,
-                         f"mine_level_photo={'file_id' if file_id else 'cleared'}")
+                         f"mine_level{level}_photo={'file_id' if file_id else 'cleared'}")
         await state.clear()
         await _loc_photos_pick_send(message, loc_id)
         return

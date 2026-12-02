@@ -456,6 +456,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### battle.hp.worm
+
+- ТЕКУЩИЙ RU: `"Червь HP"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Worm   HP"`
+- ✏️ НОВЫЙ EN:
+
+
 ### battle.hp.you
 
 - ТЕКУЩИЙ RU: `"Ты     HP"`
@@ -557,6 +565,94 @@
 - ТЕКУЩИЙ RU: `"{emoji} БОЙ С МЫШЬЮ"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"{emoji} BATTLE WITH THE BAT"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.armor
+
+- ТЕКУЩИЙ RU: `"🛡️ {amount} урона поглотил панцирь. "`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛡️ {amount} damage absorbed by its armor. "`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.counter
+
+- ТЕКУЩИЙ RU: `"Червь обрушивается всем телом: −{dmg} HP. {extra}\n\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The worm lashes out with its whole body: −{dmg} HP. {extra}\n\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.defeat
+
+- ТЕКУЩИЙ RU: `"В глазах темнеет, земля уходит из-под ног...\n\nТы приходишь в себя на полу штольни. Червь ушёл в глубину — добычу придётся начать заново (−{removed} ОД)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Darkness closes in, the ground slips away...\n\nYou come to on the mine floor. The worm has burrowed deeper — you'll have to start the haul over (−{removed} AP)."`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.dodged
+
+- ТЕКУЩИЙ RU: `"💨 Ты уклоняешься от челюстей! (−0 HP)\n\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💨 You dodge the jaws! (−0 HP)\n\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.down
+
+- ТЕКУЩИЙ RU: `"Червь затихает и сворачивается в комок — в штольне снова тихо.\n\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The worm goes still and curls up — the mine is quiet again.\n\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.flee
+
+- ТЕКУЩИЙ RU: `"🏃 Ты отступаешь к выходу, оставляя червя в глубине.\n\nЧервь не преследует — но и добычи не будет. Попробуй ещё раз!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏃 You back out, leaving the worm in the depths.\n\nThe worm doesn't follow — but there'll be no haul. Try again!"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.hit
+
+- ТЕКУЩИЙ RU: `"Ты бьёшь по панцирю: −{dmg} HP по черву! {extra}\n\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You strike the armor: −{dmg} HP to the worm! {extra}\n\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.loot
+
+- ТЕКУЩИЙ RU: `"Из вывороченной породы под червём ты достал:\n{loot}\n\nПоложено в инвентарь."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"From the torn rock under the worm you pulled out:\n{loot}\n\nAdded to your inventory."`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.loot_none
+
+- ТЕКУЩИЙ RU: `"Червь повержен, но в его породе ничего ценного не нашлось."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The worm is down, but there was nothing valuable in its rock."`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.miss
+
+- ТЕКУЩИЙ RU: `"Ты бьёшь — но червь уходит в сторону и зарывается в породу.\n\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You strike — but the worm slips aside and burrows into the rock.\n\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.mine.worm.title
+
+- ТЕКУЩИЙ RU: `"{emoji} БОЙ С ЧЕРВЁМ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{emoji} BATTLE WITH THE WORM"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -6016,11 +6112,35 @@
 - ✏️ НОВЫЙ EN:
 
 
+### mine.l2.btn_city
+
+- ТЕКУЩИЙ RU: `"🏙 Вернуться в город"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏙 Back to town"`
+- ✏️ НОВЫЙ EN:
+
+
 ### mine.l2.btn_dig
 
 - ТЕКУЩИЙ RU: `"⛏ Копать"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"⛏ Dig"`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l2.btn_down
+
+- ТЕКУЩИЙ RU: `"🪜 Спуститься ниже"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🪜 Go deeper"`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l2.btn_down_locked
+
+- ТЕКУЩИЙ RU: `"🔒 Спуститься ниже: ещё {left} руды"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 Go deeper: {left} more ore"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -6061,6 +6181,22 @@
 - ТЕКУЩИЙ RU: `"⛏ ВТОРОЙ УРОВЕНЬ ШАХТ\n\nЗдесь добывают редкие добавки для стали и сплавов. Одна попытка стоит {cost} ОД (с учётом скидок).\n\n{ap_line}"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"⛏ LEVEL 2 OF THE MINE\n\nRare additives for steel and alloys are mined here. One attempt costs {cost} AP (after discounts).\n\n{ap_line}"`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l3.locked
+
+- ТЕКУЩИЙ RU: `"🔒 Третий уровень откроется, когда на втором уровне будет добыто {target} руды.\nДобыто: {mined}. Осталось: {left}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 The third level opens when {target} ore is mined on the second level.\nMined: {mined}. Left: {left}."`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l3.stub
+
+- ТЕКУЩИЙ RU: `"⏳ Третий уровень ещё не обустроен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⏳ The third level is not built yet."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -6157,6 +6293,14 @@
 - ТЕКУЩИЙ RU: `"⛔ В копи не пускают туристов — вход только с «Пилота 2 класса»."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"⛔ Tourists aren't allowed in the mine — entry is for Pilots 2nd class and up."`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.worm_appears
+
+- ТЕКУЩИЙ RU: `"Из породы второго уровня медленно выползает кольчатое тело в броне — Червь!\n\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A segmented armored body slowly crawls out of the second-level rock — a Worm!\n\n"`
 - ✏️ НОВЫЙ EN:
 
 
