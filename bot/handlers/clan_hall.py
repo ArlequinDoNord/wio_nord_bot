@@ -196,10 +196,18 @@ async def resolve_expansion_photo(building_row, exp) -> str | None:
     """
     if not exp:
         return await resolve_clan_hall_photo(building_row)
+    if exp["expansion_type"] == "shower" and int(exp["expansion_level"] or 1) >= SHOWER_SPA_LEVEL:
+        spa = await get_clan_expansion_photo(SHOWER_SPA_PHOTO_TYPE)
+        if spa:
+            return spa
     custom = await get_clan_expansion_photo(exp["expansion_type"])
     if custom:
         return custom
     return await resolve_clan_hall_photo(building_row)
+
+
+SHOWER_SPA_LEVEL = 4
+SHOWER_SPA_PHOTO_TYPE = "shower_lvl4"
 
 
 async def notify_clan_members(bot, clan_id: int, text: str) -> int:
@@ -605,13 +613,15 @@ def build_clan_shower_text(clan, expansion, level: int, can_use: bool) -> str:
     """Экран клановых душевых: +ОД и отрезвление по уровню."""
     ap_gain = int(getattr(config, "CLAN_SHOWER_AP_BY_LEVEL", {}).get(level, 25))
     sober = int(getattr(config, "CLAN_SHOWER_SOBER_MINUTES", {}).get(level, 60))
-    lines = [
-        f"🚿 <b>Душевые</b> (ур. {level}) — «{_esc(clan['name'])}»",
-        "",
-    ]
+    if level >= SHOWER_SPA_LEVEL:
+        head = f"🧖 <b>Банный спа-комплекс</b> (ур. {level}) — «{_esc(clan['name'])}»"
+    else:
+        head = f"🚿 <b>Душевые</b> (ур. {level}) — «{_esc(clan['name'])}»"
+    lines = [head, ""]
     if can_use:
         lines.append(f"Раз в игровые сутки можно освежиться: <b>+{ap_gain} ОД</b> "
                      f"и −{sober} мин к состояниям «пьян» и «очень пьян».")
+        lines.append("❄️ Морозные состояния (корка, обморожение, ледяной покров, глыба) тоже снимаются.")
         lines.append("Кулдаун личный и общий с душевой в жилье.")
     else:
         lines.append("✅ Сегодня ты уже мылся — приходи после сброса суток.")

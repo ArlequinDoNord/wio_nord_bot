@@ -87,6 +87,10 @@ async def run():
         check("приглашение показывает цену получателя (14 с бафом)",
               "14" in _invite_text({}, challenger, DUEL_AP_COST - 1))
         check("приглашение без бафа — 15", "15" in _invite_text({}, challenger, DUEL_AP_COST))
+
+        # Туристы: лепка снежка на 1 ОД дороже (3 → 4)
+        await D.ensure_base_status(PLAIN)
+        check("турист платит за лепку 4 ОД", await D.snow_lepka_cost_for(PLAIN) == 4)
     finally:
         D.report_day_credited_total = original
         await D.close_db()

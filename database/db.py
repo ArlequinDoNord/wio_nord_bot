@@ -8485,10 +8485,16 @@ def snow_lepka_cost(snowmen: int) -> int:
     return config.SNOW_LEPKA_AP - (1 if snowmen >= SNOWMAN_MAX else 0)
 
 
+SNOW_TOURIST_EXTRA_AP = 1  # туристы не привычны к снегу: лепка дороже на 1 ОД
+
+
 async def snow_lepka_cost_for(user_id: int) -> int:
-    """ОД за лепку с учётом снеговиков и бафа «Активный пилот» (минимум 1 ОД)."""
+    """ОД за лепку: снеговики и баф «Активный пилот» снижают, туристы платят +1 (минимум 1 ОД)."""
     base = snow_lepka_cost((await get_snow_defense(user_id))["snowmen"])
-    return max(1, base - await active_pilot_discount(user_id))
+    cost = base - await active_pilot_discount(user_id)
+    if await user_is_tourist(user_id):
+        cost += SNOW_TOURIST_EXTRA_AP
+    return max(1, cost)
 
 
 SNOW_DEFENSE_STATES = ("empty", "snowman1", "snowman2", "fort", "fort_snowman1", "fort_snowman2")

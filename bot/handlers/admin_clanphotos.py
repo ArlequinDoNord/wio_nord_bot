@@ -44,6 +44,7 @@ from database.db import (
     update_clan_building_photos,
 )
 from utils.permissions import has_permission
+from bot.handlers.clan_hall import _building_cfg
 from keyboards.keyboards import cancel_keyboard
 
 router = Router()
@@ -86,6 +87,11 @@ async def _menu_screen(source) -> None:
         rows.append([InlineKeyboardButton(
             text=f"{_mark(has)} {clan_expansion_icon(et)} {clan_expansion_name(et)}",
             callback_data=f"clanhph:exp:{et}")])
+    spa = await get_clan_expansion_photo("shower_lvl4")
+    lines.append(f"{_mark(bool(spa))} {clan_expansion_icon('shower_lvl4')} {clan_expansion_name('shower_lvl4')}")
+    rows.append([InlineKeyboardButton(
+        text=f"{_mark(bool(spa))} {clan_expansion_icon('shower_lvl4')} {clan_expansion_name('shower_lvl4')}",
+        callback_data="clanhph:exp:shower_lvl4")])
     lines.append("")
     lines.append(f"🚧 Заглушка стройки: {_mark(bool(construction))}")
     rows.append([InlineKeyboardButton(
@@ -129,7 +135,7 @@ async def clanph_exp_cb(cb: CallbackQuery, state: FSMContext):
     if not await _require(cb):
         return
     et = cb.data.split(":")[2]
-    if et not in getattr(config, "CLAN_EXPANSION_TYPES", ()):
+    if et not in getattr(config, "CLAN_EXPANSION_TYPES", ()) and et != "shower_lvl4":
         await cb.message.answer("❌ Неизвестное расширение.")
         return
     await state.update_data(clanhph_exp=et)
@@ -246,9 +252,11 @@ async def clanph_buildings_cb(cb: CallbackQuery, state: FSMContext):
         }.get(status, status)
         cnt = _building_photo_count(b)
         title = b.get("clan_name") or f"#{b['clan_id']}"
-        lines.append(f"{_mark(cnt > 0)} «{_esc(title)}» — {marks} ({cnt}/4)")
+        btype = b.get("building_type")
+        bname = _building_cfg(btype).get("name") if btype else "не выбрано"
+        lines.append(f"{_mark(cnt > 0)} «{_esc(title)}» — {marks}, здание: {_esc(bname)} ({cnt}/4)")
         rows.append([InlineKeyboardButton(
-            text=f"{_mark(cnt > 0)} {title} ({cnt}/4)",
+            text=f"{_mark(cnt > 0)} {title} · {bname} ({cnt}/4)",
             callback_data=f"clanhph:bclan:{b['clan_id']}")])
     lines.append("\nВыбери клан и загрузи 4 картинки (рассвет, день, закат, ночь).")
     rows.append([InlineKeyboardButton(text="🖼 Назад", callback_data="clanhph:menu")])
