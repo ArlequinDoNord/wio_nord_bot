@@ -3224,7 +3224,13 @@ async def process_item_use(user_id: int, item_id: int) -> tuple:
             ok = await remove_inventory_item(user_id, item_id, 1)
             if not ok:
                 return False, "Не удалось списать напиток."
-            return await consume_drink(user_id, item_id)
+            result = await consume_drink(user_id, item_id)
+            # Горячий напиток (cure_frostbite) снимает морозные состояния и вне боя.
+            if row_get(item, 'cure_frostbite'):
+                cured = await cure_frost(user_id)
+                if cured:
+                    result = (result[0], f"{result[1]}\n❄️ Отогрелся: сняты {', '.join(cured)}.")
+            return result
 
         if item['heal'] > 0:
             return False, "Это зелье можно применить только в бою подземелья 💊"
