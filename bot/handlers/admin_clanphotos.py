@@ -230,6 +230,17 @@ def _building_photo_count(b) -> int:
     return n
 
 
+CLAN_HALL_TIER = {"house": "1 ур. — Дом клана", "manor": "2 ур. — Клановое поместье",
+                  "castle": "макс. ур. — Резиденция клана"}
+
+
+def _building_tier_label(btype) -> str:
+    """Какой уровень клан-холла выбран для строительства: 1, 2 или максимальный."""
+    if not btype:
+        return "здание не выбрано"
+    return CLAN_HALL_TIER.get(btype, _building_cfg(btype).get("name") or btype)
+
+
 @router.callback_query(F.data.startswith("clanhph:buildings"))
 async def clanph_buildings_cb(cb: CallbackQuery, state: FSMContext):
     """Выбор клана для индивидуальных картинок здания (4 времени суток)."""
@@ -252,11 +263,12 @@ async def clanph_buildings_cb(cb: CallbackQuery, state: FSMContext):
         }.get(status, status)
         cnt = _building_photo_count(b)
         title = b.get("clan_name") or f"#{b['clan_id']}"
-        btype = b.get("building_type")
-        bname = _building_cfg(btype).get("name") if btype else "не выбрано"
-        lines.append(f"{_mark(cnt > 0)} «{_esc(title)}» — {marks}, здание: {_esc(bname)} ({cnt}/4)")
+        bdesc = _building_tier_label(b.get("building_type"))
+        if status == "upgrading" and b.get("target_type"):
+            bdesc += f" → {_building_tier_label(b.get('target_type'))}"
+        lines.append(f"{_mark(cnt > 0)} «{_esc(title)}» — {marks}, {_esc(bdesc)} ({cnt}/4)")
         rows.append([InlineKeyboardButton(
-            text=f"{_mark(cnt > 0)} {title} · {bname} ({cnt}/4)",
+            text=f"{_mark(cnt > 0)} {title} · {bdesc} ({cnt}/4)",
             callback_data=f"clanhph:bclan:{b['clan_id']}")])
     lines.append("\nВыбери клан и загрузи 4 картинки (рассвет, день, закат, ночь).")
     rows.append([InlineKeyboardButton(text="🖼 Назад", callback_data="clanhph:menu")])
