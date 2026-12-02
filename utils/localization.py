@@ -106,8 +106,10 @@ STRINGS = {
     "profile.gender_btn": {"ru": "⚧ Пол: {value}", "en": "⚧ Gender: {value}"},
     "profile.buff_on": {"ru": "✈️ Активный пилот: −1 ОД на активности до 10:00 МСК",
                         "en": "✈️ Active pilot: −1 AP on activities until 10:00 MSK"},
-    "profile.buff_off": {"ru": "✈️ Активный пилот: сдай отчёты на {n} очков за сутки — получишь −1 ОД",
-                         "en": "✈️ Active pilot: file reports for {n} points in a day to get −1 AP"},
+    "profile.buff_off": {"ru": "✈️ Активный пилот: сдай отчёты на {n} очков за сутки — баф получишь на следующие сутки",
+                         "en": "✈️ Active pilot: file reports for {n} points in a day — the buff comes the next day"},
+    "profile.buff_next": {"ru": "✈️ Активный пилот: условие выполнено — завтра с 10:00 получишь −1 ОД",
+                          "en": "✈️ Active pilot: condition met — you get −1 AP from 10:00 tomorrow"},
     "profile.gender_none": {"ru": "не указан", "en": "not set"},
     "profile.gender_m": {"ru": "👨 Мужской", "en": "👨 Male"},
     "profile.gender_f": {"ru": "👩 Женский", "en": "👩 Female"},
@@ -1976,16 +1978,16 @@ STRINGS = {
     },
     "battle.lifesteal": {"ru": "🩸 Кровопийца: +{healed} HP", "en": "🩸 Lifesteal: +{healed} HP"},
     "battle.enemy_attack": {
-        "ru": "⚔️ {enemy} атакует! −{dmg} HP\n❤️ Осталось: {hp}/100",
-        "en": "⚔️ {enemy} attacks! −{dmg} HP\n❤️ Left: {hp}/100",
+        "ru": "⚔️ {enemy} атакует! −{dmg} HP\n❤️ Осталось: {hp}/{hpmax}",
+        "en": "⚔️ {enemy} attacks! −{dmg} HP\n❤️ Left: {hp}/{hpmax}",
     },
     "battle.player_attack": {
         "ru": "🗡️ Ты наносишь удар! −{dmg} HP\n{bar}",
         "en": "🗡️ You strike! −{dmg} HP\n{bar}",
     },
     "battle.boss_attack": {
-        "ru": "💀 {boss} обрушивает удар! −{dmg} HP\n❤️ Осталось: {hp}/100",
-        "en": "💀 {boss} unleashes a blow! −{dmg} HP\n❤️ Left: {hp}/100",
+        "ru": "💀 {boss} обрушивает удар! −{dmg} HP\n❤️ Осталось: {hp}/{hpmax}",
+        "en": "💀 {boss} unleashes a blow! −{dmg} HP\n❤️ Left: {hp}/{hpmax}",
     },
     # Состояния игрока (utils/states.py): название и подсказка, по имени состояния.
     "state.снежная корка.title": {"ru": "Снежная корка", "en": "Snow crust"},

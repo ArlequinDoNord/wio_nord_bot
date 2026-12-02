@@ -1476,6 +1476,7 @@ async def init_db():
     await _ensure_column(conn, "users", "frost_hits", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "users", "frost_day", "TEXT")
     await _ensure_column(conn, "users", "snow_misses", "INTEGER DEFAULT 0")
+    await _ensure_column(conn, "users", "active_buff_day", "TEXT")
     # v0.43.17: старым отчётам (решения до миграции) подставляем имя проверяющего из
     # users по ID — в карточке и в архиве вместо номера должно быть имя в боте.
     # reviewed_by = 0 — автоодобрение, имени нет. Только NULL — повторный старт безвреден.
@@ -6227,6 +6228,20 @@ async def add_report(user_id: int, screenshot_file_id: str, troops_reported: int
 
 async def approve_report(report_id: int, reviewed_by: int, troops: int = None,
                          reviewer_name: str = None):
+    """Одобрить отчёт и выдать баф «Активный пилот» на следующие сутки, если за сутки
+    отчёта набрано ACTIVE_PILOT_MIN_TROOPS очков (см. grant_active_buff)."""
+    result = await _approve_report_core(report_id, reviewed_by, troops, reviewer_name)
+    if result:
+        conn = await get_db()
+        cur = await conn.execute("SELECT user_id, created_at FROM reports WHERE id = ?", (report_id,))
+        row = await cur.fetchone()
+        if row:
+            await grant_active_buff(row['user_id'], _report_cycle_day_of(row['created_at']))
+    return result
+
+
+async def _approve_report_core(report_id: int, reviewed_by: int, troops: int = None,
+                               reviewer_name: str = None):
     """Одобрить отчёт. Возвращает сумму к начислению (войск) или False, если отчёт не найден.
 
     Сумма к начислению = «за сутки» из ПОСЛЕДНЕГО по времени отчёта отчётных суток,
@@ -15636,9 +15651,31 @@ async def get_achievement_bonus(user_id: int, akey: str, key: str) -> int:
     return 0
 
 
+async def grant_active_buff(user_id: int, cycle_day: str) -> bool:
+    """Если за отчётные сутки cycle_day набрано ACTIVE_PILOT_MIN_TROOPS очков, баф
+    «Активный пилот» выдаётся на следующие игровые сутки (с 10:00 до 10:00 МСК)."""
+    if not cycle_day:
+        return False
+    total = await report_day_credited_total(user_id, day=cycle_day)
+    if int(total or 0) < config.ACTIVE_PILOT_MIN_TROOPS:
+        return False
+    nxt = (datetime.strptime(cycle_day, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+    conn = await get_db()
+    await conn.execute("UPDATE users SET active_buff_day = ? WHERE user_id = ?", (nxt, user_id))
+    await conn.commit()
+    return True
+
+
 async def is_active_pilot(user_id: int) -> bool:
-    """Баф «Активный пилот»: за текущие игровые сутки отчёт засчитан не ниже
-    ACTIVE_PILOT_MIN_TROOPS (та же сумма, что идёт в выплату)."""
+    """Баф «Активный пилот» действует сейчас: выдан на текущие игровые сутки."""
+    conn = await get_db()
+    cur = await conn.execute("SELECT active_buff_day FROM users WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    return bool(row) and row['active_buff_day'] == today_report_day()
+
+
+async def buff_pending_tomorrow(user_id: int) -> bool:
+    """Условие уже выполнено сегодня — баф будет на следующие сутки."""
     total = await report_day_credited_total(user_id)
     return int(total or 0) >= config.ACTIVE_PILOT_MIN_TROOPS
 

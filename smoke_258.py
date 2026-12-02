@@ -57,6 +57,10 @@ async def run():
     try:
         await D.add_user(ACTIVE, "bf_active", "Активный", "")
         await D.add_user(PLAIN, "bf_plain", "Обычный", "")
+        conn = await D.get_db()
+        await conn.execute("UPDATE users SET active_buff_day = ? WHERE user_id = ?",
+                           (D.today_report_day(), ACTIVE))
+        await conn.commit()
 
         # 1. Общая функция
         check("с бафом база 4 → 3", await D.ap_cost_active(ACTIVE, 4) == 3)

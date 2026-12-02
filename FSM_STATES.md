@@ -467,18 +467,18 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/kgb.py:382` `kgb_issue_go` | `bot/handlers/kgb.py:406` `kgb_photo_step`<br>`bot/handlers/kgb.py:416` `kgb_photo_wrong`<br>`bot/handlers/kgb.py:421` `kgb_photo_skip` |
-| `series` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `number` | `bot/handlers/kgb.py:492` `kgb_confirm` | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `full_name` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `position` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `rank` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `sex` | — | `bot/handlers/kgb.py:432` `kgb_sex_wrong`<br>`bot/handlers/kgb.py:467` `kgb_sex_step` |
-| `marital` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `birth` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `issue` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `marks` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
-| `confirm` | `bot/handlers/kgb.py:179` `_preview` | `bot/handlers/kgb.py:480` `kgb_confirm` |
+| `photo` | `bot/handlers/kgb.py:392` `kgb_issue_go` | `bot/handlers/kgb.py:419` `kgb_photo_step`<br>`bot/handlers/kgb.py:429` `kgb_photo_wrong`<br>`bot/handlers/kgb.py:434` `kgb_photo_skip` |
+| `series` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `number` | `bot/handlers/kgb.py:505` `kgb_confirm` | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `full_name` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `position` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `rank` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `sex` | — | `bot/handlers/kgb.py:445` `kgb_sex_wrong`<br>`bot/handlers/kgb.py:480` `kgb_sex_step` |
+| `marital` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `birth` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `issue` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `marks` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
+| `confirm` | `bot/handlers/kgb.py:189` `_preview` | `bot/handlers/kgb.py:493` `kgb_confirm` |
 
 ### `KvpFSM` — `bot/handlers/kvp.py`
 
@@ -557,9 +557,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `waiting_photo` | `bot/handlers/profile.py:277` `set_photo` | `bot/handlers/profile.py:285` `process_photo` |
-| `waiting_about` | `bot/handlers/profile.py:298` `edit_about` | `bot/handlers/profile.py:306` `process_about` |
-| `waiting_callsign` | `bot/handlers/profile.py:815` `profile_callsign`<br>`bot/handlers/profile.py:827` `profile_callsign`<br>`bot/handlers/profile.py:950` `profile_callsign_buy` | `bot/handlers/profile.py:864` `profile_callsign_input` |
+| `waiting_photo` | `bot/handlers/profile.py:285` `set_photo` | `bot/handlers/profile.py:293` `process_photo` |
+| `waiting_about` | `bot/handlers/profile.py:306` `edit_about` | `bot/handlers/profile.py:314` `process_about` |
+| `waiting_callsign` | `bot/handlers/profile.py:823` `profile_callsign`<br>`bot/handlers/profile.py:835` `profile_callsign`<br>`bot/handlers/profile.py:958` `profile_callsign_buy` | `bot/handlers/profile.py:872` `profile_callsign_input` |
 
 ### `ReportSubmit` — `bot/handlers/reports.py`
 
@@ -786,13 +786,13 @@
 - `hq:wings`: `bot/handlers/hq.py:1046`
 - `inventory:eq`: `bot/handlers/inventory.py:517`
 - `inventory:list`: `bot/handlers/inventory.py:611`
-- `kgb:archive`: `bot/handlers/kgb.py:274`
-- `kgb:cancel`: `bot/handlers/kgb.py:504`
-- `kgb:confirm`: `bot/handlers/kgb.py:479`
-- `kgb:issue`: `bot/handlers/kgb.py:242`
-- `kgb:keep`: `bot/handlers/kgb.py:386`
-- `kgb:menu`: `bot/handlers/kgb.py:233`
-- `kgb:nophoto`: `bot/handlers/kgb.py:420`
+- `kgb:archive`: `bot/handlers/kgb.py:284`
+- `kgb:cancel`: `bot/handlers/kgb.py:517`
+- `kgb:confirm`: `bot/handlers/kgb.py:492`
+- `kgb:issue`: `bot/handlers/kgb.py:252`
+- `kgb:keep`: `bot/handlers/kgb.py:396`
+- `kgb:menu`: `bot/handlers/kgb.py:243`
+- `kgb:nophoto`: `bot/handlers/kgb.py:433`
 - `kvp:exit`: `bot/handlers/kvp.py:754`
 - `kvp:resume`: `bot/handlers/kvp.py:304`
 - `kvp:start`: `bot/handlers/kvp.py:264`
@@ -854,22 +854,22 @@
 - `park:menu`: `bot/handlers/park.py:101`
 - `park:statues`: `bot/handlers/park.py:242`
 - `pollarch:list`: `bot/handlers/poll_archive.py:125`
-- `prof:back`: `bot/handlers/profile.py:388`
-- `profile`: `bot/handlers/profile.py:266`
-- `profile:achievements`: `bot/handlers/profile.py:626`
-- `profile:awards`: `bot/handlers/profile.py:602`
-- `profile:callsign`: `bot/handlers/profile.py:800`
-- `profile:callsign_buy`: `bot/handlers/profile.py:936`
-- `profile:callsign_cancel`: `bot/handlers/profile.py:856`
-- `profile:choose_status`: `bot/handlers/profile.py:324`
-- `profile:edit_about`: `bot/handlers/profile.py:295`
-- `profile:gender`: `bot/handlers/profile.py:364`
-- `profile:notify_toggle`: `bot/handlers/profile.py:395`
-- `profile:open`: `bot/handlers/profile.py:793`
-- `profile:pilot_card`: `bot/handlers/profile.py:435`
-- `profile:public_toggle`: `bot/handlers/profile.py:415`
-- `profile:recipes`: `bot/handlers/profile.py:765`
-- `profile:set_photo`: `bot/handlers/profile.py:274`
+- `prof:back`: `bot/handlers/profile.py:396`
+- `profile`: `bot/handlers/profile.py:274`
+- `profile:achievements`: `bot/handlers/profile.py:634`
+- `profile:awards`: `bot/handlers/profile.py:610`
+- `profile:callsign`: `bot/handlers/profile.py:808`
+- `profile:callsign_buy`: `bot/handlers/profile.py:944`
+- `profile:callsign_cancel`: `bot/handlers/profile.py:864`
+- `profile:choose_status`: `bot/handlers/profile.py:332`
+- `profile:edit_about`: `bot/handlers/profile.py:303`
+- `profile:gender`: `bot/handlers/profile.py:372`
+- `profile:notify_toggle`: `bot/handlers/profile.py:403`
+- `profile:open`: `bot/handlers/profile.py:801`
+- `profile:pilot_card`: `bot/handlers/profile.py:443`
+- `profile:public_toggle`: `bot/handlers/profile.py:423`
+- `profile:recipes`: `bot/handlers/profile.py:773`
+- `profile:set_photo`: `bot/handlers/profile.py:282`
 - `recadm:book_done`: `bot/handlers/admin_recipes.py:990`
 - `recadm:books`: `bot/handlers/admin_recipes.py:569`
 - `recadm:cancel`: `bot/handlers/admin_recipes.py:1473`
@@ -1224,12 +1224,12 @@
 - `itemmarket:`: `bot/handlers/inventory.py:1253`
 - `itemoffer:`: `bot/handlers/shop.py:908`
 - `itemprice:`: `bot/handlers/inventory.py:1332`
-- `kgb:arch:`: `bot/handlers/kgb.py:283`
-- `kgb:archcard:`: `bot/handlers/kgb.py:312`
-- `kgb:go:`: `bot/handlers/kgb.py:363`
-- `kgb:pick:`: `bot/handlers/kgb.py:258`
-- `kgb:sex:`: `bot/handlers/kgb.py:466`
-- `kgb:user:`: `bot/handlers/kgb.py:341`
+- `kgb:arch:`: `bot/handlers/kgb.py:293`
+- `kgb:archcard:`: `bot/handlers/kgb.py:322`
+- `kgb:go:`: `bot/handlers/kgb.py:373`
+- `kgb:pick:`: `bot/handlers/kgb.py:268`
+- `kgb:sex:`: `bot/handlers/kgb.py:479`
+- `kgb:user:`: `bot/handlers/kgb.py:351`
 - `kvp:attack:`: `bot/handlers/kvp.py:532`
 - `kvp:attempt:`: `bot/handlers/kvp.py:457`
 - `kvp:continue:`: `bot/handlers/kvp.py:426`
@@ -1299,12 +1299,12 @@
 - `pollarch:day:\d{4}-\d{2}-\d{2}(?::\d+)?$`: `bot/handlers/poll_archive.py:176`
 - `pollarch:days:\d+$`: `bot/handlers/poll_archive.py:154`
 - `prod:`: `bot/handlers/admin.py:1706`
-- `prof_sel_status:`: `bot/handlers/profile.py:349`
-- `profile:award:`: `bot/handlers/profile.py:634`
-- `profile:awards:(ach|awd)$`: `bot/handlers/profile.py:610`
-- `profile:gender_set:`: `bot/handlers/profile.py:377`
-- `profile:recipe:\d+$`: `bot/handlers/profile.py:780`
-- `profile:recipes:\d+$`: `bot/handlers/profile.py:772`
+- `prof_sel_status:`: `bot/handlers/profile.py:357`
+- `profile:award:`: `bot/handlers/profile.py:642`
+- `profile:awards:(ach|awd)$`: `bot/handlers/profile.py:618`
+- `profile:gender_set:`: `bot/handlers/profile.py:385`
+- `profile:recipe:\d+$`: `bot/handlers/profile.py:788`
+- `profile:recipes:\d+$`: `bot/handlers/profile.py:780`
 - `rank_pick:`: `bot/handlers/admin.py:5634`
 - `rank_promote:`: `bot/handlers/admin.py:5593`
 - `rar:`: `bot/handlers/admin.py:1506`

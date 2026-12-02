@@ -338,9 +338,9 @@
 
 ### battle.boss_attack
 
-- ТЕКУЩИЙ RU: `"💀 {boss} обрушивает удар! −{dmg} HP\n❤️ Осталось: {hp}/100"`
+- ТЕКУЩИЙ RU: `"💀 {boss} обрушивает удар! −{dmg} HP\n❤️ Осталось: {hp}/{hpmax}"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"💀 {boss} unleashes a blow! −{dmg} HP\n❤️ Left: {hp}/100"`
+- ТЕКУЩИЙ EN: `"💀 {boss} unleashes a blow! −{dmg} HP\n❤️ Left: {hp}/{hpmax}"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -426,9 +426,9 @@
 
 ### battle.enemy_attack
 
-- ТЕКУЩИЙ RU: `"⚔️ {enemy} атакует! −{dmg} HP\n❤️ Осталось: {hp}/100"`
+- ТЕКУЩИЙ RU: `"⚔️ {enemy} атакует! −{dmg} HP\n❤️ Осталось: {hp}/{hpmax}"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"⚔️ {enemy} attacks! −{dmg} HP\n❤️ Left: {hp}/100"`
+- ТЕКУЩИЙ EN: `"⚔️ {enemy} attacks! −{dmg} HP\n❤️ Left: {hp}/{hpmax}"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -6504,11 +6504,19 @@
 - ✏️ НОВЫЙ EN:
 
 
+### profile.buff_next
+
+- ТЕКУЩИЙ RU: `"✈️ Активный пилот: условие выполнено — завтра с 10:00 получишь −1 ОД"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✈️ Active pilot: condition met — you get −1 AP from 10:00 tomorrow"`
+- ✏️ НОВЫЙ EN:
+
+
 ### profile.buff_off
 
-- ТЕКУЩИЙ RU: `"✈️ Активный пилот: сдай отчёты на {n} очков за сутки — получишь −1 ОД"`
+- ТЕКУЩИЙ RU: `"✈️ Активный пилот: сдай отчёты на {n} очков за сутки — баф получишь на следующие сутки"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"✈️ Active pilot: file reports for {n} points in a day to get −1 AP"`
+- ТЕКУЩИЙ EN: `"✈️ Active pilot: file reports for {n} points in a day — the buff comes the next day"`
 - ✏️ НОВЫЙ EN:
 
 

@@ -660,9 +660,9 @@ async def kvp_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
         f"{enemy_bar}\n\n"
     )
     if eres['dodged']:
-        text += dodge_line
+        text += dodge_line + f"\n❤️ {_hp_bar(player_hp, run['hp_max'])}"
     else:
-        text += get_enemy_attack_text(enemy['name'], reduced, player_hp) + blocked_line
+        text += get_enemy_attack_text(enemy['name'], reduced, player_hp, run['hp_max']) + blocked_line
     text += lifesteal_line
 
     if player_hp <= 0:

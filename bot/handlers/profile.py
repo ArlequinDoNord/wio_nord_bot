@@ -87,10 +87,12 @@ async def _profile_caption(user_id: int, owner: bool = True):
         caption += f"✨ Опыт (накопительный): {xp}\n"
         from utils.wings import wing_display
         caption += f"🪽 Авиакрыло: {wing_display(user.get('wing'))}\n"
-        from database.db import is_active_pilot
+        from database.db import is_active_pilot, buff_pending_tomorrow
         from config import ACTIVE_PILOT_MIN_TROOPS
         if await is_active_pilot(user_id):
             caption += t("profile.buff_on") + "\n"
+        elif await buff_pending_tomorrow(user_id):
+            caption += t("profile.buff_next") + "\n"
         else:
             caption += t("profile.buff_off", n=ACTIVE_PILOT_MIN_TROOPS) + "\n"
 

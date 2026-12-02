@@ -118,6 +118,15 @@ def _confirm_kb():
 
 async def _ask(message: Message, state_obj: State, default: str = None):
     if state_obj == KgbPassport.sex:
+        if default in ("m", "f"):
+            label = t("kgb.btn_sex_m") if default == "m" else t("kgb.btn_sex_f")
+            rows = [[InlineKeyboardButton(text=t("kgb.btn_keep", value=label), callback_data="kgb:keep")],
+                    [InlineKeyboardButton(text=t("kgb.btn_sex_m"), callback_data="kgb:sex:m"),
+                     InlineKeyboardButton(text=t("kgb.btn_sex_f"), callback_data="kgb:sex:f")],
+                    _cancel_row()]
+            await message.answer(t(PROMPTS[state_obj.state]) + "\n\n" + t("kgb.from_card", value=label),
+                                 reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+            return
         await message.answer(t(PROMPTS[state_obj.state]), reply_markup=_sex_kb())
         return
     if default and state_obj.state in TEXT_STEPS:
@@ -135,9 +144,10 @@ async def _advance(message: Message, state: FSMContext, current: State):
         nxt = ORDER[idx + 1]
         await state.set_state(nxt)
         default = None
-        if nxt.state in TEXT_STEPS:
+        if nxt.state in TEXT_STEPS or nxt == KgbPassport.sex:
             data = await state.get_data()
-            default = (data.get("defaults") or {}).get(TEXT_STEPS[nxt.state][0])
+            field = TEXT_STEPS[nxt.state][0] if nxt.state in TEXT_STEPS else "sex"
+            default = (data.get("defaults") or {}).get(field)
         await _ask(message, nxt, default)
         return
     await _preview(message, state)
@@ -391,9 +401,12 @@ async def kgb_keep(callback: CallbackQuery, state: FSMContext):
         await state.clear()
         return
     current = await state.get_state()
-    if current not in TEXT_STEPS:
+    if current == KgbPassport.sex.state:
+        field = "sex"
+    elif current in TEXT_STEPS:
+        field = TEXT_STEPS[current][0]
+    else:
         return
-    field, _validator = TEXT_STEPS[current]
     data = await state.get_data()
     value = (data.get("defaults") or {}).get(field)
     if not value:

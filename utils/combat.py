@@ -54,10 +54,10 @@ def calculate_escape_damage() -> int:
     return roll_dice(8)
 
 
-def get_enemy_attack_text(enemy_name: str, damage: int, player_hp: int) -> str:
-    """Текст атаки врага."""
+def get_enemy_attack_text(enemy_name: str, damage: int, player_hp: int, player_hp_max: int = 100) -> str:
+    """Текст атаки врага. player_hp_max — максимум HP пилота в этом бою (100 + бонусы наград)."""
     from utils.localization import t
-    return t("battle.enemy_attack", enemy=enemy_name, dmg=damage, hp=player_hp)
+    return t("battle.enemy_attack", enemy=enemy_name, dmg=damage, hp=player_hp, hpmax=player_hp_max)
 
 
 def get_player_attack_text(player_damage: int, enemy_name: str, enemy_hp: int, enemy_max_hp: int) -> str:
@@ -67,10 +67,10 @@ def get_player_attack_text(player_damage: int, enemy_name: str, enemy_hp: int, e
     return t("battle.player_attack", dmg=player_damage, bar=bar)
 
 
-def get_enemy_attack_text_boss(boss_name: str, damage: int, player_hp: int) -> str:
+def get_enemy_attack_text_boss(boss_name: str, damage: int, player_hp: int, player_hp_max: int = 100) -> str:
     """Текст атаки босса."""
     from utils.localization import t
-    return t("battle.boss_attack", boss=boss_name, dmg=damage, hp=player_hp)
+    return t("battle.boss_attack", boss=boss_name, dmg=damage, hp=player_hp, hpmax=player_hp_max)
 
 
 def _hp_bar(current: int, maximum: int, length: int = 10) -> str:

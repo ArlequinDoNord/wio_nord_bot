@@ -1543,13 +1543,15 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
         else:
             await state.update_data(enemy_stun_ticks=enemy_stun_ticks)
 
+    # Строка HP пилота — во всех ветках, включая промах и уворот (иначе шкала пропадает).
+    hp_note = f"\n❤️ {_hp_bar(player_hp, run['hp_max'])}"
     if stunned_miss:
-        text += stun_line
+        text += stun_line + hp_note
     elif player_dodged:
-        text += dodge_line
+        text += dodge_line + hp_note
     else:
         from utils.combat import get_enemy_attack_text
-        text += get_enemy_attack_text(enemy['name'], reduced, player_hp) + blocked_line
+        text += get_enemy_attack_text(enemy['name'], reduced, player_hp, run['hp_max']) + blocked_line
     text += lifesteal_line
 
     # Наложение эффектов при ударе врага (v0.38.0): единая система —
