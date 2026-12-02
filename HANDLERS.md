@@ -78,7 +78,7 @@
 | `park.py` | Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй. | `router` | 7 | 14 | `park:` | `AdminStatue`, `AdminStatueEdit` |
 | `fishing.py` | Рыбалка на Озере в парке. | `router` | 0 | 5 | `fish:` | — |
 | `forest.py` | Лес на окраине: опушка и лесная поляна, сбор грибов и кабан. | `router` | 0 | 5 | `forest:` | — |
-| `mine.py` | Железная копи: ресурсная локация (v0.31.0). | `router` | 0 | 6 | `mine:` | — |
+| `mine.py` | Железная копи: ресурсная локация (v0.31.0). | `router` | 0 | 7 | `mine:` | — |
 | `logging_site.py` | Лесозаготовка: ресурсная локация в лесу (v0.37.0). | `router` | 0 | 9 | `logsite:` | — |
 | `storage.py` | Городские склады: накопление выкупленных казной ресурсов. | `router` | 0 | 1 | `storage:` | — |
 | `housing.py` | Жильё пилота: комнаты-расширения (кухня/верстак/кадка/душевая), крафт и растение. | `router` | 1 | 19 | `housing:` | — |
@@ -259,8 +259,8 @@
 ### `mine.py` — Железная копи: ресурсная локация (v0.31.0).
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=6
-- `F.data.startswith`: `mine:battle:flee:\d+$`, `mine:battle:hit:\d+$`, `mine:deeper:\d+$`, `mine:dig:\d+$`, `mine:level:\d+$`, `mine:menu:\d+$`
+- Хендлеры: message=0, callback_query=7
+- `F.data.startswith`: `mine:battle:flee:\d+$`, `mine:battle:hit:\d+$`, `mine:deeper:\d+$`, `mine:dig2:\d+$`, `mine:dig:\d+$`, `mine:level:\d+$`, `mine:menu:\d+$`
 
 ### `logging_site.py` — Лесозаготовка: ресурсная локация в лесу (v0.37.0).
 

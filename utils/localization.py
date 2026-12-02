@@ -1844,6 +1844,15 @@ STRINGS = {
     "mine.btn.level1": {"ru": "⛏ Уровень 1 шахт", "en": "⛏ Mine level 1"},
     "mine.btn.dig": {"ru": "⛏ Добыть руду", "en": "⛏ Mine ore"},
     "mine.btn.deeper": {"ru": "🪜 Спуститься глубже", "en": "🪜 Go deeper"},
+    "mine.l2.btn_dig": {"ru": "⛏ Копать", "en": "⛏ Dig"},
+    "mine.l2.btn_up": {"ru": "🔙 Наверх, на 1 уровень", "en": "🔙 Back up to level 1"},
+    "mine.l2.locked": {"ru": "⛔ Второй уровень ещё не открыт: соберите больше руды.",
+                       "en": "⛔ Level 2 is not open yet: mine more ore."},
+    "mine.l2.head": {"ru": "⛏ ВТОРОЙ УРОВЕНЬ", "en": "⛏ LEVEL 2"},
+    "mine.l2.screen": {"ru": ("⛏ ВТОРОЙ УРОВЕНЬ ШАХТ\n\nЗдесь добывают редкие добавки для стали и сплавов. "
+                             "Одна попытка стоит {cost} ОД (с учётом скидок).\n\n{ap_line}"),
+                       "en": ("⛏ LEVEL 2 OF THE MINE\n\nRare additives for steel and alloys are mined here. "
+                              "One attempt costs {cost} AP (after discounts).\n\n{ap_line}")},
     "mine.btn.exit": {"ru": "🚪 Выйти из шахты", "en": "🚪 Leave the mine"},
     "mine.btn.dig_again": {"ru": "⛏ Добыть ещё", "en": "⛏ Mine again"},
     "mine.btn.hit": {"ru": "⚔️ Ударить", "en": "⚔️ Strike"},

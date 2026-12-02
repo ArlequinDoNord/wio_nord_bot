@@ -7,7 +7,7 @@
 > (комментариям-разделителям `# ── … ──`). Длинные значения усечены `…`;
 > точное значение — в `config.py` по строке из первой колонки.
 
-Всего констант: **395**; разделов: **14**.
+Всего констант: **398**; разделов: **15**.
 
 ## Буклет туриста
 
@@ -338,69 +338,71 @@
 | `MINE_BAT_SEED` | `{'key': MINE_BAT_KEY, 'spot': MINE_BAT_SPOT, 'name': 'Летучая мышь', 'hp': 22, 'dmg_min': 3, 'dmg_max': 7, 'dodge': 35, 'loss_ap': 15, 'chance': MINE_BAT_CHANCE, 'pity_target': MINE_BAT_PITY_TARGET…` |  | :1061 |
 | `MINE_ITEM_SEEDS` | `[(MINE_PICKAXE_NAME, 'Простая кирка шахтёра: без неё в штольню не сунешься, а с ней порода поддаётся легче. Повышает шанс успешной добычи руды.', 300, 150, 1, 'mining', 0), (MINE_ORE_NAME, 'Кусок ж…` |  | :1087 |
 | `MINE_SHOP_ITEMS` | `(MINE_PICKAXE_NAME,)` |  | :1120 |
-| `MINE_ENEMY_DROPS` | `('Изумруд', 'Рубин', 'Сапфир')` |  | :1123 |
-| `ON_HIT_EFFECTS` | `{'bleed': {'emoji': '🩸', 'title': 'Кровотечение', 'until_battle_end': True, 'params': (('chance', 'Шанс наложить, %', 'percent'), ('dmg', 'Урон, HP за ход', 'int')), 'hint': 'Раны сочатся кровью ка…` |  | :1132 |
-| `ON_HIT_KIND_ORDER` | `('bleed', 'poison', 'frostbite', 'state', 'lifesteal', 'armor_pierce')` |  | :1196 |
-| `ON_HIT_STATE_ROUNDS` | `{'оглушён': 3, 'ослеплён': 4}` |  | :1198 |
-| `CLAN_ROLES` | `{'leader': '👑 Глава клана', 'seneschal': '🛡 Сенешаль клана', 'banner': '🚩 Знаменосец клана', 'elder': '⭐ Старшина', 'member': '▪️ Пилот клана'}` |  | :1204 |
-| `CLAN_ROLE_ORDER` | `('leader', 'seneschal', 'banner', 'elder', 'member')` |  | :1211 |
-| `LOGGING_AP_COST` | `12` | стоимость одной попытки рубки | :1217 |
-| `LOGGING_BASE_CHANCE` | `35` | базовый шанс успеха без бонуса топора | :1218 |
-| `LOGGING_AXE_BONUS_PER_RANK` | `15` | надбавка к шансу за ступень топора | :1219 |
-| `LOGGING_CHANCE_CAP` | `90` | потолок шанса успеха | :1220 |
-| `GATHER_BAG_SIZE` | `100` |  | :1223 |
-| `LOGGING_AXE_SLIP_CHANCE` | `2` | шанс, что топор отскочит пилоту в плечо, % (целое — карточка мешка) | :1224 |
-| `LOGGING_RESULT_DELAY` | `(7, 15)` | результат рубки через 7–15 секунд | :1225 |
-| `LOGGING_AXE_NAME` | `'Топор'` |  | :1226 |
-| `LOGGING_WOOD_NAME` | `'Бревна'` |  | :1227 |
-| `LOGGING_PLANK_NAME` | `'Доска'` |  | :1233 |
-| `LOGGING_FIREWOOD_NAME` | `'Пак дров'` |  | :1234 |
-| `LOGGING_PLANK_YIELD` | `3` | досок из одного бревна | :1235 |
-| `LOGGING_PLANK_FEE` | `15` | НМ за распил одного бревна (в казну) | :1236 |
-| `LOGGING_FIREWOOD_YIELD` | `3` | паков дров из одного бревна | :1237 |
-| `LOGGING_FIREWOOD_AP_COST` | `4` | ОД за рубку дров из одного бревна | :1238 |
-| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1242 |
-| `LOGGING_OWL_KEY` | `'owl'` |  | :1243 |
-| `LOGGING_SPOT` | `'logging'` |  | :1244 |
-| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1245 |
-| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1246 |
-| `LOGGING_OWL_CHANCE` | `3.0` |  | :1247 |
-| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1248 |
-| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1250 |
-| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1251 |
-| `LOGGING_OWL_FLEE_HP` | `20` |  | :1255 |
-| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1256 |
-| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1257 |
-| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1261 |
-| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1291 |
-| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1323 |
-| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1357 |
-| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1360 |
-| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1363 |
-| `REPORT_DAILY_LIMIT` | `3` |  | :1365 |
-| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1366 |
-| `NEWS_PUBLISH_BONUS` | `10` |  | :1370 |
-| `NEWS_PUBLISH_CAP` | `28` |  | :1371 |
-| `ROLE_SALARY_PAY_DAY` | `28` |  | :1374 |
-| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1379 |
-| `REPORT_MAX_TROOPS` | `1000000` |  | :1380 |
-| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1381 |
-| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1385 |
-| `REJECTED_REPORTS_PAGE` | `8` |  | :1386 |
-| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1389 |
-| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1390 |
-| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1391 |
-| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1396 |
-| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1397 |
-| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1398 |
-| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1401 |
-| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1404 |
-| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1407 |
-| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1410 |
-| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1411 |
-| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1414 |
-| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1415 |
-| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1420 |
+| `MINE_L2_ORE_WEIGHTS` | `{'Жильный кварц': 32, 'Бокситы': 24, 'Марганцевая руда': 12, 'Хромит': 8, 'Медно-никелевая руда': 3, 'Самородный кобальт': 1}` |  | :1126 |
+| `MINE_L2_ITEM_SEEDS` | `[('Жильный кварц', 'Жильный кварц из глубоких штолен: чистый, нужен для электроники. Плавится с углем.', 50, 25, 2, 'resource', 0), ('Бокситы', 'Бокситовая руда: дешёвая и частая. Сама по себе почт…` |  | :1136 |
+| `MINE_ENEMY_DROPS` | `('Изумруд', 'Рубин', 'Сапфир')` |  | :1152 |
+| `ON_HIT_EFFECTS` | `{'bleed': {'emoji': '🩸', 'title': 'Кровотечение', 'until_battle_end': True, 'params': (('chance', 'Шанс наложить, %', 'percent'), ('dmg', 'Урон, HP за ход', 'int')), 'hint': 'Раны сочатся кровью ка…` |  | :1161 |
+| `ON_HIT_KIND_ORDER` | `('bleed', 'poison', 'frostbite', 'state', 'lifesteal', 'armor_pierce')` |  | :1225 |
+| `ON_HIT_STATE_ROUNDS` | `{'оглушён': 3, 'ослеплён': 4}` |  | :1227 |
+| `CLAN_ROLES` | `{'leader': '👑 Глава клана', 'seneschal': '🛡 Сенешаль клана', 'banner': '🚩 Знаменосец клана', 'elder': '⭐ Старшина', 'member': '▪️ Пилот клана'}` |  | :1233 |
+| `CLAN_ROLE_ORDER` | `('leader', 'seneschal', 'banner', 'elder', 'member')` |  | :1240 |
+| `LOGGING_AP_COST` | `12` | стоимость одной попытки рубки | :1246 |
+| `LOGGING_BASE_CHANCE` | `35` | базовый шанс успеха без бонуса топора | :1247 |
+| `LOGGING_AXE_BONUS_PER_RANK` | `15` | надбавка к шансу за ступень топора | :1248 |
+| `LOGGING_CHANCE_CAP` | `90` | потолок шанса успеха | :1249 |
+| `GATHER_BAG_SIZE` | `100` |  | :1252 |
+| `LOGGING_AXE_SLIP_CHANCE` | `2` | шанс, что топор отскочит пилоту в плечо, % (целое — карточка мешка) | :1253 |
+| `LOGGING_RESULT_DELAY` | `(7, 15)` | результат рубки через 7–15 секунд | :1254 |
+| `LOGGING_AXE_NAME` | `'Топор'` |  | :1255 |
+| `LOGGING_WOOD_NAME` | `'Бревна'` |  | :1256 |
+| `LOGGING_PLANK_NAME` | `'Доска'` |  | :1262 |
+| `LOGGING_FIREWOOD_NAME` | `'Пак дров'` |  | :1263 |
+| `LOGGING_PLANK_YIELD` | `3` | досок из одного бревна | :1264 |
+| `LOGGING_PLANK_FEE` | `15` | НМ за распил одного бревна (в казну) | :1265 |
+| `LOGGING_FIREWOOD_YIELD` | `3` | паков дров из одного бревна | :1266 |
+| `LOGGING_FIREWOOD_AP_COST` | `4` | ОД за рубку дров из одного бревна | :1267 |
+| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1271 |
+| `LOGGING_OWL_KEY` | `'owl'` |  | :1272 |
+| `LOGGING_SPOT` | `'logging'` |  | :1273 |
+| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1274 |
+| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1275 |
+| `LOGGING_OWL_CHANCE` | `3.0` |  | :1276 |
+| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1277 |
+| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1279 |
+| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1280 |
+| `LOGGING_OWL_FLEE_HP` | `20` |  | :1284 |
+| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1285 |
+| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1286 |
+| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1290 |
+| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1320 |
+| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1352 |
+| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1386 |
+| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1389 |
+| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1392 |
+| `REPORT_DAILY_LIMIT` | `3` |  | :1394 |
+| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1395 |
+| `NEWS_PUBLISH_BONUS` | `10` |  | :1399 |
+| `NEWS_PUBLISH_CAP` | `28` |  | :1400 |
+| `ROLE_SALARY_PAY_DAY` | `28` |  | :1403 |
+| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1408 |
+| `REPORT_MAX_TROOPS` | `1000000` |  | :1409 |
+| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1410 |
+| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1414 |
+| `REJECTED_REPORTS_PAGE` | `8` |  | :1415 |
+| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1418 |
+| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1419 |
+| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1420 |
+| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1425 |
+| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1426 |
+| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1427 |
+| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1430 |
+| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1433 |
+| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1436 |
+| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1439 |
+| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1440 |
+| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1443 |
+| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1444 |
+| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1449 |
 
 ## Снежки (зима)
 
@@ -473,4 +475,10 @@
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
 | `ESCAPE_BASE_CHANCE` | `25` |  | :720 |
+
+## Второй уровень копи (решения владельца, 2026-12-02)
+
+| Константа | Значение | Комментарий | config.py |
+|---|---|---|---|
+| `MINE_L2_AP_COST` | `14` | база попытки второго уровня; скидки: кирка 2, баф, достижение «Шахты» | :1123 |
 

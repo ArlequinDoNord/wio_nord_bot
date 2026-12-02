@@ -52,7 +52,16 @@ class AdminStatue(StatesGroup):
     image_night = State()
 
 
-def park_photo() -> FSInputFile:
+async def park_photo():
+    """Заглавная картинка парка: та же, что у входа в парк (сезон и время суток локации).
+    Фолбэк — статичный файл парка, затем общая картинка города."""
+    from database.db import get_location_by_key, location_photo_for_tod
+    from utils.helpers import season_key
+    loc = await get_location_by_key("park")
+    if loc:
+        fid = location_photo_for_tod(loc, season_key(), time_of_day_key())
+        if fid:
+            return fid
     path = resolve_image(PARK_PHOTO)
     if not os.path.isfile(path):
         path = resolve_image("city/arkholm")
@@ -95,7 +104,7 @@ async def park_enter(callback: CallbackQuery):
         "Тенистые аллеи, пруд и тишина вместо шума цеха.\n"
         "Парк открыт для всех — и для пилотов, и для туристов."
     )
-    await _show(callback.message, park_photo(), caption, park_menu_markup())
+    await _show(callback.message, await park_photo(), caption, park_menu_markup())
 
 
 @router.callback_query(F.data == "park:menu")
@@ -112,11 +121,15 @@ async def park_lake(callback: CallbackQuery):
 
 # ============ ФОНТАН ============
 
-def _fountain_photo_file():
+async def _fountain_photo_file():
+    from database.db import season_photo_now
+    fid = await season_photo_now("fountain")
+    if fid:
+        return fid
     path = resolve_image(FOUNTAIN_PHOTO)
     if os.path.isfile(path):
         return FSInputFile(path)
-    return park_photo()
+    return await park_photo()
 
 
 def fountain_markup(can_use: bool, full: bool = False):
@@ -130,7 +143,7 @@ def fountain_markup(can_use: bool, full: bool = False):
 
 
 async def _show_fountain(message, caption, kb):
-    await _show(message, _fountain_photo_file(), caption, kb)
+    await _show(message, await _fountain_photo_file(), caption, kb)
 
 
 @router.callback_query(F.data == "park:fountain")
@@ -249,7 +262,7 @@ async def park_statues(callback: CallbackQuery):
             [InlineKeyboardButton(text="🔙 В парк", callback_data="park:menu")]
         ])
         caption = "🗿 АЛЛЕЯ СТАТУЙ\n\nПока пусто. Статуи появятся позже."
-        await _show(callback.message, park_photo(), caption, kb)
+        await _show(callback.message, await park_photo(), caption, kb)
         return
     await _show_statue(callback.message, statues[0], 0, len(statues), is_manager)
 

@@ -6016,11 +6016,51 @@
 - ✏️ НОВЫЙ EN:
 
 
+### mine.l2.btn_dig
+
+- ТЕКУЩИЙ RU: `"⛏ Копать"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛏ Dig"`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l2.btn_up
+
+- ТЕКУЩИЙ RU: `"🔙 Наверх, на 1 уровень"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back up to level 1"`
+- ✏️ НОВЫЙ EN:
+
+
 ### mine.l2.chat
 
 - ТЕКУЩИЙ RU: `"⛏ В шахтах вскрыт второй уровень: выработка достигла {target} единиц руды."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"⛏ The second mine level is open: output has reached {target} ore units."`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l2.head
+
+- ТЕКУЩИЙ RU: `"⛏ ВТОРОЙ УРОВЕНЬ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛏ LEVEL 2"`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l2.locked
+
+- ТЕКУЩИЙ RU: `"⛔ Второй уровень ещё не открыт: соберите больше руды."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛔ Level 2 is not open yet: mine more ore."`
+- ✏️ НОВЫЙ EN:
+
+
+### mine.l2.screen
+
+- ТЕКУЩИЙ RU: `"⛏ ВТОРОЙ УРОВЕНЬ ШАХТ\n\nЗдесь добывают редкие добавки для стали и сплавов. Одна попытка стоит {cost} ОД (с учётом скидок).\n\n{ap_line}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛏ LEVEL 2 OF THE MINE\n\nRare additives for steel and alloys are mined here. One attempt costs {cost} AP (after discounts).\n\n{ap_line}"`
 - ✏️ НОВЫЙ EN:
 
 

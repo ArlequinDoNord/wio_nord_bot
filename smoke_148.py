@@ -276,11 +276,11 @@ async def run():
     check("уровень 1: кнопка спуска глубже", f"mine:deeper:{token}" in cbs_l)
     check("уровень 1: кнопка выйти из шахты", f"mine:menu:{token}" in cbs_l)
 
-    # ── 7c. Спуск глубже — заблокирован (заглушка) ──
+    # ── 7c. Спуск глубже — второй уровень закрыт, пока не набран порог руды ──
     cb_d = FakeCallback(uid, data=f"mine:deeper:{token}", bot=FakeSender())
     await mm.mine_deeper(cb_d)
-    check("спуск глубже: предупреждение",
-          any("не обустроен" in (a or "") for a in cb_d.alerts))
+    check("спуск глубже: предупреждение «ещё не открыт»",
+          any("не открыт" in (a or "") for a in cb_d.alerts))
 
     # ── 8. Бой: победа → кэп самоцветов ──
     all_drops = [{"item_id": g["id"], "qty": 1, "chance": 0.01} for g in gems]

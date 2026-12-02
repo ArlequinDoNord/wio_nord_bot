@@ -316,6 +316,10 @@ class AdminLakeSlotPhoto(StatesGroup):
     photo = State()         # картинка озера для сезона и времени суток
 
 
+class AdminFountainSlotPhoto(StatesGroup):
+    photo = State()         # картинка фонтана парка для сезона и времени суток
+
+
 class AdminSnowDefPhoto(StatesGroup):
     photo = State()         # картинка состояния снежной обороны
 
@@ -6122,7 +6126,6 @@ async def admin_locations(callback: CallbackQuery):
         [InlineKeyboardButton(text="✏️ Редактировать доступ", callback_data="loc:edit_pick")],
         [InlineKeyboardButton(text="🏛 Редактировать здание", callback_data="loc:building_pick")],
         [InlineKeyboardButton(text="🏙 Картинка города по сезонам", callback_data="loc:city_seasons")],
-        [InlineKeyboardButton(text="🎣 Картинка озера по сезонам", callback_data="loc:lake_seasons")],
         [InlineKeyboardButton(text="❄️ Снежная оборона (картинки)", callback_data="loc:snowdef")],
         [InlineKeyboardButton(text="🏙 Картинка города (праздник)", callback_data="loc:city_fire")],
         [InlineKeyboardButton(text="🔙 В меню", callback_data="admin:menu")],
@@ -9550,14 +9553,16 @@ async def _loc_photos_pick_send(source, loc_id: int):
         glade_line += (
             f"Зал склада: {'своя картинка' if has_storage else 'локальный файл по сезону'}\n"
         )
-    # Парк: озеро (рыбалка) — картинки по сезонам и времени суток, как у остальных локаций.
+    # Парк: отдельные вкладки по сезонам и времени суток — фонтан и озеро.
     if loc.get("key") == "park":
         from database.db import get_season_photos
-        lake = await get_season_photos("lake")
-        lake_count = len([v for s in lake.values() for v in (s or {}).values() if v])
-        rows.append([InlineKeyboardButton(
-            text=f"{'✅' if lake_count else '—'} 🎣 Озеро по сезонам и времени суток ({lake_count}/16)",
-            callback_data="loc:lake_seasons")])
+        for kind, label, cb in (("fountain", "⛲ Фонтан", "loc:fountain_seasons"),
+                                ("lake", "🎣 Озеро", "loc:lake_seasons")):
+            slots = await get_season_photos(kind)
+            count = len([v for s in slots.values() for v in (s or {}).values() if v])
+            rows.append([InlineKeyboardButton(
+                text=f"{'✅' if count else '—'} {label} по сезонам и времени суток ({count}/16)",
+                callback_data=cb)])
     rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data="loc:building_pick")])
     kb = InlineKeyboardMarkup(inline_keyboard=rows)
     season_line = " | ".join(
@@ -9990,6 +9995,91 @@ async def loc_snowdef_save(message: Message, state: FSMContext):
     await message.answer(
         f"✅ Картинка «{SNOW_DEF_LABEL[key]}» сохранена." if file_id
         else f"✅ Картинка «{SNOW_DEF_LABEL[key]}» очищена.")
+
+
+@router.callback_query(F.data == "loc:fountain_seasons")
+async def loc_fountain_seasons(callback: CallbackQuery):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from database.db import get_season_photos
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    data = await get_season_photos("fountain")
+    rows = []
+    for season in LOCATION_SEASONS:
+        count = len([v for v in (data.get(season) or {}).values() if v])
+        rows.append([InlineKeyboardButton(
+            text=f"{count}/4 {LOCATION_SEASON_LABEL[season]}" if count else f"— {LOCATION_SEASON_LABEL[season]}",
+            callback_data=f"loc:fountain_season:{season}")])
+    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data="admin:locations")])
+    await callback.message.answer(
+        "⛲ Картинка фонтана парка по сезонам и времени суток.\n"
+        "Если слота на текущее время нет, берётся другой слот этого сезона; "
+        "если в сезоне пусто — обычная картинка фонтана.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("loc:fountain_season:"))
+async def loc_fountain_season(callback: CallbackQuery):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from database.db import get_season_photos
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    season = callback.data.split(":")[2]
+    if season not in LOCATION_SEASONS:
+        return
+    slots = (await get_season_photos("fountain")).get(season) or {}
+    rows = [[InlineKeyboardButton(
+        text=f"{'✅' if slots.get(k) else '—'} {TOD_LABEL[k]}",
+        callback_data=f"loc:fountain_slot:{season}:{k}")] for k in TOD_KEYS]
+    rows.append([InlineKeyboardButton(text="🔙 Сезоны", callback_data="loc:fountain_seasons")])
+    await callback.message.answer(
+        f"⛲ Фонтан — {LOCATION_SEASON_LABEL[season]}. Выбери время суток:",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("loc:fountain_slot:"))
+async def loc_fountain_slot(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    _, _, season, tod = callback.data.split(":")
+    if season not in LOCATION_SEASONS or tod not in TOD_KEYS:
+        return
+    await state.update_data(fountain_season=season, fountain_tod=tod)
+    await state.set_state(AdminFountainSlotPhoto.photo)
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="❌ Отмена", callback_data=f"loc:fountain_season:{season}")]
+    ])
+    await callback.message.answer(
+        f"⛲ Фото для слота фонтана «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}».\n"
+        f"Отправь фото или «-» чтобы убрать этот слот.", reply_markup=kb)
+
+
+@router.message(AdminFountainSlotPhoto.photo)
+async def loc_fountain_slot_save(message: Message, state: FSMContext):
+    if not await has_permission(message.from_user.id, "can_manage_locations"):
+        await state.clear()
+        return
+    from database.db import update_season_photo
+    data = await state.get_data()
+    season, tod = data.get("fountain_season"), data.get("fountain_tod")
+    if message.photo:
+        file_id = message.photo[-1].file_id
+    elif message.text and message.text.strip() in ("-", "—"):
+        file_id = None
+    else:
+        await message.answer("❌ Отправь именно фото (или «-» для очистки).")
+        return
+    await update_season_photo(season, tod, file_id, "fountain")
+    await log_action(message.from_user.id, 'edit_location', None,
+                     f"fountain_photo {season}/{tod}={'file_id' if file_id else 'cleared'}")
+    await state.clear()
+    await message.answer(
+        f"✅ Слот фонтана «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» сохранён." if file_id
+        else f"✅ Слот фонтана «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» очищен.")
 
 
 @router.message(AdminCityPhoto.photo)

@@ -11,7 +11,7 @@ import config
 from config import (DB_PATH, SPECIAL_DEPT_ATTEMPTS_LIMIT, SPECIAL_DEPT_BLOCK_MINUTES,
                     DUNGEON_RUN_STALE_SEC, FOREST_BOAR_SEED, FOREST_WHITE_WOLF_SEED, FOREST_BOAR_HP, MOLLUSK_SEED,
                     MOLLUSK_ITEM_SEEDS, MOLLUSK_ENEMY_DROPS, PILOT_CRIT_MULT,
-                    MINE_BAT_SEED, MINE_ITEM_SEEDS, MINE_ENEMY_DROPS, MINE_SHOP_ITEMS,
+                    MINE_BAT_SEED, MINE_ITEM_SEEDS, MINE_L2_ITEM_SEEDS, MINE_ENEMY_DROPS, MINE_SHOP_ITEMS,
                     MINE_PICKAXE_NAME, MINE_ORE_NAME, MINE_BAT_SPOT, MINE_MARKET_ORES,
                     LOGGING_SNAKE_SEED, LOGGING_OWL_SEED, LOGGING_ITEM_SEEDS,
                     LOGGING_ENEMY_DROPS, LOGGING_SHOP_ITEMS,
@@ -4910,7 +4910,7 @@ async def set_city_fire_photo(file_id: str | None):
         await conn.commit()
 
 
-SEASON_PHOTO_KINDS = ("city", "lake")
+SEASON_PHOTO_KINDS = ("city", "lake", "fountain")
 CITY_TOD_ORDER = ("dawn", "day", "sunset", "night")
 
 
@@ -10535,7 +10535,7 @@ async def ensure_mine_items():
     """
     conn = await get_db()
     added = False
-    for (name, desc, price, sell, rare, category, heal) in MINE_ITEM_SEEDS:
+    for (name, desc, price, sell, rare, category, heal) in MINE_ITEM_SEEDS + MINE_L2_ITEM_SEEDS:
         cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (name,))
         row = await cursor.fetchone()
         is_drop = name in MINE_ENEMY_DROPS

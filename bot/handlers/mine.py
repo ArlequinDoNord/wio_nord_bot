@@ -228,10 +228,11 @@ def mine_bag_comp(pickaxe_rank: int) -> dict:
     return comp
 
 
-async def _mine_card(user_id: int, comp: dict) -> str:
-    """Исход обычной попытки копи из персонального мешка: название руды или 'none'."""
+async def _mine_card(user_id: int, comp: dict, source: str = "mine") -> str:
+    """Исход обычной попытки копи из персонального мешка: название руды или 'none'.
+    source — отдельный мешок: "mine" для первого уровня, "mine2" для второго."""
     from database.db import draw_gather_card
-    return await draw_gather_card(user_id, "mine", comp)
+    return await draw_gather_card(user_id, source, comp)
 
 
 def cap_gem_drops(picked: list, cap: int = MINE_GEM_CAP) -> list:
@@ -399,13 +400,106 @@ async def mine_level_cb(callback: CallbackQuery):
                        kb=_level_markup(MINE_TOKEN.get(user_id, "")))
 
 
+def mine_l2_comp() -> dict:
+    """Состав мешка второго уровня: руды по весам, остальное — пустая попытка (сумма = размер мешка)."""
+    from config import GATHER_BAG_SIZE, MINE_L2_ORE_WEIGHTS
+    comp = dict(MINE_L2_ORE_WEIGHTS)
+    comp["none"] = GATHER_BAG_SIZE - sum(MINE_L2_ORE_WEIGHTS.values())
+    return comp
+
+
+def _l2_markup(token: str):
+    from utils.localization import t as _tb
+    rows = [
+        [InlineKeyboardButton(text=_tb("mine.l2.btn_dig"), callback_data=f"mine:dig2:{token}")],
+        [InlineKeyboardButton(text=_tb("mine.l2.btn_up"), callback_data=f"mine:level:{token}")],
+        [InlineKeyboardButton(text=_tb("mine.btn.exit"), callback_data=f"mine:menu:{token}")],
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
 @router.callback_query(F.data.regexp(r"^mine:deeper:\d+$"))
 async def mine_deeper(callback: CallbackQuery):
-    """Спуск на 2-й уровень шахт — пока не обустроен (заглушка)."""
+    """Спуск на 2-й уровень шахт: открыт, когда набрано MINE_LEVEL2_ORE_TARGET руды."""
     if not await _mine_ok(callback):
         return
-    from utils.localization import t as _tdeep
-    await callback.answer(_tdeep("mine.deeper_stub"), show_alert=True)
+    await callback.answer()
+    user_id = callback.from_user.id
+    from utils.localization import t as _tl2
+    from utils.mine_progress import is_level2_open
+    if not await is_level2_open():
+        await callback.answer(_tl2("mine.l2.locked"), show_alert=True)
+        return
+    from database.db import gather_ap_cost
+    from config import MINE_L2_AP_COST
+    ap_cost = await gather_ap_cost(user_id, "mining", MINE_L2_AP_COST)
+    caption = _tl2("mine.l2.screen", cost=ap_cost, ap_line=await _ap_line(user_id))
+    await _level_paint(callback, text=caption, kb=_l2_markup(MINE_TOKEN.get(user_id, "")))
+
+
+@router.callback_query(F.data.regexp(r"^mine:dig2:\d+$"))
+async def mine_dig2(callback: CallbackQuery):
+    """Добыча на 2-м уровне: своя цена (14 ОД с учётом скидок), мешок второго уровня с пустыми попытками."""
+    if not await _mine_ok(callback):
+        return
+    user_id = callback.from_user.id
+    from utils.localization import t as _tl2
+    if await user_is_tourist(user_id):
+        await callback.answer(_tl2("mine.alert.tourist"), show_alert=True)
+        return
+    if user_id in MINE_CASTING:
+        await callback.answer(_tl2("mine.alert.busy"), show_alert=True)
+        return
+    MINE_CASTING.add(user_id)
+    try:
+        from utils.mine_progress import is_level2_open
+        if not await is_level2_open():
+            await callback.answer(_tl2("mine.l2.locked"), show_alert=True)
+            return
+        if await get_active_run(user_id):
+            await callback.answer(_tl2("mine.alert.in_dungeon"), show_alert=True)
+            return
+        if not await get_user(user_id):
+            await callback.answer("Сначала нажми /start", show_alert=True)
+            return
+        pickaxe = await _pickaxe_for(user_id)
+        if not pickaxe:
+            await _level_paint(callback, text=_tl2("mine.no_pickaxe"),
+                               kb=_l2_markup(MINE_TOKEN.get(user_id, "")))
+            return
+
+        from database.db import gather_ap_cost
+        from config import MINE_L2_AP_COST
+        ap_cost = await gather_ap_cost(user_id, "mining", MINE_L2_AP_COST)
+        if not await remove_ap(user_id, ap_cost, reason="добыча руды (2 уровень)"):
+            await _level_paint(callback, text=_tl2("mine.no_ap", cost=ap_cost),
+                               kb=_l2_markup(MINE_TOKEN.get(user_id, "")))
+            return
+
+        delay = random.randint(*MINE_RESULT_DELAY)
+        await _level_paint(callback, text=_tl2("mine.swing", delay=delay), kb=None)
+        await log_activity(user_id, "mine", f"Добыча руды, 2 уровень ({ap_cost} ОД)")
+        await asyncio.sleep(delay)
+
+        head = _tl2("mine.l2.head")
+        ap_block = f"\n\n{await _ap_line(user_id)}"
+        card = await _mine_card(user_id, mine_l2_comp(), source="mine2")
+        if card != "none":
+            ore = await get_item_by_name(card)
+            if ore:
+                await add_inventory_item(user_id, ore['id'], 1)
+                await bump_achievement(user_id, "mining", 1)
+                await log_activity(user_id, "mine", f"Добыл «{ore['name']}» (2 уровень)")
+                sell_line = (f"\nКазна выкупает руду по {ore['sell_price']} "
+                             f"{plural_nordmark(ore['sell_price'])} за кусок." if ore['sell_price'] > 0 else "")
+                text = _tl2("mine.ore_found", head=head, name=ore['name'], sell_line=sell_line) + ap_block
+            else:
+                text = _tl2("mine.item_lost", head=head) + ap_block
+        else:
+            text = _tl2("mine.empty", head=head) + ap_block
+        await _level_paint(callback, text=text, kb=_l2_markup(MINE_TOKEN.get(user_id, "")))
+    finally:
+        MINE_CASTING.discard(user_id)
 
 
 @router.callback_query(F.data.regexp(r"^mine:dig:\d+$"))
