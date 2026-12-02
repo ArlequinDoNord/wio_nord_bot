@@ -4816,6 +4816,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### kgb.btn_issue_go
+
+- ТЕКУЩИЙ RU: `"📄 Выдать паспорт"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📄 Issue passport"`
+- ✏️ НОВЫЙ EN:
+
+
+### kgb.btn_keep
+
+- ТЕКУЩИЙ RU: `"✅ Оставить «{value}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Keep “{value}”"`
+- ✏️ НОВЫЙ EN:
+
+
+### kgb.btn_profile
+
+- ТЕКУЩИЙ RU: `"👤 Профиль пилота"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👤 Pilot profile"`
+- ✏️ НОВЫЙ EN:
+
+
 ### kgb.btn_sex_f
 
 - ТЕКУЩИЙ RU: `"Женский"`
@@ -4845,6 +4869,14 @@
 - ТЕКУЩИЙ RU: `"Выдача паспорта отменена."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Passport issue cancelled."`
+- ✏️ НОВЫЙ EN:
+
+
+### kgb.card
+
+- ТЕКУЩИЙ RU: `"🪪 Карточка пилота\n\nФИО: {name}\nПозывной: {callsign}\nЗвание: {rank}\nДолжность: {position}\nВойска: {troops}\n\nВыдать паспорт по этой карточке?"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🪪 Pilot card\n\nName: {name}\nCallsign: {callsign}\nRank: {rank}\nPosition: {position}\nTroops: {troops}\n\nIssue a passport from this card?"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4941,6 +4973,14 @@
 - ТЕКУЩИЙ RU: `"Пол"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Sex"`
+- ✏️ НОВЫЙ EN:
+
+
+### kgb.from_card
+
+- ТЕКУЩИЙ RU: `"По карточке пилота: «{value}»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"From the pilot card: “{value}”."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -6461,6 +6501,22 @@
 - ТЕКУЩИЙ RU: `"🏠 В профиль"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🏠 Back to profile"`
+- ✏️ НОВЫЙ EN:
+
+
+### profile.buff_off
+
+- ТЕКУЩИЙ RU: `"✈️ Активный пилот: сдай отчёты на {n} очков за сутки — получишь −1 ОД"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✈️ Active pilot: file reports for {n} points in a day to get −1 AP"`
+- ✏️ НОВЫЙ EN:
+
+
+### profile.buff_on
+
+- ТЕКУЩИЙ RU: `"✈️ Активный пилот: −1 ОД на активности до 10:00 МСК"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✈️ Active pilot: −1 AP on activities until 10:00 MSK"`
 - ✏️ НОВЫЙ EN:
 
 

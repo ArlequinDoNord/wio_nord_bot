@@ -116,11 +116,17 @@ def _confirm_kb():
     ])
 
 
-async def _ask(message: Message, state_obj: State):
+async def _ask(message: Message, state_obj: State, default: str = None):
     if state_obj == KgbPassport.sex:
         await message.answer(t(PROMPTS[state_obj.state]), reply_markup=_sex_kb())
-    else:
-        await message.answer(t(PROMPTS[state_obj.state]), reply_markup=_cancel_kb())
+        return
+    if default and state_obj.state in TEXT_STEPS:
+        text = t(PROMPTS[state_obj.state]) + "\n\n" + t("kgb.from_card", value=default)
+        rows = [[InlineKeyboardButton(text=t("kgb.btn_keep", value=default), callback_data="kgb:keep")],
+                _cancel_row()]
+        await message.answer(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+        return
+    await message.answer(t(PROMPTS[state_obj.state]), reply_markup=_cancel_kb())
 
 
 async def _advance(message: Message, state: FSMContext, current: State):
@@ -128,9 +134,45 @@ async def _advance(message: Message, state: FSMContext, current: State):
     if idx + 1 < len(ORDER):
         nxt = ORDER[idx + 1]
         await state.set_state(nxt)
-        await _ask(message, nxt)
+        default = None
+        if nxt.state in TEXT_STEPS:
+            data = await state.get_data()
+            default = (data.get("defaults") or {}).get(TEXT_STEPS[nxt.state][0])
+        await _ask(message, nxt, default)
         return
     await _preview(message, state)
+
+
+async def _card_defaults(uid: int) -> dict:
+    """Значения паспорта из карточки пилота: ФИО, должность (роль или статус), звание, пол."""
+    from config import get_effective_rank
+    from database.db import get_user_db_roles, get_selected_status
+    from utils.permissions import role_label
+    user = await get_user(uid)
+    if not user:
+        return {}
+    defaults = {}
+    full = f"{user['first_name'] or ''} {user['last_name'] or ''}".strip()
+    defaults["full_name"] = full or user['username'] or None
+    roles = [r for r in await get_user_db_roles(uid) if r not in ("super_admin",)]
+    if roles:
+        defaults["position"] = role_label(roles[0])
+    else:
+        status = await get_selected_status(uid)
+        defaults["position"] = (status['name'] if status and status['name'] else None)
+    defaults["rank"] = get_effective_rank(user['troops'] or 0, user['promoted_rank'])
+    defaults["sex"] = user.get('gender')
+    return {k: v for k, v in defaults.items() if v}
+
+
+async def _card_text(uid: int) -> str:
+    user = await get_user(uid)
+    defaults = await _card_defaults(uid)
+    callsign = (user['callsign'] or "—") if user else "—"
+    name = defaults.get("full_name") or "—"
+    return t("kgb.card", name=name, callsign=callsign,
+             rank=defaults.get("rank") or "—", position=defaults.get("position") or "—",
+             troops=(user['troops'] if user else 0) or 0)
 
 
 async def _preview(message: Message, state: FSMContext):
@@ -309,13 +351,55 @@ async def kgb_issue_target(callback: CallbackQuery, state: FSMContext):
     if not await get_user(target_id):
         return
     await state.clear()
-    await state.update_data(target_id=target_id)
+    rows = [
+        [InlineKeyboardButton(text=t("kgb.btn_issue_go"), callback_data=f"kgb:go:{target_id}")],
+        [InlineKeyboardButton(text=t("kgb.btn_profile"), callback_data=f"rathaus:{target_id}")],
+        [InlineKeyboardButton(text=t("kgb.btn_back"), callback_data="kgb:issue")],
+    ]
+    await callback.message.answer(await _card_text(target_id),
+                                  reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("kgb:go:"))
+async def kgb_issue_go(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    if not await is_kgb_head(callback.from_user.id):
+        await callback.message.answer(t("kgb.head_only"))
+        return
+    try:
+        target_id = int(callback.data.split(":")[2])
+    except (ValueError, IndexError):
+        return
+    if not await get_user(target_id):
+        return
+    await state.clear()
+    defaults = await _card_defaults(target_id)
+    await state.update_data(target_id=target_id, defaults=defaults)
     warn = ""
     old = await get_passport(target_id)
     if old:
         warn = t("kgb.exists_warn", series=old['series'], number=old['number'])
     await state.set_state(KgbPassport.photo)
     await callback.message.answer(warn + t("kgb.ask_photo"), reply_markup=_photo_kb())
+
+
+@router.callback_query(F.data == "kgb:keep")
+async def kgb_keep(callback: CallbackQuery, state: FSMContext):
+    """«Оставить» значение из карточки пилота и перейти к следующему вопросу."""
+    await callback.answer()
+    if not await is_kgb_head(callback.from_user.id):
+        await state.clear()
+        return
+    current = await state.get_state()
+    if current not in TEXT_STEPS:
+        return
+    field, _validator = TEXT_STEPS[current]
+    data = await state.get_data()
+    value = (data.get("defaults") or {}).get(field)
+    if not value:
+        return
+    await state.update_data({field: value})
+    await _advance(callback.message, state, STATE_BY_NAME[current])
 
 
 @router.message(KgbPassport.photo, F.photo)

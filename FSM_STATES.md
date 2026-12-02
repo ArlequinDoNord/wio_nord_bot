@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **63**; полей-состояний: **263**; уникальных `callback_data`: **307**.
+Всего классов состояний: **63**; полей-состояний: **263**; уникальных `callback_data`: **308**.
 
 ## 1. Классы состояний по модулям
 
@@ -327,7 +327,7 @@
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
 | `wait_exp_photo` | `bot/handlers/admin_clanphotos.py:142` `clanph_exp_cb` | `bot/handlers/admin_clanphotos.py:154` `clanph_exp_photo_save` |
-| `wait_building_photo` | `bot/handlers/admin_clanphotos.py:349` `clanph_bset_cb` | `bot/handlers/admin_clanphotos.py:357` `clanph_building_photo_save` |
+| `wait_building_photo` | `bot/handlers/admin_clanphotos.py:361` `clanph_bset_cb` | `bot/handlers/admin_clanphotos.py:369` `clanph_building_photo_save` |
 | `wait_construction_photo` | `bot/handlers/admin_clanphotos.py:186` `clanph_construction_cb` | `bot/handlers/admin_clanphotos.py:197` `clanph_construction_photo_save` |
 
 ### `FirePhotosAdmin` — `bot/handlers/admin_firephotos.py`
@@ -467,18 +467,18 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/kgb.py:317` `kgb_issue_target` | `bot/handlers/kgb.py:322` `kgb_photo_step`<br>`bot/handlers/kgb.py:332` `kgb_photo_wrong`<br>`bot/handlers/kgb.py:337` `kgb_photo_skip` |
-| `series` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `number` | `bot/handlers/kgb.py:408` `kgb_confirm` | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `full_name` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `position` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `rank` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `sex` | — | `bot/handlers/kgb.py:348` `kgb_sex_wrong`<br>`bot/handlers/kgb.py:383` `kgb_sex_step` |
-| `marital` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `birth` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `issue` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `marks` | — | `bot/handlers/kgb.py:361` `kgb_text_step` |
-| `confirm` | `bot/handlers/kgb.py:137` `_preview` | `bot/handlers/kgb.py:396` `kgb_confirm` |
+| `photo` | `bot/handlers/kgb.py:382` `kgb_issue_go` | `bot/handlers/kgb.py:406` `kgb_photo_step`<br>`bot/handlers/kgb.py:416` `kgb_photo_wrong`<br>`bot/handlers/kgb.py:421` `kgb_photo_skip` |
+| `series` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `number` | `bot/handlers/kgb.py:492` `kgb_confirm` | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `full_name` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `position` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `rank` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `sex` | — | `bot/handlers/kgb.py:432` `kgb_sex_wrong`<br>`bot/handlers/kgb.py:467` `kgb_sex_step` |
+| `marital` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `birth` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `issue` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `marks` | — | `bot/handlers/kgb.py:445` `kgb_text_step` |
+| `confirm` | `bot/handlers/kgb.py:179` `_preview` | `bot/handlers/kgb.py:480` `kgb_confirm` |
 
 ### `KvpFSM` — `bot/handlers/kvp.py`
 
@@ -630,7 +630,7 @@
 | `forest_field:` | 3 | `forest_field:chance`, `forest_field:photo`, `forest_field:sell_price` |
 | `hq:` | 19 | `hq:farms`, `hq:menu`, `hq:noop`, `hq:order:all`, `hq:region_stats`, `hq:region_stats_refresh`, `hq:roster:0`, `hq:send`, `hq:wing`, `hq:wingadd`, `hq:wingcmd`, `hq:wingcmd_send`, `hq:wingdrop:0`, `hq:wingedit:callsign`, `hq:wingedit:emoji`, `hq:wingedit:name`, `hq:wingfarm:0`, `hq:wings`, `hq:wingtake:0` |
 | `inventory:` | 3 | `inventory:cat:documents`, `inventory:eq`, `inventory:list` |
-| `kgb:` | 8 | `kgb:archive`, `kgb:cancel`, `kgb:confirm`, `kgb:issue`, `kgb:menu`, `kgb:nophoto`, `kgb:sex:f`, `kgb:sex:m` |
+| `kgb:` | 9 | `kgb:archive`, `kgb:cancel`, `kgb:confirm`, `kgb:issue`, `kgb:keep`, `kgb:menu`, `kgb:nophoto`, `kgb:sex:f`, `kgb:sex:m` |
 | `kvp:` | 3 | `kvp:exit`, `kvp:resume`, `kvp:start` |
 | `lib:` | 2 | `lib:menu`, `lib:no_access` |
 | `libadmin:` | 3 | `libadmin:add`, `libadmin:list`, `libadmin:menu` |
@@ -786,12 +786,13 @@
 - `hq:wings`: `bot/handlers/hq.py:1046`
 - `inventory:eq`: `bot/handlers/inventory.py:517`
 - `inventory:list`: `bot/handlers/inventory.py:611`
-- `kgb:archive`: `bot/handlers/kgb.py:232`
-- `kgb:cancel`: `bot/handlers/kgb.py:420`
-- `kgb:confirm`: `bot/handlers/kgb.py:395`
-- `kgb:issue`: `bot/handlers/kgb.py:200`
-- `kgb:menu`: `bot/handlers/kgb.py:191`
-- `kgb:nophoto`: `bot/handlers/kgb.py:336`
+- `kgb:archive`: `bot/handlers/kgb.py:274`
+- `kgb:cancel`: `bot/handlers/kgb.py:504`
+- `kgb:confirm`: `bot/handlers/kgb.py:479`
+- `kgb:issue`: `bot/handlers/kgb.py:242`
+- `kgb:keep`: `bot/handlers/kgb.py:386`
+- `kgb:menu`: `bot/handlers/kgb.py:233`
+- `kgb:nophoto`: `bot/handlers/kgb.py:420`
 - `kvp:exit`: `bot/handlers/kvp.py:754`
 - `kvp:resume`: `bot/handlers/kvp.py:304`
 - `kvp:start`: `bot/handlers/kvp.py:264`
@@ -1002,10 +1003,10 @@
 - `clanh:wditem:`: `bot/handlers/clan_hall.py:2529`
 - `clanh:wdtake:`: `bot/handlers/clan_hall.py:2563`
 - `clanhier:`: `bot/handlers/clans.py:291`
-- `clanhph:bclan:`: `bot/handlers/admin_clanphotos.py:311`
-- `clanhph:bclr:`: `bot/handlers/admin_clanphotos.py:322`
-- `clanhph:bset:`: `bot/handlers/admin_clanphotos.py:335`
-- `clanhph:buildings`: `bot/handlers/admin_clanphotos.py:233`
+- `clanhph:bclan:`: `bot/handlers/admin_clanphotos.py:323`
+- `clanhph:bclr:`: `bot/handlers/admin_clanphotos.py:334`
+- `clanhph:bset:`: `bot/handlers/admin_clanphotos.py:347`
+- `clanhph:buildings`: `bot/handlers/admin_clanphotos.py:244`
 - `clanhph:exp:`: `bot/handlers/admin_clanphotos.py:131`
 - `clans:add:`: `bot/handlers/clans.py:607`
 - `clans:addset:`: `bot/handlers/clans.py:624`
@@ -1223,11 +1224,12 @@
 - `itemmarket:`: `bot/handlers/inventory.py:1253`
 - `itemoffer:`: `bot/handlers/shop.py:908`
 - `itemprice:`: `bot/handlers/inventory.py:1332`
-- `kgb:arch:`: `bot/handlers/kgb.py:241`
-- `kgb:archcard:`: `bot/handlers/kgb.py:270`
-- `kgb:pick:`: `bot/handlers/kgb.py:216`
-- `kgb:sex:`: `bot/handlers/kgb.py:382`
-- `kgb:user:`: `bot/handlers/kgb.py:299`
+- `kgb:arch:`: `bot/handlers/kgb.py:283`
+- `kgb:archcard:`: `bot/handlers/kgb.py:312`
+- `kgb:go:`: `bot/handlers/kgb.py:363`
+- `kgb:pick:`: `bot/handlers/kgb.py:258`
+- `kgb:sex:`: `bot/handlers/kgb.py:466`
+- `kgb:user:`: `bot/handlers/kgb.py:341`
 - `kvp:attack:`: `bot/handlers/kvp.py:532`
 - `kvp:attempt:`: `bot/handlers/kvp.py:457`
 - `kvp:continue:`: `bot/handlers/kvp.py:426`

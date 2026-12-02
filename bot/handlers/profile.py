@@ -87,6 +87,12 @@ async def _profile_caption(user_id: int, owner: bool = True):
         caption += f"✨ Опыт (накопительный): {xp}\n"
         from utils.wings import wing_display
         caption += f"🪽 Авиакрыло: {wing_display(user.get('wing'))}\n"
+        from database.db import is_active_pilot
+        from config import ACTIVE_PILOT_MIN_TROOPS
+        if await is_active_pilot(user_id):
+            caption += t("profile.buff_on") + "\n"
+        else:
+            caption += t("profile.buff_off", n=ACTIVE_PILOT_MIN_TROOPS) + "\n"
 
     if is_pilot and user['troops'] < RANKS[-1][1]:
         current_idx = get_rank_index(user['troops'])

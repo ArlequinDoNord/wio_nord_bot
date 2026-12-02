@@ -167,7 +167,9 @@ async def run():
 
         cb_target = FakeCallback(HEAD, f"kgb:user:{TARGET}", message=FakeMessage(HEAD))
         await K.kgb_issue_target(cb_target, st)
-        check("после выбора — шаг фото", await st.get_state() == K.KgbPassport.photo.state)
+        check("после выбора — карточка, без шага фото", await st.get_state() is None)
+        await K.kgb_issue_go(FakeCallback(HEAD, f"kgb:go:{TARGET}", message=FakeMessage(HEAD)), st)
+        check("после «Выдать паспорт» — шаг фото", await st.get_state() == K.KgbPassport.photo.state)
 
         cb_skip = FakeCallback(HEAD, "kgb:nophoto", message=FakeMessage(HEAD))
         await K.kgb_photo_skip(cb_skip, st)
@@ -232,7 +234,7 @@ async def run():
 
         # 6. Перевыдача
         st2 = state_for(HEAD)
-        await K.kgb_issue_target(FakeCallback(HEAD, f"kgb:user:{TARGET}", message=FakeMessage(HEAD)), st2)
+        await K.kgb_issue_go(FakeCallback(HEAD, f"kgb:go:{TARGET}", message=FakeMessage(HEAD)), st2)
         cb_warn = FakeCallback(HEAD, "kgb:nophoto", message=FakeMessage(HEAD))
         await K.kgb_photo_skip(cb_warn, st2)
         for value in ("1234", "777777", "Иван", "Пилот", "Сержант"):
