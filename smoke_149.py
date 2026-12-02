@@ -3,7 +3,7 @@
 Проверяет:
 1. Чистую логику `location_access_label` (all/пусто → «🌐 Всем», min/exact — своё).
 2. Превью открытой локации (Ратуша) — в тексте НЕТ строки «Доступ:».
-3. Превью закрытой локации (Железная копь, min/pilot1) — строка доступа есть.
+3. Превью закрытой локации (Железная копь, min/pilot2) — строка доступа есть.
 4. Локации со своим правилом (Штаб ВВС, LOCATION_ACCESS_LINES) — строка доступа есть.
 
 Запуск: .venv\\Scripts\\python.exe smoke_149.py
@@ -147,8 +147,8 @@ async def run():
 
     # Копь использует свою строку из LOCATION_ACCESS_LINES
     mine = await get_location_by_key("mine")
-    check("Копь — режим min/pilot1",
-          mine and mine["access_mode"] == "min" and mine["required_status"] == "pilot1")
+    check("Копь — режим min/pilot2",
+          mine and mine["access_mode"] == "min" and mine["required_status"] == "pilot2")
     txt = await preview_text(uid, "mine")
     check("превью Копи: своя строка доступа",
           LOCATION_ACCESS_LINES["mine"] in txt)

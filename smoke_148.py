@@ -5,7 +5,7 @@
    самоцветы (лут, loot_only).
 2. Константы копи и чистая логика: mine_ore_chance, cap_gem_drops, pity.
 3. Сид врага в mine_enemies (мышь: chance/pity/loss_ap/enabled) и 3 дропа по 1%.
-4. Сид локации «mine» (access_mode=min, required_status=pilot1) и дефолтные карты.
+4. Сид локации «mine» (access_mode=min, required_status=pilot2) и дефолтные карты.
 5. Вход: туриста не пускают; пилота с киркой пускают, окно предлагает копать.
 6. Бой: победа → самоцветы с кэпом 1; поражение → −15 ОД, бой не зависает.
 
@@ -202,7 +202,7 @@ async def run():
     mine_loc = next((l for l in locs if l["key"] == "mine"), None)
     check("локация mine посеяна", mine_loc is not None)
     check("mine access_mode=min", mine_loc and mine_loc["access_mode"] == "min")
-    check("mine required_status=pilot1", mine_loc and mine_loc["required_status"] == "pilot1")
+    check("mine required_status=pilot2", mine_loc and mine_loc["required_status"] == "pilot2")
     from bot.handlers.locations import LOCATION_ACCESS_LINES
     from keyboards.keyboards import LOCATION_BUTTON_EMOJI
     from bot.handlers.inventory import INV_CATEGORIES

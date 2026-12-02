@@ -1756,8 +1756,8 @@ STRINGS = {
         "en": "⏳ This mine window is out of date — reopen it (City → Iron Mine).",
     },
     "mine.tourist": {
-        "ru": "⛔ В копи не пускают туристов — вход только с «Пилота 1 класса».",
-        "en": "⛔ Tourists aren't allowed in the mine — entry is for Pilots 1st class only.",
+        "ru": "⛔ В копи не пускают туристов — вход только с «Пилота 2 класса».",
+        "en": "⛔ Tourists aren't allowed in the mine — entry is for Pilots 2nd class and up.",
     },
     "mine.in_dungeon": {
         "ru": "⛔ Ты сейчас проходишь подземелье — в копи нельзя.\nВыйди из подземелья, а потом возвращайся.",

@@ -6154,9 +6154,9 @@
 
 ### mine.tourist
 
-- ТЕКУЩИЙ RU: `"⛔ В копи не пускают туристов — вход только с «Пилота 1 класса»."`
+- ТЕКУЩИЙ RU: `"⛔ В копи не пускают туристов — вход только с «Пилота 2 класса»."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"⛔ Tourists aren't allowed in the mine — entry is for Pilots 1st class only."`
+- ТЕКУЩИЙ EN: `"⛔ Tourists aren't allowed in the mine — entry is for Pilots 2nd class and up."`
 - ✏️ НОВЫЙ EN:
 
 

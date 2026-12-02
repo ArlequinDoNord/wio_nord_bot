@@ -2135,7 +2135,7 @@ async def seed_locations(conn):
         ("forest", "Лес на окраине", "Тёмный еловый лес на окраине Аркхольма. Здесь водятся грибы и не только: говорят, по опушкам бродит злобный кабан.",
          "all", None, ["пьян"], "city/forest"),
         ("mine", "Железная копи", "Тёплые штольни железных копей Нордхайма. Здесь добывают руду — и не только.",
-         "min", "pilot1", ["пьян"], "city/mine"),
+         "min", "pilot2", ["пьян"], "city/mine"),
         ("storage", "Городские склады", "Складские ангары Аркхольма: сюда свозят ресурсы, выкупленные казной у пилотов. Вход с «Пилота 1 класса».",
          "min", "pilot1", ["пьян"], "city/storage"),
         # Доступ в МВД — не через access_mode/required_status, а хардкодом в
@@ -2165,6 +2165,10 @@ async def seed_locations(conn):
     await conn.execute(
         "UPDATE locations SET required_status = 'pilot2' "
         "WHERE key = 'duel_house' AND required_status = 'pilot1'")
+    # Железная копь открыта с «Пилота 2 класса» (раньше pilot1). Меняем только старое значение.
+    await conn.execute(
+        "UPDATE locations SET required_status = 'pilot2' "
+        "WHERE key = 'mine' AND required_status = 'pilot1'")
     await conn.execute(
         "UPDATE locations SET description = ? WHERE key = 'duel_house' AND description = ?",
         ("Арена чести для пилотов: поединки один на один «зона на зону». Вход с пилота второго класса.",
