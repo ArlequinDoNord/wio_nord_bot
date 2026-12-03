@@ -915,12 +915,12 @@
 - `shop_admin:special_code`: `bot/handlers/admin.py:2760`
 - `shop_del:cats`: `bot/handlers/admin.py:2034`
 - `shop_edit:cats`: `bot/handlers/admin.py:2019`
-- `snow:def`: `bot/handlers/snow.py:218`
-- `snow:fort_build`: `bot/handlers/snow.py:227`
-- `snow:make`: `bot/handlers/snow.py:73`
-- `snow:menu`: `bot/handlers/snow.py:59`
-- `snow:snowman_build`: `bot/handlers/snow.py:237`
-- `snow:throw`: `bot/handlers/snow.py:87`
+- `snow:def`: `bot/handlers/snow.py:226`
+- `snow:fort_build`: `bot/handlers/snow.py:235`
+- `snow:make`: `bot/handlers/snow.py:80`
+- `snow:menu`: `bot/handlers/snow.py:66`
+- `snow:snowman_build`: `bot/handlers/snow.py:245`
+- `snow:throw`: `bot/handlers/snow.py:95`
 - `st:create`: `bot/handlers/admin.py:3587`
 - `st:delete`: `bot/handlers/admin.py:3660`
 - `st:grant`: `bot/handlers/admin.py:3863`
@@ -1387,7 +1387,7 @@
 - `shopcat:[^:]+$`: `bot/handlers/shop.py:254`
 - `shopcat:[^:]+:\d+$`: `bot/handlers/shop.py:347`
 - `shopitem:`: `bot/handlers/shop.py:358`
-- `snow:pick:`: `bot/handlers/snow.py:109`
+- `snow:pick:`: `bot/handlers/snow.py:117`
 - `st_del:`: `bot/handlers/admin.py:3679`
 - `st_key:`: `bot/handlers/admin.py:5948`
 - `st_op:`: `bot/handlers/admin.py:5915`

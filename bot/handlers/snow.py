@@ -39,19 +39,26 @@ def _not_season_guard_text():
     return t("snow.not_season")
 
 
-def _menu_markup() -> InlineKeyboardMarkup:
+async def _icy_unlocked(user_id: int) -> bool:
+    """Ледяной снежок открыт на 4 уровне «Снежков» (сила 4 ОД)."""
+    return snow_is_icy(snow_ap_drop(await snow_level(user_id)))
+
+
+def _menu_markup(icy: bool = False) -> InlineKeyboardMarkup:
+    make_key, throw_key = ("snow.btn_make_icy", "snow.btn_throw_icy") if icy else ("snow.btn_make", "snow.btn_throw")
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=t("snow.btn_make"), callback_data="snow:make")],
-        [InlineKeyboardButton(text=t("snow.btn_throw"), callback_data="snow:throw")],
+        [InlineKeyboardButton(text=t(make_key), callback_data="snow:make")],
+        [InlineKeyboardButton(text=t(throw_key), callback_data="snow:throw")],
         [InlineKeyboardButton(text=t("snow.btn_def"), callback_data="snow:def")],
         [InlineKeyboardButton(text=t("city.back"), callback_data="city:menu")],
     ])
 
 
-def _after_make_markup() -> InlineKeyboardMarkup:
+def _after_make_markup(icy: bool = False) -> InlineKeyboardMarkup:
+    make_key, throw_key = ("snow.btn_make_icy", "snow.btn_throw_icy") if icy else ("snow.btn_make_again", "snow.btn_throw")
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=t("snow.btn_make_again"), callback_data="snow:make")],
-        [InlineKeyboardButton(text=t("snow.btn_throw"), callback_data="snow:throw")],
+        [InlineKeyboardButton(text=t(make_key), callback_data="snow:make")],
+        [InlineKeyboardButton(text=t(throw_key), callback_data="snow:throw")],
         [InlineKeyboardButton(text=t("city.back"), callback_data="snow:menu")],
     ])
 
@@ -67,7 +74,7 @@ async def snow_menu(callback: CallbackQuery):
     power = snow_ap_drop(await snow_level(uid))
     await callback.message.answer(
         t("snow.menu", count=count, power=power, ap=await snow_lepka_cost_for(uid)),
-        reply_markup=_menu_markup())
+        reply_markup=_menu_markup(await _icy_unlocked(uid)))
 
 
 @router.callback_query(F.data == "snow:make")
@@ -81,7 +88,8 @@ async def snow_make(callback: CallbackQuery):
         await callback.message.answer(t(f"snow.{res}"))
         return
     key = "snow.made_icy" if snow_is_icy(res) else "snow.made"
-    await callback.message.answer(t(key, power=res), reply_markup=_after_make_markup())
+    await callback.message.answer(t(key, power=res),
+                                  reply_markup=_after_make_markup(await _icy_unlocked(callback.from_user.id)))
 
 
 @router.callback_query(F.data == "snow:throw")

@@ -50,6 +50,8 @@ STRINGS = {
                   "en": "❄️ SNOWBALLS\n\nSnowballs you have: {count}. Next one's power: {power} AP.\nMaking a snowball costs {ap} AP."},
     "snow.btn_make": {"ru": "🧊 Слепить снежок", "en": "🧊 Make a snowball"},
     "snow.btn_throw": {"ru": "🎯 Кинуть снежок", "en": "🎯 Throw a snowball"},
+    "snow.btn_make_icy": {"ru": "🧊 Слепить ледяной снежок", "en": "🧊 Make an icy snowball"},
+    "snow.btn_throw_icy": {"ru": "🎯 Кинуть ледяной снежок", "en": "🎯 Throw an icy snowball"},
     "snow.btn_def": {"ru": "🏰 Снежная оборона", "en": "🏰 Snow defense"},
     "snow.left": {"ru": "❄️ Снежков осталось: {count}.", "en": "❄️ Snowballs left: {count}."},
     "snow.btn_again": {"ru": "🎯 Ещё в {target}", "en": "🎯 Again at {target}"},
