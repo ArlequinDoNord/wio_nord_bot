@@ -364,8 +364,8 @@ async def run():
 
     await admin_mod._loc_photos_pick_send(
         SimpleNamespace(answer=_pick_answer), loc_forest["id"])
-    check("пикер картинок леса: кнопка «Лесозаготовка»",
-          "loc:logging_set" in markup_callbacks(picked.get("markup")))
+    check("пикер картинок леса: кнопка «Лесозаготовка» (внутренняя локация)",
+          "loc:inner:logging" in markup_callbacks(picked.get("markup")))
     check("пикер: статус слота в тексте", "Лесозаготовка" in (picked.get("text") or ""))
 
     class _State:

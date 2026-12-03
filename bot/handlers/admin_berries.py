@@ -29,10 +29,22 @@ async def _allowed(cb) -> bool:
     return await has_permission(cb.from_user.id, "can_manage_locations")
 
 
+SEASON_LABEL = {
+    "all": "Общий список",
+    "winter": "❄ Зима",
+    "spring": "🌱 Весна",
+    "summer": "☀ Лето",
+    "autumn": "🍂 Осень",
+}
+
+
 async def _zone_card(callback: CallbackQuery, area: str, prefix: str = ""):
-    pool = await db.get_berry_pool(area)
+    season = await db.get_forest_edit_season()
+    pool = await db.get_berry_pool(area, season)
     total = sum(r["chance"] for r in pool)
     lines = [f"{prefix}🫐 Ягоды зоны: {AREA_TITLE.get(area, area)}\n",
+             f"Сезон редактирования: {SEASON_LABEL[season]}"
+             + (" (списка на сезон нет — в игре берётся общий)" if season != "all" and not pool else ""),
              "Шанс — в %, остаток до 100% — пусто.\n"]
     rows = []
     for r in pool:
@@ -44,6 +56,14 @@ async def _zone_card(callback: CallbackQuery, area: str, prefix: str = ""):
     lines.append(f"\nВсего: {total}% (пусто: {max(0, 100 - total)}%)")
     if total > 100:
         lines.append("⚠️ Сумма больше 100% — последние по списку не выпадут.")
+    rows.append([InlineKeyboardButton(text=f"{'●' if key == season else '○'} {label}",
+                                      callback_data=f"berry:eseason:{area}:{key}")
+                 for key, label in SEASON_LABEL.items() if key in ("winter", "spring")])
+    rows.append([InlineKeyboardButton(text=f"{'●' if key == season else '○'} {label}",
+                                      callback_data=f"berry:eseason:{area}:{key}")
+                 for key, label in SEASON_LABEL.items() if key in ("summer", "autumn")])
+    rows.append([InlineKeyboardButton(text=f"{'●' if season == 'all' else '○'} Общий список",
+                                      callback_data=f"berry:eseason:{area}:all")])
     rows.append([InlineKeyboardButton(text="➕ Добавить из списка", callback_data=f"berry:add:{area}")])
     rows.append([InlineKeyboardButton(text="✨ Создать ягоду", callback_data=f"berry:new:{area}")])
     rows.append([InlineKeyboardButton(text="🔙 К зоне леса", callback_data=f"forest:zone:{area}")])
@@ -60,13 +80,25 @@ async def berry_zone(callback: CallbackQuery, state: FSMContext):
     await _zone_card(callback, callback.data.split(":")[2])
 
 
+@router.callback_query(F.data.regexp(r"^berry:eseason:(glade|clearing):(all|winter|spring|summer|autumn)$"))
+async def berry_eseason(callback: CallbackQuery, state: FSMContext):
+    """Выбор сезона, который правит админ в ягодах зоны (то же, что у грибов)."""
+    await callback.answer()
+    if not await _allowed(callback):
+        return
+    _, _, area, season = callback.data.split(":")
+    await db.set_forest_edit_season(season)
+    await _zone_card(callback, area)
+
+
 @router.callback_query(F.data.regexp(r"^berry:row:(glade|clearing):.+$"))
 async def berry_row(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     if not await _allowed(callback):
         return
     _, _, area, ref = callback.data.split(":", 3)
-    row = next((r for r in await db.get_berry_pool(area) if r["ref"] == ref), None)
+    season = await db.get_forest_edit_season()
+    row = next((r for r in await db.get_berry_pool(area, season) if r["ref"] == ref), None)
     if not row:
         await callback.message.answer("❌ Ягода не найдена в зоне.")
         return
@@ -100,7 +132,8 @@ async def berry_chance_msg(message: Message, state: FSMContext):
         return
     data = await state.get_data()
     await state.clear()
-    await db.set_berry_chance(data["area"], data["ref"], int(text))
+    await db.set_berry_chance(data["area"], data["ref"], int(text),
+                              season=await db.get_forest_edit_season())
     await message.answer(f"✅ Шанс сохранён: {text}%.")
 
 
@@ -110,7 +143,7 @@ async def berry_del(callback: CallbackQuery, state: FSMContext):
     if not await _allowed(callback):
         return
     _, _, area, ref = callback.data.split(":", 3)
-    await db.remove_berry_from_zone(area, ref)
+    await db.remove_berry_from_zone(area, ref, season=await db.get_forest_edit_season())
     await _zone_card(callback, area, prefix="🗑 Убрано из зоны.\n\n")
 
 
@@ -120,7 +153,7 @@ async def berry_add(callback: CallbackQuery, state: FSMContext):
     if not await _allowed(callback):
         return
     area = callback.data.split(":")[2]
-    cands = await db.get_berry_candidates(area)
+    cands = await db.get_berry_candidates(area, await db.get_forest_edit_season())
     rows = [[InlineKeyboardButton(text=f"{c['name']} (продажа {c['sell_price']} НМ)",
                                   callback_data=f"berry:pick:{area}:{c['id']}")]
             for c in cands[:30]]
@@ -142,7 +175,7 @@ async def berry_pick(callback: CallbackQuery, state: FSMContext):
     if not item:
         await callback.message.answer("❌ Предмет не найден.")
         return
-    await db.add_berry_to_zone(area, int(item_id), 5)
+    await db.add_berry_to_zone(area, int(item_id), 5, await db.get_forest_edit_season())
     await _zone_card(callback, area, prefix=f"✅ «{item['name']}» добавлена (5%, поменяй при нужде).\n\n")
 
 
@@ -191,7 +224,8 @@ async def berry_new_chance(message: Message, state: FSMContext):
     data = await state.get_data()
     await state.clear()
     fid = await db.create_berry_item(data["area"], data["c_name"], data["c_sell"], int(text),
-                                     added_by=message.from_user.id)
+                                     added_by=message.from_user.id,
+                                     season=await db.get_forest_edit_season())
     if not fid:
         await message.answer("⚠️ Предмет с таким названием уже есть.")
         return

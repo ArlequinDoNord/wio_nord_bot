@@ -121,6 +121,10 @@ def _logging_path() -> str:
 async def _logging_photo_id():
     """Своя картинка Лесозаготовки из админ-редактора (слот в картинках леса)."""
     try:
+        from database.db import season_photo_now
+        photo_id = await season_photo_now("logging")
+        if photo_id:
+            return photo_id
         loc = await get_location_by_key("forest")
         return location_logging_photo(loc)
     except Exception:

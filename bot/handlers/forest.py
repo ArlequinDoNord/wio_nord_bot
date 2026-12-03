@@ -166,6 +166,10 @@ async def _glade_media() -> tuple:
     сюда намеренно НЕ подставляется: это разные места. Если своей картинки нет —
     локальный сезонный файл assets/img/city/forest_glade_<сезон>_<время>.jpg.
     """
+    from database.db import season_photo_now
+    photo_id = await season_photo_now("glade")
+    if photo_id:
+        return photo_id, None
     loc = await get_location_by_key("forest")
     photo_id = location_glade_photo(loc)
     if photo_id:
@@ -179,6 +183,10 @@ async def _clearing_media() -> tuple:
     Здесь наоборот — берётся фото входа в лес из сезонного редактора локации
     (season_photos → photo_<tod>), а без него локальный сезонный файл.
     """
+    from database.db import season_photo_now
+    photo_id = await season_photo_now("clearing")
+    if photo_id:
+        return photo_id, None
     loc = await get_location_by_key("forest")
     if loc:
         photo_id = location_clearing_photo(loc)
@@ -761,9 +769,9 @@ async def forest_berry(callback: CallbackQuery):
         await log_activity(user_id, "forest", f"Поиск ягод: {area_name} ({ap_cost} ОД)")
         await asyncio.sleep(delay)
 
-        from database.db import get_berry_pool, BEAR_REF
+        from database.db import get_berry_pool_now, BEAR_REF
         rare_pct = await get_achievement_bonus(user_id, "berries", "rarity_pct")
-        row = pick_forest_berry(await get_berry_pool(area), random.random() * 100, rare_bonus=rare_pct)
+        row = pick_forest_berry(await get_berry_pool_now(area), random.random() * 100, rare_bonus=rare_pct)
         outcome = None if row is None else ("bear" if row['ref'] == BEAR_REF else row['name'])
 
         token = FOREST_TOKEN.get(user_id, "")

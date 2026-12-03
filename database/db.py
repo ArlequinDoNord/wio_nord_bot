@@ -1610,11 +1610,13 @@ async def init_db():
     await conn.execute("""
         CREATE TABLE IF NOT EXISTS forest_zone_pool (
             area TEXT NOT NULL DEFAULT 'clearing',
+            season TEXT NOT NULL DEFAULT 'all',
             mushroom_id INTEGER NOT NULL,
             chance INTEGER DEFAULT 10,
-            PRIMARY KEY (area, mushroom_id)
+            PRIMARY KEY (area, season, mushroom_id)
         )
     """)
+    await _migrate_forest_pool_seasons(conn)
     # Настройки зон леса: цена поиска в ОД, допуск туристов, кабан, открытость.
     await conn.execute("""
         CREATE TABLE IF NOT EXISTS forest_zones (
@@ -4922,7 +4924,7 @@ async def set_city_fire_photo(file_id: str | None):
         await conn.commit()
 
 
-SEASON_PHOTO_KINDS = ("city", "lake", "fountain")
+SEASON_PHOTO_KINDS = ("city", "lake", "fountain", "glade", "clearing", "logging")
 CITY_TOD_ORDER = ("dawn", "day", "sunset", "night")
 
 
@@ -10676,6 +10678,63 @@ async def ensure_forest_mushrooms():
     return changed
 
 
+FOREST_POOL_SEASONS = ("all", "winter", "spring", "summer", "autumn")
+FOREST_EDIT_SEASON_KEY = "forest_edit_season"
+
+
+async def get_forest_edit_season() -> str:
+    """Сезон, который сейчас правит админ в пулах леса (грибы и ягоды). 'all' — общий список."""
+    value = await get_setting(FOREST_EDIT_SEASON_KEY)
+    return value if value in FOREST_POOL_SEASONS else "all"
+
+
+async def set_forest_edit_season(season: str) -> None:
+    await set_setting(FOREST_EDIT_SEASON_KEY, season if season in FOREST_POOL_SEASONS else "all")
+
+
+async def _migrate_forest_pool_seasons(conn) -> None:
+    """Пулы леса по сезонам: старые таблицы (ключ без сезона) переводятся на схему с season.
+    Старые строки становятся сезоном 'all' — игра ведёт себя как раньше."""
+    cur = await conn.execute("PRAGMA table_info(forest_zone_pool)")
+    cols = [r["name"] for r in await cur.fetchall()]
+    if cols and "season" not in cols:
+        await conn.execute("ALTER TABLE forest_zone_pool RENAME TO forest_zone_pool_old")
+        await conn.execute("""
+            CREATE TABLE forest_zone_pool (
+                area TEXT NOT NULL DEFAULT 'clearing',
+                season TEXT NOT NULL DEFAULT 'all',
+                mushroom_id INTEGER NOT NULL,
+                chance INTEGER DEFAULT 10,
+                PRIMARY KEY (area, season, mushroom_id)
+            )
+        """)
+        await conn.execute(
+            "INSERT INTO forest_zone_pool (area, season, mushroom_id, chance) "
+            "SELECT area, 'all', mushroom_id, chance FROM forest_zone_pool_old")
+        await conn.execute("DROP TABLE forest_zone_pool_old")
+    cur = await conn.execute("PRAGMA table_info(forest_berry_zone)")
+    cols = [r["name"] for r in await cur.fetchall()]
+    if cols and "season" not in cols:
+        await conn.execute("ALTER TABLE forest_berry_zone RENAME TO forest_berry_zone_old")
+        await conn.execute("""
+            CREATE TABLE forest_berry_zone (
+                area TEXT NOT NULL, season TEXT NOT NULL DEFAULT 'all', ref TEXT NOT NULL,
+                item_id INTEGER, chance INTEGER NOT NULL DEFAULT 0, admin_tuned INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (area, season, ref)
+            )
+        """)
+        await conn.execute(
+            "INSERT INTO forest_berry_zone (area, season, ref, item_id, chance, admin_tuned) "
+            "SELECT area, 'all', ref, item_id, chance, admin_tuned FROM forest_berry_zone_old")
+        await conn.execute("DROP TABLE forest_berry_zone_old")
+    await conn.commit()
+
+
+def _season_now() -> str:
+    from utils.helpers import season_key
+    return season_key()
+
+
 async def get_forest_mushroom_pool(area: str = "clearing"):
     """Грибы зоны леса для сбора: с шансом зоны, фото, ценой и лечением предмета.
 
@@ -10693,8 +10752,11 @@ async def get_forest_mushroom_pool(area: str = "clearing"):
         JOIN forest_mushrooms fm ON fm.id = zp.mushroom_id
         JOIN items i ON i.id = fm.item_id
         WHERE zp.area = ? AND fm.excluded = 0 AND zp.chance > 0
+          AND zp.season = CASE WHEN EXISTS (SELECT 1 FROM forest_zone_pool
+                                            WHERE area = ? AND season = ?)
+                               THEN ? ELSE 'all' END
         ORDER BY fm.id
-    """, (area,))
+    """, (area, area, _season_now(), _season_now()))
     return await cursor.fetchall()
 
 
@@ -10808,8 +10870,8 @@ async def set_forest_setting(key: str, value):
     return True
 
 
-async def get_forest_zone_pool(area: str) -> list:
-    """Грибы зоны для админ-редактора (вес зоны + данные предмета)."""
+async def get_forest_zone_pool(area: str, season: str = "all") -> list:
+    """Грибы зоны для админ-редактора (вес зоны + данные предмета) за сезон (all — общий)."""
     if area not in FOREST_AREAS:
         area = "clearing"
     conn = await get_db()
@@ -10820,14 +10882,14 @@ async def get_forest_zone_pool(area: str) -> list:
         FROM forest_zone_pool zp
         JOIN forest_mushrooms fm ON fm.id = zp.mushroom_id
         JOIN items i ON i.id = fm.item_id
-        WHERE zp.area = ?
+        WHERE zp.area = ? AND zp.season = ?
         ORDER BY fm.id
-    """, (area,))
+    """, (area, season))
     return await cursor.fetchall()
 
 
-async def get_forest_zone_candidates(area: str) -> list:
-    """Грибы каталога, которых ещё нет в зоне (для добавления)."""
+async def get_forest_zone_candidates(area: str, season: str = "all") -> list:
+    """Грибы каталога, которых ещё нет в зоне за сезон (для добавления)."""
     if area not in FOREST_AREAS:
         area = "clearing"
     conn = await get_db()
@@ -10836,15 +10898,16 @@ async def get_forest_zone_candidates(area: str) -> list:
         FROM forest_mushrooms fm
         JOIN items i ON i.id = fm.item_id
         WHERE fm.excluded = 0
-          AND fm.id NOT IN (SELECT mushroom_id FROM forest_zone_pool WHERE area = ?)
+          AND fm.id NOT IN (SELECT mushroom_id FROM forest_zone_pool WHERE area = ? AND season = ?)
         ORDER BY fm.id
-    """, (area,))
+    """, (area, season))
     return await cursor.fetchall()
 
 
-async def add_forest_mushroom_to_zone(area: str, mushroom_id: int, chance: int = 10) -> bool:
-    """Добавить гриб каталога в зону с весом (chance=0 — не выпадает)."""
-    if area not in FOREST_AREAS:
+async def add_forest_mushroom_to_zone(area: str, mushroom_id: int, chance: int = 10,
+                                      season: str = "all") -> bool:
+    """Добавить гриб каталога в зону за сезон с весом (chance=0 — не выпадает)."""
+    if area not in FOREST_AREAS or season not in FOREST_POOL_SEASONS:
         return False
     conn = await get_db()
     row = await (await conn.execute(
@@ -10852,33 +10915,34 @@ async def add_forest_mushroom_to_zone(area: str, mushroom_id: int, chance: int =
     if not row:
         return False
     await conn.execute(
-        "INSERT INTO forest_zone_pool (area, mushroom_id, chance) VALUES (?, ?, ?) "
-        "ON CONFLICT(area, mushroom_id) DO UPDATE SET chance = excluded.chance",
-        (area, mushroom_id, max(0, int(chance or 0))))
+        "INSERT INTO forest_zone_pool (area, season, mushroom_id, chance) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(area, season, mushroom_id) DO UPDATE SET chance = excluded.chance",
+        (area, season, mushroom_id, max(0, int(chance or 0))))
     await conn.commit()
     return True
 
 
-async def remove_forest_mushroom_from_zone(area: str, mushroom_id: int) -> bool:
-    """Убрать гриб из зоны (в каталоге он остаётся)."""
+async def remove_forest_mushroom_from_zone(area: str, mushroom_id: int, season: str = "all") -> bool:
+    """Убрать гриб из зоны за сезон (в каталоге он остаётся)."""
     if area not in FOREST_AREAS:
         return False
     conn = await get_db()
     await conn.execute(
-        "DELETE FROM forest_zone_pool WHERE area = ? AND mushroom_id = ?",
-        (area, mushroom_id))
+        "DELETE FROM forest_zone_pool WHERE area = ? AND season = ? AND mushroom_id = ?",
+        (area, season, mushroom_id))
     await conn.commit()
     return True
 
 
-async def set_forest_zone_chance(area: str, mushroom_id: int, chance: int) -> bool:
-    """Задать вес гриба в зоне (0 — не выпадает, но остаётся в списке)."""
+async def set_forest_zone_chance(area: str, mushroom_id: int, chance: int,
+                                 season: str = "all") -> bool:
+    """Задать вес гриба в зоне за сезон (0 — не выпадает, но остаётся в списке)."""
     if area not in FOREST_AREAS:
         return False
     conn = await get_db()
     cur = await conn.execute(
-        "UPDATE forest_zone_pool SET chance = ? WHERE area = ? AND mushroom_id = ?",
-        (max(0, int(chance or 0)), area, mushroom_id))
+        "UPDATE forest_zone_pool SET chance = ? WHERE area = ? AND season = ? AND mushroom_id = ?",
+        (max(0, int(chance or 0)), area, season, mushroom_id))
     await conn.commit()
     return cur.rowcount > 0
 
@@ -11282,9 +11346,10 @@ async def ensure_forest_berry_pool():
     """Таблица ягод поиска по зонам (как у грибов): шансы правит админ. Засев — один раз."""
     conn = await get_db()
     await conn.execute(
-        "CREATE TABLE IF NOT EXISTS forest_berry_zone (area TEXT NOT NULL, ref TEXT NOT NULL, "
-        "item_id INTEGER, chance INTEGER NOT NULL DEFAULT 0, admin_tuned INTEGER NOT NULL DEFAULT 0, "
-        "PRIMARY KEY (area, ref))")
+        "CREATE TABLE IF NOT EXISTS forest_berry_zone (area TEXT NOT NULL, season TEXT NOT NULL DEFAULT 'all', "
+        "ref TEXT NOT NULL, item_id INTEGER, chance INTEGER NOT NULL DEFAULT 0, "
+        "admin_tuned INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (area, season, ref))")
+    await _migrate_forest_pool_seasons(conn)
     if not await get_setting("forest_berry_pool_v1"):
         for area, entries in config.FOREST_BERRY_TABLE.items():
             for name, pct in entries:
@@ -11340,62 +11405,82 @@ async def ensure_fire_mushroom_pool():
     await set_setting("fire_mushroom_pool_v1", "1")
 
 
-async def get_berry_pool(area: str) -> list:
-    """Строки пула ягод зоны: [{'ref', 'name', 'chance', 'item_id'}] в порядке добавления."""
+async def get_berry_pool(area: str, season: str = "all") -> list:
+    """Строки пула ягод зоны за сезон (admin): [{'ref', 'name', 'chance', 'item_id'}] в порядке добавления."""
     conn = await get_db()
     cur = await conn.execute(
         "SELECT z.ref, z.item_id, z.chance, i.name FROM forest_berry_zone z "
-        "LEFT JOIN items i ON i.id = z.item_id WHERE z.area = ? ORDER BY z.rowid", (area,))
+        "LEFT JOIN items i ON i.id = z.item_id WHERE z.area = ? AND z.season = ? ORDER BY z.rowid",
+        (area, season))
+    return _berry_rows(await cur.fetchall())
+
+
+async def get_berry_pool_now(area: str) -> list:
+    """Пул ягод для сбора сейчас: список текущего сезона, а если его нет — общий."""
+    season = _season_now()
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT z.ref, z.item_id, z.chance, i.name FROM forest_berry_zone z "
+        "LEFT JOIN items i ON i.id = z.item_id WHERE z.area = ? AND z.season = "
+        "CASE WHEN EXISTS (SELECT 1 FROM forest_berry_zone WHERE area = ? AND season = ?) "
+        "THEN ? ELSE 'all' END ORDER BY z.rowid",
+        (area, area, season, season))
+    return _berry_rows(await cur.fetchall())
+
+
+def _berry_rows(rows) -> list:
     out = []
-    for r in await cur.fetchall():
+    for r in rows:
         name = "Медведь" if r["ref"] == BEAR_REF else (r["name"] or f"#{r['item_id']}")
         out.append({"ref": r["ref"], "name": name, "chance": int(r["chance"] or 0),
                     "item_id": r["item_id"]})
     return out
 
 
-async def berry_zone_total(area: str) -> int:
-    return sum(r["chance"] for r in await get_berry_pool(area))
+async def berry_zone_total(area: str, season: str = "all") -> int:
+    return sum(r["chance"] for r in await get_berry_pool(area, season))
 
 
-async def set_berry_chance(area: str, ref: str, chance: int) -> bool:
+async def set_berry_chance(area: str, ref: str, chance: int, season: str = "all") -> bool:
     conn = await get_db()
     cur = await conn.execute(
-        "UPDATE forest_berry_zone SET chance = ?, admin_tuned = 1 WHERE area = ? AND ref = ?",
-        (max(0, min(100, int(chance))), area, ref))
+        "UPDATE forest_berry_zone SET chance = ?, admin_tuned = 1 "
+        "WHERE area = ? AND season = ? AND ref = ?",
+        (max(0, min(100, int(chance))), area, season, ref))
     await conn.commit()
     return cur.rowcount > 0
 
 
-async def add_berry_to_zone(area: str, item_id: int, chance: int) -> bool:
+async def add_berry_to_zone(area: str, item_id: int, chance: int, season: str = "all") -> bool:
     conn = await get_db()
     cur = await conn.execute(
-        "INSERT OR IGNORE INTO forest_berry_zone (area, ref, item_id, chance, admin_tuned) "
-        "VALUES (?, ?, ?, ?, 1)", (area, _berry_ref(item_id), item_id, max(0, min(100, int(chance)))))
+        "INSERT OR IGNORE INTO forest_berry_zone (area, season, ref, item_id, chance, admin_tuned) "
+        "VALUES (?, ?, ?, ?, ?, 1)",
+        (area, season, _berry_ref(item_id), item_id, max(0, min(100, int(chance)))))
     await conn.commit()
     return cur.rowcount > 0
 
 
-async def remove_berry_from_zone(area: str, ref: str) -> bool:
+async def remove_berry_from_zone(area: str, ref: str, season: str = "all") -> bool:
     conn = await get_db()
     cur = await conn.execute(
-        "DELETE FROM forest_berry_zone WHERE area = ? AND ref = ?", (area, ref))
+        "DELETE FROM forest_berry_zone WHERE area = ? AND season = ? AND ref = ?", (area, season, ref))
     await conn.commit()
     return cur.rowcount > 0
 
 
-async def get_berry_candidates(area: str) -> list:
-    """Ресурсы, которых ещё нет в пуле зоны (для «Добавить из списка»)."""
+async def get_berry_candidates(area: str, season: str = "all") -> list:
+    """Ресурсы, которых ещё нет в пуле зоны за сезон (для «Добавить из списка»)."""
     conn = await get_db()
     cur = await conn.execute(
         "SELECT id, name, sell_price FROM items WHERE category = 'resource' "
-        "AND id NOT IN (SELECT item_id FROM forest_berry_zone WHERE area = ? AND item_id IS NOT NULL) "
-        "ORDER BY name", (area,))
+        "AND id NOT IN (SELECT item_id FROM forest_berry_zone WHERE area = ? AND season = ? "
+        "AND item_id IS NOT NULL) ORDER BY name", (area, season))
     return await cur.fetchall()
 
 
 async def create_berry_item(area: str, name: str, sell_price: int, chance: int,
-                            description: str = None, added_by: int = None) -> int:
+                            description: str = None, added_by: int = None, season: str = "all") -> int:
     """Создаёт новую ягоду: ресурс вне магазина, цена продажи 0 (только пожертвование не нужно).
     Добавляет в пул зоны. Возвращает id предмета или 0, если такое имя уже есть."""
     if await get_item_by_name(name):
@@ -11407,7 +11492,7 @@ async def create_berry_item(area: str, name: str, sell_price: int, chance: int,
     conn = await get_db()
     await conn.execute("UPDATE items SET is_available = 0, market_ok = 0 WHERE id = ?", (item["id"],))
     await conn.commit()
-    await add_berry_to_zone(area, item["id"], chance)
+    await add_berry_to_zone(area, item["id"], chance, season)
     return int(item["id"])
 
 

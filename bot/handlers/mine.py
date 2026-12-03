@@ -537,7 +537,7 @@ async def mine_dig2(callback: CallbackQuery):
             return
 
         delay = random.randint(*MINE_RESULT_DELAY)
-        await _level_paint(callback, text=_tl2("mine.swing", delay=delay), kb=None)
+        await _level_paint(callback, text=_tl2("mine.swing", delay=delay), kb=None, level=2)
         await log_activity(user_id, "mine", f"Добыча руды, 2 уровень ({ap_cost} ОД)")
         await asyncio.sleep(delay)
 

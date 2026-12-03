@@ -67,7 +67,7 @@ from database.db import (
     create_forest_mushroom, get_forest_mushroom_candidates,
     get_forest_zones, get_forest_zone, update_forest_zone,
     get_forest_setting, set_forest_setting,
-    get_forest_zone_pool, get_forest_zone_candidates,
+    get_forest_zone_pool, get_forest_zone_candidates, get_forest_edit_season, set_forest_edit_season,
     add_forest_mushroom_to_zone, remove_forest_mushroom_from_zone,
     set_forest_zone_chance, FOREST_AREAS,
     log_activity, get_user_activity, clear_user_photo,
@@ -314,6 +314,10 @@ class AdminCitySlotPhoto(StatesGroup):
 
 class AdminLakeSlotPhoto(StatesGroup):
     photo = State()         # картинка озера для сезона и времени суток
+
+
+class AdminKindSlotPhoto(StatesGroup):
+    photo = State()         # слот сезона/времени суток для внутренней локации (опушка, прогалина и т.п.)
 
 
 class AdminFountainSlotPhoto(StatesGroup):
@@ -8496,6 +8500,27 @@ async def admin_forest_menu(callback: CallbackQuery, state: FSMContext):
     text, markup = await _admin_forest_zones_view(callback.message)
     await callback.message.edit_text(text, reply_markup=markup)
 
+FOREST_SEASON_LABELS = {
+    "all": "Общий список",
+    "winter": "❄ Зима",
+    "spring": "🌱 Весна",
+    "summer": "☀ Лето",
+    "autumn": "🍂 Осень",
+}
+
+
+@router.callback_query(F.data.regexp(r"^forest:eseason:(glade|clearing):(all|winter|spring|summer|autumn)$"))
+async def admin_forest_eseason(callback: CallbackQuery, state: FSMContext):
+    """Выбор сезона, который правит админ в пуле грибов зоны."""
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    _, _, area, season = callback.data.split(":")
+    await set_forest_edit_season(season)
+    text, markup = await _forest_zone_view(callback.message, area)
+    await callback.message.edit_text(text, reply_markup=markup)
+
+
 @router.callback_query(F.data.regexp(r"^forest:zone:(glade|clearing)$"))
 async def admin_forest_zone(callback: CallbackQuery, state: FSMContext):
     """Зона леса: её грибы и настройки."""
@@ -8511,7 +8536,9 @@ async def _forest_zone_view(message, area: str) -> tuple:
     """Текст и клавиатура зоны леса (общий вид для меню и перерисовок)."""
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     zone = await get_forest_zone(area)
-    pool = await get_forest_zone_pool(area)
+    from database.db import get_forest_edit_season
+    season = await get_forest_edit_season()
+    pool = await get_forest_zone_pool(area, season)
     emoji = "🌿" if area == "glade" else "🌲"
     title = zone.get("title") or area
     lines = [f"{emoji} {title.upper()}\n"]
@@ -8527,6 +8554,9 @@ async def _forest_zone_view(message, area: str) -> tuple:
         )
     else:
         lines.append("Кабан: выключен")
+    season_label = FOREST_SEASON_LABELS[season]
+    lines.append(f"\nСезон редактирования: {season_label}. "
+                 + ("Списка на этот сезон нет — в игре берётся общий." if season != "all" and not pool else ""))
     rows = []
     if pool:
         empty_pct = 0 if area == "clearing" else 10
@@ -8548,6 +8578,16 @@ async def _forest_zone_view(message, area: str) -> tuple:
     else:
         lines.append("\nВ этой зоне пока нет грибов.")
 
+    rows.append([InlineKeyboardButton(
+        text=f"{'●' if key == season else '○'} {label}",
+        callback_data=f"forest:eseason:{area}:{key}")
+        for key, label in FOREST_SEASON_LABELS.items() if key != "all"][:2])
+    rows.append([InlineKeyboardButton(
+        text=f"{'●' if key == season else '○'} {label}",
+        callback_data=f"forest:eseason:{area}:{key}")
+        for key, label in FOREST_SEASON_LABELS.items() if key != "all"][2:])
+    rows.append([InlineKeyboardButton(
+        text=f"{'●' if season == 'all' else '○'} Общий список", callback_data=f"forest:eseason:{area}:all")])
     rows.append([InlineKeyboardButton(
         text="➕ Добавить гриб в зону", callback_data=f"forest:zaddlist:{area}")])
     rows.append([InlineKeyboardButton(
@@ -8592,7 +8632,7 @@ async def admin_forest_zone_del(callback: CallbackQuery, state: FSMContext):
     if not await has_permission(callback.from_user.id, "can_manage_locations"):
         return
     _, _, area, f_id = callback.data.split(":")
-    await remove_forest_mushroom_from_zone(area, int(f_id))
+    await remove_forest_mushroom_from_zone(area, int(f_id), season=await get_forest_edit_season())
     text, markup = await _forest_zone_view(callback.message, area)
     await callback.message.edit_text(text, reply_markup=markup)
 
@@ -8606,7 +8646,7 @@ async def admin_forest_zone_add_list(callback: CallbackQuery, state: FSMContext)
     area = callback.data.split(":")[2]
     await state.clear()
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-    candidates = await get_forest_zone_candidates(area)
+    candidates = await get_forest_zone_candidates(area, await get_forest_edit_season())
     if not candidates:
         await callback.message.answer(
             "➕ Все грибы каталога уже в этой зоне.",
@@ -8631,7 +8671,7 @@ async def admin_forest_zone_add(callback: CallbackQuery, state: FSMContext):
     if not await has_permission(callback.from_user.id, "can_manage_locations"):
         return
     _, _, area, f_id = callback.data.split(":")
-    await add_forest_mushroom_to_zone(area, int(f_id))
+    await add_forest_mushroom_to_zone(area, int(f_id), season=await get_forest_edit_season())
     text, markup = await _forest_zone_view(callback.message, area)
     await callback.message.edit_text(text, reply_markup=markup)
 
@@ -8698,10 +8738,10 @@ async def admin_forest_zone_value(message: Message, state: FSMContext):
     if zone_chance:
         area, f_id = zone_chance
         if value <= 0:
-            await remove_forest_mushroom_from_zone(area, f_id)
+            await remove_forest_mushroom_from_zone(area, f_id, season=await get_forest_edit_season())
             answer = "➖ Гриб убран из зоны."
         else:
-            await set_forest_zone_chance(area, f_id, value)
+            await set_forest_zone_chance(area, f_id, value, season=await get_forest_edit_season())
             answer = f"✅ Вес гриба в зоне: {value}."
         await state.clear()
         await message.answer(answer)
@@ -9528,13 +9568,13 @@ async def _loc_photos_pick_send(source, loc_id: int):
         has_logging = bool(location_logging_photo(loc))
         rows.append([InlineKeyboardButton(
             text=f"{'✅' if has_glade else '—'} 🌿 Опушка (сбор грибов)",
-            callback_data="loc:glade_set")])
+            callback_data="loc:inner:glade")])
         rows.append([InlineKeyboardButton(
             text=f"{'✅' if has_clearing else '—'} 🌲 Прогалина (вглубь леса)",
-            callback_data="loc:clearing_set")])
+            callback_data="loc:inner:clearing")])
         rows.append([InlineKeyboardButton(
             text=f"{'✅' if has_logging else '—'} 🪓 Лесозаготовка (рубка деревьев)",
-            callback_data="loc:logging_set")])
+            callback_data="loc:inner:logging")])
         glade_line = (
             f"Опушка: {'своя картинка' if has_glade else 'локальный файл по сезону'}\n"
             f"Прогалина: {'своя картинка' if has_clearing else 'локальный файл по сезону'}\n"
@@ -9547,7 +9587,7 @@ async def _loc_photos_pick_send(source, loc_id: int):
             has_level = bool(location_mine_level_photo(loc, lvl))
             rows.append([InlineKeyboardButton(
                 text=f"{'✅' if has_level else '—'} ⛏ Уровень {lvl} шахт",
-                callback_data="loc:mine_set" if lvl == 1 else f"loc:mine_set:{lvl}")])
+                callback_data=f"loc:inner:mine{lvl}")])
             glade_line += (
                 f"Уровень {lvl} шахт: {'своя картинка' if has_level else 'локальный файл по сезону'}\n"
             )
@@ -9564,8 +9604,8 @@ async def _loc_photos_pick_send(source, loc_id: int):
     # Парк: отдельные вкладки по сезонам и времени суток — фонтан и озеро.
     if loc.get("key") == "park":
         from database.db import get_season_photos
-        for kind, label, cb in (("fountain", "⛲ Фонтан", "loc:fountain_seasons"),
-                                ("lake", "🎣 Озеро", "loc:lake_seasons")):
+        for kind, label, cb in (("fountain", "⛲ Фонтан", "loc:inner:fountain"),
+                                ("lake", "🎣 Озеро", "loc:inner:lake")):
             slots = await get_season_photos(kind)
             count = len([v for s in slots.values() for v in (s or {}).values() if v])
             rows.append([InlineKeyboardButton(
@@ -10088,6 +10128,136 @@ async def loc_fountain_slot_save(message: Message, state: FSMContext):
     await message.answer(
         f"✅ Слот фонтана «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» сохранён." if file_id
         else f"✅ Слот фонтана «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» очищен.")
+
+
+# ── Внутренние локации (опушка, прогалина, лесозаготовка, уровни шахт, фонтан, озеро) ──
+# У каждой своё меню из редактора локации: общая картинка (если есть) и, где нужно,
+# картинки по сезонам и времени суток через общие обработчики loc:sk:<вид>.
+INNER_SPECS = {
+    "glade": {"title": "🌿 Опушка (сбор грибов)", "set": "loc:glade_set", "clear": "loc:glade_clear",
+              "seasons": True, "has": location_glade_photo},
+    "clearing": {"title": "🌲 Прогалина (вглубь леса)", "set": "loc:clearing_set", "clear": "loc:clearing_clear",
+                 "seasons": True, "has": location_clearing_photo},
+    "logging": {"title": "🪓 Лесозаготовка (рубка деревьев)", "set": "loc:logging_set", "clear": "loc:logging_clear",
+                "seasons": True, "has": location_logging_photo},
+    "mine1": {"title": "⛏ Уровень 1 шахт (добыча руды)", "set": "loc:mine_set", "clear": "loc:mine_clear",
+              "seasons": False, "has": lambda loc: location_mine_level_photo(loc, 1)},
+    "mine2": {"title": "⛏ Уровень 2 шахт (добыча руды)", "set": "loc:mine_set:2", "clear": "loc:mine_clear:2",
+              "seasons": False, "has": lambda loc: location_mine_level_photo(loc, 2)},
+    "mine3": {"title": "⛏ Уровень 3 шахт", "set": "loc:mine_set:3", "clear": "loc:mine_clear:3",
+              "seasons": False, "has": lambda loc: location_mine_level_photo(loc, 3)},
+    "fountain": {"title": "⛲ Фонтан парка", "set": None, "clear": None, "seasons": True, "has": None},
+    "lake": {"title": "🎣 Озеро парка", "set": None, "clear": None, "seasons": True, "has": None},
+}
+INNER_SEASON_KINDS = ("glade", "clearing", "logging", "fountain", "lake")
+
+
+@router.callback_query(F.data.regexp(r"^loc:inner:(glade|clearing|logging|mine[123]|fountain|lake)$"))
+async def loc_inner_menu(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    data = await state.get_data()
+    loc_id = data.get('target_id')
+    if not loc_id:
+        return
+    loc = await get_location(loc_id)
+    if not loc:
+        return
+    kind = callback.data.split(":")[2]
+    spec = INNER_SPECS[kind]
+    from database.db import get_season_photos
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    rows = []
+    has = bool(spec["has"](loc)) if spec["has"] else False
+    if spec["set"]:
+        rows.append([InlineKeyboardButton(
+            text=f"{'✅' if has else '—'} 🖼 Общая картинка", callback_data=spec["set"])])
+        if has and spec["clear"]:
+            rows.append([InlineKeyboardButton(text="🗑 Убрать общую картинку", callback_data=spec["clear"])])
+    if spec["seasons"]:
+        slots = await get_season_photos(kind)
+        count = len([v for s in slots.values() for v in (s or {}).values() if v])
+        rows.append([InlineKeyboardButton(
+            text=f"🍂 По сезонам и времени суток ({count}/16)", callback_data=f"loc:sk:{kind}")])
+    rows.append([InlineKeyboardButton(text="🔙 К локации", callback_data="loc:photos")])
+    await callback.message.edit_text(
+        f"{spec['title']}\nЛокация «{loc['name']}». Что поменять?",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.regexp(
+    r"^loc:sk:(glade|clearing|logging|fountain|lake)(?::(winter|spring|summer|autumn)"
+    r"(?::(dawn|day|sunset|night))?)?$"))
+async def loc_kind_seasons(callback: CallbackQuery, state: FSMContext):
+    """Сезоны → время суток → слот фото для внутренней локации."""
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from database.db import get_season_photos
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    parts = callback.data.split(":")
+    kind = parts[2]
+    season = parts[3] if len(parts) > 3 else None
+    tod = parts[4] if len(parts) > 4 else None
+    title = INNER_SPECS[kind]["title"]
+    slots_all = await get_season_photos(kind)
+    if season is None:
+        rows = []
+        for s in LOCATION_SEASONS:
+            count = len([v for v in (slots_all.get(s) or {}).values() if v])
+            rows.append([InlineKeyboardButton(
+                text=f"{count}/4 {LOCATION_SEASON_LABEL[s]}" if count else f"— {LOCATION_SEASON_LABEL[s]}",
+                callback_data=f"loc:sk:{kind}:{s}")])
+        rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data=f"loc:inner:{kind}")])
+        await callback.message.edit_text(
+            f"{title} — картинки по сезонам.\n"
+            "Если слота на текущее время нет, берётся другой слот сезона; если сезон пуст — общая картинка.",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+        return
+    if tod is None:
+        slots = slots_all.get(season) or {}
+        rows = [[InlineKeyboardButton(
+            text=f"{'✅' if slots.get(k) else '—'} {TOD_LABEL[k]}",
+            callback_data=f"loc:sk:{kind}:{season}:{k}")] for k in TOD_KEYS]
+        rows.append([InlineKeyboardButton(text="🔙 Сезоны", callback_data=f"loc:sk:{kind}")])
+        await callback.message.edit_text(
+            f"{title} — {LOCATION_SEASON_LABEL[season]}. Выбери время суток:",
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+        return
+    await state.update_data(kind_slot_kind=kind, kind_slot_season=season, kind_slot_tod=tod)
+    await state.set_state(AdminKindSlotPhoto.photo)
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="❌ Отмена", callback_data=f"loc:sk:{kind}:{season}")]
+    ])
+    await callback.message.answer(
+        f"{title} — слот «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}».\n"
+        f"Отправь фото или «-» чтобы убрать этот слот.", reply_markup=kb)
+
+
+@router.message(AdminKindSlotPhoto.photo)
+async def loc_kind_slot_save(message: Message, state: FSMContext):
+    if not await has_permission(message.from_user.id, "can_manage_locations"):
+        await state.clear()
+        return
+    from database.db import update_season_photo
+    data = await state.get_data()
+    kind = data.get("kind_slot_kind")
+    season, tod = data.get("kind_slot_season"), data.get("kind_slot_tod")
+    if message.photo:
+        file_id = message.photo[-1].file_id
+    elif message.text and message.text.strip() in ("-", "—"):
+        file_id = None
+    else:
+        await message.answer("❌ Отправь именно фото (или «-» для очистки).")
+        return
+    await update_season_photo(season, tod, file_id, kind)
+    await log_action(message.from_user.id, 'edit_location', None,
+                     f"{kind}_photo {season}/{tod}={'file_id' if file_id else 'cleared'}")
+    await state.clear()
+    await message.answer(
+        f"✅ Слот «{INNER_SPECS[kind]['title']}» — «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» "
+        + ("сохранён." if file_id else "очищен."))
 
 
 @router.message(AdminCityPhoto.photo)
@@ -10753,7 +10923,8 @@ async def admin_enemies_list(callback: CallbackQuery, state: FSMContext):
                 text=f"{boss}{e['name']}",
                 callback_data=f"enemy:dcard:{src}:{loc}:{e['id']}")])
     else:
-        enemies = await get_source_enemies(src, spot=(None if src == ENEMY_SRC_FOREST else loc))
+        enemies = await get_source_enemies(
+            src, spot=(None if src in (ENEMY_SRC_FOREST, ENEMY_SRC_MINE) else loc))
         for e in enemies:
             mark = "" if e.get('enabled', 1) else "⛔ "
             lines.append(f"• {mark}{e['name']} — HP {e['hp']}, урон {e['dmg_min']}–{e['dmg_max']}, "
