@@ -52,6 +52,7 @@ async def run():
         keys = {r["key"] for r in mine_all}
         check("червь виден в списке врагов копи", "worm" in keys and "bat" in keys)
 
+        D._season_now = lambda: "summer"
         all_glade = await D.get_forest_mushroom_pool("glade")
         check("общий пул грибов опушки не пуст", len(all_glade) > 0)
         pick = all_glade[0]["mushroom_id"]
@@ -68,8 +69,12 @@ async def run():
 
         await D.remove_forest_mushroom_from_zone("glade", pick, season="winter")
         D._season_now = lambda: "winter"
-        check("после удаления зимнего списка — общий",
+        check("зима без своего списка — грибов нет (общий зимой не берётся)",
+              len(await D.get_forest_mushroom_pool("glade")) == 0)
+        D._season_now = lambda: "autumn"
+        check("осень без своего списка — общий",
               len(await D.get_forest_mushroom_pool("glade")) == len(all_glade))
+        D._season_now = lambda: "winter"
 
         cand_winter = await D.get_forest_zone_candidates("glade", "winter")
         check("кандидаты для зимнего списка — все грибы каталога", len(cand_winter) >= len(all_glade))

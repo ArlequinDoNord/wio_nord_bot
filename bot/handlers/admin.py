@@ -8500,6 +8500,15 @@ async def admin_forest_menu(callback: CallbackQuery, state: FSMContext):
     text, markup = await _admin_forest_zones_view(callback.message)
     await callback.message.edit_text(text, reply_markup=markup)
 
+def _season_pool_note(season: str, has_pool: bool) -> str:
+    """Пояснение к пулу сезона: зимой свой список обязателен, остальные сезоны берут общий."""
+    if has_pool or season == "all":
+        return ""
+    if season == "winter":
+        return "Своего списка зимы нет — зимой в этой зоне ничего не собирается."
+    return "Своего списка нет — в игре берётся общий."
+
+
 FOREST_SEASON_LABELS = {
     "all": "Общий список",
     "winter": "❄ Зима",
@@ -8555,8 +8564,7 @@ async def _forest_zone_view(message, area: str) -> tuple:
     else:
         lines.append("Кабан: выключен")
     season_label = FOREST_SEASON_LABELS[season]
-    lines.append(f"\nСезон редактирования: {season_label}. "
-                 + ("Списка на этот сезон нет — в игре берётся общий." if season != "all" and not pool else ""))
+    lines.append(f"\nСезон редактирования: {season_label}. " + _season_pool_note(season, bool(pool)))
     rows = []
     if pool:
         empty_pct = 0 if area == "clearing" else 10

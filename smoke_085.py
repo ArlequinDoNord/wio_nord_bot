@@ -45,6 +45,8 @@ async def run():
         FOREST_FRIED_PRICES,
     )
 
+    import database.db as _dbmod
+    _dbmod._season_now = lambda: "summer"  # пул леса проверяется на летнем сезоне (зимой свой список)
     await init_db()
     # Стартовая синхронизация, как в main.py при запуске бота.
     await ensure_forest_items()

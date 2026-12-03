@@ -131,6 +131,8 @@ async def main():
         update_location_photos, FOREST_AREAS, FOREST_AREA_DEFAULTS,
     )
 
+    import database.db as _dbmod
+    _dbmod._season_now = lambda: "summer"  # пулы леса проверяются на летнем сезоне (зимой свой список)
     await init_db()
     conn = await db.get_db()
 

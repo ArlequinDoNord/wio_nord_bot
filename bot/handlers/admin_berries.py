@@ -44,7 +44,9 @@ async def _zone_card(callback: CallbackQuery, area: str, prefix: str = ""):
     total = sum(r["chance"] for r in pool)
     lines = [f"{prefix}🫐 Ягоды зоны: {AREA_TITLE.get(area, area)}\n",
              f"Сезон редактирования: {SEASON_LABEL[season]}"
-             + (" (списка на сезон нет — в игре берётся общий)" if season != "all" and not pool else ""),
+             + (" (своего списка нет — зимой ягод не будет)" if season == "winter" and not pool
+                else " (своего списка нет — в игре берётся общий)" if season not in ("all", "winter") and not pool
+                else ""),
              "Шанс — в %, остаток до 100% — пусто.\n"]
     rows = []
     for r in pool:

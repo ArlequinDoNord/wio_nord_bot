@@ -10745,19 +10745,21 @@ async def get_forest_mushroom_pool(area: str = "clearing"):
     if area not in FOREST_AREAS:
         area = "clearing"
     conn = await get_db()
-    cursor = await conn.execute("""
+    season = _season_now()
+    sql = """
         SELECT fm.id, fm.item_id, zp.mushroom_id, zp.chance, fm.photo_file_id, fm.kind,
                i.name, i.sell_price, i.rarity, i.heal
         FROM forest_zone_pool zp
         JOIN forest_mushrooms fm ON fm.id = zp.mushroom_id
         JOIN items i ON i.id = fm.item_id
-        WHERE zp.area = ? AND fm.excluded = 0 AND zp.chance > 0
-          AND zp.season = CASE WHEN EXISTS (SELECT 1 FROM forest_zone_pool
-                                            WHERE area = ? AND season = ?)
-                               THEN ? ELSE 'all' END
+        WHERE zp.area = ? AND zp.season = ? AND fm.excluded = 0 AND zp.chance > 0
         ORDER BY fm.id
-    """, (area, area, _season_now(), _season_now()))
-    return await cursor.fetchall()
+    """
+    rows = await (await conn.execute(sql, (area, season))).fetchall()
+    # Зимой — только свои грибы (пустой список = грибов нет). В остальные сезоны — общий, если своего нет.
+    if not rows and season != "winter":
+        rows = await (await conn.execute(sql, (area, "all"))).fetchall()
+    return rows
 
 
 # ──────────────── Зоны леса: опушка и лесная поляна (v0.18.18) ────────────────
@@ -11419,13 +11421,13 @@ async def get_berry_pool_now(area: str) -> list:
     """Пул ягод для сбора сейчас: список текущего сезона, а если его нет — общий."""
     season = _season_now()
     conn = await get_db()
-    cur = await conn.execute(
-        "SELECT z.ref, z.item_id, z.chance, i.name FROM forest_berry_zone z "
-        "LEFT JOIN items i ON i.id = z.item_id WHERE z.area = ? AND z.season = "
-        "CASE WHEN EXISTS (SELECT 1 FROM forest_berry_zone WHERE area = ? AND season = ?) "
-        "THEN ? ELSE 'all' END ORDER BY z.rowid",
-        (area, area, season, season))
-    return _berry_rows(await cur.fetchall())
+    sql = ("SELECT z.ref, z.item_id, z.chance, i.name FROM forest_berry_zone z "
+           "LEFT JOIN items i ON i.id = z.item_id WHERE z.area = ? AND z.season = ? ORDER BY z.rowid")
+    rows = await (await conn.execute(sql, (area, season))).fetchall()
+    # Зимой — только свои ягоды (пустой список = ягод нет). В остальные сезоны — общий, если своего нет.
+    if not rows and season != "winter":
+        rows = await (await conn.execute(sql, (area, "all"))).fetchall()
+    return _berry_rows(rows)
 
 
 def _berry_rows(rows) -> list:
