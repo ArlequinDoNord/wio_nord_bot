@@ -8178,9 +8178,9 @@
 
 ### snow.hit_self
 
-- ТЕКУЩИЙ RU: `"🎯 Попадание в {target}! Он теряет {ap} ОД."`
+- ТЕКУЩИЙ RU: `"🎯 Попадание в {target}! Он теряет {ap} ОД, у него осталось {left} ОД."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🎯 Hit on {target}! They lose {ap} AP."`
+- ТЕКУЩИЙ EN: `"🎯 Hit on {target}! They lose {ap} AP and have {left} AP left."`
 - ✏️ НОВЫЙ EN:
 
 

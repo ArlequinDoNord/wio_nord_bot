@@ -103,6 +103,12 @@ async def run():
         await give_icy(A)
         res = await D.throw_snowball(A, B, roll=100)
         check("промах не снимает ОД", not res["hit"] and await ap_of(B) == 10)
+
+        from utils.localization import t as _t
+        check("личное сообщение показывает остаток ОД цели",
+              "осталось 6 ОД" in _t("snow.hit_self", target="X", ap=4, left=6))
+        check("сообщение в чат без остатка ОД",
+              "осталось" not in _t("snow.chat_hit", thrower="A", verb="попала", target="X", ap=4))
     finally:
         await D.close_db()
 

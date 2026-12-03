@@ -915,11 +915,11 @@
 - `shop_admin:special_code`: `bot/handlers/admin.py:2760`
 - `shop_del:cats`: `bot/handlers/admin.py:2034`
 - `shop_edit:cats`: `bot/handlers/admin.py:2019`
-- `snow:def`: `bot/handlers/snow.py:226`
-- `snow:fort_build`: `bot/handlers/snow.py:235`
+- `snow:def`: `bot/handlers/snow.py:229`
+- `snow:fort_build`: `bot/handlers/snow.py:238`
 - `snow:make`: `bot/handlers/snow.py:80`
 - `snow:menu`: `bot/handlers/snow.py:66`
-- `snow:snowman_build`: `bot/handlers/snow.py:245`
+- `snow:snowman_build`: `bot/handlers/snow.py:248`
 - `snow:throw`: `bot/handlers/snow.py:95`
 - `st:create`: `bot/handlers/admin.py:3587`
 - `st:delete`: `bot/handlers/admin.py:3660`
