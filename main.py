@@ -75,6 +75,7 @@ from bot.handlers.admin_shop_clan import router as admin_shop_clan_router
 from bot.handlers.admin_clanphotos import router as admin_clanphotos_router
 from bot.handlers.admin_firephotos import router as admin_firephotos_router
 from bot.handlers.admin_berries import router as admin_berries_router
+from bot.handlers.create_skip import router as create_skip_router, set_dispatcher as set_create_dispatcher
 from bot.handlers.fire_event import router as fire_event_router
 from bot.handlers.nii import router as nii_router
 from bot.handlers.tourist_booklet import router as tourist_booklet_router
@@ -654,6 +655,7 @@ async def main():
     from bot.fsm_store import JsonFileStorage
     os.makedirs(FSM_STORAGE_PATH, exist_ok=True)
     dp = Dispatcher(storage=JsonFileStorage(os.path.join(FSM_STORAGE_PATH, "fsm_state.json")))
+    set_create_dispatcher(dp)
     logger.info(f"FSM-хранилище: {FSM_STORAGE_PATH}")
 
     @dp.errors()
@@ -737,6 +739,7 @@ async def main():
     dp.include_router(admin_clanphotos_router)
     dp.include_router(admin_firephotos_router)
     dp.include_router(admin_berries_router)
+    dp.include_router(create_skip_router)
     dp.include_router(fire_event_router)
     dp.include_router(nii_router)
     dp.include_router(tourist_booklet_router)

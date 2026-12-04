@@ -46,12 +46,13 @@
 | 33 | `admin_clanphotos_router` | `bot/handlers/admin_clanphotos.py` |
 | 34 | `admin_firephotos_router` | `bot/handlers/admin_firephotos.py` |
 | 35 | `admin_berries_router` | `bot/handlers/admin_berries.py` |
-| 36 | `fire_event_router` | `bot/handlers/fire_event.py` |
-| 37 | `nii_router` | `bot/handlers/nii.py` |
-| 38 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
-| 39 | `duel_router` | `bot/handlers/duel.py` |
-| 40 | `mvd_router` | `bot/handlers/mvd.py` |
-| 41 | `kgb_router` | `bot/handlers/kgb.py` |
+| 36 | `create_skip_router` | `bot/handlers/create_skip.py` |
+| 37 | `fire_event_router` | `bot/handlers/fire_event.py` |
+| 38 | `nii_router` | `bot/handlers/nii.py` |
+| 39 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
+| 40 | `duel_router` | `bot/handlers/duel.py` |
+| 41 | `mvd_router` | `bot/handlers/mvd.py` |
+| 42 | `kgb_router` | `bot/handlers/kgb.py` |
 
 ## Сводка по модулям
 
@@ -92,6 +93,7 @@
 | `admin_clanphotos.py` | Админ-менеджер картинок клан-холла (Фаза 8). | `router` | 3 | 7 | `clanhph:` | `ClanPhotosAdmin` |
 | `admin_firephotos.py` | Админ-менеджер картинок праздника «Пламенный Круговорот». | `router` | 1 | 2 | `fireph:` | `FirePhotosAdmin` |
 | `admin_berries.py` | Админ-редактор ягод леса по зонам (как грибы): шанс, добавить, убрать, создать. | `router` | 4 | 8 | `berry:` | `BerryAdmin` |
+| `create_skip.py` | Кнопки шагов создания: «⏭ Пропустить» и «❌ Отменить создание». | `router` | 0 | 2 | `create:` | — |
 | `fire_event.py` | Дни Пламенного Круговорота — праздничное событие (ТЗ — FIRE_EVENT.md). | `router` | 0 | 19 | `fireevent:` | — |
 | `nii.py` | НИИ Северной Кибернетики и кремниевых систем — здание обратной связи. | `router` | 2 | 7 | `nii:` | `NiiWrite` |
 | `tourist_booklet.py` | Буклет туриста: чек-лист городских локаций и разовая награда. | `router` | 0 | 2 | `booklet:` | — |
@@ -360,6 +362,12 @@
 - Хендлеры: message=4, callback_query=8
 - FSM: `BerryAdmin`
 - `F.data.startswith`: `berry:add:(glade|clearing)$`, `berry:chance:(glade|clearing):.+$`, `berry:del:(glade|clearing):.+$`, `berry:eseason:(glade|clearing):(all|winter|spring|summer|autumn)$`, `berry:new:(glade|clearing)$`, `berry:pick:(glade|clearing):\d+$`, `berry:row:(glade|clearing):.+$`, `berry:zone:(glade|clearing)$`
+
+### `create_skip.py` — Кнопки шагов создания: «⏭ Пропустить» и «❌ Отменить создание».
+
+- Роутеры: `router`
+- Хендлеры: message=0, callback_query=2
+- `F.data ==`: `create:cancel`, `create:skip`
 
 ### `fire_event.py` — Дни Пламенного Круговорота — праздничное событие (ТЗ — FIRE_EVENT.md).
 

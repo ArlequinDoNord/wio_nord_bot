@@ -76,6 +76,7 @@ from database.db import (
     location_storage_photo, update_location_storage_photo,
 )
 from keyboards.keyboards import cancel_keyboard
+from bot.handlers.create_skip import create_step_keyboard
 from utils.permissions import (
     is_admin, has_permission, get_user_role,
     add_role, remove_role, ROLES, role_label, log_action, DELEGABLE_ROLES,
@@ -1472,8 +1473,8 @@ async def shop_admin_add(callback: CallbackQuery, state: FSMContext):
 async def add_item_name(message: Message, state: FSMContext):
     await state.update_data(name=message.text.strip())
     await state.set_state(AdminAddItem.desc)
-    await message.answer("Шаг 2/12 — Описание товара (или «-» если нет):",
-                         reply_markup=cancel_keyboard())
+    await message.answer("Шаг 2/12 — Описание товара (или нажми «Пропустить», если описания нет):",
+                         reply_markup=create_step_keyboard())
 
 
 @router.message(AdminAddItem.desc)
@@ -1497,8 +1498,8 @@ async def add_item_price(message: Message, state: FSMContext):
         return
     await state.update_data(price=price)
     await state.set_state(AdminAddItem.sell_price)
-    await message.answer(f"Шаг 4/12 — Цена продажи за {price}? Введи сумму (или «-» = половина):",
-                         reply_markup=cancel_keyboard())
+    await message.answer(f"Шаг 4/12 — Цена продажи за {price}? Введи сумму (или нажми «Пропустить» = половина):",
+                         reply_markup=create_step_keyboard())
 
 
 @router.message(AdminAddItem.sell_price)
@@ -1540,8 +1541,8 @@ async def add_item_category(callback: CallbackQuery, state: FSMContext):
             "🌱 Это семечко — дополнительный шаг.\n\n"
             "Как будет называться растение в кадке после посадки?\n"
             "Например: «Яблочное семечко» → «Яблоня».\n\n"
-            "Введи название растения (или «-» = называть как семечко):",
-            reply_markup=cancel_keyboard()
+            "Введи название растения (или нажми «Пропустить» = называть как семечко):",
+            reply_markup=create_step_keyboard()
         )
         return
     if category == 'consumable':
@@ -1556,8 +1557,8 @@ async def add_item_category(callback: CallbackQuery, state: FSMContext):
         )
         return
     await state.set_state(AdminAddItem.stock)
-    await callback.message.answer("Шаг 7/12 — Остаток на складе (или «-» = безлимит):",
-                                  reply_markup=cancel_keyboard())
+    await callback.message.answer("Шаг 7/12 — Остаток на складе (или нажми «Пропустить» = безлимит):",
+                                  reply_markup=create_step_keyboard())
 
 
 @router.callback_query(F.data.startswith("drinksel:"))
@@ -1566,8 +1567,8 @@ async def add_item_drink_choice(callback: CallbackQuery, state: FSMContext):
     effect = callback.data.split(":", 1)[1]
     await state.update_data(drink_effect=None if effect in ("none", "") else effect)
     await state.set_state(AdminAddItem.stock)
-    await callback.message.answer("Шаг 7/12 — Остаток на складе (или «-» = безлимит):",
-                                  reply_markup=cancel_keyboard())
+    await callback.message.answer("Шаг 7/12 — Остаток на складе (или нажми «Пропустить» = безлимит):",
+                                  reply_markup=create_step_keyboard())
 
 
 @router.message(AdminAddItem.plant_name)
@@ -1575,8 +1576,8 @@ async def add_item_plant_name(message: Message, state: FSMContext):
     text = message.text.strip()
     await state.update_data(plant_name=None if text in ("-", "—") else text)
     await state.set_state(AdminAddItem.stock)
-    await message.answer("Шаг 7/12 — Остаток на складе (или «-» = безлимит):",
-                         reply_markup=cancel_keyboard())
+    await message.answer("Шаг 7/12 — Остаток на складе (или нажми «Пропустить» = безлимит):",
+                         reply_markup=create_step_keyboard())
 
 
 @router.message(AdminAddItem.stock)
@@ -1817,8 +1818,8 @@ async def add_item_status_cb(callback: CallbackQuery, state: FSMContext):
     await state.update_data(required_status=tag)
     await state.set_state(AdminAddItem.photo)
     await callback.message.answer(
-        "Шаг 13/13 — Загрузи фото товара (или «-» если без фото):",
-        reply_markup=cancel_keyboard()
+        "Шаг 13/13 — Загрузи фото товара (или нажми «Пропустить», если без фото):",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -4163,8 +4164,8 @@ async def _award_ask_bonus(message, state, idx: int):
     await state.set_state(AdminAwards.bonus)
     await message.answer(
         f"{_award_step_no(5 + idx)} — {label}\n"
-        f"Введи целое число (текущее: {current}). 0 или «-» — пропустить.",
-        reply_markup=cancel_keyboard()
+        f"Введи целое число (текущее: {current}). 0 или нажми «Пропустить».",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -4177,8 +4178,8 @@ async def award_create_name(message: Message, state: FSMContext):
     await state.update_data(name=title)
     await state.set_state(AdminAwards.desc)
     await message.answer(
-        f"{_award_step_no(2)} — Описание награды (или «-» если нет):",
-        reply_markup=cancel_keyboard()
+        f"{_award_step_no(2)} — Описание награды (или нажми «Пропустить», если нет):",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -4188,8 +4189,8 @@ async def award_create_desc(message: Message, state: FSMContext):
     await state.update_data(desc=None if text == "-" else text)
     await state.set_state(AdminAwards.emoji)
     await message.answer(
-        f"{_award_step_no(3)} — Эмодзи награды (один символ, например 🏅, ⭐, 🎖️). Или «-» для 🏅:",
-        reply_markup=cancel_keyboard()
+        f"{_award_step_no(3)} — Эмодзи награды (один символ, например 🏅, ⭐, 🎖️). Или «Пропустить» — 🏅:",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -4200,8 +4201,8 @@ async def award_create_emoji(message: Message, state: FSMContext):
     await state.update_data(emoji=emoji[:1])
     await state.set_state(AdminAwards.image)
     await message.answer(
-        f"{_award_step_no(4)} — Картинка награды: пришли фото или «-», если без картинки.",
-        reply_markup=cancel_keyboard()
+        f"{_award_step_no(4)} — Картинка награды: пришли фото или нажми «Пропустить», если без картинки.",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -4212,8 +4213,8 @@ async def award_create_image(message: Message, state: FSMContext):
     elif (message.text or "").strip() in ("-", ""):
         await state.update_data(image=None)
     else:
-        await message.answer("❌ Пришли фото награды или «-», если картинки не будет.",
-                             reply_markup=cancel_keyboard())
+        await message.answer("❌ Пришли фото награды или нажми «Пропустить», если картинки не будет.",
+                             reply_markup=create_step_keyboard())
         return
     await _award_ask_bonus(message, state, 0)
 
@@ -4225,8 +4226,8 @@ async def award_create_bonus(message: Message, state: FSMContext):
         try:
             value = max(0, int(float(text)))
         except ValueError:
-            await message.answer("Введи целое число или «-» чтобы пропустить.",
-                                 reply_markup=cancel_keyboard())
+            await message.answer("Введи целое число или нажми «Пропустить».",
+                                 reply_markup=create_step_keyboard())
             return
     else:
         value = 0

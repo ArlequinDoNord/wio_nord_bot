@@ -25,6 +25,7 @@ from database.db import (
 from keyboards.keyboards import cancel_keyboard
 from utils.permissions import has_permission, log_action
 from utils.helpers import resolve_image, time_of_day_key, edit_message_safe, is_main_menu_text
+from bot.handlers.create_skip import create_step_keyboard
 
 router = Router()
 
@@ -331,22 +332,23 @@ async def statue_description(message: Message, state: FSMContext):
 async def _ask_statue_image(message, key: str, required: bool = False):
     if required:
         text = f"🖼️ Пришли фото статуи для времени суток «{TOD_LABEL[key]}» (обязательно):"
-    else:
-        text = (f"🖼️ Пришли фото статуи для времени суток «{TOD_LABEL[key]}»\n"
-                f"или отправь «—», чтобы пропустить:")
-    await message.answer(text, reply_markup=cancel_keyboard())
+        await message.answer(text, reply_markup=cancel_keyboard())
+        return
+    text = (f"🖼️ Пришли фото статуи для времени суток «{TOD_LABEL[key]}»\n"
+            f"или нажми «Пропустить»:")
+    await message.answer(text, reply_markup=create_step_keyboard())
 
 
 async def _collect_statue_image(message, state, key: str, required: bool = False):
     if message.photo:
         file_id = message.photo[-1].file_id
-    elif message.text and message.text.strip() == "—" and not required:
+    elif message.text and message.text.strip() in ("—", "-") and not required:
         file_id = None
     else:
         if required:
             await message.answer("❌ Пришли фото статуи (картинку):", reply_markup=cancel_keyboard())
         else:
-            await message.answer("❌ Пришли фото или «—» для пропуска:", reply_markup=cancel_keyboard())
+            await message.answer("❌ Пришли фото или нажми «Пропустить»:", reply_markup=create_step_keyboard())
         return False
     await state.update_data(**{f"image_{key}": file_id})
     return True
