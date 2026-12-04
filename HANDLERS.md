@@ -75,7 +75,7 @@
 | `snow.py` | Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота. | `router` | 0 | 7 | `snow:` | — |
 | `library.py` | Библиотека Нордхайма: разделы, чтение книг, управление книгами, архив опросов. | `router` | 5 | 11 | `city:`, `lib:`, `libadmin:`, `libadmin_del:`, `libadmin_sec:`, `libbook:`, `libdl:`, `libsec:` | `AdminAddBook` |
 | `locations.py` | Универсальные локации города: превью (всем) + вход (по доступу). | `router` | 0 | 5 | `city:`, `location:` | — |
-| `park.py` | Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй. | `router` | 7 | 14 | `park:` | `AdminStatue`, `AdminStatueEdit` |
+| `park.py` | Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй. | `router` | 7 | 15 | `park:` | `AdminStatue`, `AdminStatueEdit` |
 | `fishing.py` | Рыбалка на Озере в парке. | `router` | 0 | 5 | `fish:` | — |
 | `forest.py` | Лес на окраине: опушка и лесная поляна, сбор грибов и кабан. | `router` | 0 | 5 | `forest:` | — |
 | `mine.py` | Железная копи: ресурсная локация (v0.31.0). | `router` | 0 | 8 | `mine:` | — |
@@ -238,9 +238,9 @@
 ### `park.py` — Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй.
 
 - Роутеры: `router`
-- Хендлеры: message=7, callback_query=14
+- Хендлеры: message=7, callback_query=15
 - FSM: `AdminStatue`, `AdminStatueEdit`
-- `F.data.startswith`: `park:admin:del:`, `park:admin:delyes:`, `park:admin:edit:`, `park:adminedit:f:`, `park:statue:`
+- `F.data.startswith`: `park:admin:del:`, `park:admin:delyes:`, `park:admin:edit:`, `park:adminedit:f:`, `park:adminedit:s:\d+(:(winter|spring|summer|autumn))?$`, `park:statue:`
 - `F.data ==`: `park:admin`, `park:admin:add`, `park:admin:editlist`, `park:admin:list`, `park:fountain`, `park:fountain:drink`, `park:lake`, `park:menu`, `park:statues`
 
 ### `fishing.py` — Рыбалка на Озере в парке.

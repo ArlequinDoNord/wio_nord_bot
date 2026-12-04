@@ -69,9 +69,15 @@ async def park_photo():
 
 
 def statue_image(statue: dict) -> str | None:
-    """Выбирает картинку статуи под текущее время суток с фолбэками."""
+    """Картинка статуи: сезонный слот (сезон и время суток), иначе общая по времени суток."""
+    from database.db import park_statue_season_images
+    from utils.helpers import season_key
     current = time_of_day_key()
     candidates = list(dict.fromkeys([current, "day"] + list(PARK_TOD_KEYS)))
+    slots = park_statue_season_images(statue).get(season_key()) or {}
+    for key in candidates:
+        if slots.get(key):
+            return slots[key]
     for key in candidates:
         val = statue.get(f"image_{key}")
         if val:
@@ -466,6 +472,13 @@ async def _statue_edit_fields_menu(callback: CallbackQuery, statue: dict):
             text=flabel(key, statue.get(f"image_{key}")),
             callback_data=f"park:adminedit:f:{statue['id']}:{key}",
         )])
+    from database.db import park_statue_season_images
+    seasons_data = park_statue_season_images(statue)
+    count = len([v for s in seasons_data.values() for v in (s or {}).values() if v])
+    rows.append([InlineKeyboardButton(
+        text=f"🍂 Сезонные картинки ({count}/16)",
+        callback_data=f"park:adminedit:s:{statue['id']}",
+    )])
     rows.append([InlineKeyboardButton(text="✅ Готово", callback_data="park:admin")])
     await callback.message.edit_text(
         f"✏️ Редактирование статуи «{statue['name']}»\nВыбери поле для изменения:",
@@ -506,6 +519,48 @@ async def statue_admin_edit_start(callback: CallbackQuery, state: FSMContext):
     await _statue_edit_fields_menu(callback, statue)
 
 
+SEASON_LABELS_PARK = {
+    "winter": "❄ Зима",
+    "spring": "🌱 Весна",
+    "summer": "☀ Лето",
+    "autumn": "🍂 Осень",
+}
+
+
+@router.callback_query(F.data.regexp(r"^park:adminedit:s:\d+(:(winter|spring|summer|autumn))?$"))
+async def statue_admin_seasons(callback: CallbackQuery):
+    """Сезонные картинки статуи: выбор сезона, затем времени суток."""
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from database.db import park_statue_season_images
+    parts = callback.data.split(":")
+    statue_id = parts[3]
+    statue = await get_park_statue(statue_id)
+    if not statue:
+        return
+    data = park_statue_season_images(statue)
+    rows = []
+    if len(parts) == 4:
+        for season, label in SEASON_LABELS_PARK.items():
+            count = len([v for v in (data.get(season) or {}).values() if v])
+            rows.append([InlineKeyboardButton(
+                text=f"{count}/4 {label}", callback_data=f"park:adminedit:s:{statue_id}:{season}")])
+        text = f"🍂 Сезонные картинки статуи «{statue['name']}». Выбери сезон:"
+        back = f"park:admin:edit:{statue_id}"
+    else:
+        season = parts[4]
+        slots = data.get(season) or {}
+        for tod in PARK_TOD_KEYS:
+            rows.append([InlineKeyboardButton(
+                text=f"{'✅' if slots.get(tod) else '—'} {TOD_LABEL[tod]}",
+                callback_data=f"park:adminedit:f:{statue_id}:s:{season}:{tod}")])
+        text = f"🍂 «{statue['name']}» — {SEASON_LABELS_PARK[season]}. Выбери время суток:"
+        back = f"park:adminedit:s:{statue_id}"
+    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data=back)])
+    await callback.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
 @router.callback_query(F.data.startswith("park:adminedit:f:"))
 async def statue_admin_edit_field(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
@@ -523,11 +578,17 @@ async def statue_admin_edit_field(callback: CallbackQuery, state: FSMContext):
             reply_markup=cancel_keyboard()
         )
     else:
-        image_key = f"image_{field}" if field in PARK_TOD_KEYS else 'image'
-        cur_photo = bool(statue and statue.get(image_key))
-        cur_photo_file = (statue or {}).get(image_key)
+        from database.db import park_statue_season_images
+        if field.startswith("s:"):
+            _, season, tod = field.split(":")
+            cur_photo_file = park_statue_season_images(statue).get(season, {}).get(tod)
+            tod_label = f"{SEASON_LABELS_PARK.get(season, season)} · {TOD_LABEL.get(tod, tod)}"
+        else:
+            image_key = f"image_{field}" if field in PARK_TOD_KEYS else 'image'
+            cur_photo_file = (statue or {}).get(image_key)
+            tod_label = TOD_LABEL.get(field, field)
+        cur_photo = bool(cur_photo_file)
         cur_name = statue['name'] if statue else statue_id
-        tod_label = TOD_LABEL.get(field, field)
         text = (f"🖼️ Фото статуи «{cur_name}» для «{tod_label}» "
                 f"(сейчас: {'есть картинка' if cur_photo else 'нет'})\n"
                 f"Пришли фото или отправь «—», чтобы оставить без изменений:")
@@ -560,7 +621,12 @@ async def statue_admin_edit_value(message: Message, state: FSMContext):
             pass
         else:
             file_id = message.photo[-1].file_id
-            await update_park_statue(statue_id, **{field: file_id})
+            if field.startswith("s:"):
+                from database.db import update_park_statue_season
+                _, season, tod = field.split(":")
+                await update_park_statue_season(int(statue_id), season, tod, file_id)
+            else:
+                await update_park_statue(statue_id, **{field: file_id})
 
     statue = await get_park_statue(statue_id)
     await message.answer("✅ Сохранено.", reply_markup=InlineKeyboardMarkup(inline_keyboard=[

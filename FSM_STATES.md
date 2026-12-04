@@ -544,19 +544,19 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `name` | `bot/handlers/park.py:307` `statue_add_start` | `bot/handlers/park.py:312` `statue_name` |
-| `description` | `bot/handlers/park.py:314` `statue_name` | `bot/handlers/park.py:319` `statue_description` |
-| `image_dawn` | `bot/handlers/park.py:353` `statue_img_day` | `bot/handlers/park.py:358` `statue_img_dawn` |
-| `image_day` | `bot/handlers/park.py:321` `statue_description` | `bot/handlers/park.py:350` `statue_img_day` |
-| `image_sunset` | `bot/handlers/park.py:361` `statue_img_dawn` | `bot/handlers/park.py:366` `statue_img_sunset` |
-| `image_night` | `bot/handlers/park.py:369` `statue_img_sunset` | `bot/handlers/park.py:374` `statue_img_night` |
+| `name` | `bot/handlers/park.py:313` `statue_add_start` | `bot/handlers/park.py:318` `statue_name` |
+| `description` | `bot/handlers/park.py:320` `statue_name` | `bot/handlers/park.py:325` `statue_description` |
+| `image_dawn` | `bot/handlers/park.py:359` `statue_img_day` | `bot/handlers/park.py:364` `statue_img_dawn` |
+| `image_day` | `bot/handlers/park.py:327` `statue_description` | `bot/handlers/park.py:356` `statue_img_day` |
+| `image_sunset` | `bot/handlers/park.py:367` `statue_img_dawn` | `bot/handlers/park.py:372` `statue_img_sunset` |
+| `image_night` | `bot/handlers/park.py:375` `statue_img_sunset` | `bot/handlers/park.py:380` `statue_img_night` |
 
 ### `AdminStatueEdit` — `bot/handlers/park.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `field` | `bot/handlers/park.py:505` `statue_admin_edit_start`<br>`bot/handlers/park.py:570` `statue_admin_edit_value` | — |
-| `value` | `bot/handlers/park.py:516` `statue_admin_edit_field` | `bot/handlers/park.py:545` `statue_admin_edit_value` |
+| `field` | `bot/handlers/park.py:518` `statue_admin_edit_start`<br>`bot/handlers/park.py:636` `statue_admin_edit_value` | — |
+| `value` | `bot/handlers/park.py:571` `statue_admin_edit_field` | `bot/handlers/park.py:606` `statue_admin_edit_value` |
 
 ### `PollCreate` — `bot/handlers/polls.py`
 
@@ -855,15 +855,15 @@
 - `nii:no_photo`: `bot/handlers/nii.py:130`
 - `nii:write`: `bot/handlers/nii.py:77`
 - `noop`: `bot/handlers/admin.py:5850`
-- `park:admin`: `bot/handlers/park.py:287`
-- `park:admin:add`: `bot/handlers/park.py:302`
-- `park:admin:editlist`: `bot/handlers/park.py:476`
-- `park:admin:list`: `bot/handlers/park.py:389`
-- `park:fountain`: `bot/handlers/park.py:149`
-- `park:fountain:drink`: `bot/handlers/park.py:174`
-- `park:lake`: `bot/handlers/park.py:116`
-- `park:menu`: `bot/handlers/park.py:110`
-- `park:statues`: `bot/handlers/park.py:255`
+- `park:admin`: `bot/handlers/park.py:293`
+- `park:admin:add`: `bot/handlers/park.py:308`
+- `park:admin:editlist`: `bot/handlers/park.py:489`
+- `park:admin:list`: `bot/handlers/park.py:395`
+- `park:fountain`: `bot/handlers/park.py:155`
+- `park:fountain:drink`: `bot/handlers/park.py:180`
+- `park:lake`: `bot/handlers/park.py:122`
+- `park:menu`: `bot/handlers/park.py:116`
+- `park:statues`: `bot/handlers/park.py:261`
 - `pollarch:list`: `bot/handlers/poll_archive.py:125`
 - `prof:back`: `bot/handlers/profile.py:396`
 - `profile`: `bot/handlers/profile.py:274`
@@ -1311,11 +1311,12 @@
 - `offercancel:fish:`: `bot/handlers/shop.py:1036`
 - `offercancel:item:`: `bot/handlers/shop.py:1041`
 - `page`: `bot/handlers/admin.py:473`
-- `park:admin:del:`: `bot/handlers/park.py:403`
-- `park:admin:delyes:`: `bot/handlers/park.py:423`
-- `park:admin:edit:`: `bot/handlers/park.py:491`
-- `park:adminedit:f:`: `bot/handlers/park.py:509`
-- `park:statue:`: `bot/handlers/park.py:270`
+- `park:admin:del:`: `bot/handlers/park.py:409`
+- `park:admin:delyes:`: `bot/handlers/park.py:429`
+- `park:admin:edit:`: `bot/handlers/park.py:504`
+- `park:adminedit:f:`: `bot/handlers/park.py:564`
+- `park:adminedit:s:\d+(:(winter|spring|summer|autumn))?$`: `bot/handlers/park.py:530`
+- `park:statue:`: `bot/handlers/park.py:276`
 - `pickuser:`: `bot/handlers/admin.py:464`
 - `pollarch:day:\d{4}-\d{2}-\d{2}(?::\d+)?$`: `bot/handlers/poll_archive.py:176`
 - `pollarch:days:\d+$`: `bot/handlers/poll_archive.py:154`
@@ -1382,6 +1383,7 @@
 - `resv:menu:\d+$`: `bot/handlers/dungeon.py:2027`
 - `role:`: `bot/handlers/admin.py:3385`
 - `rolop:`: `bot/handlers/admin.py:3336`
+- `s:`: `bot/handlers/park.py:582`; `bot/handlers/park.py:624`
 - `shop_del:cat:`: `bot/handlers/admin.py:2025`
 - `shop_edit:cat:`: `bot/handlers/admin.py:2010`
 - `shopcat:[^:]+$`: `bot/handlers/shop.py:254`

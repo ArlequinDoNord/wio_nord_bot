@@ -1466,6 +1466,7 @@ async def init_db():
     # Картинки комнат-препятствий К.В.П. (вода/верёвка), задаются админом
     await _ensure_column(conn, "dungeons", "photo_water", "TEXT")
     await _ensure_column(conn, "dungeons", "photo_rope", "TEXT")
+    await _ensure_column(conn, "park_statues", "season_images", "TEXT")
     # excluded=1 — рыбу убрали из водоёма через админа: пул её не показывает,
     # а стартовая синхронизация (ensure_water_fish) не возвращает её обратно.
     await _ensure_column(conn, "water_fish", "excluded", "INTEGER DEFAULT 0")
@@ -9484,6 +9485,35 @@ async def add_park_statue(name: str, description: str, images: dict, created_by:
 async def delete_park_statue(statue_id: int):
     conn = await get_db()
     await conn.execute("DELETE FROM park_statues WHERE id = ?", (statue_id,))
+    await conn.commit()
+
+
+def park_statue_season_images(statue: dict | None) -> dict:
+    """Сезонные картинки статуи: {сезон: {время суток: file_id}}."""
+    raw = (statue or {}).get("season_images")
+    try:
+        data = json.loads(raw) if raw else {}
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+async def update_park_statue_season(statue_id: int, season: str, tod: str, file_id: str | None):
+    """Задать (file_id) или убрать (None) картинку статуи для сезона и времени суток."""
+    statue = await get_park_statue(statue_id)
+    if not statue:
+        return
+    data = park_statue_season_images(statue)
+    slot = data.setdefault(season, {})
+    if file_id:
+        slot[tod] = file_id
+    else:
+        slot.pop(tod, None)
+    if not slot:
+        data.pop(season, None)
+    conn = await get_db()
+    await conn.execute("UPDATE park_statues SET season_images = ? WHERE id = ?",
+                       (json.dumps(data, ensure_ascii=False) if data else None, statue_id))
     await conn.commit()
 
 
