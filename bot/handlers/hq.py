@@ -33,6 +33,7 @@ from utils.permissions import has_permission, log_action
 from utils.wings import wing_label, wing_short, wing_display, all_wings
 from utils.notify import player_display, notify_user, notify_user_t
 from keyboards.keyboards import cancel_keyboard
+from bot.handlers.create_skip import create_step_keyboard
 
 router = Router()
 
@@ -1135,8 +1136,8 @@ async def hq_wing_add_name(message: Message, state: FSMContext):
     await state.update_data(name=name)
     await state.set_state(HqWingCreate.callsign)
     await message.answer(
-        f"📝 Шаг 4/5: «{name}»\n\nПозывной формирования (например «Шторм»; «-» — без позывного):",
-        reply_markup=cancel_keyboard()
+        f"📝 Шаг 4/5: «{name}»\n\nПозывной формирования (например «Шторм»; или нажми «Пропустить» — без позывного):",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -1151,8 +1152,8 @@ async def hq_wing_add_callsign(message: Message, state: FSMContext):
     await state.update_data(callsign=callsign)
     await state.set_state(HqWingCreate.emoji)
     await message.answer(
-        "📝 Шаг 5/5: позывной готов.\n\nЭмодзи формирования (например 🦅; «-» — без эмодзи):",
-        reply_markup=cancel_keyboard()
+        "📝 Шаг 5/5: позывной готов.\n\nЭмодзи формирования (например 🦅; или нажми «Пропустить» — без эмодзи):",
+        reply_markup=create_step_keyboard()
     )
 
 

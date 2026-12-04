@@ -3639,7 +3639,8 @@ async def status_create_level(message: Message, state: FSMContext):
         return
     await state.update_data(sort_order=sort_order)
     await state.set_state(AdminStatuses.desc)
-    await message.answer("Шаг 4/4 — Описание (или «-» если нет):", reply_markup=cancel_keyboard())
+    await message.answer("Шаг 4/4 — Описание (или нажми «Пропустить», если нет):",
+                         reply_markup=create_step_keyboard())
 
 
 @router.message(AdminStatuses.desc)
@@ -7899,9 +7900,9 @@ async def admin_fishing_junk_new_chance(message: Message, state: FSMContext):
         return
     await state.update_data(j_chance=int(text))
     await state.set_state(AdminFishing.j_photo)
-    await message.answer("Шаг 4/4 — Фото находки (отправь картинку) или «-», чтобы пропустить. "
+    await message.answer("Шаг 4/4 — Фото находки (отправь картинку) или нажми «Пропустить». "
                          "Потом можно поменять кнопкой «🖼 Фото» в карточке находок.",
-                         reply_markup=cancel_keyboard())
+                         reply_markup=create_step_keyboard())
 
 
 @router.message(AdminFishing.j_photo)
@@ -7909,8 +7910,8 @@ async def admin_fishing_junk_new_photo(message: Message, state: FSMContext):
     photo_id = message.photo[-1].file_id if message.photo else None
     text = (message.text or "").strip()
     if photo_id is None and text not in ("-", "—"):
-        await message.answer("❌ Пришли фото или «-», чтобы пропустить.",
-                             reply_markup=cancel_keyboard())
+        await message.answer("❌ Пришли фото или нажми «Пропустить».",
+                             reply_markup=create_step_keyboard())
         return
     data = await state.get_data()
     water = data.get("water")
@@ -8176,8 +8177,8 @@ async def admin_fishing_new_name(message: Message, state: FSMContext):
         return
     await state.update_data(c_name=name)
     await state.set_state(AdminFishing.c_desc)
-    await message.answer("Шаг 2/7 — Описание рыбы (или «-» если нет):",
-                         reply_markup=cancel_keyboard())
+    await message.answer("Шаг 2/7 — Описание рыбы (или нажми «Пропустить», если нет):",
+                         reply_markup=create_step_keyboard())
 
 
 @router.message(AdminFishing.c_desc)
@@ -8256,8 +8257,8 @@ async def admin_fishing_new_super(callback: CallbackQuery, state: FSMContext):
     await state.update_data(c_super_rare=super_rare)
     await state.set_state(AdminFishing.c_photo)
     await callback.message.answer(
-        "Шаг 7/7 — Пришли фото рыбы (Telegram-фото) или «-», если фото нет:",
-        reply_markup=cancel_keyboard()
+        "Шаг 7/7 — Пришли фото рыбы (Telegram-фото) или нажми «Пропустить», если фото нет:",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -9049,8 +9050,8 @@ async def admin_forest_new_name(message: Message, state: FSMContext):
         return
     await state.update_data(c_name=name)
     await state.set_state(AdminForest.c_desc)
-    await message.answer("Шаг 2/6 — Описание гриба (или «-» если нет):",
-                         reply_markup=cancel_keyboard())
+    await message.answer("Шаг 2/6 — Описание гриба (или нажми «Пропустить», если нет):",
+                         reply_markup=create_step_keyboard())
 
 
 @router.message(AdminForest.c_desc)
@@ -9112,8 +9113,8 @@ async def admin_forest_new_kind(callback: CallbackQuery, state: FSMContext):
     await state.update_data(c_kind=kind)
     await state.set_state(AdminForest.c_photo)
     await callback.message.answer(
-        "Шаг 6/6 — Пришли фото гриба (Telegram-фото) или «-», если фото нет:",
-        reply_markup=cancel_keyboard()
+        "Шаг 6/6 — Пришли фото гриба (Telegram-фото) или нажми «Пропустить», если фото нет:",
+        reply_markup=create_step_keyboard()
     )
 
 
@@ -9451,7 +9452,8 @@ async def loc_step_key(message: Message, state: FSMContext):
 async def loc_step_name(message: Message, state: FSMContext):
     await state.update_data(name=message.text.strip())
     await state.set_state(AdminLocation.description)
-    await message.answer("Шаг 3/7 — описание (или отправь «-»):")
+    await message.answer("Шаг 3/7 — описание (или нажми «Пропустить»):",
+                         reply_markup=create_step_keyboard())
 
 
 @router.callback_query(F.data == "loc:set_name")
