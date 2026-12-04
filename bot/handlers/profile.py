@@ -376,7 +376,7 @@ async def gender_choose(callback: CallbackQuery):
     rows = [
         [InlineKeyboardButton(text=t("profile.gender_m"), callback_data="profile:gender_set:m")],
         [InlineKeyboardButton(text=t("profile.gender_f"), callback_data="profile:gender_set:f")],
-        [InlineKeyboardButton(text=t("bank.back"), callback_data="prof:back")],
+        [InlineKeyboardButton(text=t("profile.back"), callback_data="profile:open")],
     ]
     await callback.message.answer(t("profile.gender_ask"),
                                   reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
