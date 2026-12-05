@@ -503,6 +503,9 @@ async def pickuser_cb(callback: CallbackQuery, state: FSMContext):
     await state.update_data(target_id=target['user_id'], target_name=target['first_name'] if 'first_name' in target.keys() else '')
     await callback.message.answer(f"Игрок: {target['first_name'] if 'first_name' in target.keys() else ''} (@{target['username'] if 'username' in target.keys() else ''})")
 
+    if next_step == "awgrant":
+        await _grant_add_target(callback.message, state, target)
+        return
     if next_step == "treasury_target":
         data = await state.get_data()
         amount = data['amount']
@@ -555,13 +558,6 @@ async def pickuser_cb(callback: CallbackQuery, state: FSMContext):
             f"🚫 СНЯТИЕ СТАТУСА\n\n👤 {target['first_name'] if 'first_name' in target.keys() else ''}\n\n"
             f"{_status_current_line(have)}\n\nВыбери статус для снятия (⭐ — текущий):",
             reply_markup=_status_revoke_markup(have)
-        )
-    elif next_step == "awgrant":
-        have = await get_user_awards(target['user_id'])
-        await callback.message.answer(
-            f"Текущие награды: {', '.join(g['name'] for g in have) or 'нет'}\n\n"
-            "Что выдать — награду или достижение?",
-            reply_markup=_grant_kind_markup()
         )
     elif next_step == "awrevoke":
         have = await get_user_awards(target['user_id'])
@@ -4621,8 +4617,7 @@ async def award_grant_kind(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     kind = callback.data.split(":")[1]
     data = await state.get_data()
-    target_id = data.get("target_id")
-    if not target_id:
+    if not data.get("targets"):
         await callback.message.answer("❌ Сессия устарела, начни заново.")
         return
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
@@ -4649,8 +4644,49 @@ async def award_grant_kind(callback: CallbackQuery, state: FSMContext):
 async def award_grant_target(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     await state.set_state(AdminAwards.target)
+    await state.update_data(targets=[], comment=None)
     markup = await pilot_picker_markup("awgrant")
-    await callback.message.answer("Кому выдать награду? Выбери пилота:", reply_markup=markup)
+    await callback.message.answer("Кому выдать награду? Выбери пилота (можно нескольких):", reply_markup=markup)
+
+
+async def _grant_add_target(message, state: FSMContext, target) -> None:
+    """Добавляет пилота в список получателей и показывает список."""
+    data = await state.get_data()
+    targets = list(data.get("targets") or [])
+    if not any(t["id"] == target["user_id"] for t in targets):
+        targets.append({"id": target["user_id"], "name": target["first_name"] if "first_name" in target.keys() else ""})
+    await state.update_data(targets=targets)
+    await state.set_state(AdminAwards.target)
+    await _grant_targets_screen(message, targets)
+
+
+async def _grant_targets_screen(message, targets: list) -> None:
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    names = "\n".join(f"• {t['name'] or t['id']}" for t in targets) or "пока никого"
+    rows = [[InlineKeyboardButton(text="➕ Выбрать ещё одного", callback_data="aw:grant_add")]]
+    if targets:
+        rows.append([InlineKeyboardButton(text="🎖 Выбрать награду", callback_data="aw:grant_next")])
+    rows.append([InlineKeyboardButton(text="🔙 Отмена", callback_data="admin:awards")])
+    await message.answer(f"👥 Получатели ({len(targets)}):\n{names}",
+                         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data == "aw:grant_add")
+async def award_grant_add_more(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    await state.set_state(AdminAwards.target)
+    markup = await pilot_picker_markup("awgrant")
+    await callback.message.answer("Выбери ещё одного пилота:", reply_markup=markup)
+
+
+@router.callback_query(F.data == "aw:grant_next")
+async def award_grant_next(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    data = await state.get_data()
+    if not data.get("targets"):
+        await callback.message.answer("❌ Сначала выбери хотя бы одного пилота.")
+        return
+    await callback.message.answer("Что выдать — награду или достижение?", reply_markup=_grant_kind_markup())
 
 
 @router.message(AdminAwards.target)
@@ -4659,12 +4695,7 @@ async def award_grant_target_msg(message: Message, state: FSMContext):
     if not target:
         await message.answer("❌ Игрок не найден. Попробуй ещё раз:")
         return
-    await state.update_data(target_id=target['user_id'], target_name=target['first_name'] if 'first_name' in target.keys() else '')
-    await message.answer(
-        f"Игрок: {target['first_name'] if 'first_name' in target.keys() else ''}\n\n"
-        "Что выдать — награду или достижение?",
-        reply_markup=_grant_kind_markup()
-    )
+    await _grant_add_target(message, state, target)
 
 
 @router.callback_query(F.data.startswith("aw_pick:"))
@@ -4692,38 +4723,69 @@ async def award_grant_skip(callback: CallbackQuery, state: FSMContext):
 async def award_grant_comment(message: Message, state: FSMContext):
     text = message.text.strip()
     comment = None if text == "-" else text
-    data = await state.get_data()
-    target_id = data['target_id']
-    award_id = data['award_id']
-    a = await get_award(award_id)
-    admin = message.from_user.id
-    ok, msg = await grant_award(target_id, award_id, admin, comment)
-    await log_action(admin, 'grant_award', target_id, f"award={a['name']}" if a else f"award_id={award_id}")
-    await state.clear()
-    await message.answer(("✅ " if ok else "❌ ") + msg)
-    if ok and a:
-        target = await get_user(target_id)
-        await notify_award(message.bot, target, f"{a['emoji'] or '🏅'} {a['name']}", target_id)
+    await state.update_data(comment=comment)
+    await _grant_confirm_screen(message, state)
 
 
 async def award_grant_finish(callback: CallbackQuery, state: FSMContext, comment):
+    await state.update_data(comment=comment)
+    await _grant_confirm_screen(callback.message, state)
+
+
+async def _grant_confirm_screen(message, state: FSMContext) -> None:
+    """Проверочный список: получатели, награда и комментарий — перед выдачей."""
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     data = await state.get_data()
-    target_id = data.get('target_id')
-    award_id = data.get('award_id')
-    if not target_id or not award_id:
-        await callback.message.answer("❌ Сессия устарела, начни заново.")
+    targets = data.get("targets") or []
+    award_id = data.get("award_id")
+    if not targets or not award_id:
+        await message.answer("❌ Сессия устарела, начни заново.")
         await state.clear()
         return
     a = await get_award(award_id)
-    ok, msg = await grant_award(target_id, award_id, callback.from_user.id, comment)
-    await log_action(callback.from_user.id, 'grant_award', target_id,
-                     f"award={a['name']}" if a else f"award_id={award_id}")
+    label = f"{a['emoji'] or '🏅'} {a['name']}" if a else f"#{award_id}"
+    names = "\n".join(f"• {t['name'] or t['id']}" for t in targets)
+    comment = data.get("comment")
+    text = (f"Проверь выдачу:\n\n👥 Получатели ({len(targets)}):\n{names}\n\n"
+            f"🎖 Награда: {label}\n"
+            f"💬 Комментарий: {comment or '—'}")
+    rows = [
+        [InlineKeyboardButton(text="✅ Подтвердить выдачу", callback_data="aw:grant_confirm")],
+        [InlineKeyboardButton(text="🔙 Отмена", callback_data="admin:awards")],
+    ]
+    await message.answer(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data == "aw:grant_confirm")
+async def award_grant_confirm(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    data = await state.get_data()
+    targets = data.get("targets") or []
+    award_id = data.get("award_id")
+    comment = data.get("comment")
     await state.clear()
-    await callback.message.answer(("✅ " if ok else "❌ ") + msg)
-    if ok and a:
-        target = await get_user(target_id)
-        await notify_award(callback.message.bot, target,
-                           f"{a['emoji'] or '🏅'} {a['name']}", target_id)
+    if not targets or not award_id:
+        await callback.message.answer("❌ Сессия устарела, начни заново.")
+        return
+    a = await get_award(award_id)
+    admin = callback.from_user.id
+    done, failed = [], []
+    for t in targets:
+        ok, msg = await grant_award(t["id"], award_id, admin, comment)
+        await log_action(admin, 'grant_award', t["id"],
+                         f"award={a['name']}" if a else f"award_id={award_id}")
+        if ok:
+            done.append(t["name"] or str(t["id"]))
+            if a:
+                target = await get_user(t["id"])
+                await notify_award(callback.message.bot, target,
+                                   f"{a['emoji'] or '🏅'} {a['name']}", t["id"])
+        else:
+            failed.append(f"{t['name'] or t['id']}: {msg}")
+    lines = [f"✅ Выдано: {len(done)} из {len(targets)}"]
+    if failed:
+        lines.append("❌ Не выдано:\n" + "\n".join(failed))
+    await callback.message.answer("\n".join(lines))
 
 
 @router.callback_query(F.data == "aw:revoke")

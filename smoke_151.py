@@ -151,7 +151,7 @@ async def run():
               "admin:awards" in _buttons(cb3.message))
 
         # ── выбор «награда / достижение» при выдаче ──
-        st = FakeState({"target_id": uid})
+        st = FakeState({"targets": [{"id": uid, "name": ""}]})
         cbg = FakeCallback(uid, "aw_kind:reg")
         await adm.award_grant_kind(cbg, st)
         cbs_reg = _buttons(cbg.message)

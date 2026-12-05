@@ -154,8 +154,9 @@ async def snow_pick(callback: CallbackQuery):
         target_now = await get_user(target_id)
         left_ap = int((target_now['ap'] or 0) if target_now else 0)
         chat_key = "snow.chat_hit_icy" if snow_is_icy(result["power"]) else "snow.chat_hit"
-        await notify(callback.bot, t(chat_key, thrower=thrower_name,
-                                     verb=t(verb_key), target=target_name, ap=result["ap_taken"]))
+        if result["ap_taken"] >= 1:
+            await notify(callback.bot, t(chat_key, thrower=thrower_name,
+                                         verb=t(verb_key), target=target_name, ap=result["ap_taken"]))
         await callback.message.answer(t("snow.hit_self", target=target_name,
                                         ap=result["ap_taken"], left=left_ap))
     if result["new_level"]:
