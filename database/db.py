@@ -14429,6 +14429,17 @@ async def touch_user_active(user_id: int, ts: float = None):
     await conn.commit()
 
 
+async def sync_user_identity(user_id: int, username: str, first_name: str, last_name: str):
+    """Обновить юзернейм и имя из Telegram, если они сменились (запись только при изменении)."""
+    username, first_name, last_name = username or "", first_name or "", last_name or ""
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE users SET username = ?, first_name = ?, last_name = ? WHERE user_id = ? "
+        "AND (COALESCE(username, '') <> ? OR COALESCE(first_name, '') <> ? OR COALESCE(last_name, '') <> ?)",
+        (username, first_name, last_name, user_id, username, first_name, last_name))
+    await conn.commit()
+
+
 # Слоты снаряжения в users.equipment.
 ARMOR_SLOTS = ("head", "body", "hands", "legs")
 # Дымовая шашка — расходник побега (отдельный слот, до DUNGEON_SMOKE_MAX за забег).

@@ -34,7 +34,7 @@ from database.db import (
     ensure_logging_items, ensure_logging_enemies,
     ensure_recipe_shop_items, ensure_user_recipes_backfill,
     log_activity, prune_activity_log, prune_location_visits, recompute_region_stats,
-    maybe_archive_wall_weekly, maintain_polls, touch_user_active,
+    maybe_archive_wall_weekly, maintain_polls, touch_user_active, sync_user_identity,
     resolve_due_clan_buildings, get_clan,
     get_setting, set_setting, today_report_day,
 )
@@ -138,6 +138,7 @@ class MainMenuFSMReset(BaseMiddleware):
 
 # Маркер middleware трекера активности: не чаще раза в минуту на игрока.
 _activity_seen: dict = {}
+_identity_seen: dict = {}
 
 
 class ActivityTracker(BaseMiddleware):
@@ -158,6 +159,10 @@ class ActivityTracker(BaseMiddleware):
                 _activity_seen[uid] = now
                 try:
                     await touch_user_active(uid)
+                    identity = (user.username or "", user.first_name or "", user.last_name or "")
+                    if _identity_seen.get(uid) != identity:
+                        await sync_user_identity(uid, *identity)
+                        _identity_seen[uid] = identity
                 except Exception:
                     pass
         return await handler(event, data)
