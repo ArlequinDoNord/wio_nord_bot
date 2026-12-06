@@ -3688,6 +3688,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### fire.lab.name
+
+- ТЕКУЩИЙ RU: `"Огненный Лабиринт"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"the Fire Labyrinth"`
+- ✏️ НОВЫЙ EN:
+
+
 ### fire.left.text
 
 - ТЕКУЩИЙ RU: `"🚪 Ты покинул Огненный Лабиринт. Пламя остаётся тёплым.\nДо встречи в следующий заход!"`
@@ -5357,6 +5365,22 @@
 - ТЕКУЩИЙ RU: `"Ратуша"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Town Hall"`
+- ✏️ НОВЫЙ EN:
+
+
+### locks.need_status
+
+- ТЕКУЩИЙ RU: `"⛔ Нет доступа в «{loc}»: нужен статус «{status}» и выше."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛔ No access to «{loc}»: you need the «{status}» status or higher."`
+- ✏️ НОВЫЙ EN:
+
+
+### locks.state_blocks
+
+- ТЕКУЩИЙ RU: `"⛔ Нет доступа в «{loc}»: тебе мешает состояние — {states}. Дождись, пока оно пройдёт, или вылечись."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛔ No access to «{loc}»: a condition blocks you — {states}. Wait for it to pass or get treated."`
 - ✏️ НОВЫЙ EN:
 
 

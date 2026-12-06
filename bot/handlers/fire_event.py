@@ -929,9 +929,10 @@ async def fire_event_go_cb(cb: CallbackQuery, state: FSMContext):
         await cb.answer(_LT("fire.alert.go_tourist"), show_alert=True)
         return
 
-    from utils.states import is_place_blocked
+    from utils.states import is_place_blocked, place_block_text
     if await is_place_blocked(cb.from_user.id, "firelab"):
-        await cb.answer(_LT("fire.alert.drunk"), show_alert=True)
+        reason = await place_block_text(cb.from_user.id, "firelab", _LT("fire.lab.name"))
+        await cb.answer(reason or _LT("fire.alert.drunk"), show_alert=True)
         return
 
     fee = int(getattr(config, "FIRE_EVENT_LAB_FEE", 32) or 0)

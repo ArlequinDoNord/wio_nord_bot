@@ -82,8 +82,10 @@ async def manager_markup(user_id: int):
 @router.callback_query(F.data == "city:library")
 async def library_enter(callback: CallbackQuery):
     await callback.answer()
-    if not await can_enter_location(callback.from_user.id, "library"):
-        await callback.message.answer("🍺 Ты пьян! В Библиотеку не пускают. Протрезвей сначала.")
+    from database.db import location_denial_reason
+    reason = await location_denial_reason(callback.from_user.id, "library")
+    if reason:
+        await callback.message.answer(reason)
         return
     await log_location_visit(callback.from_user.id, "library")
     photo = library_photo()

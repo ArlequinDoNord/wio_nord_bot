@@ -119,12 +119,10 @@ async def location_enter(callback: CallbackQuery, state: FSMContext):
         await callback.message.answer("❌ Локация не найдена.")
         return
 
-    if not await can_enter_location(callback.from_user.id, key):
-        await callback.message.answer(
-            f"⛔ Нет доступа в «{loc['name']}».\n"
-            f"Убедись, что твой статус соответствует требованию и ты не в состоянии, "
-            f"которое блокирует вход."
-        )
+    from database.db import location_denial_reason
+    reason = await location_denial_reason(callback.from_user.id, key)
+    if reason:
+        await callback.message.answer(reason)
         return
 
     # ГосСМИ: войти могут только сотрудники (журналист/редактор) и администрация.

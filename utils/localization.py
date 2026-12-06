@@ -981,6 +981,7 @@ STRINGS = {
         "ru": "⛔ Вход только для граждан Нордхайма и легионеров.",
         "en": "⛔ Entry only for citizens of Nordheim and legionnaires.",
     },
+    "fire.lab.name": {"ru": "Огненный Лабиринт", "en": "the Fire Labyrinth"},
     "fire.alert.drunk": {
         "ru": "🍺 В таком состоянии в Лабиринт не пускают. Загляни, когда пройдёт опьянение.",
         "en": "🍺 You're not let into the maze in this state. Come back once you've sobered up.",
@@ -1856,6 +1857,14 @@ STRINGS = {
                "Mined: {mined}. Left: {left}."),
     },
     "mine.l3.stub": {"ru": "⏳ Третий уровень ещё не обустроен.", "en": "⏳ The third level is not built yet."},
+    "locks.need_status": {
+        "ru": "⛔ Нет доступа в «{loc}»: нужен статус «{status}» и выше.",
+        "en": "⛔ No access to «{loc}»: you need the «{status}» status or higher.",
+    },
+    "locks.state_blocks": {
+        "ru": "⛔ Нет доступа в «{loc}»: тебе мешает состояние — {states}. Дождись, пока оно пройдёт, или вылечись.",
+        "en": "⛔ No access to «{loc}»: a condition blocks you — {states}. Wait for it to pass or get treated.",
+    },
     "mine.worm_appears": {
         "ru": "Из породы второго уровня медленно выползает кольчатое тело в броне — Червь!\n\n",
         "en": "A segmented armored body slowly crawls out of the second-level rock — a Worm!\n\n",

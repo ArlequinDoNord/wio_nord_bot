@@ -417,22 +417,22 @@
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
 | `kind` | — | — |
-| `wait_name` | `bot/handlers/clans.py:728` `clan_create_start` | `bot/handlers/clans.py:736` `clan_create_name` |
-| `wait_desc` | `bot/handlers/clans.py:743` `clan_create_name` | `bot/handlers/clans.py:751` `clan_create_desc` |
-| `wait_photo` | `bot/handlers/clans.py:761` `clan_create_desc` | `bot/handlers/clans.py:805` `clan_create_photo`<br>`bot/handlers/clans.py:812` `clan_create_photo_hint` |
+| `wait_name` | `bot/handlers/clans.py:729` `clan_create_start` | `bot/handlers/clans.py:737` `clan_create_name` |
+| `wait_desc` | `bot/handlers/clans.py:744` `clan_create_name` | `bot/handlers/clans.py:752` `clan_create_desc` |
+| `wait_photo` | `bot/handlers/clans.py:762` `clan_create_desc` | `bot/handlers/clans.py:806` `clan_create_photo`<br>`bot/handlers/clans.py:813` `clan_create_photo_hint` |
 
 ### `ClansEdit` — `bot/handlers/clans.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
 | `field` | — | — |
-| `wait_value` | `bot/handlers/clans.py:876` `clan_edit_field_cb` | `bot/handlers/clans.py:882` `clan_edit_finish_photo`<br>`bot/handlers/clans.py:896` `clan_edit_finish_text` |
+| `wait_value` | `bot/handlers/clans.py:877` `clan_edit_field_cb` | `bot/handlers/clans.py:883` `clan_edit_finish_photo`<br>`bot/handlers/clans.py:897` `clan_edit_finish_text` |
 
 ### `ClansMessage` — `bot/handlers/clans.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `wait_text` | `bot/handlers/clans.py:933` `clan_msg_start` | `bot/handlers/clans.py:941` `clan_msg_send` |
+| `wait_text` | `bot/handlers/clans.py:934` `clan_msg_start` | `bot/handlers/clans.py:942` `clan_msg_send` |
 
 ### `DungeonFSM` — `bot/handlers/dungeon.py`
 
@@ -502,12 +502,12 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `section` | `bot/handlers/library.py:293` `book_add_section` | — |
-| `title` | `bot/handlers/library.py:302` `book_section` | `bot/handlers/library.py:307` `book_title` |
-| `author` | `bot/handlers/library.py:309` `book_title` | `bot/handlers/library.py:314` `book_author` |
-| `description` | `bot/handlers/library.py:317` `book_author` | `bot/handlers/library.py:322` `book_description` |
-| `cover` | `bot/handlers/library.py:324` `book_description` | `bot/handlers/library.py:333` `book_cover` |
-| `content` | `bot/handlers/library.py:343` `book_cover` | `bot/handlers/library.py:351` `book_content` |
+| `section` | `bot/handlers/library.py:295` `book_add_section` | — |
+| `title` | `bot/handlers/library.py:304` `book_section` | `bot/handlers/library.py:309` `book_title` |
+| `author` | `bot/handlers/library.py:311` `book_title` | `bot/handlers/library.py:316` `book_author` |
+| `description` | `bot/handlers/library.py:319` `book_author` | `bot/handlers/library.py:324` `book_description` |
+| `cover` | `bot/handlers/library.py:326` `book_description` | `bot/handlers/library.py:335` `book_cover` |
+| `content` | `bot/handlers/library.py:345` `book_cover` | `bot/handlers/library.py:353` `book_content` |
 
 ### `ContractNew` — `bot/handlers/market_contracts.py`
 
@@ -736,21 +736,21 @@
 - `booklet:claim`: `bot/handlers/tourist_booklet.py:71`
 - `booklet:menu`: `bot/handlers/tourist_booklet.py:65`
 - `cancel`: `bot/handlers/admin.py:5927`
-- `city:business`: `bot/handlers/locations.py:262`
+- `city:business`: `bot/handlers/locations.py:260`
 - `city:clans`: `bot/handlers/clans.py:92`
-- `city:countryside`: `bot/handlers/locations.py:282`
+- `city:countryside`: `bot/handlers/locations.py:280`
 - `city:dungeon`: `bot/handlers/dungeon.py:899`
 - `city:library`: `bot/handlers/library.py:82`
 - `city:menu`: `bot/handlers/start.py:189`
 - `city:pilots`: `bot/handlers/pilots.py:102`
-- `city:pilots:list`: `bot/handlers/pilots.py:129`
-- `city:quarter`: `bot/handlers/locations.py:244`
+- `city:pilots:list`: `bot/handlers/pilots.py:131`
+- `city:quarter`: `bot/handlers/locations.py:242`
 - `city:vote`: `bot/handlers/polls.py:70`
 - `clanh:noop`: `bot/handlers/clan_hall.py:2612`
 - `clanhph:construction`: `bot/handlers/admin_clanphotos.py:180`
 - `clanhph:menu`: `bot/handlers/admin_clanphotos.py:122`
-- `clans:create_skip`: `bot/handlers/clans.py:816`
-- `clans:noop`: `bot/handlers/clans.py:602`
+- `clans:create_skip`: `bot/handlers/clans.py:817`
+- `clans:noop`: `bot/handlers/clans.py:603`
 - `clanshopadm:menu`: `bot/handlers/admin_shop_clan.py:103`
 - `contracts:list`: `bot/handlers/dungeon.py:728`
 - `create:cancel`: `bot/handlers/create_skip.py:41`
@@ -779,7 +779,7 @@
 - `finh:open`: `bot/handlers/admin.py:3139`
 - `fireevent:enter`: `bot/handlers/fire_event.py:763`
 - `fireevent:go`: `bot/handlers/fire_event.py:920`
-- `fireevent:potioncancel`: `bot/handlers/fire_event.py:1348`
+- `fireevent:potioncancel`: `bot/handlers/fire_event.py:1349`
 - `fireevent:shop`: `bot/handlers/fire_event.py:868`
 - `fireevent:souvenir`: `bot/handlers/fire_event.py:794`
 - `fireph:menu`: `bot/handlers/admin_firephotos.py:73`
@@ -814,11 +814,11 @@
 - `kvp:exit`: `bot/handlers/kvp.py:754`
 - `kvp:resume`: `bot/handlers/kvp.py:304`
 - `kvp:start`: `bot/handlers/kvp.py:264`
-- `lib:menu`: `bot/handlers/library.py:141`
-- `lib:no_access`: `bot/handlers/library.py:136`
-- `libadmin:add`: `bot/handlers/library.py:288`
-- `libadmin:list`: `bot/handlers/library.py:384`
-- `libadmin:menu`: `bot/handlers/library.py:271`
+- `lib:menu`: `bot/handlers/library.py:143`
+- `lib:no_access`: `bot/handlers/library.py:138`
+- `libadmin:add`: `bot/handlers/library.py:290`
+- `libadmin:list`: `bot/handlers/library.py:386`
+- `libadmin:menu`: `bot/handlers/library.py:273`
 - `loc:building_pick`: `bot/handlers/admin.py:9265`
 - `loc:city_fire`: `bot/handlers/admin.py:9853`
 - `loc:city_seasons`: `bot/handlers/admin.py:9879`
@@ -979,7 +979,7 @@
 - `buy_nord:`: `bot/handlers/shop.py:492`
 - `cat:`: `bot/handlers/admin.py:1527`
 - `city/`: `bot/handlers/locations.py:93`
-- `city:pilots:list:`: `bot/handlers/pilots.py:135`
+- `city:pilots:list:`: `bot/handlers/pilots.py:137`
 - `clanh:admconstphoto:`: `bot/handlers/clan_hall.py:2226`
 - `clanh:admexphoto:`: `bot/handlers/clan_hall.py:2273`
 - `clanh:admnophoto:`: `bot/handlers/clan_hall.py:2211`
@@ -1020,32 +1020,32 @@
 - `clanh:wd:`: `bot/handlers/clan_hall.py:2511`
 - `clanh:wditem:`: `bot/handlers/clan_hall.py:2529`
 - `clanh:wdtake:`: `bot/handlers/clan_hall.py:2563`
-- `clanhier:`: `bot/handlers/clans.py:291`
+- `clanhier:`: `bot/handlers/clans.py:292`
 - `clanhph:bclan:`: `bot/handlers/admin_clanphotos.py:323`
 - `clanhph:bclr:`: `bot/handlers/admin_clanphotos.py:334`
 - `clanhph:bset:`: `bot/handlers/admin_clanphotos.py:347`
 - `clanhph:buildings`: `bot/handlers/admin_clanphotos.py:244`
 - `clanhph:exp:`: `bot/handlers/admin_clanphotos.py:131`
-- `clans:add:`: `bot/handlers/clans.py:607`
-- `clans:addset:`: `bot/handlers/clans.py:624`
-- `clans:cancel:`: `bot/handlers/clans.py:412`
-- `clans:create:`: `bot/handlers/clans.py:718`
-- `clans:del:`: `bot/handlers/clans.py:970`
-- `clans:delyes:`: `bot/handlers/clans.py:987`
-- `clans:edit:`: `bot/handlers/clans.py:831`
-- `clans:editf:`: `bot/handlers/clans.py:855`
-- `clans:join:`: `bot/handlers/clans.py:375`
-- `clans:kick:`: `bot/handlers/clans.py:557`
-- `clans:leader:`: `bot/handlers/clans.py:648`
-- `clans:leaderset:`: `bot/handlers/clans.py:665`
-- `clans:leaderunset:`: `bot/handlers/clans.py:694`
-- `clans:leave:`: `bot/handlers/clans.py:422`
-- `clans:list:`: `bot/handlers/clans.py:132`
-- `clans:manage:`: `bot/handlers/clans.py:501`
-- `clans:msg:`: `bot/handlers/clans.py:925`
-- `clans:reqno:`: `bot/handlers/clans.py:484`
-- `clans:reqok:`: `bot/handlers/clans.py:460`
-- `clans:view:`: `bot/handlers/clans.py:169`
+- `clans:add:`: `bot/handlers/clans.py:608`
+- `clans:addset:`: `bot/handlers/clans.py:625`
+- `clans:cancel:`: `bot/handlers/clans.py:413`
+- `clans:create:`: `bot/handlers/clans.py:719`
+- `clans:del:`: `bot/handlers/clans.py:971`
+- `clans:delyes:`: `bot/handlers/clans.py:988`
+- `clans:edit:`: `bot/handlers/clans.py:832`
+- `clans:editf:`: `bot/handlers/clans.py:856`
+- `clans:join:`: `bot/handlers/clans.py:376`
+- `clans:kick:`: `bot/handlers/clans.py:558`
+- `clans:leader:`: `bot/handlers/clans.py:649`
+- `clans:leaderset:`: `bot/handlers/clans.py:666`
+- `clans:leaderunset:`: `bot/handlers/clans.py:695`
+- `clans:leave:`: `bot/handlers/clans.py:423`
+- `clans:list:`: `bot/handlers/clans.py:133`
+- `clans:manage:`: `bot/handlers/clans.py:502`
+- `clans:msg:`: `bot/handlers/clans.py:926`
+- `clans:reqno:`: `bot/handlers/clans.py:485`
+- `clans:reqok:`: `bot/handlers/clans.py:461`
+- `clans:view:`: `bot/handlers/clans.py:170`
 - `clanshopadm:add:`: `bot/handlers/admin_shop_clan.py:134`
 - `clanshopadm:clan:`: `bot/handlers/admin_shop_clan.py:121`
 - `clanshopadm:del:`: `bot/handlers/admin_shop_clan.py:397`
@@ -1131,7 +1131,7 @@
 - `finh:list:`: `bot/handlers/admin.py:3150`
 - `finh:u:`: `bot/handlers/admin.py:3162`
 - `finuser:`: `bot/handlers/admin.py:2888`
-- `fireevent:attack:`: `bot/handlers/fire_event.py:1126`
+- `fireevent:attack:`: `bot/handlers/fire_event.py:1127`
 - `fireevent:backfork:`: `bot/handlers/fire_event.py:721`
 - `fireevent:bait:`: `bot/handlers/fire_event.py:447`
 - `fireevent:baitset:`: `bot/handlers/fire_event.py:466`
@@ -1140,8 +1140,8 @@
 - `fireevent:donate:`: `bot/handlers/fire_event.py:683`
 - `fireevent:fishing:`: `bot/handlers/fire_event.py:529`
 - `fireevent:leave:`: `bot/handlers/fire_event.py:734`
-- `fireevent:potion:`: `bot/handlers/fire_event.py:1250`
-- `fireevent:potionok:`: `bot/handlers/fire_event.py:1342`
+- `fireevent:potion:`: `bot/handlers/fire_event.py:1251`
+- `fireevent:potionok:`: `bot/handlers/fire_event.py:1343`
 - `fireevent:step:`: `bot/handlers/fire_event.py:292`
 - `fireevent:wellback:`: `bot/handlers/fire_event.py:484`
 - `fireevent:xchg:`: `bot/handlers/fire_event.py:880`
@@ -1223,7 +1223,7 @@
 - `hq:wingedit:`: `bot/handlers/hq.py:1179`
 - `hq:wingfarm:`: `bot/handlers/hq.py:463`
 - `hq:wingtake:`: `bot/handlers/hq.py:765`
-- `http`: `bot/handlers/library.py:360`
+- `http`: `bot/handlers/library.py:362`
 - `inv_equip:`: `bot/handlers/inventory.py:841`
 - `inv_sell:`: `bot/handlers/inventory.py:976`
 - `inv_sell_ask:`: `bot/handlers/inventory.py:1104`
@@ -1252,11 +1252,11 @@
 - `kvp:attack:`: `bot/handlers/kvp.py:532`
 - `kvp:attempt:`: `bot/handlers/kvp.py:457`
 - `kvp:continue:`: `bot/handlers/kvp.py:426`
-- `libadmin_del:`: `bot/handlers/library.py:409`
-- `libadmin_sec:`: `bot/handlers/library.py:297`
-- `libbook:`: `bot/handlers/library.py:204`
-- `libdl:`: `bot/handlers/library.py:249`
-- `libsec:[a-z]+$`: `bot/handlers/library.py:178`
+- `libadmin_del:`: `bot/handlers/library.py:411`
+- `libadmin_sec:`: `bot/handlers/library.py:299`
+- `libbook:`: `bot/handlers/library.py:206`
+- `libdl:`: `bot/handlers/library.py:251`
+- `libsec:[a-z]+$`: `bot/handlers/library.py:180`
 - `loc:blocking:`: `bot/handlers/admin.py:9418`
 - `loc:building:`: `bot/handlers/admin.py:9307`
 - `loc:city_season:`: `bot/handlers/admin.py:9901`
@@ -1336,8 +1336,8 @@
 - `rank_pick:`: `bot/handlers/admin.py:5713`
 - `rank_promote:`: `bot/handlers/admin.py:5672`
 - `rar:`: `bot/handlers/admin.py:1518`
-- `rathaus:`: `bot/handlers/pilots.py:174`
-- `rathaus_prof:`: `bot/handlers/pilots.py:214`
+- `rathaus:`: `bot/handlers/pilots.py:176`
+- `rathaus_prof:`: `bot/handlers/pilots.py:216`
 - `recadm:bookdel:`: `bot/handlers/admin_recipes.py:617`
 - `recadm:bookdel_yes:`: `bot/handlers/admin_recipes.py:641`
 - `recadm:bookopen:`: `bot/handlers/admin_recipes.py:588`

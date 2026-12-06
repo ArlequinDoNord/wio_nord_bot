@@ -92,9 +92,10 @@ async def _send_ok(uid: int, bot, text: str) -> bool:
 @router.callback_query(F.data == "city:clans")
 async def clans_list_cb(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
-    from database.db import can_enter_location
-    if not await can_enter_location(callback.from_user.id, "townhall"):
-        await callback.message.answer("🍺 Ты пьян! В Ратушу не пускают. Протрезвей сначала.")
+    from database.db import location_denial_reason
+    reason = await location_denial_reason(callback.from_user.id, "townhall")
+    if reason:
+        await callback.message.answer(reason)
         return
     # Список — общий «дом» и цель кнопок «Отмена»: сбрасываем незавершённый
     # ввод (создание/редактирование), чтобы брошенное состояние не сработало.

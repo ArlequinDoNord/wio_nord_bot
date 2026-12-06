@@ -102,8 +102,10 @@ async def _show_hall(callback: CallbackQuery):
 @router.callback_query(F.data == "city:pilots")
 async def town_hall_menu(callback: CallbackQuery):
     await callback.answer()
-    if not await can_enter_location(callback.from_user.id, "townhall"):
-        await callback.message.answer("🍺 Ты пьян! В Ратушу не пускают. Протрезвей сначала.")
+    from database.db import location_denial_reason
+    reason = await location_denial_reason(callback.from_user.id, "townhall")
+    if reason:
+        await callback.message.answer(reason)
         return
     await log_location_visit(callback.from_user.id, "townhall")
     await _show_hall(callback)

@@ -9407,17 +9407,17 @@ async def citizen_user_ids() -> set:
     return {r['user_id'] for r in await cursor.fetchall()}
 
 
-async def can_enter_location(user_id: int, key: str) -> bool:
-    """Проверка доступа к локации: статусный режим + блокирующие состояния.
+async def location_denial_reason(user_id: int, key: str) -> str | None:
+    """Причина отказа в доступе к локации (текст для игрока) или None, если вход открыт.
 
-    НЕ проверяет специфичные условия типа читательского билета (это делает
-    сам обработчик локации поверх этой функции).
+    Порядок тот же, что у can_enter_location: сначала статус, потом состояние.
+    Причина состояния называет само состояние и сколько минут осталось.
     """
+    from utils.localization import t
     loc = await get_location_by_key(key)
     if not loc:
-        return True
+        return None
 
-    # 1) Статусный доступ
     mode = loc['access_mode']
     status_ok = True
     if mode == "min":
@@ -9425,18 +9425,37 @@ async def can_enter_location(user_id: int, key: str) -> bool:
     elif mode == "exact":
         status_ok = await user_has_exact_status(user_id, loc['required_status'])
     if not status_ok:
-        return False
+        status = await get_status_by_tag(loc['required_status'])
+        status_name = status['name'] if status else (loc['required_status'] or "—")
+        return t("locks.need_status", loc=loc['name'], status=status_name)
 
-    # 2) Состояние не должно быть в блокирующих для этой локации
-    from utils.states import place_blocked, get_state_info
-    if place_blocked((await get_state_info(user_id))['names'], key):
-        return False
-    blocking = json.loads(loc['blocking_states'] or '[]')
-    if blocking:
-        info = await get_state_info(user_id)
-        if any(name in blocking for name in info['names']):
-            return False
-    return True
+    from utils.states import place_blocked, get_state_info, blocking_states_for
+    info = await get_state_info(user_id)
+    if place_blocked(info['names'], key):
+        blockers = blocking_states_for(info, key)
+    else:
+        blocking = json.loads(loc['blocking_states'] or '[]')
+        blockers = [s for s in info['states'] if s['key'] in blocking] if blocking else []
+    if blockers:
+        return t("locks.state_blocks", loc=loc['name'], states=_blockers_text(blockers))
+    return None
+
+
+def _blockers_text(blockers: list) -> str:
+    parts = []
+    for s in blockers:
+        left = f" ({s['minutes_left']} мин.)" if s.get('minutes_left') is not None else ""
+        parts.append(f"{s['emoji']} {s['title']}{left}")
+    return ", ".join(parts)
+
+
+async def can_enter_location(user_id: int, key: str) -> bool:
+    """Проверка доступа к локации: статусный режим + блокирующие состояния.
+
+    НЕ проверяет специфичные условия типа читательского билета (это делает
+    сам обработчик локации поверх этой функции).
+    """
+    return await location_denial_reason(user_id, key) is None
 
 
 async def location_access_label(mode: str, req_status: str) -> str:

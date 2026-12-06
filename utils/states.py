@@ -383,6 +383,29 @@ async def clear_state_of(user_id: int, state_key: str = None, caused_by: int = N
         await remove_user_state(user_id, state_key, caused_by, reason)
 
 
+def blocking_states_for(info: dict, place: str) -> list:
+    """Активные состояния игрока, которые закрывают место (для текста отказа)."""
+    out = []
+    for s in info.get('states') or []:
+        blocks = s['conf'].get('blocks', [])
+        if "__all__" in blocks or place in blocks:
+            out.append(s)
+    return out
+
+
+async def place_block_text(user_id: int, place: str, place_name: str) -> str | None:
+    """Текст отказа «мешает состояние …» для места или None, если место открыто."""
+    from utils.localization import t
+    blockers = blocking_states_for(await get_state_info(user_id), place)
+    if not blockers:
+        return None
+    parts = []
+    for s in blockers:
+        left = f" ({s['minutes_left']} мин.)" if s.get('minutes_left') is not None else ""
+        parts.append(f"{s['emoji']} {s['title']}{left}")
+    return t("locks.state_blocks", loc=place_name, states=", ".join(parts))
+
+
 async def is_place_blocked(user_id: int, place: str) -> bool:
     info = await get_state_info(user_id)
     return place_blocked(info['names'], place)
