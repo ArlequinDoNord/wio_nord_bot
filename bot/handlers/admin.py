@@ -4071,10 +4071,12 @@ async def awards_list(callback: CallbackQuery):
     if not awards:
         await callback.message.edit_text("Награды пока не созданы.", reply_markup=back)
         return
+    from database.db import get_award_recipient_counts
+    counts = await get_award_recipient_counts()
     lines = [f"🎖 НАГРАДЫ ({len(awards)}):\n"]
     for a in awards:
         emoji = a['emoji'] or '🏅'
-        lines.append(f"{emoji} {a['name']}")
+        lines.append(f"{emoji} {a['name']} — награждено: {counts.get(int(a['id']), 0)}")
         if a['description']:
             lines.append(f"    — {a['description']}")
         lines.append("")
@@ -4785,7 +4787,12 @@ async def award_grant_confirm(callback: CallbackQuery, state: FSMContext):
     lines = [f"✅ Выдано: {len(done)} из {len(targets)}"]
     if failed:
         lines.append("❌ Не выдано:\n" + "\n".join(failed))
-    await callback.message.answer("\n".join(lines))
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    after = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="➕ Выдать ещё", callback_data="aw:grant")],
+        [InlineKeyboardButton(text="🏠 Выйти в админ меню", callback_data="admin:menu")],
+    ])
+    await callback.message.answer("\n".join(lines), reply_markup=after)
 
 
 @router.callback_query(F.data == "aw:revoke")

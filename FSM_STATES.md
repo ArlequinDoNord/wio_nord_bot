@@ -14,7 +14,7 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `name` | `bot/handlers/admin.py:1461` `shop_admin_add`<br>`bot/handlers/admin.py:7243` `enemy_drop_new_item` | `bot/handlers/admin.py:1469` `add_item_name` |
+| `name` | `bot/handlers/admin.py:1461` `shop_admin_add`<br>`bot/handlers/admin.py:7250` `enemy_drop_new_item` | `bot/handlers/admin.py:1469` `add_item_name` |
 | `desc` | `bot/handlers/admin.py:1471` `add_item_name` | `bot/handlers/admin.py:1477` `add_item_desc` |
 | `price` | `bot/handlers/admin.py:1480` `add_item_desc` | `bot/handlers/admin.py:1486` `add_item_price` |
 | `sell_price` | `bot/handlers/admin.py:1496` `add_item_price` | `bot/handlers/admin.py:1502` `add_item_sell_price` |
@@ -105,26 +105,26 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `value` | `bot/handlers/admin.py:5112` `report_auto_approve_edit_cb` | `bot/handlers/admin.py:5125` `report_auto_approve_edit_value` |
+| `value` | `bot/handlers/admin.py:5119` `report_auto_approve_edit_cb` | `bot/handlers/admin.py:5132` `report_auto_approve_edit_value` |
 
 ### `AdminReportPayCap` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `value` | `bot/handlers/admin.py:5151` `report_pay_cap_edit_cb` | `bot/handlers/admin.py:5166` `report_pay_cap_edit_value` |
+| `value` | `bot/handlers/admin.py:5158` `report_pay_cap_edit_cb` | `bot/handlers/admin.py:5173` `report_pay_cap_edit_value` |
 
 ### `AdminReportFix` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `daily` | `bot/handlers/admin.py:5352` `report_fix_start` | `bot/handlers/admin.py:5365` `report_fix_daily` |
-| `total` | `bot/handlers/admin.py:5379` `report_fix_daily` | `bot/handlers/admin.py:5393` `report_fix_total` |
+| `daily` | `bot/handlers/admin.py:5359` `report_fix_start` | `bot/handlers/admin.py:5372` `report_fix_daily` |
+| `total` | `bot/handlers/admin.py:5386` `report_fix_daily` | `bot/handlers/admin.py:5400` `report_fix_total` |
 
 ### `AdminReportReject` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `reason` | `bot/handlers/admin.py:5539` `report_reject` | `bot/handlers/admin.py:5547` `report_reject_reason` |
+| `reason` | `bot/handlers/admin.py:5546` `report_reject` | `bot/handlers/admin.py:5554` `report_reject_reason` |
 
 ### `AdminRoles` — `bot/handlers/admin.py`
 
@@ -152,16 +152,16 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `name` | `bot/handlers/admin.py:4109` `award_create_start` | `bot/handlers/admin.py:4170` `award_create_name` |
-| `desc` | `bot/handlers/admin.py:4176` `award_create_name` | `bot/handlers/admin.py:4184` `award_create_desc` |
-| `emoji` | `bot/handlers/admin.py:4187` `award_create_desc` | `bot/handlers/admin.py:4195` `award_create_emoji` |
-| `image` | `bot/handlers/admin.py:4199` `award_create_emoji` | `bot/handlers/admin.py:4207` `award_create_image` |
-| `bonus` | `bot/handlers/admin.py:4161` `_award_ask_bonus` | `bot/handlers/admin.py:4220` `award_create_bonus` |
-| `preview` | `bot/handlers/admin.py:4146` `_award_ask_bonus` | — |
-| `target` | `bot/handlers/admin.py:4646` `award_grant_target`<br>`bot/handlers/admin.py:4659` `_grant_add_target`<br>`bot/handlers/admin.py:4677` `award_grant_add_more` | `bot/handlers/admin.py:4693` `award_grant_target_msg` |
-| `award_pick` | `bot/handlers/admin.py:4794` `award_revoke_pick_user` | — |
-| `comment` | `bot/handlers/admin.py:4706` `award_grant_pick` | `bot/handlers/admin.py:4723` `award_grant_comment` |
-| `edit_value` | `bot/handlers/admin.py:4509` `award_edit_field_pick` | `bot/handlers/admin.py:4533` `award_edit_value` |
+| `name` | `bot/handlers/admin.py:4111` `award_create_start` | `bot/handlers/admin.py:4172` `award_create_name` |
+| `desc` | `bot/handlers/admin.py:4178` `award_create_name` | `bot/handlers/admin.py:4186` `award_create_desc` |
+| `emoji` | `bot/handlers/admin.py:4189` `award_create_desc` | `bot/handlers/admin.py:4197` `award_create_emoji` |
+| `image` | `bot/handlers/admin.py:4201` `award_create_emoji` | `bot/handlers/admin.py:4209` `award_create_image` |
+| `bonus` | `bot/handlers/admin.py:4163` `_award_ask_bonus` | `bot/handlers/admin.py:4222` `award_create_bonus` |
+| `preview` | `bot/handlers/admin.py:4148` `_award_ask_bonus` | — |
+| `target` | `bot/handlers/admin.py:4648` `award_grant_target`<br>`bot/handlers/admin.py:4661` `_grant_add_target`<br>`bot/handlers/admin.py:4679` `award_grant_add_more` | `bot/handlers/admin.py:4695` `award_grant_target_msg` |
+| `award_pick` | `bot/handlers/admin.py:4801` `award_revoke_pick_user` | — |
+| `comment` | `bot/handlers/admin.py:4708` `award_grant_pick` | `bot/handlers/admin.py:4725` `award_grant_comment` |
+| `edit_value` | `bot/handlers/admin.py:4511` `award_edit_field_pick` | `bot/handlers/admin.py:4535` `award_edit_value` |
 
 ### `AdminFishing` — `bot/handlers/admin.py`
 
@@ -169,18 +169,18 @@
 |---|---|---|
 | `water` | — | — |
 | `wf_id` | — | — |
-| `value` | `bot/handlers/admin.py:7811` `admin_fishing_junk_field_pick`<br>`bot/handlers/admin.py:8385` `admin_fishing_field_pick` | `bot/handlers/admin.py:8412` `admin_fishing_value` |
-| `c_name` | `bot/handlers/admin.py:8222` `admin_fishing_new` | `bot/handlers/admin.py:8231` `admin_fishing_new_name` |
-| `c_desc` | `bot/handlers/admin.py:8241` `admin_fishing_new_name` | `bot/handlers/admin.py:8247` `admin_fishing_new_desc` |
-| `c_sell_price` | `bot/handlers/admin.py:8250` `admin_fishing_new_desc` | `bot/handlers/admin.py:8256` `admin_fishing_new_sell_price` |
-| `c_day_weight` | `bot/handlers/admin.py:8264` `admin_fishing_new_sell_price` | `bot/handlers/admin.py:8272` `admin_fishing_new_day_weight` |
-| `c_night_weight` | `bot/handlers/admin.py:8280` `admin_fishing_new_day_weight` | `bot/handlers/admin.py:8288` `admin_fishing_new_night_weight` |
-| `c_photo` | `bot/handlers/admin.py:8320` `admin_fishing_new_super` | `bot/handlers/admin.py:8328` `admin_fishing_new_photo` |
-| `c_super_rare` | `bot/handlers/admin.py:8296` `admin_fishing_new_night_weight` | — |
-| `j_name` | `bot/handlers/admin.py:7926` `admin_fishing_junk_new` | `bot/handlers/admin.py:7934` `admin_fishing_junk_new_name` |
-| `j_sell` | `bot/handlers/admin.py:7940` `admin_fishing_junk_new_name` | `bot/handlers/admin.py:7946` `admin_fishing_junk_new_sell` |
-| `j_chance` | `bot/handlers/admin.py:7952` `admin_fishing_junk_new_sell` | `bot/handlers/admin.py:7958` `admin_fishing_junk_new_chance` |
-| `j_photo` | `bot/handlers/admin.py:7964` `admin_fishing_junk_new_chance` | `bot/handlers/admin.py:7971` `admin_fishing_junk_new_photo` |
+| `value` | `bot/handlers/admin.py:7818` `admin_fishing_junk_field_pick`<br>`bot/handlers/admin.py:8392` `admin_fishing_field_pick` | `bot/handlers/admin.py:8419` `admin_fishing_value` |
+| `c_name` | `bot/handlers/admin.py:8229` `admin_fishing_new` | `bot/handlers/admin.py:8238` `admin_fishing_new_name` |
+| `c_desc` | `bot/handlers/admin.py:8248` `admin_fishing_new_name` | `bot/handlers/admin.py:8254` `admin_fishing_new_desc` |
+| `c_sell_price` | `bot/handlers/admin.py:8257` `admin_fishing_new_desc` | `bot/handlers/admin.py:8263` `admin_fishing_new_sell_price` |
+| `c_day_weight` | `bot/handlers/admin.py:8271` `admin_fishing_new_sell_price` | `bot/handlers/admin.py:8279` `admin_fishing_new_day_weight` |
+| `c_night_weight` | `bot/handlers/admin.py:8287` `admin_fishing_new_day_weight` | `bot/handlers/admin.py:8295` `admin_fishing_new_night_weight` |
+| `c_photo` | `bot/handlers/admin.py:8327` `admin_fishing_new_super` | `bot/handlers/admin.py:8335` `admin_fishing_new_photo` |
+| `c_super_rare` | `bot/handlers/admin.py:8303` `admin_fishing_new_night_weight` | — |
+| `j_name` | `bot/handlers/admin.py:7933` `admin_fishing_junk_new` | `bot/handlers/admin.py:7941` `admin_fishing_junk_new_name` |
+| `j_sell` | `bot/handlers/admin.py:7947` `admin_fishing_junk_new_name` | `bot/handlers/admin.py:7953` `admin_fishing_junk_new_sell` |
+| `j_chance` | `bot/handlers/admin.py:7959` `admin_fishing_junk_new_sell` | `bot/handlers/admin.py:7965` `admin_fishing_junk_new_chance` |
+| `j_photo` | `bot/handlers/admin.py:7971` `admin_fishing_junk_new_chance` | `bot/handlers/admin.py:7978` `admin_fishing_junk_new_photo` |
 
 ### `AdminForest` — `bot/handlers/admin.py`
 
@@ -188,30 +188,30 @@
 |---|---|---|
 | `f_id` | — | — |
 | `field` | — | — |
-| `value` | `bot/handlers/admin.py:9013` `admin_forest_field_pick` | `bot/handlers/admin.py:9039` `admin_forest_value` |
-| `c_name` | `bot/handlers/admin.py:9095` `admin_forest_new` | `bot/handlers/admin.py:9104` `admin_forest_new_name` |
-| `c_desc` | `bot/handlers/admin.py:9114` `admin_forest_new_name` | `bot/handlers/admin.py:9120` `admin_forest_new_desc` |
-| `c_sell_price` | `bot/handlers/admin.py:9123` `admin_forest_new_desc` | `bot/handlers/admin.py:9129` `admin_forest_new_sell_price` |
-| `c_chance` | `bot/handlers/admin.py:9136` `admin_forest_new_sell_price` | `bot/handlers/admin.py:9145` `admin_forest_new_chance` |
-| `c_kind` | `bot/handlers/admin.py:9153` `admin_forest_new_chance` | — |
-| `c_photo` | `bot/handlers/admin.py:9176` `admin_forest_new_kind` | `bot/handlers/admin.py:9184` `admin_forest_new_photo` |
-| `zone_value` | `bot/handlers/admin.py:8693` `admin_forest_zone_chance`<br>`bot/handlers/admin.py:8768` `admin_forest_zone_set_pick`<br>`bot/handlers/admin.py:8781` `admin_forest_limit_set` | `bot/handlers/admin.py:8788` `admin_forest_zone_value` |
+| `value` | `bot/handlers/admin.py:9020` `admin_forest_field_pick` | `bot/handlers/admin.py:9046` `admin_forest_value` |
+| `c_name` | `bot/handlers/admin.py:9102` `admin_forest_new` | `bot/handlers/admin.py:9111` `admin_forest_new_name` |
+| `c_desc` | `bot/handlers/admin.py:9121` `admin_forest_new_name` | `bot/handlers/admin.py:9127` `admin_forest_new_desc` |
+| `c_sell_price` | `bot/handlers/admin.py:9130` `admin_forest_new_desc` | `bot/handlers/admin.py:9136` `admin_forest_new_sell_price` |
+| `c_chance` | `bot/handlers/admin.py:9143` `admin_forest_new_sell_price` | `bot/handlers/admin.py:9152` `admin_forest_new_chance` |
+| `c_kind` | `bot/handlers/admin.py:9160` `admin_forest_new_chance` | — |
+| `c_photo` | `bot/handlers/admin.py:9183` `admin_forest_new_kind` | `bot/handlers/admin.py:9191` `admin_forest_new_photo` |
+| `zone_value` | `bot/handlers/admin.py:8700` `admin_forest_zone_chance`<br>`bot/handlers/admin.py:8775` `admin_forest_zone_set_pick`<br>`bot/handlers/admin.py:8788` `admin_forest_limit_set` | `bot/handlers/admin.py:8795` `admin_forest_zone_value` |
 
 ### `AdminEnemy` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `field` | `bot/handlers/admin.py:11115` `admin_enemies_field_pick` | `bot/handlers/admin.py:11121` `admin_enemies_field_value` |
-| `photo` | `bot/handlers/admin.py:11172` `admin_enemies_photo_pick` | `bot/handlers/admin.py:11178` `admin_enemies_photo_value` |
-| `onhit_value` | `bot/handlers/admin.py:7040` `source_enemy_effect_toggle` | `bot/handlers/admin.py:7046` `source_enemy_onhit_value` |
-| `drop_chance` | `bot/handlers/admin.py:11332` `admin_enemies_drop_edit_chance`<br>`bot/handlers/admin.py:11406` `admin_enemies_drop_add_pick` | `bot/handlers/admin.py:11412` `admin_enemies_drop_chance_value` |
-| `drop_qty` | `bot/handlers/admin.py:11345` `admin_enemies_drop_edit_qty`<br>`bot/handlers/admin.py:11433` `admin_enemies_drop_chance_value` | `bot/handlers/admin.py:11439` `admin_enemies_drop_qty_value` |
-| `c_name` | `bot/handlers/admin.py:11478` `admin_enemies_new` | `bot/handlers/admin.py:11483` `admin_enemies_new_name` |
-| `c_hp` | `bot/handlers/admin.py:11489` `admin_enemies_new_name` | `bot/handlers/admin.py:11494` `admin_enemies_new_hp` |
-| `c_dmg` | `bot/handlers/admin.py:11500` `admin_enemies_new_hp` | `bot/handlers/admin.py:11505` `admin_enemies_new_dmg` |
-| `c_dodge` | `bot/handlers/admin.py:11518` `admin_enemies_new_dmg` | `bot/handlers/admin.py:11523` `admin_enemies_new_dodge` |
-| `c_chance` | `bot/handlers/admin.py:11529` `admin_enemies_new_dodge` | `bot/handlers/admin.py:11535` `admin_enemies_new_chance` |
-| `c_loss_ap` | `bot/handlers/admin.py:11541` `admin_enemies_new_chance` | `bot/handlers/admin.py:11547` `admin_enemies_new_done` |
+| `field` | `bot/handlers/admin.py:11122` `admin_enemies_field_pick` | `bot/handlers/admin.py:11128` `admin_enemies_field_value` |
+| `photo` | `bot/handlers/admin.py:11179` `admin_enemies_photo_pick` | `bot/handlers/admin.py:11185` `admin_enemies_photo_value` |
+| `onhit_value` | `bot/handlers/admin.py:7047` `source_enemy_effect_toggle` | `bot/handlers/admin.py:7053` `source_enemy_onhit_value` |
+| `drop_chance` | `bot/handlers/admin.py:11339` `admin_enemies_drop_edit_chance`<br>`bot/handlers/admin.py:11413` `admin_enemies_drop_add_pick` | `bot/handlers/admin.py:11419` `admin_enemies_drop_chance_value` |
+| `drop_qty` | `bot/handlers/admin.py:11352` `admin_enemies_drop_edit_qty`<br>`bot/handlers/admin.py:11440` `admin_enemies_drop_chance_value` | `bot/handlers/admin.py:11446` `admin_enemies_drop_qty_value` |
+| `c_name` | `bot/handlers/admin.py:11485` `admin_enemies_new` | `bot/handlers/admin.py:11490` `admin_enemies_new_name` |
+| `c_hp` | `bot/handlers/admin.py:11496` `admin_enemies_new_name` | `bot/handlers/admin.py:11501` `admin_enemies_new_hp` |
+| `c_dmg` | `bot/handlers/admin.py:11507` `admin_enemies_new_hp` | `bot/handlers/admin.py:11512` `admin_enemies_new_dmg` |
+| `c_dodge` | `bot/handlers/admin.py:11525` `admin_enemies_new_dmg` | `bot/handlers/admin.py:11530` `admin_enemies_new_dodge` |
+| `c_chance` | `bot/handlers/admin.py:11536` `admin_enemies_new_dodge` | `bot/handlers/admin.py:11542` `admin_enemies_new_chance` |
+| `c_loss_ap` | `bot/handlers/admin.py:11548` `admin_enemies_new_chance` | `bot/handlers/admin.py:11554` `admin_enemies_new_done` |
 
 ### `AdminCallsign` — `bot/handlers/admin.py`
 
@@ -231,10 +231,10 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/admin.py:5950` `admin_states_menu` | `bot/handlers/admin.py:5959` `admin_states_target_text` |
-| `action` | `bot/handlers/admin.py:579` `pickuser_cb`<br>`bot/handlers/admin.py:5965` `admin_states_target_text` | — |
-| `state_key` | `bot/handlers/admin.py:5994` `admin_states_op` | — |
-| `minutes` | `bot/handlers/admin.py:6019` `admin_states_key` | `bot/handlers/admin.py:6028` `admin_states_minutes`<br>`bot/handlers/admin.py:6049` `admin_states_minutes_bad` |
+| `target` | `bot/handlers/admin.py:5957` `admin_states_menu` | `bot/handlers/admin.py:5966` `admin_states_target_text` |
+| `action` | `bot/handlers/admin.py:579` `pickuser_cb`<br>`bot/handlers/admin.py:5972` `admin_states_target_text` | — |
+| `state_key` | `bot/handlers/admin.py:6001` `admin_states_op` | — |
+| `minutes` | `bot/handlers/admin.py:6026` `admin_states_key` | `bot/handlers/admin.py:6035` `admin_states_minutes`<br>`bot/handlers/admin.py:6056` `admin_states_minutes_bad` |
 
 ### `AdminPlayerLog` — `bot/handlers/admin.py`
 
@@ -246,7 +246,7 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `amount` | `bot/handlers/admin.py:592` `pickuser_cb` | `bot/handlers/admin.py:6149` `admin_salary_amount` |
+| `amount` | `bot/handlers/admin.py:592` `pickuser_cb` | `bot/handlers/admin.py:6156` `admin_salary_amount` |
 
 ### `AdminLocation` — `bot/handlers/admin.py`
 
@@ -254,67 +254,67 @@
 |---|---|---|
 | `action` | — | — |
 | `target_id` | — | — |
-| `key` | `bot/handlers/admin.py:9239` `loc_create` | `bot/handlers/admin.py:9503` `loc_step_key` |
-| `name` | `bot/handlers/admin.py:9509` `loc_step_key` | `bot/handlers/admin.py:9514` `loc_step_name` |
-| `set_name` | `bot/handlers/admin.py:9531` `loc_set_name` | `bot/handlers/admin.py:9542` `loc_step_set_name` |
-| `description` | `bot/handlers/admin.py:9516` `loc_step_name`<br>`bot/handlers/admin.py:9556` `loc_step_set_name`<br>`bot/handlers/admin.py:9570` `loc_set_desc` | `bot/handlers/admin.py:9792` `loc_step_desc` |
-| `mode` | `bot/handlers/admin.py:9335` `loc_set_mode`<br>`bot/handlers/admin.py:9803` `loc_step_desc` | `bot/handlers/admin.py:9348` `loc_mode_chosen` |
-| `req_status` | `bot/handlers/admin.py:9361` `loc_mode_chosen`<br>`bot/handlers/admin.py:9370` `loc_mode_chosen`<br>`bot/handlers/admin.py:9379` `loc_set_status` | `bot/handlers/admin.py:9384` `loc_req_status_chosen` |
-| `blocking` | `bot/handlers/admin.py:9367` `loc_mode_chosen`<br>`bot/handlers/admin.py:9398` `loc_req_status_chosen`<br>`bot/handlers/admin.py:9414` `loc_set_blocking` | `bot/handlers/admin.py:9419` `loc_blocking_chosen` |
-| `preview` | `bot/handlers/admin.py:9829` `loc_glade_set`<br>`bot/handlers/admin.py:10372` `loc_fire_set`<br>`bot/handlers/admin.py:10420` `loc_clearing_set`<br>`bot/handlers/admin.py:10472` `loc_logging_set`<br>`bot/handlers/admin.py:10524` `loc_mine_set`<br>`bot/handlers/admin.py:10577` `loc_storage_set`<br>`bot/handlers/admin.py:10626` `loc_photo_set`<br>`bot/handlers/admin.py:10664` `loc_season_photo_set` | `bot/handlers/admin.py:10706` `loc_step_photo` |
+| `key` | `bot/handlers/admin.py:9246` `loc_create` | `bot/handlers/admin.py:9510` `loc_step_key` |
+| `name` | `bot/handlers/admin.py:9516` `loc_step_key` | `bot/handlers/admin.py:9521` `loc_step_name` |
+| `set_name` | `bot/handlers/admin.py:9538` `loc_set_name` | `bot/handlers/admin.py:9549` `loc_step_set_name` |
+| `description` | `bot/handlers/admin.py:9523` `loc_step_name`<br>`bot/handlers/admin.py:9563` `loc_step_set_name`<br>`bot/handlers/admin.py:9577` `loc_set_desc` | `bot/handlers/admin.py:9799` `loc_step_desc` |
+| `mode` | `bot/handlers/admin.py:9342` `loc_set_mode`<br>`bot/handlers/admin.py:9810` `loc_step_desc` | `bot/handlers/admin.py:9355` `loc_mode_chosen` |
+| `req_status` | `bot/handlers/admin.py:9368` `loc_mode_chosen`<br>`bot/handlers/admin.py:9377` `loc_mode_chosen`<br>`bot/handlers/admin.py:9386` `loc_set_status` | `bot/handlers/admin.py:9391` `loc_req_status_chosen` |
+| `blocking` | `bot/handlers/admin.py:9374` `loc_mode_chosen`<br>`bot/handlers/admin.py:9405` `loc_req_status_chosen`<br>`bot/handlers/admin.py:9421` `loc_set_blocking` | `bot/handlers/admin.py:9426` `loc_blocking_chosen` |
+| `preview` | `bot/handlers/admin.py:9836` `loc_glade_set`<br>`bot/handlers/admin.py:10379` `loc_fire_set`<br>`bot/handlers/admin.py:10427` `loc_clearing_set`<br>`bot/handlers/admin.py:10479` `loc_logging_set`<br>`bot/handlers/admin.py:10531` `loc_mine_set`<br>`bot/handlers/admin.py:10584` `loc_storage_set`<br>`bot/handlers/admin.py:10633` `loc_photo_set`<br>`bot/handlers/admin.py:10671` `loc_season_photo_set` | `bot/handlers/admin.py:10713` `loc_step_photo` |
 
 ### `AdminCityPhoto` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/admin.py:9861` `loc_city_fire` | `bot/handlers/admin.py:10337` `loc_city_fire_save` |
+| `photo` | `bot/handlers/admin.py:9868` `loc_city_fire` | `bot/handlers/admin.py:10344` `loc_city_fire_save` |
 
 ### `AdminCitySlotPhoto` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/admin.py:9931` `loc_city_slot` | `bot/handlers/admin.py:9941` `loc_city_slot_save` |
+| `photo` | `bot/handlers/admin.py:9938` `loc_city_slot` | `bot/handlers/admin.py:9948` `loc_city_slot_save` |
 
 ### `AdminLakeSlotPhoto` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/admin.py:10016` `loc_lake_slot` | `bot/handlers/admin.py:10026` `loc_lake_slot_save` |
+| `photo` | `bot/handlers/admin.py:10023` `loc_lake_slot` | `bot/handlers/admin.py:10033` `loc_lake_slot_save` |
 
 ### `AdminKindSlotPhoto` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/admin.py:10302` `loc_kind_seasons` | `bot/handlers/admin.py:10312` `loc_kind_slot_save` |
+| `photo` | `bot/handlers/admin.py:10309` `loc_kind_seasons` | `bot/handlers/admin.py:10319` `loc_kind_slot_save` |
 
 ### `AdminFountainSlotPhoto` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/admin.py:10173` `loc_fountain_slot` | `bot/handlers/admin.py:10183` `loc_fountain_slot_save` |
+| `photo` | `bot/handlers/admin.py:10180` `loc_fountain_slot` | `bot/handlers/admin.py:10190` `loc_fountain_slot_save` |
 
 ### `AdminSnowDefPhoto` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/admin.py:10088` `loc_snowdef_slot` | `bot/handlers/admin.py:10098` `loc_snowdef_save` |
+| `photo` | `bot/handlers/admin.py:10095` `loc_snowdef_slot` | `bot/handlers/admin.py:10105` `loc_snowdef_save` |
 
 ### `AdminDungeon` — `bot/handlers/admin.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
 | `target_id` | — | — |
-| `photo_tod` | `bot/handlers/admin.py:6313` `dungeon_photo_set` | `bot/handlers/admin.py:6349` `dungeon_step_photo` |
+| `photo_tod` | `bot/handlers/admin.py:6320` `dungeon_photo_set` | `bot/handlers/admin.py:6356` `dungeon_step_photo` |
 | `enemy_id` | — | — |
 | `enemy_field` | — | — |
-| `enemy_value` | `bot/handlers/admin.py:6591` `dungeon_enemy_field_pick` | `bot/handlers/admin.py:6617` `dungeon_enemy_value` |
-| `onhit_value` | `bot/handlers/admin.py:6964` `dungeon_enemy_effect_toggle` | `bot/handlers/admin.py:6970` `dungeon_enemy_onhit_value` |
-| `drop_chance` | `bot/handlers/admin.py:1867` `add_item_photo`<br>`bot/handlers/admin.py:7220` `enemy_drop_pick_item`<br>`bot/handlers/admin.py:7303` `enemy_drop_set_chance` | `bot/handlers/admin.py:7625` `enemy_drop_chance_value` |
-| `drop_qty` | `bot/handlers/admin.py:7326` `enemy_drop_set_qty`<br>`bot/handlers/admin.py:7634` `enemy_drop_chance_value` | `bot/handlers/admin.py:7640` `enemy_drop_qty_value` |
-| `drop_item_photo` | `bot/handlers/admin.py:7371` `enemy_drop_item_photo` | `bot/handlers/admin.py:7380` `enemy_drop_item_photo_value` |
-| `drop_item_desc` | `bot/handlers/admin.py:7425` `enemy_drop_item_desc` | `bot/handlers/admin.py:7434` `enemy_drop_item_desc_value` |
+| `enemy_value` | `bot/handlers/admin.py:6598` `dungeon_enemy_field_pick` | `bot/handlers/admin.py:6624` `dungeon_enemy_value` |
+| `onhit_value` | `bot/handlers/admin.py:6971` `dungeon_enemy_effect_toggle` | `bot/handlers/admin.py:6977` `dungeon_enemy_onhit_value` |
+| `drop_chance` | `bot/handlers/admin.py:1867` `add_item_photo`<br>`bot/handlers/admin.py:7227` `enemy_drop_pick_item`<br>`bot/handlers/admin.py:7310` `enemy_drop_set_chance` | `bot/handlers/admin.py:7632` `enemy_drop_chance_value` |
+| `drop_qty` | `bot/handlers/admin.py:7333` `enemy_drop_set_qty`<br>`bot/handlers/admin.py:7641` `enemy_drop_chance_value` | `bot/handlers/admin.py:7647` `enemy_drop_qty_value` |
+| `drop_item_photo` | `bot/handlers/admin.py:7378` `enemy_drop_item_photo` | `bot/handlers/admin.py:7387` `enemy_drop_item_photo_value` |
+| `drop_item_desc` | `bot/handlers/admin.py:7432` `enemy_drop_item_desc` | `bot/handlers/admin.py:7441` `enemy_drop_item_desc_value` |
 | `drop_item_field` | — | — |
-| `drop_item_value` | `bot/handlers/admin.py:7523` `enemy_drop_item_stat_pick` | `bot/handlers/admin.py:7534` `enemy_drop_item_stat_value` |
+| `drop_item_value` | `bot/handlers/admin.py:7530` `enemy_drop_item_stat_pick` | `bot/handlers/admin.py:7541` `enemy_drop_item_stat_value` |
 | `pending_enemy_id` | — | — |
 
 ### `AdminFine` — `bot/handlers/admin.py`
@@ -686,43 +686,43 @@
 - `admin:awards`: `bot/handlers/admin.py:4026`
 - `admin:callsign`: `bot/handlers/admin.py:824`
 - `admin:del_photo`: `bot/handlers/admin.py:798`
-- `admin:dungeons`: `bot/handlers/admin.py:6211`
-- `admin:enemies`: `bot/handlers/admin.py:10920`
+- `admin:dungeons`: `bot/handlers/admin.py:6218`
+- `admin:enemies`: `bot/handlers/admin.py:10927`
 - `admin:finance`: `bot/handlers/admin.py:2449`
-- `admin:fishing`: `bot/handlers/admin.py:7994`
-- `admin:forest`: `bot/handlers/admin.py:8557`
-- `admin:locations`: `bot/handlers/admin.py:6184`
-- `admin:logs`: `bot/handlers/admin.py:5746`
+- `admin:fishing`: `bot/handlers/admin.py:8001`
+- `admin:forest`: `bot/handlers/admin.py:8564`
+- `admin:locations`: `bot/handlers/admin.py:6191`
+- `admin:logs`: `bot/handlers/admin.py:5753`
 - `admin:menu`: `bot/handlers/admin.py:788`
 - `admin:player_log`: `bot/handlers/admin.py:810`
-- `admin:ranks`: `bot/handlers/admin.py:5636`
-- `admin:reports`: `bot/handlers/admin.py:4815`
-- `admin:reports_done`: `bot/handlers/admin.py:4872`
-- `admin:reports_pending`: `bot/handlers/admin.py:4824`
-- `admin:reports_rejected`: `bot/handlers/admin.py:4916`
+- `admin:ranks`: `bot/handlers/admin.py:5643`
+- `admin:reports`: `bot/handlers/admin.py:4822`
+- `admin:reports_done`: `bot/handlers/admin.py:4879`
+- `admin:reports_pending`: `bot/handlers/admin.py:4831`
+- `admin:reports_rejected`: `bot/handlers/admin.py:4923`
 - `admin:roles`: `bot/handlers/admin.py:3296`
-- `admin:salaries`: `bot/handlers/admin.py:6053`
+- `admin:salaries`: `bot/handlers/admin.py:6060`
 - `admin:saletax`: `bot/handlers/admin.py:2716`
 - `admin:shop`: `bot/handlers/admin.py:939`
-- `admin:states`: `bot/handlers/admin.py:5944`
+- `admin:states`: `bot/handlers/admin.py:5951`
 - `admin:statuses`: `bot/handlers/admin.py:3530`
 - `admin:storage`: `bot/handlers/admin.py:1016`
 - `admin:tax`: `bot/handlers/admin.py:2679`
 - `admin:treasury`: `bot/handlers/admin.py:2492`
 - `admin:wing`: `bot/handlers/admin.py:837`
-- `aw:ach`: `bot/handlers/admin.py:4084`
-- `aw:create`: `bot/handlers/admin.py:4102`
-- `aw:delete`: `bot/handlers/admin.py:4272`
-- `aw:edit`: `bot/handlers/admin.py:4462`
-- `aw:grant`: `bot/handlers/admin.py:4643`
-- `aw:grant_add`: `bot/handlers/admin.py:4674`
-- `aw:grant_confirm`: `bot/handlers/admin.py:4759`
-- `aw:grant_next`: `bot/handlers/admin.py:4682`
+- `aw:ach`: `bot/handlers/admin.py:4086`
+- `aw:create`: `bot/handlers/admin.py:4104`
+- `aw:delete`: `bot/handlers/admin.py:4274`
+- `aw:edit`: `bot/handlers/admin.py:4464`
+- `aw:grant`: `bot/handlers/admin.py:4645`
+- `aw:grant_add`: `bot/handlers/admin.py:4676`
+- `aw:grant_confirm`: `bot/handlers/admin.py:4761`
+- `aw:grant_next`: `bot/handlers/admin.py:4684`
 - `aw:list`: `bot/handlers/admin.py:4063`
-- `aw:revoke`: `bot/handlers/admin.py:4791`
-- `aw_comment:skip`: `bot/handlers/admin.py:4717`
-- `aw_confirm`: `bot/handlers/admin.py:4240`
-- `back:main`: `bot/handlers/admin.py:5919`
+- `aw:revoke`: `bot/handlers/admin.py:4798`
+- `aw_comment:skip`: `bot/handlers/admin.py:4719`
+- `aw_confirm`: `bot/handlers/admin.py:4242`
+- `back:main`: `bot/handlers/admin.py:5926`
 - `bank:balance`: `bot/handlers/bank.py:79`
 - `bank:bl:add`: `bot/handlers/bank.py:185`
 - `bank:blacklist`: `bot/handlers/bank.py:179`
@@ -735,7 +735,7 @@
 - `bank:treasury`: `bot/handlers/bank.py:312`
 - `booklet:claim`: `bot/handlers/tourist_booklet.py:71`
 - `booklet:menu`: `bot/handlers/tourist_booklet.py:65`
-- `cancel`: `bot/handlers/admin.py:5927`
+- `cancel`: `bot/handlers/admin.py:5934`
 - `city:business`: `bot/handlers/locations.py:260`
 - `city:clans`: `bot/handlers/clans.py:92`
 - `city:countryside`: `bot/handlers/locations.py:280`
@@ -764,9 +764,9 @@
 - `dungeon:exit`: `bot/handlers/dungeon.py:2499`
 - `dungeon:exit:cancel`: `bot/handlers/dungeon.py:2580`
 - `dungeon:exit:confirm`: `bot/handlers/dungeon.py:2542`
-- `dungeon:photos`: `bot/handlers/admin.py:6294`
-- `dungeon:photos:clear`: `bot/handlers/admin.py:6338`
-- `enemy:fi`: `bot/handlers/admin.py:10958`
+- `dungeon:photos`: `bot/handlers/admin.py:6301`
+- `dungeon:photos:clear`: `bot/handlers/admin.py:6345`
+- `enemy:fi`: `bot/handlers/admin.py:10965`
 - `field:drink`: `bot/handlers/admin.py:2229`
 - `field:loot_only`: `bot/handlers/admin.py:2293`
 - `field:market_ok`: `bot/handlers/admin.py:2273`
@@ -784,9 +784,9 @@
 - `fireevent:souvenir`: `bot/handlers/fire_event.py:794`
 - `fireph:menu`: `bot/handlers/admin_firephotos.py:73`
 - `fish:recover`: `bot/handlers/fishing.py:552`
-- `forest:addlist`: `bot/handlers/admin.py:8934`
-- `forest:new`: `bot/handlers/admin.py:9087`
-- `forest:zset:sold_daily_limit`: `bot/handlers/admin.py:8773`
+- `forest:addlist`: `bot/handlers/admin.py:8941`
+- `forest:new`: `bot/handlers/admin.py:9094`
+- `forest:zset:sold_daily_limit`: `bot/handlers/admin.py:8780`
 - `housing:menu`: `bot/handlers/housing.py:292`
 - `housing:noop`: `bot/handlers/housing.py:865`
 - `housing:pay_debt`: `bot/handlers/housing.py:340`
@@ -819,31 +819,31 @@
 - `libadmin:add`: `bot/handlers/library.py:290`
 - `libadmin:list`: `bot/handlers/library.py:386`
 - `libadmin:menu`: `bot/handlers/library.py:273`
-- `loc:building_pick`: `bot/handlers/admin.py:9265`
-- `loc:city_fire`: `bot/handlers/admin.py:9853`
-- `loc:city_seasons`: `bot/handlers/admin.py:9879`
-- `loc:clearing_clear`: `bot/handlers/admin.py:10444`
-- `loc:clearing_set`: `bot/handlers/admin.py:10407`
-- `loc:create`: `bot/handlers/admin.py:9233`
-- `loc:edit_pick`: `bot/handlers/admin.py:9249`
-- `loc:fire_set`: `bot/handlers/admin.py:10357`
-- `loc:fountain_seasons`: `bot/handlers/admin.py:10121`
-- `loc:glade_clear`: `bot/handlers/admin.py:10394`
-- `loc:glade_set`: `bot/handlers/admin.py:9815`
-- `loc:lake_seasons`: `bot/handlers/admin.py:9964`
-- `loc:logging_clear`: `bot/handlers/admin.py:10496`
-- `loc:logging_set`: `bot/handlers/admin.py:10457`
-- `loc:photos`: `bot/handlers/admin.py:9741`
-- `loc:photos:clear`: `bot/handlers/admin.py:10692`
-- `loc:photos:clear_seasons`: `bot/handlers/admin.py:9764`
-- `loc:set_blocking`: `bot/handlers/admin.py:9402`
-- `loc:set_desc`: `bot/handlers/admin.py:9560`
-- `loc:set_mode`: `bot/handlers/admin.py:9331`
-- `loc:set_name`: `bot/handlers/admin.py:9521`
-- `loc:set_status`: `bot/handlers/admin.py:9374`
-- `loc:snowdef`: `bot/handlers/admin.py:10059`
-- `loc:storage_clear`: `bot/handlers/admin.py:10601`
-- `loc:storage_set`: `bot/handlers/admin.py:10563`
+- `loc:building_pick`: `bot/handlers/admin.py:9272`
+- `loc:city_fire`: `bot/handlers/admin.py:9860`
+- `loc:city_seasons`: `bot/handlers/admin.py:9886`
+- `loc:clearing_clear`: `bot/handlers/admin.py:10451`
+- `loc:clearing_set`: `bot/handlers/admin.py:10414`
+- `loc:create`: `bot/handlers/admin.py:9240`
+- `loc:edit_pick`: `bot/handlers/admin.py:9256`
+- `loc:fire_set`: `bot/handlers/admin.py:10364`
+- `loc:fountain_seasons`: `bot/handlers/admin.py:10128`
+- `loc:glade_clear`: `bot/handlers/admin.py:10401`
+- `loc:glade_set`: `bot/handlers/admin.py:9822`
+- `loc:lake_seasons`: `bot/handlers/admin.py:9971`
+- `loc:logging_clear`: `bot/handlers/admin.py:10503`
+- `loc:logging_set`: `bot/handlers/admin.py:10464`
+- `loc:photos`: `bot/handlers/admin.py:9748`
+- `loc:photos:clear`: `bot/handlers/admin.py:10699`
+- `loc:photos:clear_seasons`: `bot/handlers/admin.py:9771`
+- `loc:set_blocking`: `bot/handlers/admin.py:9409`
+- `loc:set_desc`: `bot/handlers/admin.py:9567`
+- `loc:set_mode`: `bot/handlers/admin.py:9338`
+- `loc:set_name`: `bot/handlers/admin.py:9528`
+- `loc:set_status`: `bot/handlers/admin.py:9381`
+- `loc:snowdef`: `bot/handlers/admin.py:10066`
+- `loc:storage_clear`: `bot/handlers/admin.py:10608`
+- `loc:storage_set`: `bot/handlers/admin.py:10570`
 - `logsite:back`: `bot/handlers/logging_site.py:452`
 - `logsite:enter`: `bot/handlers/logging_site.py:403`
 - `mkt:confirm`: `bot/handlers/market_contracts.py:259`
@@ -860,7 +860,7 @@
 - `nii:mine`: `bot/handlers/nii.py:228`
 - `nii:no_photo`: `bot/handlers/nii.py:130`
 - `nii:write`: `bot/handlers/nii.py:77`
-- `noop`: `bot/handlers/admin.py:5914`
+- `noop`: `bot/handlers/admin.py:5921`
 - `park:admin`: `bot/handlers/park.py:294`
 - `park:admin:add`: `bot/handlers/park.py:309`
 - `park:admin:editlist`: `bot/handlers/park.py:491`
@@ -902,9 +902,9 @@
 - `recadm:res_new`: `bot/handlers/admin_recipes.py:1060`
 - `recadm:rescats`: `bot/handlers/admin_recipes.py:927`
 - `recadm:save`: `bot/handlers/admin_recipes.py:1420`
-- `rep:auto_approve_edit`: `bot/handlers/admin.py:5105`
-- `rep:next`: `bot/handlers/admin.py:5609`
-- `rep:pay_cap_edit`: `bot/handlers/admin.py:5144`
+- `rep:auto_approve_edit`: `bot/handlers/admin.py:5112`
+- `rep:next`: `bot/handlers/admin.py:5616`
+- `rep:pay_cap_edit`: `bot/handlers/admin.py:5151`
 - `rep:speech`: `bot/handlers/representative.py:77`
 - `rep:speech:delete`: `bot/handlers/representative.py:109`
 - `rep:speech:write`: `bot/handlers/representative.py:89`
@@ -912,8 +912,8 @@
 - `report:my_reports`: `bot/handlers/reports.py:404`
 - `report:submit`: `bot/handlers/reports.py:62`
 - `resv:recover`: `bot/handlers/dungeon.py:2312`
-- `salary:choose`: `bot/handlers/admin.py:6111`
-- `salary:pay`: `bot/handlers/admin.py:6123`
+- `salary:choose`: `bot/handlers/admin.py:6118`
+- `salary:pay`: `bot/handlers/admin.py:6130`
 - `shop:catalog`: `bot/handlers/shop.py:234`
 - `shop_admin:add`: `bot/handlers/admin.py:1454`
 - `shop_admin:delete`: `bot/handlers/admin.py:1914`
@@ -949,17 +949,17 @@
 
 ### По префиксу (`F.data.startswith("...")`)
 
-- `\d+$`: `bot/handlers/admin.py:1606`; `bot/handlers/admin.py:6027`; `bot/handlers/admin.py:8787`; `bot/handlers/reports.py:200`
+- `\d+$`: `bot/handlers/admin.py:1606`; `bot/handlers/admin.py:6034`; `bot/handlers/admin.py:8794`; `bot/handlers/reports.py:200`
 - `\d{1,4}$`: `bot/handlers/market_contracts.py:218`
 - `\d{1,7}$`: `bot/handlers/market_contracts.py:236`; `bot/handlers/reports.py:135`; `bot/handlers/reports.py:164`
-- `act:`: `bot/handlers/admin.py:5821`
+- `act:`: `bot/handlers/admin.py:5828`
 - `addreq:`: `bot/handlers/admin.py:1805`
-- `aw_del:`: `bot/handlers/admin.py:4293`
-- `aw_edit:`: `bot/handlers/admin.py:4482`
-- `aw_ei:`: `bot/handlers/admin.py:4493`
-- `aw_kind:`: `bot/handlers/admin.py:4615`
-- `aw_pick:`: `bot/handlers/admin.py:4701`
-- `awr_grant:`: `bot/handlers/admin.py:4799`
+- `aw_del:`: `bot/handlers/admin.py:4295`
+- `aw_edit:`: `bot/handlers/admin.py:4484`
+- `aw_ei:`: `bot/handlers/admin.py:4495`
+- `aw_kind:`: `bot/handlers/admin.py:4617`
+- `aw_pick:`: `bot/handlers/admin.py:4703`
+- `awr_grant:`: `bot/handlers/admin.py:4806`
 - `bait:set:`: `bot/handlers/fishing.py:198`
 - `bank:bl:del:`: `bot/handlers/bank.py:192`
 - `bank:history`: `bot/handlers/bank.py:605`
@@ -1069,52 +1069,52 @@
 - `duel:leave:`: `bot/handlers/duel.py:440`
 - `dungeon:attack:`: `bot/handlers/dungeon.py:1313`
 - `dungeon:continue:`: `bot/handlers/dungeon.py:1128`
-- `dungeon:edit:`: `bot/handlers/admin.py:6231`
-- `dungeon:enemies`: `bot/handlers/admin.py:6529`
-- `dungeon:enemy:`: `bot/handlers/admin.py:6565`
+- `dungeon:edit:`: `bot/handlers/admin.py:6238`
+- `dungeon:enemies`: `bot/handlers/admin.py:6536`
+- `dungeon:enemy:`: `bot/handlers/admin.py:6572`
 - `dungeon:escape:`: `bot/handlers/dungeon.py:1926`
-- `dungeon:photo_set:`: `bot/handlers/admin.py:6303`
+- `dungeon:photo_set:`: `bot/handlers/admin.py:6310`
 - `dungeon:use_slot:`: `bot/handlers/dungeon.py:1635`
-- `eddrop:`: `bot/handlers/admin.py:7251`
-- `eddrop_del:`: `bot/handlers/admin.py:7337`
-- `eddrop_desc:`: `bot/handlers/admin.py:7409`
-- `eddrop_photo:`: `bot/handlers/admin.py:7355`
-- `eddrop_set_ch:`: `bot/handlers/admin.py:7292`
-- `eddrop_set_q:`: `bot/handlers/admin.py:7315`
-- `eddrop_stat:`: `bot/handlers/admin.py:7504`
-- `eddrop_stats:`: `bot/handlers/admin.py:7465`
-- `eddrop_weff:`: `bot/handlers/admin.py:7567`
-- `eddrop_weff_set:`: `bot/handlers/admin.py:7589`
+- `eddrop:`: `bot/handlers/admin.py:7258`
+- `eddrop_del:`: `bot/handlers/admin.py:7344`
+- `eddrop_desc:`: `bot/handlers/admin.py:7416`
+- `eddrop_photo:`: `bot/handlers/admin.py:7362`
+- `eddrop_set_ch:`: `bot/handlers/admin.py:7299`
+- `eddrop_set_q:`: `bot/handlers/admin.py:7322`
+- `eddrop_stat:`: `bot/handlers/admin.py:7511`
+- `eddrop_stats:`: `bot/handlers/admin.py:7472`
+- `eddrop_weff:`: `bot/handlers/admin.py:7574`
+- `eddrop_weff_set:`: `bot/handlers/admin.py:7596`
 - `edit_item:`: `bot/handlers/admin.py:2046`
-- `editem_add:`: `bot/handlers/admin.py:7203`
-- `editem_new:`: `bot/handlers/admin.py:7228`
-- `editem_pick:`: `bot/handlers/admin.py:7158`
+- `editem_add:`: `bot/handlers/admin.py:7210`
+- `editem_new:`: `bot/handlers/admin.py:7235`
+- `editem_pick:`: `bot/handlers/admin.py:7165`
 - `editset:drink:`: `bot/handlers/admin.py:2252`
 - `editset:weff:`: `bot/handlers/admin.py:2171`
-- `enemy:card:`: `bot/handlers/admin.py:11094`
-- `enemy:dcard:`: `bot/handlers/admin.py:11021`
-- `enemy:del:`: `bot/handlers/admin.py:11220`
-- `enemy:dn:\d+$`: `bot/handlers/admin.py:10930`
-- `enemy:dropadd:`: `bot/handlers/admin.py:11397`
-- `enemy:dropch:`: `bot/handlers/admin.py:11324`
-- `enemy:dropdel:`: `bot/handlers/admin.py:11350`
-- `enemy:dropedit:`: `bot/handlers/admin.py:11286`
-- `enemy:dropitem:`: `bot/handlers/admin.py:11362`
-- `enemy:dropq:`: `bot/handlers/admin.py:11337`
-- `enemy:drops:`: `bot/handlers/admin.py:11276`
-- `enemy:effects:\d+$`: `bot/handlers/admin.py:6920`
-- `enemy:fld:`: `bot/handlers/admin.py:11104`
-- `enemy:fx:src:`: `bot/handlers/admin.py:6993`
-- `enemy:fx:tog:\d+:\d+$`: `bot/handlers/admin.py:6939`
-- `enemy:fxt:`: `bot/handlers/admin.py:7013`
-- `enemy:list:[a-z]+:[\w-]+$`: `bot/handlers/admin.py:10978`
-- `enemy:new:`: `bot/handlers/admin.py:11471`
-- `enemy:photo:`: `bot/handlers/admin.py:11164`
-- `enemy:res:\d+$`: `bot/handlers/admin.py:6866`
-- `enemy:res:tog:\d+:\d+$`: `bot/handlers/admin.py:6882`
-- `enemy:tog:`: `bot/handlers/admin.py:11201`
-- `enemy_drops:`: `bot/handlers/admin.py:7145`
-- `enemy_field:`: `bot/handlers/admin.py:6578`
+- `enemy:card:`: `bot/handlers/admin.py:11101`
+- `enemy:dcard:`: `bot/handlers/admin.py:11028`
+- `enemy:del:`: `bot/handlers/admin.py:11227`
+- `enemy:dn:\d+$`: `bot/handlers/admin.py:10937`
+- `enemy:dropadd:`: `bot/handlers/admin.py:11404`
+- `enemy:dropch:`: `bot/handlers/admin.py:11331`
+- `enemy:dropdel:`: `bot/handlers/admin.py:11357`
+- `enemy:dropedit:`: `bot/handlers/admin.py:11293`
+- `enemy:dropitem:`: `bot/handlers/admin.py:11369`
+- `enemy:dropq:`: `bot/handlers/admin.py:11344`
+- `enemy:drops:`: `bot/handlers/admin.py:11283`
+- `enemy:effects:\d+$`: `bot/handlers/admin.py:6927`
+- `enemy:fld:`: `bot/handlers/admin.py:11111`
+- `enemy:fx:src:`: `bot/handlers/admin.py:7000`
+- `enemy:fx:tog:\d+:\d+$`: `bot/handlers/admin.py:6946`
+- `enemy:fxt:`: `bot/handlers/admin.py:7020`
+- `enemy:list:[a-z]+:[\w-]+$`: `bot/handlers/admin.py:10985`
+- `enemy:new:`: `bot/handlers/admin.py:11478`
+- `enemy:photo:`: `bot/handlers/admin.py:11171`
+- `enemy:res:\d+$`: `bot/handlers/admin.py:6873`
+- `enemy:res:tog:\d+:\d+$`: `bot/handlers/admin.py:6889`
+- `enemy:tog:`: `bot/handlers/admin.py:11208`
+- `enemy_drops:`: `bot/handlers/admin.py:7152`
+- `enemy_field:`: `bot/handlers/admin.py:6585`
 - `eqequip:[a-z0-9_]+:\d+$`: `bot/handlers/inventory.py:535`
 - `eqlock:[a-z0-9_]+$`: `bot/handlers/inventory.py:523`
 - `eqpart:`: `bot/handlers/admin.py:1638`
@@ -1153,47 +1153,47 @@
 - `fishbuy:`: `bot/handlers/shop.py:855`
 - `fishcatch:`: `bot/handlers/inventory.py:1405`
 - `fishgo:`: `bot/handlers/inventory.py:1656`
-- `fishing:addfish:`: `bot/handlers/admin.py:8162`
-- `fishing:addlist:`: `bot/handlers/admin.py:8132`
-- `fishing:del:`: `bot/handlers/admin.py:8185`
-- `fishing:fish:`: `bot/handlers/admin.py:8052`
-- `fishing:junk:`: `bot/handlers/admin.py:7741`
-- `fishing:kind:`: `bot/handlers/admin.py:8066`
-- `fishing:market:`: `bot/handlers/admin.py:8088`
-- `fishing:new:`: `bot/handlers/admin.py:8210`
-- `fishing:new_super:`: `bot/handlers/admin.py:8313`
-- `fishing:super:`: `bot/handlers/admin.py:8110`
-- `fishing:water:`: `bot/handlers/admin.py:8014`
-- `fishing_field:`: `bot/handlers/admin.py:8372`
-- `fishing_j:`: `bot/handlers/admin.py:7798`
-- `fishing_jx:del:`: `bot/handlers/admin.py:7894`
-- `fishing_jx:new:`: `bot/handlers/admin.py:7915`
-- `fishing_jx:pick:`: `bot/handlers/admin.py:7867`
-- `fishing_jx:pool:`: `bot/handlers/admin.py:7838`
+- `fishing:addfish:`: `bot/handlers/admin.py:8169`
+- `fishing:addlist:`: `bot/handlers/admin.py:8139`
+- `fishing:del:`: `bot/handlers/admin.py:8192`
+- `fishing:fish:`: `bot/handlers/admin.py:8059`
+- `fishing:junk:`: `bot/handlers/admin.py:7748`
+- `fishing:kind:`: `bot/handlers/admin.py:8073`
+- `fishing:market:`: `bot/handlers/admin.py:8095`
+- `fishing:new:`: `bot/handlers/admin.py:8217`
+- `fishing:new_super:`: `bot/handlers/admin.py:8320`
+- `fishing:super:`: `bot/handlers/admin.py:8117`
+- `fishing:water:`: `bot/handlers/admin.py:8021`
+- `fishing_field:`: `bot/handlers/admin.py:8379`
+- `fishing_j:`: `bot/handlers/admin.py:7805`
+- `fishing_jx:del:`: `bot/handlers/admin.py:7901`
+- `fishing_jx:new:`: `bot/handlers/admin.py:7922`
+- `fishing_jx:pick:`: `bot/handlers/admin.py:7874`
+- `fishing_jx:pool:`: `bot/handlers/admin.py:7845`
 - `fishmarket:`: `bot/handlers/inventory.py:1558`
 - `fishoffer:`: `bot/handlers/shop.py:780`
 - `fishprice:`: `bot/handlers/inventory.py:1638`
 - `fishsell:`: `bot/handlers/inventory.py:1714`
 - `fishuse:`: `bot/handlers/inventory.py:1413`
-- `forest:add:`: `bot/handlers/admin.py:8959`
+- `forest:add:`: `bot/handlers/admin.py:8966`
 - `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:456`
 - `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1203`
 - `forest:battle:hit:\d+$`: `bot/handlers/forest.py:1000`
 - `forest:berry:\d+:(glade|clearing)$`: `bot/handlers/forest.py:729`
-- `forest:card:`: `bot/handlers/admin.py:8873`
+- `forest:card:`: `bot/handlers/admin.py:8880`
 - `forest:cast:\d+(?::(glade|clearing))?$`: `bot/handlers/forest.py:540`
-- `forest:del:`: `bot/handlers/admin.py:8978`
-- `forest:eseason:(glade|clearing):(all|winter|spring|summer|autumn)$`: `bot/handlers/admin.py:8585`
-- `forest:kind:`: `bot/handlers/admin.py:8887`
-- `forest:market:`: `bot/handlers/admin.py:8912`
-- `forest:new_kind:`: `bot/handlers/admin.py:9167`
-- `forest:zadd:(glade|clearing):\d+$`: `bot/handlers/admin.py:8739`
-- `forest:zaddlist:(glade|clearing)$`: `bot/handlers/admin.py:8712`
-- `forest:zchance:(glade|clearing):\d+$`: `bot/handlers/admin.py:8685`
-- `forest:zdel:(glade|clearing):\d+$`: `bot/handlers/admin.py:8700`
-- `forest:zone:(glade|clearing)$`: `bot/handlers/admin.py:8597`
-- `forest:zset:(glade|clearing):(\w+)$`: `bot/handlers/admin.py:8751`
-- `forest_field:`: `bot/handlers/admin.py:8999`
+- `forest:del:`: `bot/handlers/admin.py:8985`
+- `forest:eseason:(glade|clearing):(all|winter|spring|summer|autumn)$`: `bot/handlers/admin.py:8592`
+- `forest:kind:`: `bot/handlers/admin.py:8894`
+- `forest:market:`: `bot/handlers/admin.py:8919`
+- `forest:new_kind:`: `bot/handlers/admin.py:9174`
+- `forest:zadd:(glade|clearing):\d+$`: `bot/handlers/admin.py:8746`
+- `forest:zaddlist:(glade|clearing)$`: `bot/handlers/admin.py:8719`
+- `forest:zchance:(glade|clearing):\d+$`: `bot/handlers/admin.py:8692`
+- `forest:zdel:(glade|clearing):\d+$`: `bot/handlers/admin.py:8707`
+- `forest:zone:(glade|clearing)$`: `bot/handlers/admin.py:8604`
+- `forest:zset:(glade|clearing):(\w+)$`: `bot/handlers/admin.py:8758`
+- `forest_field:`: `bot/handlers/admin.py:9006`
 - `housing:craft:`: `bot/handlers/housing.py:806`
 - `housing:harvest:`: `bot/handlers/housing.py:1138`
 - `housing:install:`: `bot/handlers/housing.py:872`
@@ -1257,29 +1257,29 @@
 - `libbook:`: `bot/handlers/library.py:206`
 - `libdl:`: `bot/handlers/library.py:251`
 - `libsec:[a-z]+$`: `bot/handlers/library.py:180`
-- `loc:blocking:`: `bot/handlers/admin.py:9418`
-- `loc:building:`: `bot/handlers/admin.py:9307`
-- `loc:city_season:`: `bot/handlers/admin.py:9901`
-- `loc:city_slot:`: `bot/handlers/admin.py:9921`
-- `loc:edit:`: `bot/handlers/admin.py:9281`
-- `loc:fountain_season:`: `bot/handlers/admin.py:10143`
-- `loc:fountain_slot:`: `bot/handlers/admin.py:10163`
-- `loc:inner:(glade|clearing|logging|mine[123]|fountain|lake)$`: `bot/handlers/admin.py:10228`
-- `loc:lake_season:`: `bot/handlers/admin.py:9986`
-- `loc:lake_slot:`: `bot/handlers/admin.py:10006`
-- `loc:mine_clear(:[23])?$`: `bot/handlers/admin.py:10549`
-- `loc:mine_set(:[23])?$`: `bot/handlers/admin.py:10509`
-- `loc:mode:`: `bot/handlers/admin.py:9347`
-- `loc:photo_set:`: `bot/handlers/admin.py:10614`
-- `loc:req_status:`: `bot/handlers/admin.py:9383`
-- `loc:season:(winter|spring|summer|autumn)$`: `bot/handlers/admin.py:9751`
-- `loc:season_clear:(winter|spring|summer|autumn)$`: `bot/handlers/admin.py:9777`
-- `loc:season_photo_set:(winter|spring|summer|autumn):(dawn|day|sunset|night)$`: `bot/handlers/admin.py:10651`
-- `loc:sk:(glade|clearing|logging|fountain|lake)(?::(winter|spring|summer|autumn)(?::(dawn|day|sunset|night))?)?$`: `bot/handlers/admin.py:10262`
-- `loc:snowdef_slot:`: `bot/handlers/admin.py:10077`
+- `loc:blocking:`: `bot/handlers/admin.py:9425`
+- `loc:building:`: `bot/handlers/admin.py:9314`
+- `loc:city_season:`: `bot/handlers/admin.py:9908`
+- `loc:city_slot:`: `bot/handlers/admin.py:9928`
+- `loc:edit:`: `bot/handlers/admin.py:9288`
+- `loc:fountain_season:`: `bot/handlers/admin.py:10150`
+- `loc:fountain_slot:`: `bot/handlers/admin.py:10170`
+- `loc:inner:(glade|clearing|logging|mine[123]|fountain|lake)$`: `bot/handlers/admin.py:10235`
+- `loc:lake_season:`: `bot/handlers/admin.py:9993`
+- `loc:lake_slot:`: `bot/handlers/admin.py:10013`
+- `loc:mine_clear(:[23])?$`: `bot/handlers/admin.py:10556`
+- `loc:mine_set(:[23])?$`: `bot/handlers/admin.py:10516`
+- `loc:mode:`: `bot/handlers/admin.py:9354`
+- `loc:photo_set:`: `bot/handlers/admin.py:10621`
+- `loc:req_status:`: `bot/handlers/admin.py:9390`
+- `loc:season:(winter|spring|summer|autumn)$`: `bot/handlers/admin.py:9758`
+- `loc:season_clear:(winter|spring|summer|autumn)$`: `bot/handlers/admin.py:9784`
+- `loc:season_photo_set:(winter|spring|summer|autumn):(dawn|day|sunset|night)$`: `bot/handlers/admin.py:10658`
+- `loc:sk:(glade|clearing|logging|fountain|lake)(?::(winter|spring|summer|autumn)(?::(dawn|day|sunset|night))?)?$`: `bot/handlers/admin.py:10269`
+- `loc:snowdef_slot:`: `bot/handlers/admin.py:10084`
 - `location:enter:`: `bot/handlers/locations.py:113`
 - `location:preview:`: `bot/handlers/locations.py:42`
-- `locstat:`: `bot/handlers/admin.py:5880`
+- `locstat:`: `bot/handlers/admin.py:5887`
 - `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1060`
 - `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:861`
 - `logsite:chop:\d+$`: `bot/handlers/logging_site.py:460`
@@ -1333,8 +1333,8 @@
 - `profile:gender_set:`: `bot/handlers/profile.py:385`
 - `profile:recipe:\d+$`: `bot/handlers/profile.py:788`
 - `profile:recipes:\d+$`: `bot/handlers/profile.py:780`
-- `rank_pick:`: `bot/handlers/admin.py:5713`
-- `rank_promote:`: `bot/handlers/admin.py:5672`
+- `rank_pick:`: `bot/handlers/admin.py:5720`
+- `rank_promote:`: `bot/handlers/admin.py:5679`
 - `rar:`: `bot/handlers/admin.py:1518`
 - `rathaus:`: `bot/handlers/pilots.py:176`
 - `rathaus_prof:`: `bot/handlers/pilots.py:216`
@@ -1367,14 +1367,14 @@
 - `recadm:rescat:`: `bot/handlers/admin_recipes.py:913`
 - `recadm:respick:`: `bot/handlers/admin_recipes.py:935`
 - `recadm:rxv:`: `bot/handlers/admin_recipes.py:1673`
-- `rep:nav:`: `bot/handlers/admin.py:5598`
-- `rep_fix:`: `bot/handlers/admin.py:5335`
-- `rep_no:`: `bot/handlers/admin.py:5525`
-- `rep_ok:`: `bot/handlers/admin.py:5452`
-- `rep_rej_del:`: `bot/handlers/admin.py:5053`
-- `rep_rej_del_ok:`: `bot/handlers/admin.py:5081`
-- `rep_rej_list:`: `bot/handlers/admin.py:5004`
-- `rep_rej_view:`: `bot/handlers/admin.py:5017`
+- `rep:nav:`: `bot/handlers/admin.py:5605`
+- `rep_fix:`: `bot/handlers/admin.py:5342`
+- `rep_no:`: `bot/handlers/admin.py:5532`
+- `rep_ok:`: `bot/handlers/admin.py:5459`
+- `rep_rej_del:`: `bot/handlers/admin.py:5060`
+- `rep_rej_del_ok:`: `bot/handlers/admin.py:5088`
+- `rep_rej_list:`: `bot/handlers/admin.py:5011`
+- `rep_rej_view:`: `bot/handlers/admin.py:5024`
 - `report:my:`: `bot/handlers/reports.py:399`
 - `report:view:`: `bot/handlers/reports.py:411`
 - `resv:bait:\d+$`: `bot/handlers/dungeon.py:2041`
@@ -1397,8 +1397,8 @@
 - `shopitem:`: `bot/handlers/shop.py:358`
 - `snow:pick:`: `bot/handlers/snow.py:117`
 - `st_del:`: `bot/handlers/admin.py:3677`
-- `st_key:`: `bot/handlers/admin.py:6012`
-- `st_op:`: `bot/handlers/admin.py:5979`
+- `st_key:`: `bot/handlers/admin.py:6019`
+- `st_op:`: `bot/handlers/admin.py:5986`
 - `st_pick:`: `bot/handlers/admin.py:3962`
 - `st_rev:`: `bot/handlers/admin.py:3892`
 - `storage:auto:`: `bot/handlers/admin.py:1224`
@@ -1410,7 +1410,7 @@
 - `storage:purge:`: `bot/handlers/admin.py:1380`
 - `storage:restock:`: `bot/handlers/admin.py:1312`
 - `storage:shoplim:`: `bot/handlers/admin.py:1178`
-- `toggle:`: `bot/handlers/admin.py:9423`
+- `toggle:`: `bot/handlers/admin.py:9430`
 - `vote:cast:`: `bot/handlers/polls.py:163`
 - `vote:close:`: `bot/handlers/polls.py:287`
 - `vote:close_confirm:`: `bot/handlers/polls.py:310`

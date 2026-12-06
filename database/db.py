@@ -7702,6 +7702,14 @@ async def create_award(name: str, description: str = None, emoji: str = "🏅",
         return False, "Награда с таким названием уже существует"
 
 
+async def get_award_recipient_counts() -> dict:
+    """Сколько разных пилотов получили каждую награду: {award_id: количество}."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT award_id, COUNT(DISTINCT user_id) AS c FROM user_awards GROUP BY award_id")
+    return {int(r['award_id']): int(r['c']) for r in await cursor.fetchall()}
+
+
 async def get_all_awards(include_achievements: bool = True) -> list:
     """Все награды. include_achievements=False — без строк-уровней достижений.
 
