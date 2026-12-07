@@ -44,6 +44,8 @@ async def main():
                              tree_donation_progress, get_db)
 
     await init_db()
+    import database.db as _dbmod
+    _dbmod.fire_event_active = lambda: True  # лимит проверяется внутри события (вне события предметы не выпадают)
     await ensure_firelab_items()
     await ensure_forest_enemies()
     UID = 196001

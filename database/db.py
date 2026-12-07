@@ -11277,9 +11277,11 @@ def _tree_need(name: str) -> int:
 
 
 async def tree_collect_allowed(user_id: int, name: str) -> bool:
-    """Можно ли ещё добыть предмет пожертвования: всего добывается не больше требуемого."""
+    """Можно ли ещё добыть предмет пожертвования: только во время события и не больше требуемого."""
     if name not in config.FIRE_DONATION_ONLY:
         return True
+    if not fire_event_active():
+        return False
     ledger = await get_tree_ledger(user_id)
     return ledger.get(name, {}).get("collected", 0) < _tree_need(name)
 
