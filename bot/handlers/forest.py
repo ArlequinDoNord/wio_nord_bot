@@ -46,7 +46,7 @@ from utils.helpers import (
 )
 from utils import onhit
 from config import (
-    FOREST_AP_COST, FOREST_RESULT_DELAY, FOREST_ALLOW_TOURISTS, FOREST_SOLD_DAILY_LIMIT,
+    FOREST_AP_COST, FOREST_WINTER_AP_SURCHARGE, FOREST_RESULT_DELAY, FOREST_ALLOW_TOURISTS, FOREST_SOLD_DAILY_LIMIT,
     FOREST_BOAR_PITY_TARGET, FOREST_BOAR_HP, FOREST_BOAR_DMG,
     FOREST_BOAR_DODGE, FOREST_BOAR_LOSS_AP, FOREST_BOAR_LOOT,
     FOREST_WHITE_WOLF_AUTOWIN_HP, FOREST_WHITE_WOLF_LOSS_AP,
@@ -196,6 +196,12 @@ async def _clearing_media() -> tuple:
         if photo_id:
             return photo_id, None
     return None, _clearing_path()
+
+
+async def _forest_ap(user_id: int, zone: dict) -> int:
+    """Цена активности в лесу: цена зоны (с бафом), зимой — +FOREST_WINTER_AP_SURCHARGE."""
+    base = await ap_cost_active(user_id, int(zone.get("ap_cost") or FOREST_AP_COST))
+    return base + (FOREST_WINTER_AP_SURCHARGE if season_key() == "winter" else 0)
 
 
 async def _area_media(area: str) -> tuple:
@@ -386,7 +392,7 @@ async def _show_area(callback: CallbackQuery, area: str, prefix: str = ""):
     zone = await get_forest_zone(area)
     emoji = FOREST_AREA_EMOJI[area]
     title = (zone.get("title") or FOREST_AREA_NAME[area]).upper()
-    ap_cost = await ap_cost_active(callback.from_user.id, int(zone.get("ap_cost") or FOREST_AP_COST))
+    ap_cost = await _forest_ap(callback.from_user.id, zone)
 
     # Зона выключена админом.
     if not zone.get("enabled"):
@@ -571,7 +577,7 @@ async def forest_cast(callback: CallbackQuery):
             return
 
         zone = await get_forest_zone(area)
-        ap_cost = await ap_cost_active(user_id, int(zone.get("ap_cost") or FOREST_AP_COST))
+        ap_cost = await _forest_ap(user_id, zone)
         area_emoji = FOREST_AREA_EMOJI[area]
         area_name = (zone.get("title") or FOREST_AREA_NAME[area]).lower()
 
@@ -754,7 +760,7 @@ async def forest_berry(callback: CallbackQuery):
             return
 
         zone = await get_forest_zone(area)
-        ap_cost = await ap_cost_active(user_id, int(zone.get("ap_cost") or FOREST_AP_COST))
+        ap_cost = await _forest_ap(user_id, zone)
         area_name = (zone.get("title") or FOREST_AREA_NAME[area]).lower()
         head = f"{FOREST_AREA_EMOJI[area]} {FOREST_AREA_NAME[area]}"
         if not await remove_ap(user_id, ap_cost, reason=f"поиск ягод ({area_name})"):

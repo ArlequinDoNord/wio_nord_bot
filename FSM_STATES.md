@@ -1176,12 +1176,12 @@
 - `fishsell:`: `bot/handlers/inventory.py:1714`
 - `fishuse:`: `bot/handlers/inventory.py:1413`
 - `forest:add:`: `bot/handlers/admin.py:8966`
-- `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:456`
-- `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1203`
-- `forest:battle:hit:\d+$`: `bot/handlers/forest.py:1000`
-- `forest:berry:\d+:(glade|clearing)$`: `bot/handlers/forest.py:729`
+- `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:462`
+- `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1209`
+- `forest:battle:hit:\d+$`: `bot/handlers/forest.py:1006`
+- `forest:berry:\d+:(glade|clearing)$`: `bot/handlers/forest.py:735`
 - `forest:card:`: `bot/handlers/admin.py:8880`
-- `forest:cast:\d+(?::(glade|clearing))?$`: `bot/handlers/forest.py:540`
+- `forest:cast:\d+(?::(glade|clearing))?$`: `bot/handlers/forest.py:546`
 - `forest:del:`: `bot/handlers/admin.py:8985`
 - `forest:eseason:(glade|clearing):(all|winter|spring|summer|autumn)$`: `bot/handlers/admin.py:8592`
 - `forest:kind:`: `bot/handlers/admin.py:8894`
