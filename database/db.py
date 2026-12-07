@@ -11414,6 +11414,82 @@ async def ensure_glade_basic_only() -> None:
     await set_setting("glade_basic_only_v1", "1")
 
 
+FRIED_FIREWOOD_HEAL_PCT = 15
+FRIED_FIREWOOD_SELL_BONUS = 10
+FRIED_PREFIXES_DB = ("Жареный ", "Жареная ", "Жареное ", "Жареные ")
+
+
+async def ensure_fried_firewood_v1() -> None:
+    """Однократно: жареные блюда требуют пак дров, лечат на 15% сильнее и продаются на +10 НМ.
+
+    Меняет рецепты кухни с результатом «Жареный/Жареная/Жареное/Жареные» (добавляет 1 пак дров)
+    и предметы этих блюд (heal +15%, sell_price +10). Пироги и настойки не трогаются.
+    """
+    if await get_setting("fried_firewood_v1"):
+        return
+    conn = await get_db()
+    rows = await (await conn.execute(
+        "SELECT id, result_item_name, ingredients FROM recipes WHERE required_expansion = 'kitchen'")).fetchall()
+    for r in rows:
+        if not (r["result_item_name"] or "").startswith(FRIED_PREFIXES_DB):
+            continue
+        ings = json.loads(r["ingredients"] or "[]")
+        if any(i[0] == config.LOGGING_FIREWOOD_NAME for i in ings):
+            continue
+        ings.append([config.LOGGING_FIREWOOD_NAME, 1])
+        await conn.execute(
+            "UPDATE recipes SET ingredients = ? WHERE id = ?",
+            (json.dumps(ings, ensure_ascii=False), r["id"]))
+    items = await (await conn.execute("SELECT id, name, heal, sell_price FROM items")).fetchall()
+    for it in items:
+        if not it["name"].startswith(FRIED_PREFIXES_DB):
+            continue
+        heal = round(int(it["heal"] or 0) * (100 + FRIED_FIREWOOD_HEAL_PCT) / 100)
+        await conn.execute(
+            "UPDATE items SET heal = ?, sell_price = ? WHERE id = ?",
+            (heal, int(it["sell_price"] or 0) + FRIED_FIREWOOD_SELL_BONUS, it["id"]))
+    await conn.commit()
+    await set_setting("fried_firewood_v1", "1")
+
+
+KITCHEN_FIREWOOD_V2_NAMES = (
+    "Леденец из ягод", "Малая настойка здоровья", "Предания предков", "Рыбный пирог",
+    "Сварить яд", "Тыквенный пирог", "Улучшенная настойка здоровья",
+    "Универсальный бодрящий настой", "Энергетик",
+)
+
+
+async def ensure_kitchen_recipes_v2() -> None:
+    """Однократно: пак дров в рецептах кухни (пироги, настойки, энергетик, леденец).
+
+    «Сварить яд»: вместо мухомора и бледной поганки — 3 ядовитого грибного порошка и 1 ядовитая грибная эссенция.
+    """
+    if await get_setting("kitchen_firewood_v2"):
+        return
+    conn = await get_db()
+    for name in KITCHEN_FIREWOOD_V2_NAMES:
+        row = await (await conn.execute("SELECT id, ingredients FROM recipes WHERE name = ?", (name,))).fetchone()
+        if not row:
+            continue
+        if name == "Сварить яд":
+            ings = [
+                ["Бутылка чистой воды", 1],
+                ["Ядовитый грибной порошок", 3],
+                ["Ядовитая грибная эссенция", 1],
+                [config.LOGGING_FIREWOOD_NAME, 1],
+            ]
+        else:
+            ings = json.loads(row["ingredients"] or "[]")
+            if any(i[0] == config.LOGGING_FIREWOOD_NAME for i in ings):
+                continue
+            ings.append([config.LOGGING_FIREWOOD_NAME, 1])
+        await conn.execute(
+            "UPDATE recipes SET ingredients = ? WHERE id = ?",
+            (json.dumps(ings, ensure_ascii=False), row["id"]))
+    await conn.commit()
+    await set_setting("kitchen_firewood_v2", "1")
+
+
 async def get_forest_mushroom_candidates():
     """Расходники/ресурсы (вне магазина), которых ещё нет в пуле леса, —
     для кнопки «➕ Добавить гриб»."""

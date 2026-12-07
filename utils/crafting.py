@@ -303,11 +303,13 @@ MUSHROOM_POWDER_SPECS = {
     },
     "Мухомор": {
         "powder": MUSHROOM_POISON_POWDER_NAME,
-        "min": 1, "max": 2, "essence_chance": 0, "kind": "toxic",
+        "min": 1, "max": 2, "essence_chance": 4, "kind": "toxic",
+        "essence": MUSHROOM_POISON_ESSENCE_NAME,
     },
     "Бледная поганка": {
         "powder": MUSHROOM_POISON_POWDER_NAME,
-        "min": 2, "max": 3, "essence_chance": 0, "kind": "toxic",
+        "min": 2, "max": 3, "essence_chance": 8, "kind": "toxic",
+        "essence": MUSHROOM_POISON_ESSENCE_NAME,
     },
     # Зимние грибы (решение владельца 2026-12-07): съедобные — грибной порошок, ядовитые — ядовитый.
     "Трутовик берёзовый": {
@@ -360,7 +362,8 @@ def mushroom_powder_spec(name: str, rarity: int = 1, kind: str = "edible") -> di
         min_q, max_q = (1, 2) if r <= 1 else (2, 3)
         return {
             "powder": MUSHROOM_POISON_POWDER_NAME,
-            "min": min_q, "max": max_q, "essence_chance": 0, "kind": "toxic",
+            "min": min_q, "max": max_q, "essence_chance": 8, "kind": "toxic",
+            "essence": MUSHROOM_POISON_ESSENCE_NAME,
         }
     if r <= 1:
         min_q, max_q, ess = 1, 2, 0

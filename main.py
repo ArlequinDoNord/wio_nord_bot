@@ -28,7 +28,7 @@ from database.db import (
     ensure_tourist_booklet, ensure_passport_item,
     ensure_water_fish, migrate_legacy_junk,
     ensure_forest_items, ensure_forest_mushrooms, ensure_forest_zones, ensure_winter_forest,
-    ensure_glade_basic_only,
+    ensure_glade_basic_only, ensure_fried_firewood_v1, ensure_kitchen_recipes_v2,
     ensure_processing_recipes, ensure_processing_book, ensure_bookshelf_item,
     ensure_forest_enemies, ensure_fishing_enemies, ensure_mollusk_items,
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
@@ -578,6 +578,12 @@ async def main():
 
     await ensure_glade_basic_only()
     logger.info("Опушка леса: только базовые грибы и ягоды")
+
+    await ensure_fried_firewood_v1()
+    logger.info("Жареные блюда: пак дров, лечение +15%, цена продажи +10")
+
+    await ensure_kitchen_recipes_v2()
+    logger.info("Рецепты кухни: пак дров; яд — на ядовитом порошке и эссенции")
 
     await ensure_processing_recipes()
     logger.info("Рецепты переработки грибов и ягод добавлены в магазин")

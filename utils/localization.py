@@ -841,8 +841,8 @@ STRINGS = {
     "fire.bait.auto": {"ru": "🔄 Авто (что есть)", "en": "🔄 Auto (whatever you have)"},
     "fire.bait.none": {"ru": "🚫 Без наживки", "en": "🚫 No bait"},
     "fire.bait.choose": {
-        "ru": "🪱 Выбери наживку. Она списывается с каждым забросом.\nБез наживки рыба не клюёт, но со дна иногда поднимаются моток проволоки или пучок сена.",
-        "en": "🪱 Pick your bait. It's used up with every cast.\nWithout bait the fish won't bite, but now and then something surfaces from the bottom: a coil of wire or a bundle of hay.",
+        "ru": "🪱 Выбери наживку. Она списывается с каждым забросом.\nВлияет на качество улова: чем лучше наживка, тем выше шанс редкой рыбы.\nБез наживки рыба не клюёт, но со дна иногда поднимаются моток проволоки или пучок сена.",
+        "en": "🪱 Pick your bait. It's used up with every cast.\nIt affects the catch quality: the better the bait, the higher the chance of rare fish.\nWithout bait the fish won't bite, but now and then something surfaces from the bottom: a coil of wire or a bundle of hay.",
     },
     "fire.bait.chosen": {"ru": "🪱 Наживка выбрана.", "en": "🪱 Bait chosen."},
     "fire.bait.with": {"ru": "с наживкой «{name}»", "en": "with bait «{name}»"},
