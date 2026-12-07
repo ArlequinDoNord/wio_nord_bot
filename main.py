@@ -28,6 +28,7 @@ from database.db import (
     ensure_tourist_booklet, ensure_passport_item,
     ensure_water_fish, migrate_legacy_junk,
     ensure_forest_items, ensure_forest_mushrooms, ensure_forest_zones, ensure_winter_forest,
+    ensure_processing_recipes, ensure_processing_book, ensure_bookshelf_item,
     ensure_forest_enemies, ensure_fishing_enemies, ensure_mollusk_items,
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
     ensure_firelab_items,
@@ -573,6 +574,15 @@ async def main():
 
     await ensure_winter_forest()
     logger.info("Зимние грибы, ягоды и ингредиенты переработки добавлены")
+
+    await ensure_processing_recipes()
+    logger.info("Рецепты переработки грибов и ягод добавлены в магазин")
+
+    await ensure_processing_book()
+    logger.info("Книга «Обработка даров северного леса» и настой добавлены")
+
+    await ensure_bookshelf_item()
+    logger.info("Книжный шкаф добавлен в магазин")
 
     # Враги леса и рыбалки (единый админ-редактор «⚔️ Враги»).
     forest_enemy_seeded = await ensure_forest_enemies()

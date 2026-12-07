@@ -26,6 +26,8 @@ from database.db import (
     get_housing_tax_rate, pay_housing_tax, is_housing_tax_paid, pay_housing_debt,
     use_lantern_meditation, has_lantern_installed, can_meditate_lantern,
     set_lantern_amber_next, get_lantern_amber_at, grant_lantern_amber_if_due,
+    list_bookshelf_books, place_book_on_shelf, bookshelf_books_forget, bookshelf_unique_recipes,
+    BOOKSHELF_EXPANSION, BOOK_ITEM_PREFIX,
 )
 from utils.crafting import (
     CRAFTING, FOOD_EXPIRY_PREFIXES, FOOD_EXPIRY_SEC, FRIED_PREFIX, FRIED_PREFIXES,
@@ -50,6 +52,7 @@ FURNITURE_BY_EXPANSION = {
     ("shower", 1): "Душевая",
     ("shower", 2): "Ванная с душем",
     ("lantern", 1): "Лампа Круговорота",
+    ("bookshelf", 1): "Книжный шкаф",
 }
 FURNITURE_BY_ITEM = {v: k for k, v in FURNITURE_BY_EXPANSION.items()}
 
@@ -59,6 +62,7 @@ EXPANSION_LABELS = {
     "plant_pot": "🌱 Кадка для растений",
     "shower": "🚿 Душевая",
     "lantern": "🪔 Лампа Круговорота",
+    "bookshelf": "📚 Книжный шкаф",
 }
 
 # Душевая: раз в игровые сутки восстанавливает ОД. Душевая (ур. 1) — +25,
@@ -151,7 +155,7 @@ def _plant_stage_photo(data: dict, ht: str, stage: int):
 
 def _slot_icon(et):
     return {"kitchen": "🍳", "workbench": "🔧", "plant_pot": "🌱",
-            "shower": "🚿", "lantern": "🪔"}.get(et, "📦")
+            "shower": "🚿", "lantern": "🪔", "bookshelf": "📚"}.get(et, "📦")
 
 
 def _slot_name(slot):
@@ -169,11 +173,13 @@ def _slot_name(slot):
         return "Ванная с душем" if lvl >= 2 else "Душевая"
     if et == "lantern":
         return "Лампа Круговорота"
+    if et == "bookshelf":
+        return "Книжный шкаф"
     return "Пустой слот"
 
 
-async def _paint(cb: CallbackQuery, text: str, photo=None, markup=None):
-    """Отрисовка в одно сообщение (как в fishing)."""
+async def _paint(cb: CallbackQuery, text: str, photo=None, markup=None, file_id=None):
+    """Отрисовка в одно сообщение (как в fishing). file_id — фото из Хранилища (items.photo_file_id)."""
     uid = cb.from_user.id
     chat_id = cb.message.chat.id
     tracked = _HMSG.get(uid)
@@ -185,7 +191,9 @@ async def _paint(cb: CallbackQuery, text: str, photo=None, markup=None):
         except Exception:
             pass
     # Отправляем новое
-    if photo and os.path.isfile(photo):
+    if file_id:
+        msg = await cb.bot.send_photo(chat_id, file_id, caption=text, reply_markup=markup)
+    elif photo and os.path.isfile(photo):
         msg = await cb.bot.send_photo(chat_id, FSInputFile(photo),
                                       caption=text, reply_markup=markup)
     else:
@@ -385,6 +393,8 @@ async def housing_room(cb: CallbackQuery):
         await _room_shower(cb, uid, idx, slot, ht, lvl)
     elif et == "lantern":
         await _room_lantern(cb, uid, idx, slot, ht)
+    elif et == "bookshelf":
+        await _room_bookshelf(cb, uid, idx, slot, ht)
     else:
         kb = InlineKeyboardMarkup(inline_keyboard=[[_inv_row("🔙 К жилью", "housing:menu")]])
         await _paint(cb, "Неизвестное расширение.", _housing_photo(ht), kb)
@@ -752,6 +762,86 @@ async def housing_lantern_medit(cb: CallbackQuery):
     await _room_lantern(cb, uid, idx, slot, ht)
 
 
+async def _room_bookshelf(cb, uid, idx, slot, ht):
+    """Книжный шкаф: книги, которые стоят на нём навсегда (рецепты открыты пилоту)."""
+    books = await list_bookshelf_books(uid)
+    lines = [f"📚 *Книжный шкаф* (слот {idx + 1})\n"]
+    if books:
+        lines.append("Книги на шкафу — их рецепты открыты навсегда:")
+        for b in books:
+            lines.append(f"  📖 {b['name'][len(BOOK_ITEM_PREFIX):]}")
+    else:
+        lines.append("Шкаф пуст. Положи сюда книгу рецептов из инвентаря.")
+    rows = []
+    for b in books:
+        rows.append([_inv_row(f"📖 {b['name'][len(BOOK_ITEM_PREFIX):]}",
+                              f"housing:shelf_book:{idx}:{b['id']}")])
+    rows.append([_inv_row("➕ Положить книгу", f"housing:shelf_put:{idx}")])
+    rows.append([_inv_row("🛠️ Убрать из слота", f"housing:uninstall:{idx}")])
+    rows.append([_inv_row("🔙 К жилью", "housing:menu")])
+    kb = InlineKeyboardMarkup(inline_keyboard=rows)
+    await _paint(cb, "\n".join(lines), _housing_photo(ht), kb)
+
+
+@router.callback_query(F.data.startswith("housing:shelf_book:"))
+async def housing_shelf_book(cb: CallbackQuery):
+    await cb.answer()
+    uid = cb.from_user.id
+    _, _, idx_s, iid_s = cb.data.split(":")
+    idx, item_id = int(idx_s), int(iid_s)
+    book = next((b for b in await list_bookshelf_books(uid) if b["id"] == item_id), None)
+    if not book:
+        await cb.answer("❌ Этой книги на шкафу нет.", show_alert=True)
+        return
+    title = book["name"][len(BOOK_ITEM_PREFIX):]
+    lines = [f"📖 *{title}*", "", book["description"] or "", "", "Чему учит:"]
+    for r in book["recipes"]:
+        lines.append(f"  • {r}")
+    lines.append("\nКнига стоит на шкафу навсегда.")
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [_inv_row("🔙 К шкафу", f"housing:room:{idx}")],
+    ])
+    await _paint(cb, "\n".join(lines), _housing_photo((await get_player_housing(uid))["housing_type"]), kb,
+                 file_id=book.get("photo_file_id"))
+
+
+@router.callback_query(F.data.startswith("housing:shelf_put:"))
+async def housing_shelf_put(cb: CallbackQuery):
+    await cb.answer()
+    uid = cb.from_user.id
+    idx = int(cb.data.split(":")[2])
+    inv = await get_inventory(uid)
+    books = [i for i in inv if i.get("category") == "recipes"
+             and (i.get("name") or "").startswith(BOOK_ITEM_PREFIX)]
+    lines = ["➕ *Положить книгу на шкаф*",
+             "Книга уйдёт на шкаф навсегда; её рецепты откроются тебе."]
+    rows = []
+    for b in books:
+        rows.append([_inv_row(f"📖 {b['name'][len(BOOK_ITEM_PREFIX):]} ({b['quantity']} шт.)",
+                              f"housing:shelf_do:{idx}:{b['id']}")])
+    if not books:
+        lines.append("\nКниг рецептов в инвентаре нет.")
+    rows.append([_inv_row("🔙 Назад", f"housing:room:{idx}")])
+    kb = InlineKeyboardMarkup(inline_keyboard=rows)
+    h = await get_player_housing(uid)
+    await _paint(cb, "\n".join(lines), _housing_photo(h["housing_type"]), kb)
+
+
+@router.callback_query(F.data.startswith("housing:shelf_do:"))
+async def housing_shelf_do(cb: CallbackQuery):
+    uid = cb.from_user.id
+    _, _, idx_s, iid_s = cb.data.split(":")
+    idx, item_id = int(idx_s), int(iid_s)
+    ok, msg = await place_book_on_shelf(uid, item_id)
+    await cb.answer(msg, show_alert=True)
+    if not ok:
+        return
+    h = await get_player_housing(uid)
+    slot = (await get_housing_slots(uid)).get(idx)
+    if slot and slot.get("expansion_type") == BOOKSHELF_EXPANSION:
+        await _room_bookshelf(cb, uid, idx, slot, h["housing_type"])
+
+
 async def _room_plant(cb, uid, idx, slot, ht):
     data = {}
     try:
@@ -1086,7 +1176,6 @@ async def housing_uninstall(cb: CallbackQuery):
     if slot.get("embedded"):
         await cb.answer("⚙️ Это встроено в жильё — убрать нельзя.", show_alert=True)
         return
-
     et = slot["expansion_type"]
     ht = (await get_player_housing(uid))["housing_type"]
     installed = await get_housing_expansions_installed(uid)
@@ -1125,6 +1214,13 @@ async def housing_uninstall(cb: CallbackQuery):
     # Любое другое расширение: подтверждение перед снятием, чтобы случайное
     # нажатие не снимало мебель и не тянуло за собой платную перепланировку.
     title = _slot_name(slot)
+    shelf_line = ""
+    if et == BOOKSHELF_EXPANSION and await list_bookshelf_books(uid):
+        unique = [r["name"] for r in await bookshelf_unique_recipes(uid)]
+        lost = "\n".join(f"  • «{n}»" for n in unique) or "  • (нет)"
+        shelf_line = ("\n\n📚 Книги с шкафа исчезнут вместе с ним.\n"
+                      f"⚠️ *Внимание: уникальные рецепты книг будут утрачены навсегда:*\n{lost}\n"
+                      "Базовые навыки переработки грибов и ягод останутся.")
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [_inv_row("✅ Убрать из слота", f"housing:uninstall_confirm:{idx}")],
         [_inv_row("❌ Оставить", f"housing:room:{idx}")],
@@ -1132,7 +1228,7 @@ async def housing_uninstall(cb: CallbackQuery):
     await _paint(
         cb,
         f"🛠️ *Убрать «{title}» из слота {idx+1}?*\n\n"
-        f"Расширение вернётся в инвентарь.{cost_line}",
+        f"Расширение вернётся в инвентарь.{shelf_line}{cost_line}",
         _housing_photo(ht),
         kb
     )
@@ -1156,6 +1252,7 @@ async def housing_uninstall_confirm(cb: CallbackQuery):
     et = slot["expansion_type"]
     lvl = slot.get("expansion_level", 1)
     fname = FURNITURE_BY_EXPANSION.get((et, lvl))
+    shelf_books = await bookshelf_books_forget(uid) if et == BOOKSHELF_EXPANSION else 0
     await set_housing_slot(uid, idx, None)
     if fname:
         fi = await get_item_by_name(fname)
@@ -1165,6 +1262,9 @@ async def housing_uninstall_confirm(cb: CallbackQuery):
     if et == "plant_pot":
         await cb.answer("✅ Кадка возвращена в инвентарь, растение удалено.",
                         show_alert=True)
+    elif et == BOOKSHELF_EXPANSION:
+        extra = f" Книг с шкафа: {shelf_books} — исчезли." if shelf_books else ""
+        await cb.answer(f"✅ «{fname}» возвращено в инвентарь.{extra}", show_alert=True)
     else:
         await cb.answer(f"✅ «{fname}» возвращено в инвентарь.", show_alert=True)
     await housing_menu(cb)

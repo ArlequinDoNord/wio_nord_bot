@@ -101,6 +101,9 @@ async def run():
     await add_user(uid, "craft1", "Крафтер", "")
     await set_player_housing(uid, "apartment")
     await set_housing_slot(uid, 0, "kitchen", 1)
+    from database.db import learn_processing_skill
+    for skill in ("edible_mushroom", "toxic_mushroom"):
+        await learn_processing_skill(uid, skill)
 
     passed = 0
     failed = 0

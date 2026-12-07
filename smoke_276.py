@@ -57,6 +57,8 @@ async def run():
         conn = await D.get_db()
         await conn.execute("UPDATE users SET ap = 50 WHERE user_id = ?", (U,))
         await conn.commit()
+        await D.learn_processing_skill(U, "edible_berry")
+        await D.learn_processing_skill(U, "toxic_berry")
 
         klyukva = await D.get_item_by_name("Клюква")
         paslen = await D.get_item_by_name("Паслён сладко-горький")

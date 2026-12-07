@@ -458,7 +458,30 @@ async def get_user_raw_berries(user_id: int) -> list[dict]:
     return sorted(by_item.values(), key=lambda d: (d["kind"] != "edible", d["name"]))
 
 
-async def process_berries(user_id: int, item_id: int, mode: str = "1", rng=None) -> dict:
+PROCESSING_TITLES = {
+    "edible_mushroom": "Переработка съедобных грибов",
+    "toxic_mushroom": "Переработка ядовитых грибов",
+    "edible_berry": "Переработка съедобных ягод",
+    "toxic_berry": "Переработка ядовитых ягод",
+}
+
+
+async def _require_processing_skill(user_id: int, kind: str, berry: bool, clan_id: int = None) -> None:
+    """Без рецепта переработки (съедобные/ядовитые грибы или ягоды) не перерабатываем.
+
+    Дома навык — из личного книжного шкафа. На клановой кухне/верстаке — из клановой библиотеки
+    (член клана готовит по книге клана, даже если личной книги нет)."""
+    from database.db import has_processing_skill, clan_has_processing_skill
+    skill = f"{'toxic' if kind == 'toxic' else 'edible'}_{'berry' if berry else 'mushroom'}"
+    if clan_id and await clan_has_processing_skill(clan_id, skill):
+        return
+    if not await has_processing_skill(user_id, skill):
+        raise CraftError(
+            f"❌ Нужен рецепт «{PROCESSING_TITLES[skill]}». Купи его в магазине "
+            f"(категория «Рецепты») и изучи.")
+
+
+async def process_berries(user_id: int, item_id: int, mode: str = "1", rng=None, clan_id: int = None) -> dict:
     """Перерабатывает 1 или все ягоды выбранного вида в порошок (+эссенцию). Как process_mushrooms."""
     if user_id in CRAFTING:
         raise CraftError("⏳ Уже готовишься!")
@@ -467,6 +490,7 @@ async def process_berries(user_id: int, item_id: int, mode: str = "1", rng=None)
     target = next((m for m in berries if int(m["item_id"]) == int(item_id)), None)
     if not target or int(target["quantity"]) <= 0:
         raise CraftError("❌ У тебя нет таких ягод.")
+    await _require_processing_skill(user_id, target["kind"], berry=True, clan_id=clan_id)
 
     have_qty = int(target["quantity"])
     if mode == "1":
@@ -586,7 +610,7 @@ async def get_user_raw_mushrooms(user_id: int) -> list[dict]:
 
 
 async def process_mushrooms(user_id: int, item_id: int, mode: str = "1",
-                            rng=None) -> dict:
+                            rng=None, clan_id: int = None) -> dict:
     """Перерабатывает 1 или все сырые грибы выбранного вида в порошок (+эссенцию).
 
     Стоит `MUSHROOM_PROCESS_AP_COST` (1 ОД) за каждый гриб. При `mode == 'all'`
@@ -599,6 +623,7 @@ async def process_mushrooms(user_id: int, item_id: int, mode: str = "1",
     target = next((m for m in mushrooms if int(m["item_id"]) == int(item_id)), None)
     if not target or int(target["quantity"]) <= 0:
         raise CraftError("❌ У тебя нет таких грибов.")
+    await _require_processing_skill(user_id, target["kind"], berry=False, clan_id=clan_id)
 
     have_qty = int(target["quantity"])
     if mode == "1":

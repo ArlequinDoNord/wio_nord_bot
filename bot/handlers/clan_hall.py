@@ -59,6 +59,7 @@ from database.db import (
     get_clan_project_progress,
     get_clan_recipes,
     get_clan_recipes_ids,
+    get_clan_member_role, clan_library_book_cards, BOOK_ITEM_PREFIX,
     get_clan_shop_items,
     get_clan_shop_item,
     get_clan_storage,
@@ -1371,11 +1372,17 @@ async def _render_clan_library(cb: CallbackQuery, clan, building, exp):
     slot_index = int(exp["slot_index"])
     clan_rows = await get_clan_recipes(clan_id)
     text = build_clan_library_text(clan, building, exp, clan_rows)
+    is_leader = await get_clan_member_role(clan_id, cb.from_user.id) == "leader"
     rows = []
-    for r in await get_donatable_recipe_items(cb.from_user.id):
+    for b in await clan_library_book_cards(clan_id):
         rows.append([InlineKeyboardButton(
-            text=f"📄 Сдать: {r['name']}",
-            callback_data=f"clanh:libgive:{clan_id}:{slot_index}:{r['id']}")])
+            text=f"📖 {b['name'][len(BOOK_ITEM_PREFIX):]}",
+            callback_data=f"clanh:libbook:{clan_id}:{slot_index}:{b['id']}")])
+    if is_leader:
+        for r in await get_donatable_recipe_items(cb.from_user.id):
+            rows.append([InlineKeyboardButton(
+                text=f"📄 Сдать: {r['name']}",
+                callback_data=f"clanh:libgive:{clan_id}:{slot_index}:{r['id']}")])
     rows.append([InlineKeyboardButton(
         text="🔙 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
@@ -1384,6 +1391,34 @@ async def _render_clan_library(cb: CallbackQuery, clan, building, exp):
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:library")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
+
+
+@router.callback_query(F.data.startswith("clanh:libbook:"))
+async def clan_hall_libbook_cb(cb: CallbackQuery):
+    """Карточка книги в клановой библиотеке: описание, фото и чему учит."""
+    parts = cb.data.split(":")
+    clan_id = int(parts[2])
+    slot_index = int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 0
+    item_id = int(parts[4]) if len(parts) > 4 and parts[4].isdigit() else 0
+    clan, building, exp = await _load_usable(cb, clan_id, slot_index)
+    if not clan:
+        return
+    if exp["expansion_type"] != "library":
+        await cb.answer("❌ Это не библиотека.", show_alert=True)
+        return
+    book = next((b for b in await clan_library_book_cards(clan_id) if b["id"] == item_id), None)
+    if not book:
+        await cb.answer("❌ Этой книги в библиотеке нет.", show_alert=True)
+        return
+    await cb.answer()
+    lines = [f"📖 <b>{_esc(book['name'][len(BOOK_ITEM_PREFIX):])}</b>", "",
+             _esc(book["description"] or ""), "", "Чему учит:"]
+    for r in book["recipes"]:
+        lines.append(f"  • {_esc(r)}")
+    rows = [[InlineKeyboardButton(
+        text="🔙 К библиотеке", callback_data=f"clanh:use:{clan_id}:{slot_index}")]]
+    await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows),
+                 photo=book.get("photo_file_id"))
 
 
 @router.callback_query(F.data.startswith("clanh:libgive:"))
@@ -1838,7 +1873,7 @@ async def clan_hall_mushproc_cb(cb: CallbackQuery):
                         show_alert=True)
         return
     try:
-        out = await process_mushrooms(cb.from_user.id, item_id, mode=mode)
+        out = await process_mushrooms(cb.from_user.id, item_id, mode=mode, clan_id=clan_id)
     except CraftError as e:
         await cb.answer(str(e), show_alert=True)
         return
@@ -1871,7 +1906,7 @@ async def clan_hall_berproc_cb(cb: CallbackQuery):
         await cb.answer("❌ Переработка ягод доступна только на кухне.", show_alert=True)
         return
     try:
-        out = await process_berries(cb.from_user.id, item_id, mode=mode)
+        out = await process_berries(cb.from_user.id, item_id, mode=mode, clan_id=clan_id)
     except CraftError as e:
         await cb.answer(str(e), show_alert=True)
         return

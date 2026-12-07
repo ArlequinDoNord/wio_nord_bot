@@ -30,7 +30,7 @@
 | `awards` | `monthly_nm` | `INTEGER DEFAULT 0` | :1511 |
 | `awards` | `reward_nm` | `INTEGER DEFAULT 0` | :1510 |
 | `buildings` | `required_status` | `TEXT` | :1232 |
-| `clan_buildings` | `building_photo_file_id` | `TEXT` | :1950 |
+| `clan_buildings` | `building_photo_file_id` | `TEXT` | :1961 |
 | `clan_members` | `role` | `TEXT NOT NULL DEFAULT 'member'` | :1234 |
 | `clans` | `tree_amber_at` | `TEXT DEFAULT NULL` | :1566 |
 | `dungeon_enemies` | `abilities` | `TEXT DEFAULT '[]'` | :1411 |
@@ -59,15 +59,15 @@
 | `dungeons` | `photo_sunset` | `TEXT` | :1464 |
 | `dungeons` | `photo_water` | `TEXT` | :1467 |
 | `dungeons` | `rooms_map` | `TEXT` | :1709 |
-| `fire_lab_sessions` | `boss_encounters` | `INTEGER DEFAULT 0` | :1957 |
-| `fire_lab_sessions` | `effects_json` | `TEXT DEFAULT NULL` | :1956 |
-| `fire_lab_sessions` | `enemy_json` | `TEXT DEFAULT NULL` | :1955 |
-| `fire_lab_sessions` | `fish_used` | `INTEGER DEFAULT 0` | :1958 |
-| `fire_lab_sessions` | `last_active_at` | `TIMESTAMP` | :1964 |
-| `fire_lab_sessions` | `tree_open` | `INTEGER DEFAULT 0` | :1962 |
-| `fire_lab_sessions` | `well_open` | `INTEGER DEFAULT 0` | :1960 |
-| `firelab_enemies` | `armor` | `INTEGER DEFAULT 0` | :1954 |
-| `firelab_enemies` | `on_hit_effects` | `TEXT DEFAULT NULL` | :1953 |
+| `fire_lab_sessions` | `boss_encounters` | `INTEGER DEFAULT 0` | :1968 |
+| `fire_lab_sessions` | `effects_json` | `TEXT DEFAULT NULL` | :1967 |
+| `fire_lab_sessions` | `enemy_json` | `TEXT DEFAULT NULL` | :1966 |
+| `fire_lab_sessions` | `fish_used` | `INTEGER DEFAULT 0` | :1969 |
+| `fire_lab_sessions` | `last_active_at` | `TIMESTAMP` | :1975 |
+| `fire_lab_sessions` | `tree_open` | `INTEGER DEFAULT 0` | :1973 |
+| `fire_lab_sessions` | `well_open` | `INTEGER DEFAULT 0` | :1971 |
+| `firelab_enemies` | `armor` | `INTEGER DEFAULT 0` | :1965 |
+| `firelab_enemies` | `on_hit_effects` | `TEXT DEFAULT NULL` | :1964 |
 | `fish_catches` | `expires_at` | `TIMESTAMP` | :1556 |
 | `fish_catches` | `kind` | `TEXT DEFAULT 'fish'` | :1715 |
 | `fishing_enemies` | `armor` | `INTEGER DEFAULT 0` | :1422 |
@@ -97,9 +97,9 @@
 | `items` | `equip_slot` | `TEXT` | :1271 |
 | `items` | `heal` | `INTEGER DEFAULT 0` | :1398 |
 | `items` | `heal_bonus_pct` | `INTEGER DEFAULT 0` | :1738 |
-| `items` | `housing_slots` | `INTEGER` | :1896 |
-| `items` | `housing_type` | `TEXT` | :1895 |
-| `items` | `loot_only` | `INTEGER DEFAULT 0` | :1901 |
+| `items` | `housing_slots` | `INTEGER` | :1907 |
+| `items` | `housing_type` | `TEXT` | :1906 |
+| `items` | `loot_only` | `INTEGER DEFAULT 0` | :1912 |
 | `items` | `market_ok` | `INTEGER DEFAULT 0` | :1712 |
 | `items` | `plant_name` | `TEXT` | :1722 |
 | `items` | `regen` | `INTEGER DEFAULT 0` | :1460 |
@@ -145,8 +145,8 @@
 | `player_dungeon_run` | `loot_nm` | `INTEGER DEFAULT 0` | :1384 |
 | `player_dungeon_run` | `started_at` | `TIMESTAMP DEFAULT CURRENT_TIMESTAMP` | :1385 |
 | `player_housing` | `expansions_installed` | `INTEGER DEFAULT 0` | :1645 |
-| `player_housing` | `housing_label` | `TEXT` | :1897 |
-| `player_housing` | `housing_slots` | `INTEGER` | :1898 |
+| `player_housing` | `housing_label` | `TEXT` | :1908 |
+| `player_housing` | `housing_slots` | `INTEGER` | :1909 |
 | `player_housing` | `tax_last_check` | `TEXT DEFAULT NULL` | :1696 |
 | `player_housing` | `tax_unpaid_months` | `INTEGER DEFAULT 0` | :1697 |
 | `polls` | `archived_day` | `TEXT DEFAULT ''` | :1661 |
@@ -174,8 +174,8 @@
 | `users` | `beer_used_today` | `INTEGER DEFAULT 0` | :1537 |
 | `users` | `callsign` | `TEXT` | :1476 |
 | `users` | `callsign_free_used` | `INTEGER DEFAULT 0` | :1694 |
-| `users` | `dodge_buff_pct` | `INTEGER DEFAULT 0` | :1792 |
-| `users` | `dodge_buff_until` | `TEXT DEFAULT NULL` | :1791 |
+| `users` | `dodge_buff_pct` | `INTEGER DEFAULT 0` | :1803 |
+| `users` | `dodge_buff_until` | `TEXT DEFAULT NULL` | :1802 |
 | `users` | `duel_losses` | `INTEGER DEFAULT 0` | :1393 |
 | `users` | `duel_rating` | `INTEGER DEFAULT 0` | :1391 |
 | `users` | `duel_wins` | `INTEGER DEFAULT 0` | :1392 |
@@ -197,7 +197,7 @@
 | `users` | `lantern_medit_day` | `TEXT DEFAULT NULL` | :1563 |
 | `users` | `last_active` | `REAL DEFAULT 0` | :1396 |
 | `users` | `last_salary_date` | `TIMESTAMP` | :1263 |
-| `users` | `legioner` | `INTEGER DEFAULT 0` | :1838 |
+| `users` | `legioner` | `INTEGER DEFAULT 0` | :1849 |
 | `users` | `logging_attempts_since_owl` | `INTEGER DEFAULT 0` | :1582 |
 | `users` | `logging_attempts_since_snake` | `INTEGER DEFAULT 0` | :1581 |
 | `users` | `market_license_expires` | `TEXT DEFAULT NULL` | :1693 |
@@ -215,7 +215,7 @@
 | `users` | `snow_misses` | `INTEGER DEFAULT 0` | :1480 |
 | `users` | `special_blocked_until` | `TEXT DEFAULT NULL` | :1546 |
 | `users` | `special_fails_today` | `INTEGER DEFAULT 0` | :1545 |
-| `users` | `wing` | `TEXT` | :1835 |
+| `users` | `wing` | `TEXT` | :1846 |
 | `users` | `xp_balance` | `INTEGER DEFAULT 0` | :1241 |
 | `water_fish` | `excluded` | `INTEGER DEFAULT 0` | :1472 |
 | `water_fish` | `kind` | `TEXT DEFAULT 'fish'` | :1716 |
@@ -231,55 +231,58 @@
 
 | Функция | Вызывается из main.py | Назначение (первая строка docstring) | db.py |
 |---|---|---|---|
-| `backfill_rank_statuses` | — | Разово выдать статусы по текущим званиям всех пилотов (войска и админ-звания). | :7120 |
-| `ensure_achievements` | ✅ | Идемпотентно засевает награды-уровни достижений и синхронизирует их. | :15818 |
-| `ensure_base_status` | — | Базовый статус «Турист» для каждого нового игрока. | :7503 |
-| `ensure_base_statuses` | — | Создаёт базовые статусы иерархии, если их нет. | :7458 |
-| `ensure_berry_candy_recipe` | — | Рецепт «Леденец из ягод»: черника + малина + сахар. Создаётся скрытым: | :11758 |
-| `ensure_clan_building` | — | — | :18002 |
-| `ensure_clan_cape_item` | — | Клановая накидка: экипировка слота «Клановая накидка». Продаётся в клановой | :11740 |
-| `ensure_duel_items` | ✅ | Товары Дома Дуэлей: дуэльные перчатки (отдельный слот) и клубная карта. | :13243 |
-| `ensure_dungeon_enemy_drops` | ✅ | Синхронизирует врагов существующего данжа с DEFAULT_DUNGEON (дропы, HP, награды, | :15254 |
-| `ensure_dungeon_reservoir_items` | ✅ | Идемпотентно добавляет предметы водохранилища подземелья (v0.12.0). | :15177 |
-| `ensure_dungeon_shop_items` | ✅ | Идемпотентно добавляет предметы данжа (зелье в магазин, трофеи) — для существующих БД. | :14784 |
-| `ensure_fire_mushroom_pool` | — | Огненный гриб — на прогалину с весом 15; по 1 снимаем с пяти самых редких грибов. Один раз. | :11596 |
-| `ensure_fire_tree_items` | — | Предметы пожертвования и талисмана: скрыты, без цены продажи, не на рынке. | :11528 |
-| `ensure_firelab_enemies` | ✅ | Идемпотентно засевает врагов Огненного Лабиринта (4 обычных + босс). | :11863 |
-| `ensure_firelab_items` | ✅ | Идемпотентно создаёт предметы Фазы 3 «Дней Пламенного Круговорота». | :11911 |
-| `ensure_fishing_enemies` | ✅ | Идемпотентно засевает врагов рыбалки (мутировавший моллюск) из MOLLUSK_SEED. | :12185 |
-| `ensure_forest_berry_items` | — | Ягоды (горсть) и шкура медведя: предметы-ресурсы вне магазина. Идемпотентно. | :11720 |
-| `ensure_forest_berry_pool` | — | Таблица ягод поиска по зонам (как у грибов): шансы правит админ. Засев — один раз. | :11566 |
-| `ensure_forest_enemies` | ✅ | Идемпотентно засевает врагов леса (кабан и Белый Волк Севера). | :11831 |
-| `ensure_forest_items` | ✅ | Идемпотентно создаёт предметы леса (грибы, добыча кабана, жареные блюда, яд). | :10604 |
-| `ensure_forest_mushrooms` | ✅ | Идемпотентно засевает пул грибов леса из FOREST_DEFAULTS. | :10779 |
-| `ensure_forest_zones` | ✅ | Разовый перенос старого пула леса в зону поляны и засев пула опушки. | :11086 |
-| `ensure_frost_location_blocks` | — | Добавляет «ледяную глыбу» в блокирующие состояния нужных мест (разово, идемпотентно). | :8480 |
-| `ensure_item_rarity_unified` | ✅ | Идемпотентно применяет единую градацию редкости (v0.43.10). | :2352 |
-| `ensure_kvp_award` | ✅ | — | :13502 |
-| `ensure_kvp_items` | ✅ | Обеспечивает эксклюзивный предмет К.В.П. — «Сержантскую трость». | :13216 |
-| `ensure_kvp_user` | — | Гарантирует наличие строки прогресса К.В.П. для игрока. | :13781 |
-| `ensure_life_items` | ✅ | Идемпотентно добавляет предметы жилья, мебели, семян, ресурсов и продовольствия. | :15001 |
-| `ensure_logging_enemies` | ✅ | Идемпотентно засевает врагов Лесозаготовки (Змея и Неясыть). | :10768 |
-| `ensure_logging_items` | ✅ | Идемпотентно создаёт предметы Лесозаготовки (топор, бревна, дропы). | :10725 |
-| `ensure_market_license_item` | ✅ | Идемпотентно добавляет «Торговую лицензию» в магазин. | :12766 |
-| `ensure_mine_enemies` | ✅ | Идемпотентно засевает врагов копи (Летучая мышь) из MINE_BAT_SEED. | :10714 |
-| `ensure_mine_items` | ✅ | Идемпотентно создаёт предметы Железной копи (кирка, руда, самоцветы). | :10682 |
-| `ensure_mollusk_items` | ✅ | Идемпотентно создаёт предметы моллюска (из его добычи и готового блюда). | :12191 |
-| `ensure_passport_item` | ✅ | Создаёт предмет «Паспорт Нордхайма» (категория «Документы»), если его нет. | :13575 |
-| `ensure_player_housing` | — | Возвращает жильё игрока, создавая муниципальную квартиру для пилота при первом обращении. | :15399 |
-| `ensure_rank_statuses_for_troops` | — | Выдать статус по текущему званию игрока (по войскам или админ-назначению). | :7108 |
-| `ensure_recipe_shop_item` | — | Синхронизирует товар-рецепт «Рецепт: <name>» с рецептом (менеджер). | :16296 |
-| `ensure_recipe_shop_items` | ✅ | Создаёт в магазине предметы-рецепты категории 'recipes'. | :17678 |
-| `ensure_recipes` | ✅ | Идемпотентно засевает рецепты и синхронизирует уже существующие. | :16146 |
-| `ensure_tourist_booklet` | ✅ | Создаёт предмет «Буклет туриста» и награду «Опытный турист», если их нет. | :13538 |
-| `ensure_user_recipes_backfill` | ✅ | Разово открывает все рецепты существующим игрокам. | :17828 |
-| `ensure_water_fish` | ✅ | Идемпотентно засевает water_fish из дефолтов. Правившие админом строки | :10114 |
-| `ensure_winter_forest` | ✅ | Создаёт зимние грибы, ягоды и ингредиенты переработки и кладёт их в зимние пулы. | :11332 |
-| `migrate_legacy_junk` | ✅ | Переносит старые копии мусора (сапог, водоросли) из инвентаря в улов. | :9956 |
-| `seed_default_items` | ✅ | Заполняет магазин базовым набором товаров, если он пуст и не было своих товаров. | :12939 |
-| `seed_dungeon` | ✅ | — | :13094 |
-| `seed_kvp` | ✅ | Создаёт тренировочный данж К.В.П. с врагами (Ефрейтор, Старший сержант), если его нет. | :13165 |
-| `seed_locations` | — | Засеивает базовые локации города (Ратуша, Библиотека) как пример управляемого доступа. | :2140 |
+| `backfill_rank_statuses` | — | Разово выдать статусы по текущим званиям всех пилотов (войска и админ-звания). | :7131 |
+| `ensure_achievements` | ✅ | Идемпотентно засевает награды-уровни достижений и синхронизирует их. | :15829 |
+| `ensure_base_status` | — | Базовый статус «Турист» для каждого нового игрока. | :7514 |
+| `ensure_base_statuses` | — | Создаёт базовые статусы иерархии, если их нет. | :7469 |
+| `ensure_berry_candy_recipe` | — | Рецепт «Леденец из ягод»: черника + малина + сахар. Создаётся скрытым: | :11769 |
+| `ensure_bookshelf_item` | ✅ | Книжный шкаф — расширение жилья (покупается в магазине, идемпотентно). | :17862 |
+| `ensure_clan_building` | — | — | :18231 |
+| `ensure_clan_cape_item` | — | Клановая накидка: экипировка слота «Клановая накидка». Продаётся в клановой | :11751 |
+| `ensure_duel_items` | ✅ | Товары Дома Дуэлей: дуэльные перчатки (отдельный слот) и клубная карта. | :13254 |
+| `ensure_dungeon_enemy_drops` | ✅ | Синхронизирует врагов существующего данжа с DEFAULT_DUNGEON (дропы, HP, награды, | :15265 |
+| `ensure_dungeon_reservoir_items` | ✅ | Идемпотентно добавляет предметы водохранилища подземелья (v0.12.0). | :15188 |
+| `ensure_dungeon_shop_items` | ✅ | Идемпотентно добавляет предметы данжа (зелье в магазин, трофеи) — для существующих БД. | :14795 |
+| `ensure_fire_mushroom_pool` | — | Огненный гриб — на прогалину с весом 15; по 1 снимаем с пяти самых редких грибов. Один раз. | :11607 |
+| `ensure_fire_tree_items` | — | Предметы пожертвования и талисмана: скрыты, без цены продажи, не на рынке. | :11539 |
+| `ensure_firelab_enemies` | ✅ | Идемпотентно засевает врагов Огненного Лабиринта (4 обычных + босс). | :11874 |
+| `ensure_firelab_items` | ✅ | Идемпотентно создаёт предметы Фазы 3 «Дней Пламенного Круговорота». | :11922 |
+| `ensure_fishing_enemies` | ✅ | Идемпотентно засевает врагов рыбалки (мутировавший моллюск) из MOLLUSK_SEED. | :12196 |
+| `ensure_forest_berry_items` | — | Ягоды (горсть) и шкура медведя: предметы-ресурсы вне магазина. Идемпотентно. | :11731 |
+| `ensure_forest_berry_pool` | — | Таблица ягод поиска по зонам (как у грибов): шансы правит админ. Засев — один раз. | :11577 |
+| `ensure_forest_enemies` | ✅ | Идемпотентно засевает врагов леса (кабан и Белый Волк Севера). | :11842 |
+| `ensure_forest_items` | ✅ | Идемпотентно создаёт предметы леса (грибы, добыча кабана, жареные блюда, яд). | :10615 |
+| `ensure_forest_mushrooms` | ✅ | Идемпотентно засевает пул грибов леса из FOREST_DEFAULTS. | :10790 |
+| `ensure_forest_zones` | ✅ | Разовый перенос старого пула леса в зону поляны и засев пула опушки. | :11097 |
+| `ensure_frost_location_blocks` | — | Добавляет «ледяную глыбу» в блокирующие состояния нужных мест (разово, идемпотентно). | :8491 |
+| `ensure_item_rarity_unified` | ✅ | Идемпотентно применяет единую градацию редкости (v0.43.10). | :2363 |
+| `ensure_kvp_award` | ✅ | — | :13513 |
+| `ensure_kvp_items` | ✅ | Обеспечивает эксклюзивный предмет К.В.П. — «Сержантскую трость». | :13227 |
+| `ensure_kvp_user` | — | Гарантирует наличие строки прогресса К.В.П. для игрока. | :13792 |
+| `ensure_life_items` | ✅ | Идемпотентно добавляет предметы жилья, мебели, семян, ресурсов и продовольствия. | :15012 |
+| `ensure_logging_enemies` | ✅ | Идемпотентно засевает врагов Лесозаготовки (Змея и Неясыть). | :10779 |
+| `ensure_logging_items` | ✅ | Идемпотентно создаёт предметы Лесозаготовки (топор, бревна, дропы). | :10736 |
+| `ensure_market_license_item` | ✅ | Идемпотентно добавляет «Торговую лицензию» в магазин. | :12777 |
+| `ensure_mine_enemies` | ✅ | Идемпотентно засевает врагов копи (Летучая мышь) из MINE_BAT_SEED. | :10725 |
+| `ensure_mine_items` | ✅ | Идемпотентно создаёт предметы Железной копи (кирка, руда, самоцветы). | :10693 |
+| `ensure_mollusk_items` | ✅ | Идемпотентно создаёт предметы моллюска (из его добычи и готового блюда). | :12202 |
+| `ensure_passport_item` | ✅ | Создаёт предмет «Паспорт Нордхайма» (категория «Документы»), если его нет. | :13586 |
+| `ensure_player_housing` | — | Возвращает жильё игрока, создавая муниципальную квартиру для пилота при первом обращении. | :15410 |
+| `ensure_processing_book` | ✅ | Создаёт книгу переработки, эксклюзивный рецепт настоя и предмет настоя (идемпотентно). | :17820 |
+| `ensure_processing_recipes` | ✅ | Создаёт четыре рецепта переработки как товары магазина (идемпотентно). | :17792 |
+| `ensure_rank_statuses_for_troops` | — | Выдать статус по текущему званию игрока (по войскам или админ-назначению). | :7119 |
+| `ensure_recipe_shop_item` | — | Синхронизирует товар-рецепт «Рецепт: <name>» с рецептом (менеджер). | :16307 |
+| `ensure_recipe_shop_items` | ✅ | Создаёт в магазине предметы-рецепты категории 'recipes'. | :17693 |
+| `ensure_recipes` | ✅ | Идемпотентно засевает рецепты и синхронизирует уже существующие. | :16157 |
+| `ensure_tourist_booklet` | ✅ | Создаёт предмет «Буклет туриста» и награду «Опытный турист», если их нет. | :13549 |
+| `ensure_user_recipes_backfill` | ✅ | Разово открывает все рецепты существующим игрокам. | :18057 |
+| `ensure_water_fish` | ✅ | Идемпотентно засевает water_fish из дефолтов. Правившие админом строки | :10125 |
+| `ensure_winter_forest` | ✅ | Создаёт зимние грибы, ягоды и ингредиенты переработки и кладёт их в зимние пулы. | :11343 |
+| `migrate_legacy_junk` | ✅ | Переносит старые копии мусора (сапог, водоросли) из инвентаря в улов. | :9967 |
+| `seed_default_items` | ✅ | Заполняет магазин базовым набором товаров, если он пуст и не было своих товаров. | :12950 |
+| `seed_dungeon` | ✅ | — | :13105 |
+| `seed_kvp` | ✅ | Создаёт тренировочный данж К.В.П. с врагами (Ефрейтор, Старший сержант), если его нет. | :13176 |
+| `seed_locations` | — | Засеивает базовые локации города (Ратуша, Библиотека) как пример управляемого доступа. | :2151 |
 
 ## 3. Отдельные скрипты миграций
 

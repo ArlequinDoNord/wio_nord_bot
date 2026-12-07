@@ -1788,6 +1788,17 @@ async def init_db():
         "CREATE TABLE IF NOT EXISTS shop_buy_cooldown ("
         "user_id INTEGER NOT NULL, item_id INTEGER NOT NULL, last_at REAL NOT NULL, "
         "PRIMARY KEY (user_id, item_id))")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS user_processing_skills ("
+        "user_id INTEGER NOT NULL, skill TEXT NOT NULL, PRIMARY KEY (user_id, skill))")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS user_bookshelf ("
+        "user_id INTEGER NOT NULL, book_item_id INTEGER NOT NULL, placed_at REAL NOT NULL, "
+        "PRIMARY KEY (user_id, book_item_id))")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS clan_library_books ("
+        "clan_id INTEGER NOT NULL, book_item_id INTEGER NOT NULL, added_by INTEGER, added_at REAL NOT NULL, "
+        "PRIMARY KEY (clan_id, book_item_id))")
     await _ensure_column(conn, "users", "dodge_buff_until", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "users", "dodge_buff_pct", "INTEGER DEFAULT 0")
     # v0.41.3: переименование трёх праздничных рыб (скрытые лут-предметы, а не
@@ -17565,6 +17576,10 @@ async def recipe_item_already_learned(user_id: int, item) -> bool:
     """Носитель рецепта (свиток или книга) уже не даёт ничего нового: все его рецепты выучены."""
     if not item or item.get('category') != 'recipes':
         return False
+    if item['name'] in PROCESSING_RECIPE_SKILLS:
+        return await has_processing_skill(user_id, PROCESSING_RECIPE_SKILLS[item['name']][0])
+    if item['name'] == PROCESSING_BOOK_NAME:
+        return await processing_book_learned(user_id)
     book_recipes = await get_recipe_book_recipes(item['id'])
     if book_recipes:
         flags = [await has_user_recipe(user_id, r['id']) for r in book_recipes]
@@ -17763,6 +17778,234 @@ async def ensure_recipe_shop_items():
     return changed
 
 
+# Рецепты переработки грибов и ягод (решение владельца 2026-12-07): четыре базовых навыка.
+# Покупаются в магазине как рецепты, изучаются использованием предмета и открывают
+# переработку всех грибов/ягод своего типа (съедобные/ядовитые) на кухне.
+PROCESSING_RECIPE_SKILLS = {
+    "Рецепт: Переработка съедобных грибов": ("edible_mushroom", 100),
+    "Рецепт: Переработка ядовитых грибов": ("toxic_mushroom", 150),
+    "Рецепт: Переработка съедобных ягод": ("edible_berry", 100),
+    "Рецепт: Переработка ядовитых ягод": ("toxic_berry", 150),
+}
+
+
+async def ensure_processing_recipes() -> None:
+    """Создаёт четыре рецепта переработки как товары магазина (идемпотентно)."""
+    for name, (skill, price) in PROCESSING_RECIPE_SKILLS.items():
+        if await get_item_by_name(name):
+            continue
+        item_id = await add_item(
+            name=name,
+            description="Открывает переработку грибов или ягод этого вида на кухне. Изучается использованием.",
+            price=price, sell_price=0, rarity=1, category="recipes", stock=-1, added_by=0,
+            ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(item_id, is_available=1)
+
+
+# Книга рецептов «Обработка даров северного леса Том 1» (решение владельца 2026-12-07): 400 НМ.
+# Изучается пилотом после покупки; открывает четыре навыка переработки и эксклюзивный рецепт
+# «Универсальный бодрящий настой» (кухня, 3 уровень). Отдельно рецепты переработки остаются в магазине.
+PROCESSING_BOOK_NAME = BOOK_ITEM_PREFIX + "Обработка даров северного леса Том 1: базовые манипуляции"
+PROCESSING_BOOK_PRICE = 400
+TONIC_RECIPE_NAME = "Универсальный бодрящий настой"
+TONIC_AP = 45  # чуть меньше энергетика из водорослей (+50 ОД); дебаф передозировки — общий для расходников ОД
+TONIC_INGREDIENTS = [
+    ["Пак дров", 1],
+    ["Бутылка чистой воды", 1],
+    ["Ягодный порошок", 3],
+    ["Грибной целебный порошок", 3],
+]
+
+
+async def ensure_processing_book() -> None:
+    """Создаёт книгу переработки, эксклюзивный рецепт настоя и предмет настоя (идемпотентно)."""
+    conn = await get_db()
+    book = await get_item_by_name(PROCESSING_BOOK_NAME)
+    if not book:
+        book_id = await add_item(
+            name=PROCESSING_BOOK_NAME,
+            description=("Книга для пилота: изучается после покупки. Открывает переработку грибов и ягод "
+                         "(съедобных и ядовитых) и рецепт «Универсальный бодрящий настой»."),
+            price=PROCESSING_BOOK_PRICE, sell_price=0, rarity=2, category="recipes", stock=-1,
+            added_by=0, ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(book_id, is_available=1)
+    else:
+        book_id = book["id"]
+    if not await get_item_by_name(TONIC_RECIPE_NAME):
+        tonic = await add_item(
+            name=TONIC_RECIPE_NAME,
+            description=f"Бодрящий настой: +{TONIC_AP} ОД при использовании. Передозировка даёт те же дебаффы, что и энергетик.",
+            price=90, sell_price=45, rarity=2, category="consumable", stock=-1, added_by=0,
+            ap_cost=TONIC_AP, damage=0, heal=0, market_ok=0)
+        await update_item(tonic, is_available=0)
+        cur = await conn.execute(
+            "INSERT INTO recipes (name, description, result_item_name, result_quantity, required_expansion, "
+            "required_level, ingredients, ap_cost, production_time, rarity, is_available) "
+            "VALUES (?, ?, ?, 1, 'kitchen', 3, ?, 15, 45, 2, 1)",
+            (TONIC_RECIPE_NAME, "Эксклюзивный рецепт книги «Обработка даров северного леса».",
+             TONIC_RECIPE_NAME, json.dumps(TONIC_INGREDIENTS, ensure_ascii=False)))
+        recipe_id = cur.lastrowid
+        await conn.commit()
+    else:
+        recipe_row = await (await conn.execute(
+            "SELECT id FROM recipes WHERE name = ?", (TONIC_RECIPE_NAME,))).fetchone()
+        recipe_id = recipe_row["id"] if recipe_row else None
+    if recipe_id:
+        await set_recipe_book(book_id, [recipe_id])
+
+
+BOOKSHELF_ITEM_NAME = "Книжный шкаф"
+BOOKSHELF_PRICE = 600
+BOOKSHELF_EXPANSION = "bookshelf"
+
+
+async def ensure_bookshelf_item() -> None:
+    """Книжный шкаф — расширение жилья (покупается в магазине, идемпотентно)."""
+    if await get_item_by_name(BOOKSHELF_ITEM_NAME):
+        return
+    item_id = await add_item(
+        name=BOOKSHELF_ITEM_NAME,
+        description=("Книжный шкаф для жилья: книги рецептов кладутся сюда навсегда, "
+                     "и их рецепты открыты пилоту (в том числе при переезде и улучшении жилья)."),
+        price=BOOKSHELF_PRICE, sell_price=300, rarity=2, category="furniture", stock=-1,
+        added_by=0, ap_cost=0, damage=0, heal=0, market_ok=0)
+    await update_item(item_id, is_available=1)
+
+
+async def has_bookshelf(user_id: int) -> bool:
+    slots = await get_housing_slots(user_id)
+    return any((s or {}).get("expansion_type") == BOOKSHELF_EXPANSION for s in slots.values())
+
+
+async def list_bookshelf_books(user_id: int) -> list:
+    """Книги, которые стоят на шкафу пилота (с описанием и рецептами)."""
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT i.id, i.name, i.description, i.photo_file_id FROM user_bookshelf s "
+        "JOIN items i ON i.id = s.book_item_id WHERE s.user_id = ? ORDER BY s.placed_at", (user_id,))
+    return await _book_cards(await cur.fetchall())
+
+
+async def _book_cards(rows) -> list:
+    """Карточки книг для шкафа и клановой библиотеки: название, описание, фото и рецепты."""
+    cards = []
+    for r in rows:
+        recipes = [x["name"] for x in await get_recipe_book_recipes(r["id"])]
+        cards.append({"id": r["id"], "name": r["name"], "description": r["description"],
+                      "photo_file_id": r["photo_file_id"], "recipes": recipes})
+    return cards
+
+
+async def clan_library_book_cards(clan_id: int) -> list:
+    """Книги, которые сданы в клановую библиотеку (карточки с фото и рецептами)."""
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT i.id, i.name, i.description, i.photo_file_id FROM clan_library_books c "
+        "JOIN items i ON i.id = c.book_item_id WHERE c.clan_id = ? ORDER BY c.added_at", (clan_id,))
+    return await _book_cards(await cur.fetchall())
+
+
+async def place_book_on_shelf(user_id: int, book_item_id: int) -> tuple:
+    """Кладёт книгу из инвентаря на книжный шкаф: книга уходит в шкаф навсегда, рецепты открываются."""
+    book = await get_item(book_item_id)
+    if not book or book.get("category") != "recipes" or not book["name"].startswith(BOOK_ITEM_PREFIX):
+        return False, "Это не книга рецептов."
+    if not await has_bookshelf(user_id):
+        return False, "❌ Сначала купи книжный шкаф и поставь его в жильё."
+    inv_row = await get_inventory_item(user_id, book_item_id)
+    if not inv_row or (inv_row.get("quantity") or 0) < 1:
+        return False, "❌ У тебя нет этой книги в инвентаре."
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT 1 FROM user_bookshelf WHERE user_id = ? AND book_item_id = ?", (user_id, book_item_id))
+    if await cur.fetchone():
+        return False, "❌ Эта книга уже стоит у тебя на шкафу."
+    await conn.execute(
+        "INSERT INTO user_bookshelf (user_id, book_item_id, placed_at) VALUES (?, ?, ?)",
+        (user_id, book_item_id, time.time()))
+    await conn.commit()
+    await remove_inventory_item(user_id, book_item_id, 1)
+    if book["name"] == PROCESSING_BOOK_NAME:
+        for skill, _ in PROCESSING_RECIPE_SKILLS.values():
+            await learn_processing_skill(user_id, skill)
+    for recipe in await get_recipe_book_recipes(book_item_id):
+        if not await has_user_recipe(user_id, recipe["id"]):
+            await learn_recipe(user_id, recipe["id"])
+    return True, f"📚 «{book['name'][len(BOOK_ITEM_PREFIX):]}» стоит на шкафу. Рецепты открыты навсегда."
+
+
+async def bookshelf_unique_recipes(user_id: int) -> list:
+    """Рецепты книг на шкафу, которых нет в магазине отдельным свитком (теряются при снятии шкафа)."""
+    unique, seen = [], set()
+    conn = await get_db()
+    for b in await list_bookshelf_books(user_id):
+        for r in await get_recipe_book_recipes(b["id"]):
+            if r["id"] in seen:
+                continue
+            cur = await conn.execute("SELECT 1 FROM items WHERE name = ?", (RECIPE_ITEM_PREFIX + r["name"],))
+            if not await cur.fetchone():
+                seen.add(r["id"])
+                unique.append(r)
+    return unique
+
+
+async def bookshelf_books_forget(user_id: int) -> int:
+    """Шкаф снят: книги уходят вместе с ним. Уникальные рецепты книг забываются;
+    базовые навыки переработки остаются. Возвращает число снятых книг."""
+    conn = await get_db()
+    books = await list_bookshelf_books(user_id)
+    for r in await bookshelf_unique_recipes(user_id):
+        await conn.execute("DELETE FROM user_recipes WHERE user_id = ? AND recipe_id = ?", (user_id, r["id"]))
+    await conn.execute("DELETE FROM user_bookshelf WHERE user_id = ?", (user_id,))
+    await conn.commit()
+    return len(books)
+
+
+async def clan_library_book_ids(clan_id: int) -> set:
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT book_item_id FROM clan_library_books WHERE clan_id = ?", (clan_id,))
+    return {int(r["book_item_id"]) for r in await cur.fetchall()}
+
+
+async def clan_has_processing_skill(clan_id: int, skill: str) -> bool:
+    """Клановая библиотека открывает переработку всему клану (книга переработки внесена)."""
+    if not clan_id:
+        return False
+    book = await get_item_by_name(PROCESSING_BOOK_NAME)
+    if not book:
+        return False
+    return book["id"] in await clan_library_book_ids(clan_id)
+
+
+async def processing_book_learned(user_id: int) -> bool:
+    """Книга переработки «выучена» (можно не покупать снова), если открыты все её навыки и рецепт."""
+    book = await get_item_by_name(PROCESSING_BOOK_NAME)
+    if not book:
+        return False
+    for skill, _ in PROCESSING_RECIPE_SKILLS.values():
+        if not await has_processing_skill(user_id, skill):
+            return False
+    for r in await get_recipe_book_recipes(book["id"]):
+        if not await has_user_recipe(user_id, r["id"]):
+            return False
+    return True
+
+
+async def has_processing_skill(user_id: int, skill: str) -> bool:
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT 1 FROM user_processing_skills WHERE user_id = ? AND skill = ?", (user_id, skill))
+    return await cur.fetchone() is not None
+
+
+async def learn_processing_skill(user_id: int, skill: str) -> None:
+    conn = await get_db()
+    await conn.execute(
+        "INSERT OR IGNORE INTO user_processing_skills (user_id, skill) VALUES (?, ?)", (user_id, skill))
+    await conn.commit()
+
+
 async def learn_recipe_from_item(user_id: int, item_id: int):
     """Использование предмета-рецепта: открывает рецепт(ы) навсегда.
 
@@ -17779,6 +18022,19 @@ async def learn_recipe_from_item(user_id: int, item_id: int):
     inv_row = await get_inventory_item(user_id, item_id)
     if not inv_row or (inv_row.get('quantity') or 0) < 1:
         return False, "У тебя нет этого рецепта в инвентаре."
+
+    if item['name'] in PROCESSING_RECIPE_SKILLS:
+        skill, _ = PROCESSING_RECIPE_SKILLS[item['name']]
+        if await has_processing_skill(user_id, skill):
+            return False, "Этот рецепт переработки уже изучен."
+        await learn_processing_skill(user_id, skill)
+        await remove_inventory_item(user_id, item_id, 1)
+        return True, f"Изучено: {item['name'][len(RECIPE_ITEM_PREFIX):]}."
+
+    if item['name'] == PROCESSING_BOOK_NAME:
+        if await processing_book_learned(user_id):
+            return False, "Эта книга уже выучена."
+        return await place_book_on_shelf(user_id, item_id)
 
     book_recipes = await get_recipe_book_recipes(item_id)
     if not book_recipes and item['name'].startswith(BOOK_ITEM_PREFIX):
@@ -18643,6 +18899,8 @@ async def donate_recipe_to_clan_library(clan_id: int, user_id: int,
         return False, "Предмет не найден.", []
     if item.get('category') != 'recipes':
         return False, "Это не предмет-рецепт.", []
+    if await get_clan_member_role(clan_id, user_id) != 'leader':
+        return False, "В клановую библиотеку книги вносит только глава клана.", []
     inv_row = await get_inventory_item(user_id, item_id)
     if not inv_row or int(inv_row.get('quantity') or 0) < 1:
         return False, "У тебя нет этого предмета.", []
@@ -18667,8 +18925,15 @@ async def donate_recipe_to_clan_library(clan_id: int, user_id: int,
             "INSERT OR IGNORE INTO clan_recipes (clan_id, recipe_id, donated_by) "
             "VALUES (?, ?, ?)", (clan_id, rid, user_id))
         added.append(rid)
-    if not added:
+    book_new = False
+    if item['name'].startswith(BOOK_ITEM_PREFIX) and int(item['id']) not in await clan_library_book_ids(clan_id):
+        await conn.execute(
+            "INSERT OR IGNORE INTO clan_library_books (clan_id, book_item_id, added_by, added_at) "
+            "VALUES (?, ?, ?, ?)", (clan_id, item_id, user_id, time.time()))
+        book_new = True
+    if not added and not book_new:
         return False, "Все рецепты из этой книги уже есть в клановой библиотеке.", []
+    await conn.commit()
     if not await remove_inventory_item(user_id, item_id, 1):
         return False, "Не удалось списать предмет из инвентаря.", []
     return True, f"Книга сдана в клановую библиотеку. Рецепт(ов) открыто: {len(added)}.", added

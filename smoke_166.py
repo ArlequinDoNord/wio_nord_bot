@@ -223,6 +223,7 @@ async def main():
         await set_clan_leader(clan_id, LEADER)
         for uid in (LEADER, MEMBER, MEMBER2):
             await add_clan_member(clan_id, uid)
+        await set_clan_leader(clan_id, LEADER)
 
         await ensure_clan_building(clan_id)
         await set_clan_building_built(clan_id, "manor")
@@ -314,25 +315,32 @@ async def main():
 
         print("\n5. Сдача свитка в библиотеку")
         if scroll:
-            await add_inventory_item(MEMBER, scroll["id"], 2)
-            cb_g1 = FakeCallback(MEMBER, f"clanh:libgive:{clan_id}:2:{scroll['id']}")
+            await add_inventory_item(MEMBER, scroll["id"], 1)
+            cb_m = FakeCallback(MEMBER, f"clanh:libgive:{clan_id}:2:{scroll['id']}")
+            await clan_hall.clan_hall_libgive_cb(cb_m)
+            check("член клана не сдаёт: «только глава»", has_alert(cb_m, "только глава"))
+            check("свиток у члена клана остался",
+                  int((await get_inventory_item(MEMBER, scroll["id"]))["quantity"]) == 1)
+
+            await add_inventory_item(LEADER, scroll["id"], 2)
+            cb_g1 = FakeCallback(LEADER, f"clanh:libgive:{clan_id}:2:{scroll['id']}")
             await clan_hall.clan_hall_libgive_cb(cb_g1)
             check("свиток сдан: «открыто» в тексте", has_alert(cb_g1, "открыто"))
             check("рецепт в клановой библиотеке",
                   await has_clan_recipe(clan_id, r1['id']) is True)
             check("свиток списан (1 шт из 2)", int((await get_inventory_item(
-                MEMBER, scroll["id"]))["quantity"]) == 1)
+                LEADER, scroll["id"]))["quantity"]) == 1)
             check("в библиотеке ровно 1 рецепт",
                   len(await get_clan_recipes(clan_id)) == 1)
             check("автор сдачи записан (donated_by)",
-                  (await get_clan_recipes(clan_id))[0]["donated_by"] == MEMBER)
+                  (await get_clan_recipes(clan_id))[0]["donated_by"] == LEADER)
 
-            cb_g2 = FakeCallback(MEMBER, f"clanh:libgive:{clan_id}:2:{scroll['id']}")
+            cb_g2 = FakeCallback(LEADER, f"clanh:libgive:{clan_id}:2:{scroll['id']}")
             await clan_hall.clan_hall_libgive_cb(cb_g2)
             check("повторная сдача того же рецепта отклонена",
                   has_alert(cb_g2, "уже есть в клановой библиотеке"))
             check("повторная сдача: свиток на месте",
-                  int((await get_inventory_item(MEMBER, scroll["id"]))["quantity"]) == 1)
+                  int((await get_inventory_item(LEADER, scroll["id"]))["quantity"]) == 1)
 
         print("\n6. Сдача не-рецепта отклонена")
         non_r = await (await conn.execute(
@@ -417,15 +425,15 @@ async def main():
             book = await get_item_by_name(book_name)
             await set_recipe_book(book["id"], [int(r1["id"]), int(r2["id"])])
             check("книга создана и привязана", bool(book))
-            await add_inventory_item(MEMBER, book["id"], 1)
-            cb_bg = FakeCallback(MEMBER, f"clanh:libgive:{clan_id}:2:{book['id']}")
+            await add_inventory_item(LEADER, book["id"], 1)
+            cb_bg = FakeCallback(LEADER, f"clanh:libgive:{clan_id}:2:{book['id']}")
             await clan_hall.clan_hall_libgive_cb(cb_bg)
             check("книга сдана", has_alert(cb_bg, "открыто"))
             check("оба рецепта в библиотеке",
                   await has_clan_recipe(clan_id, int(r1["id"])) is True
                   and await has_clan_recipe(clan_id, int(r2["id"])) is True)
             check("книга списана навсегда",
-                  not await get_inventory_item(MEMBER, book["id"]))
+                  not await get_inventory_item(LEADER, book["id"]))
 
         print("\n10. Работы не мешают библиотеке")
         cb_up2 = FakeCallback(MEMBER, f"clanh:use:{clan_id}:2")
