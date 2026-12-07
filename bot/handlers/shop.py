@@ -1,5 +1,6 @@
 """Магазин: каталог по категориям, покупка за Нордмарки и AP."""
 
+import asyncio
 import os
 import json
 import time
@@ -608,7 +609,21 @@ class _MsgSender:
             await self.message.answer(text)
 
 
+_BUY_LOCKS: dict = {}
+SHOP_LIMITED_MAX_PER_BUY = 5
+
+
+def _buy_lock(user_id: int) -> asyncio.Lock:
+    return _BUY_LOCKS.setdefault(user_id, asyncio.Lock())
+
+
 async def _buy_item_impl(callback: CallbackQuery, item_id: int, qty: int, special_verified: bool = False):
+    """Покупка под блокировкой на пилота: проверка лимита и списание идут строго по одному."""
+    async with _buy_lock(callback.from_user.id):
+        return await _buy_item_impl_unlocked(callback, item_id, qty, special_verified)
+
+
+async def _buy_item_impl_unlocked(callback: CallbackQuery, item_id: int, qty: int, special_verified: bool = False):
     user_id = callback.from_user.id
     from database.db import fines_block_text
     blocked = await fines_block_text(user_id)
@@ -656,6 +671,17 @@ async def _buy_item_impl(callback: CallbackQuery, item_id: int, qty: int, specia
     if limit and held + qty > limit:
         await callback.answer(t("shop.limit_reached", held=held, limit=limit), show_alert=True)
         return
+    if limit:
+        if qty > SHOP_LIMITED_MAX_PER_BUY:
+            await callback.answer(f"❌ За одну покупку — не больше {SHOP_LIMITED_MAX_PER_BUY} шт.",
+                                  show_alert=True)
+            return
+        from database.db import shop_cooldown_left
+        left = await shop_cooldown_left(user_id, item_id)
+        if left > 0:
+            await callback.answer(f"⏳ Следующую покупку этого товара можно через {left} мин.",
+                                  show_alert=True)
+            return
 
     # Расширения жилья нельзя купить, если их некуда ставить
     block_reason = await furniture_block_reason(user_id, item)
@@ -711,6 +737,9 @@ async def _buy_item_impl(callback: CallbackQuery, item_id: int, qty: int, specia
             await db.commit()
         raise
     await add_inventory_item(user_id, item_id, qty, from_shop=True)
+    if limit:
+        from database.db import mark_shop_cooldown
+        await mark_shop_cooldown(user_id, item_id)
 
     if item['stock'] != -1:
         refreshed = await get_item(item_id)

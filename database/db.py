@@ -1762,6 +1762,32 @@ async def init_db():
         "CREATE TRIGGER IF NOT EXISTS trg_inventory_shop_clamp "
         "AFTER UPDATE OF quantity ON inventory WHEN NEW.quantity < OLD.quantity "
         "BEGIN UPDATE inventory SET shop_qty = MIN(shop_qty, NEW.quantity) WHERE id = NEW.id; END")
+    # Журнал движений инвентаря: каждое изменение количества пишется триггером, поэтому
+    # ни один путь (покупка, продажа, перевод, очистка, крафт) не может его обойти.
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS inventory_moves ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, item_id INTEGER NOT NULL, "
+        "delta INTEGER NOT NULL, qty_after INTEGER NOT NULL, "
+        "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_inventory_moves_user ON inventory_moves (user_id, created_at)")
+    await conn.execute(
+        "CREATE TRIGGER IF NOT EXISTS trg_inventory_move_insert AFTER INSERT ON inventory "
+        "BEGIN INSERT INTO inventory_moves (user_id, item_id, delta, qty_after) "
+        "VALUES (NEW.user_id, NEW.item_id, NEW.quantity, NEW.quantity); END")
+    await conn.execute(
+        "CREATE TRIGGER IF NOT EXISTS trg_inventory_move_update AFTER UPDATE OF quantity ON inventory "
+        "WHEN NEW.quantity <> OLD.quantity "
+        "BEGIN INSERT INTO inventory_moves (user_id, item_id, delta, qty_after) "
+        "VALUES (NEW.user_id, NEW.item_id, NEW.quantity - OLD.quantity, NEW.quantity); END")
+    await conn.execute(
+        "CREATE TRIGGER IF NOT EXISTS trg_inventory_move_delete AFTER DELETE ON inventory "
+        "BEGIN INSERT INTO inventory_moves (user_id, item_id, delta, qty_after) "
+        "VALUES (OLD.user_id, OLD.item_id, -OLD.quantity, 0); END")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS shop_buy_cooldown ("
+        "user_id INTEGER NOT NULL, item_id INTEGER NOT NULL, last_at REAL NOT NULL, "
+        "PRIMARY KEY (user_id, item_id))")
     await _ensure_column(conn, "users", "dodge_buff_until", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "users", "dodge_buff_pct", "INTEGER DEFAULT 0")
     # v0.41.3: переименование трёх праздничных рыб (скрытые лут-предметы, а не
@@ -3149,6 +3175,48 @@ async def shop_limit_status(user_id: int, item_id: int) -> tuple:
     if not row:
         return 0, 0
     return int(row['shop_qty'] or 0), int(row['shop_limit'] or 0)
+
+
+SHOP_BUY_COOLDOWN_MINUTES = 20
+
+
+async def shop_cooldown_left(user_id: int, item_id: int) -> int:
+    """Сколько минут ещё нельзя покупать этот товар (0 — можно). Кулдаун после покупки лимитного товара."""
+    import time
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT last_at FROM shop_buy_cooldown WHERE user_id = ? AND item_id = ?", (user_id, item_id))
+    row = await cur.fetchone()
+    if not row:
+        return 0
+    left = SHOP_BUY_COOLDOWN_MINUTES * 60 - (time.time() - float(row['last_at']))
+    return max(0, int(-(-left // 60))) if left > 0 else 0
+
+
+async def mark_shop_cooldown(user_id: int, item_id: int) -> None:
+    import time
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO shop_buy_cooldown (user_id, item_id, last_at) VALUES (?, ?, ?) "
+        "ON CONFLICT(user_id, item_id) DO UPDATE SET last_at = excluded.last_at",
+        (user_id, item_id, time.time()))
+    await conn.commit()
+
+
+async def get_inventory_moves(user_id: int, since: str = None, item_id: int = None) -> list:
+    """Журнал движений инвентаря пилота: что, сколько и когда пришло (+) или ушло (−)."""
+    conn = await get_db()
+    sql = "SELECT * FROM inventory_moves WHERE user_id = ?"
+    params = [user_id]
+    if since:
+        sql += " AND created_at >= ?"
+        params.append(since)
+    if item_id is not None:
+        sql += " AND item_id = ?"
+        params.append(item_id)
+    sql += " ORDER BY id"
+    cur = await conn.execute(sql, params)
+    return [dict(r) for r in await cur.fetchall()]
 
 
 async def get_inventory_item(user_id: int, item_id: int):

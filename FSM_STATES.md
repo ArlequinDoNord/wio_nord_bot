@@ -592,7 +592,7 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `code` | `bot/handlers/shop.py:535` `_start_special_dept_buy` | `bot/handlers/shop.py:547` `special_dept_enter_code` |
+| `code` | `bot/handlers/shop.py:536` `_start_special_dept_buy` | `bot/handlers/shop.py:548` `special_dept_enter_code` |
 
 ### `WallWrite` — `bot/handlers/wall.py`
 
@@ -914,7 +914,7 @@
 - `resv:recover`: `bot/handlers/dungeon.py:2312`
 - `salary:choose`: `bot/handlers/admin.py:6118`
 - `salary:pay`: `bot/handlers/admin.py:6130`
-- `shop:catalog`: `bot/handlers/shop.py:234`
+- `shop:catalog`: `bot/handlers/shop.py:235`
 - `shop_admin:add`: `bot/handlers/admin.py:1454`
 - `shop_admin:delete`: `bot/handlers/admin.py:1914`
 - `shop_admin:edit`: `bot/handlers/admin.py:2037`
@@ -973,10 +973,10 @@
 - `berry:pick:(glade|clearing):\d+$`: `bot/handlers/admin_berries.py:170`
 - `berry:row:(glade|clearing):.+$`: `bot/handlers/admin_berries.py:96`
 - `berry:zone:(glade|clearing)$`: `bot/handlers/admin_berries.py:76`
-- `buy5_nord:`: `bot/handlers/shop.py:502`
-- `buy_housing:`: `bot/handlers/shop.py:1153`
-- `buy_housing_cancel:`: `bot/handlers/shop.py:1144`
-- `buy_nord:`: `bot/handlers/shop.py:492`
+- `buy5_nord:`: `bot/handlers/shop.py:503`
+- `buy_housing:`: `bot/handlers/shop.py:1182`
+- `buy_housing_cancel:`: `bot/handlers/shop.py:1173`
+- `buy_nord:`: `bot/handlers/shop.py:493`
 - `cat:`: `bot/handlers/admin.py:1527`
 - `city/`: `bot/handlers/locations.py:93`
 - `city:pilots:list:`: `bot/handlers/pilots.py:137`
@@ -1150,7 +1150,7 @@
 - `fish:bait:set:\d+:[a-z]+$`: `bot/handlers/fishing.py:608`
 - `fish:cast:\d+$`: `bot/handlers/fishing.py:618`
 - `fish:lake:\d+$`: `bot/handlers/fishing.py:545`
-- `fishbuy:`: `bot/handlers/shop.py:855`
+- `fishbuy:`: `bot/handlers/shop.py:884`
 - `fishcatch:`: `bot/handlers/inventory.py:1405`
 - `fishgo:`: `bot/handlers/inventory.py:1656`
 - `fishing:addfish:`: `bot/handlers/admin.py:8169`
@@ -1171,7 +1171,7 @@
 - `fishing_jx:pick:`: `bot/handlers/admin.py:7874`
 - `fishing_jx:pool:`: `bot/handlers/admin.py:7845`
 - `fishmarket:`: `bot/handlers/inventory.py:1558`
-- `fishoffer:`: `bot/handlers/shop.py:780`
+- `fishoffer:`: `bot/handlers/shop.py:809`
 - `fishprice:`: `bot/handlers/inventory.py:1638`
 - `fishsell:`: `bot/handlers/inventory.py:1714`
 - `fishuse:`: `bot/handlers/inventory.py:1413`
@@ -1238,10 +1238,10 @@
 - `inv_use:`: `bot/handlers/inventory.py:952`
 - `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:630`
 - `invitem:`: `bot/handlers/inventory.py:834`
-- `itembuy:`: `bot/handlers/shop.py:984`
+- `itembuy:`: `bot/handlers/shop.py:1013`
 - `itemgo:`: `bot/handlers/inventory.py:1343`
 - `itemmarket:`: `bot/handlers/inventory.py:1253`
-- `itemoffer:`: `bot/handlers/shop.py:916`
+- `itemoffer:`: `bot/handlers/shop.py:945`
 - `itemprice:`: `bot/handlers/inventory.py:1332`
 - `kgb:arch:`: `bot/handlers/kgb.py:293`
 - `kgb:archcard:`: `bot/handlers/kgb.py:322`
@@ -1314,8 +1314,8 @@
 - `news:view:`: `bot/handlers/news.py:199`
 - `nii:set:`: `bot/handlers/nii.py:319`
 - `nii:view:`: `bot/handlers/nii.py:284`
-- `offercancel:fish:`: `bot/handlers/shop.py:1036`
-- `offercancel:item:`: `bot/handlers/shop.py:1041`
+- `offercancel:fish:`: `bot/handlers/shop.py:1065`
+- `offercancel:item:`: `bot/handlers/shop.py:1070`
 - `page`: `bot/handlers/admin.py:474`
 - `park:admin:del:`: `bot/handlers/park.py:411`
 - `park:admin:delyes:`: `bot/handlers/park.py:431`
@@ -1392,9 +1392,9 @@
 - `s:`: `bot/handlers/park.py:584`; `bot/handlers/park.py:626`
 - `shop_del:cat:`: `bot/handlers/admin.py:2022`
 - `shop_edit:cat:`: `bot/handlers/admin.py:2007`
-- `shopcat:[^:]+$`: `bot/handlers/shop.py:254`
-- `shopcat:[^:]+:\d+$`: `bot/handlers/shop.py:347`
-- `shopitem:`: `bot/handlers/shop.py:358`
+- `shopcat:[^:]+$`: `bot/handlers/shop.py:255`
+- `shopcat:[^:]+:\d+$`: `bot/handlers/shop.py:348`
+- `shopitem:`: `bot/handlers/shop.py:359`
 - `snow:pick:`: `bot/handlers/snow.py:117`
 - `st_del:`: `bot/handlers/admin.py:3677`
 - `st_key:`: `bot/handlers/admin.py:6019`
