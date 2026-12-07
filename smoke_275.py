@@ -65,7 +65,7 @@ async def run():
         f_chaga = await _scalar(conn, "SELECT id FROM forest_mushrooms WHERE item_id = ?", (chaga["id"],))
         winter_rows = await _scalar(
             conn, "SELECT COUNT(*) FROM forest_zone_pool WHERE mushroom_id = ? AND season = 'winter'", (f_chaga,))
-        check("Чага в зимних пулах опушки и прогалины", winter_rows == 2)
+        check("Чага только в зимнем пуле прогалины (на опушке не базовая)", winter_rows == 1)
         summer_rows = await _scalar(
             conn, "SELECT COUNT(*) FROM forest_zone_pool WHERE mushroom_id = ? AND season = 'all'", (f_chaga,))
         check("Чага не попала в летний пул", summer_rows == 0)

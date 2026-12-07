@@ -165,8 +165,8 @@ async def main():
     clearing = await get_forest_zone_pool("clearing")
     glade_names = {r["name"] for r in glade}
     clearing_names = {r["name"] for r in clearing}
-    expected_glade = {"Опёнок", "Подберёзовик", "Лисичка", "Белый гриб", "Бледная поганка"}
-    check(f"опушка = 4 простых + поганка ({len(glade_names)})", glade_names == expected_glade)
+    expected_glade = {"Опёнок", "Подберёзовик", "Лисичка", "Белый гриб"}
+    check(f"опушка = 4 базовых съедобных, без ядовитых ({len(glade_names)})", glade_names == expected_glade)
     check("на опушке нет ежовика", "Ежовик гребенчатый" not in glade_names)
     check("поляна = весь каталог (9, с огненным грибом)", len(clearing_names) == 9)
     check("поляна шире опушки", clearing_names > glade_names)
@@ -250,7 +250,7 @@ async def main():
 
     pool_glade = await db.get_forest_mushroom_pool("glade")
     pool_clearing = await db.get_forest_mushroom_pool("clearing")
-    check("пул сбора опушки = 5 грибов", len(pool_glade) == 5)
+    check("пул сбора опушки = 4 базовых гриба", len(pool_glade) == 4)
     check("пул сбора поляны = 9 грибов", len(pool_clearing) == 9)
     check("пулы различаются",
           {r["name"] for r in pool_glade} != {r["name"] for r in pool_clearing})

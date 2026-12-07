@@ -10939,13 +10939,12 @@ FOREST_AREA_DEFAULTS = {
     },
 }
 
-# Пул опушки по умолчанию: четыре первых простых гриба + Бледная поганка.
+# Пул опушки по умолчанию: только четыре базовых съедобных гриба (на опушке нет ядовитых).
 FOREST_GLADE_DEFAULTS = [
     ("Опёнок", 40),
     ("Подберёзовик", 30),
     ("Лисичка", 18),
     ("Белый гриб", 8),
-    ("Бледная поганка", 4),
 ]
 
 FOREST_ZONE_FIELDS = ("title", "ap_cost", "allow_tourists", "boar_enabled",
@@ -11338,6 +11337,9 @@ WINTER_PROCESS_ITEM_SEEDS = [
 ]
 
 WINTER_POOL_AREAS = ("glade", "clearing")
+# На опушке зимой только базовые съедобные (редкость 1); остальное — на прогалине.
+WINTER_GLADE_MUSHROOMS = ("Трутовик берёзовый", "Зимний опёнок")
+WINTER_GLADE_BERRIES = ("Брусника",)
 
 
 async def ensure_winter_forest() -> None:
@@ -11359,15 +11361,18 @@ async def ensure_winter_forest() -> None:
         await update_item(item_id, price=price, rarity=rarity, heal=heal)
         await conn.execute("DELETE FROM forest_zone_pool WHERE mushroom_id = ? AND season = 'all'", (f_id,))
         for area in WINTER_POOL_AREAS:
+            if area == "glade" and name not in WINTER_GLADE_MUSHROOMS:
+                continue
             await add_forest_mushroom_to_zone(area, f_id, chance, season="winter")
     for name, desc, price, sell, rarity, chance, kind in WINTER_BERRY_SEEDS:
         if await get_item_by_name(name):
             continue
-        item_id = await create_berry_item("glade", name, sell, chance, description=desc, season="winter")
+        item_id = await create_berry_item("clearing", name, sell, chance, description=desc, season="winter")
         if not item_id:
             continue
         await update_item(item_id, price=price, rarity=rarity)
-        await add_berry_to_zone("clearing", item_id, chance, season="winter")
+        if name in WINTER_GLADE_BERRIES:
+            await add_berry_to_zone("glade", item_id, chance, season="winter")
     for name, desc, price, sell, rarity in WINTER_PROCESS_ITEM_SEEDS:
         if await get_item_by_name(name):
             continue
@@ -11376,6 +11381,37 @@ async def ensure_winter_forest() -> None:
                                  ap_cost=0, damage=0, heal=0, market_ok=0)
         await update_item(item_id, is_available=0)
     await conn.commit()
+
+
+async def ensure_glade_basic_only() -> None:
+    """Однократно: опушка — только базовые грибы и ягоды, без ядовитого.
+
+    Чистит пул опушки в уже засеянной базе: ядовитые грибы (летом и зимой), зимние грибы
+    не из базового набора и зимние ягоды, кроме базовых. Прогалина не меняется.
+    """
+    if await get_setting("glade_basic_only_v1"):
+        return
+    conn = await get_db()
+    await conn.execute(
+        "DELETE FROM forest_zone_pool WHERE area = 'glade' AND mushroom_id IN "
+        "(SELECT id FROM forest_mushrooms WHERE kind = 'toxic')")
+    mph = ",".join("?" * len(WINTER_GLADE_MUSHROOMS))
+    await conn.execute(
+        "DELETE FROM forest_zone_pool WHERE area = 'glade' AND season = 'winter' AND mushroom_id IN "
+        f"(SELECT fm.id FROM forest_mushrooms fm JOIN items i ON i.id = fm.item_id WHERE i.name NOT IN ({mph}))",
+        WINTER_GLADE_MUSHROOMS)
+    bph = ",".join("?" * len(WINTER_GLADE_BERRIES))
+    await conn.execute(
+        "DELETE FROM forest_berry_zone WHERE area = 'glade' AND season = 'winter' AND item_id IN "
+        f"(SELECT id FROM items WHERE name NOT IN ({bph}))",
+        WINTER_GLADE_BERRIES)
+    await conn.commit()
+    chances = {seed[0]: seed[5] for seed in WINTER_BERRY_SEEDS}
+    for name in WINTER_GLADE_BERRIES:
+        item = await get_item_by_name(name)
+        if item:
+            await add_berry_to_zone("glade", item["id"], chances[name], season="winter")
+    await set_setting("glade_basic_only_v1", "1")
 
 
 async def get_forest_mushroom_candidates():
