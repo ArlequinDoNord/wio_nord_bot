@@ -33,6 +33,7 @@ from utils.crafting import (
     MUSHROOM_POWDER_SPECS, MUSHROOM_PROCESS_AP_COST,
     CraftError, animate_craft, begin_craft, cancel_craft, end_craft, finish_craft,
     get_user_raw_mushrooms, mushroom_powder_spec, process_mushrooms, use_shower,
+    BERRY_PROCESS_AP_COST, get_user_raw_berries, process_berries,
 )
 from utils.helpers import resolve_image, rarity_emoji, rarity_label, edit_or_replace
 
@@ -497,9 +498,66 @@ async def _kitchen_mushrooms(cb, uid, idx, slot, ht, lvl, notice: str = ""):
             else:
                 rows.append([btn_one])
 
+    berries = await get_user_raw_berries(uid)
+    if berries:
+        lines.append("")
+        lines.append(f"🫐 *Переработка ягод* — {BERRY_PROCESS_AP_COST} ОД за 1 ягоду.")
+        for b in berries:
+            spec = b["spec"]
+            ess = f", эссенция {spec['essence_chance']}%" if spec.get("essence_chance") else ""
+            icon = "☠" if b["kind"] == "toxic" else "🫐"
+            qty = int(b["quantity"])
+            lines.append(f"  • {icon} {b['name']} ×{qty} → {spec['min']}–{spec['max']} порошка{ess}")
+            iid = int(b["item_id"])
+            btn_one = InlineKeyboardButton(
+                text=f"{icon} {b['name']}: 1 шт. ({BERRY_PROCESS_AP_COST} ОД)",
+                callback_data=f"housing:berproc:{idx}:{iid}:1",
+            )
+            if qty > 1:
+                btn_all = InlineKeyboardButton(
+                    text=f"Все ×{qty} ({qty * BERRY_PROCESS_AP_COST} ОД)",
+                    callback_data=f"housing:berproc:{idx}:{iid}:all",
+                )
+                rows.append([btn_one, btn_all])
+            else:
+                rows.append([btn_one])
+
     rows.append([_inv_row("🔙 К кухне", f"housing:room:{idx}")])
     kb = InlineKeyboardMarkup(inline_keyboard=rows)
     await _paint(cb, "\n".join(lines), _housing_photo(ht), kb)
+
+
+@router.callback_query(F.data.startswith("housing:berproc:"))
+async def housing_kitchen_berproc(cb: CallbackQuery):
+    uid = cb.from_user.id
+    parts = cb.data.split(":")
+    idx = int(parts[2])
+    item_id = int(parts[3])
+    mode = parts[4] if len(parts) > 4 else "1"
+    slots = await get_housing_slots(uid)
+    slot = slots.get(idx)
+    if not slot or slot.get("expansion_type") != "kitchen":
+        await cb.answer("❌ Здесь нет кухни.", show_alert=True)
+        return
+    try:
+        out = await process_berries(uid, item_id, mode=mode)
+    except CraftError as e:
+        await cb.answer(str(e), show_alert=True)
+        return
+    ess_line = (
+        f"\n✨ Редкая удача! «{out['essence_name']}» ×{out['essence_qty']}"
+        if out.get("essence_qty")
+        else ""
+    )
+    notice = (
+        f"✅ Переработано: «{out['berry_name']}» ×{out['processed_count']} "
+        f"(−{out['ap_spent']} ОД)\n"
+        f"🎒 Получено: «{out['powder_name']}» ×{out['powder_qty']}{ess_line}"
+    )
+    await cb.answer("✅ Ягоды переработаны!")
+    lvl = slot.get("expansion_level", 1)
+    ht = (await get_player_housing(uid))["housing_type"]
+    await _kitchen_mushrooms(cb, uid, idx, slot, ht, lvl, notice=notice)
 
 
 @router.callback_query(F.data.startswith("housing:mushrooms:"))

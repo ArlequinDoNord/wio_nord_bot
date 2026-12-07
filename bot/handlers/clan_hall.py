@@ -103,7 +103,7 @@ from utils.crafting import (
     finish_craft,
     get_user_raw_mushrooms,
     parse_ingredients,
-    process_mushrooms,
+    process_mushrooms, process_berries, get_user_raw_berries, BERRY_PROCESS_AP_COST,
     recipe_ap_cost,
     use_shower,
 )
@@ -1771,6 +1771,30 @@ async def _render_clan_mushrooms(cb: CallbackQuery, clan, building, exp,
             else:
                 rows.append([btn_one])
 
+    berries = await get_user_raw_berries(cb.from_user.id)
+    if berries:
+        lines.append("")
+        lines.append(f"🫐 <b>Переработка ягод</b> — {BERRY_PROCESS_AP_COST} ОД за 1 ягоду.")
+        for b in berries:
+            spec = b["spec"]
+            ess = f", эссенция {spec['essence_chance']}%" if spec.get("essence_chance") else ""
+            icon = "☠" if b["kind"] == "toxic" else "🫐"
+            qty = int(b["quantity"])
+            lines.append(f"  • {icon} {_esc(b['name'])} ×{qty} → {spec['min']}–{spec['max']} порошка{ess}")
+            iid = int(b["item_id"])
+            btn_one = InlineKeyboardButton(
+                text=f"{icon} {b['name']}: 1 шт. ({BERRY_PROCESS_AP_COST} ОД)",
+                callback_data=f"clanh:berproc:{clan_id}:{slot_index}:{iid}:1",
+            )
+            if qty > 1:
+                btn_all = InlineKeyboardButton(
+                    text=f"Все ×{qty} ({qty * BERRY_PROCESS_AP_COST} ОД)",
+                    callback_data=f"clanh:berproc:{clan_id}:{slot_index}:{iid}:all",
+                )
+                rows.append([btn_one, btn_all])
+            else:
+                rows.append([btn_one])
+
     rows.append([InlineKeyboardButton(
         text="🔙 К кухне", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
@@ -1830,6 +1854,38 @@ async def clan_hall_mushproc_cb(cb: CallbackQuery):
         f"🎒 Получено: <b>{_esc(out['powder_name'])}</b> ×{out['powder_qty']}{ess_line}"
     )
     await cb.answer("✅ Грибы переработаны!")
+    await _render_clan_mushrooms(cb, clan, building, exp, notice=notice)
+
+
+@router.callback_query(F.data.startswith("clanh:berproc:"))
+async def clan_hall_berproc_cb(cb: CallbackQuery):
+    parts = cb.data.split(":")
+    clan_id = int(parts[2])
+    slot_index = int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 0
+    item_id = int(parts[4]) if len(parts) > 4 and parts[4].isdigit() else 0
+    mode = parts[5] if len(parts) > 5 else "1"
+    clan, building, exp = await _load_usable(cb, clan_id, slot_index)
+    if not clan:
+        return
+    if exp["expansion_type"] != "kitchen":
+        await cb.answer("❌ Переработка ягод доступна только на кухне.", show_alert=True)
+        return
+    try:
+        out = await process_berries(cb.from_user.id, item_id, mode=mode)
+    except CraftError as e:
+        await cb.answer(str(e), show_alert=True)
+        return
+    ess_line = (
+        f"\n✨ Редкая удача! «{_esc(out['essence_name'])}» ×{out['essence_qty']}"
+        if out.get("essence_qty")
+        else ""
+    )
+    notice = (
+        f"✅ Переработано: <b>{_esc(out['berry_name'])}</b> ×{out['processed_count']} "
+        f"(−{out['ap_spent']} ОД)\n"
+        f"🎒 Получено: <b>{_esc(out['powder_name'])}</b> ×{out['powder_qty']}{ess_line}"
+    )
+    await cb.answer("✅ Ягоды переработаны!")
     await _render_clan_mushrooms(cb, clan, building, exp, notice=notice)
 
 

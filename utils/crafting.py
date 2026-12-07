@@ -376,6 +376,167 @@ def mushroom_powder_spec(name: str, rarity: int = 1, kind: str = "edible") -> di
     }
 
 
+# ── Переработка ягод (по аналогии с грибами): универсальные ингредиенты ──
+BERRY_HEAL_POWDER_NAME = "Ягодный порошок"
+BERRY_ESSENCE_NAME = "Ягодная эссенция"
+BERRY_POISON_POWDER_NAME = "Ядовитый ягодный порошок"
+BERRY_POISON_ESSENCE_NAME = "Ядовитая ягодная эссенция"
+BERRY_PROCESS_AP_COST = 1
+
+# Шанс эссенции ягод — вдвое реже, чем у грибов (8% и 17% → 4% и 8%).
+BERRY_POWDER_SPECS = {
+    "Брусника": {"powder": BERRY_HEAL_POWDER_NAME, "min": 1, "max": 2, "essence_chance": 0, "kind": "edible"},
+    "Горсть черники": {"powder": BERRY_HEAL_POWDER_NAME, "min": 1, "max": 2, "essence_chance": 0, "kind": "edible"},
+    "Горсть малины": {"powder": BERRY_HEAL_POWDER_NAME, "min": 1, "max": 2, "essence_chance": 0, "kind": "edible"},
+    "Горсть земляники": {"powder": BERRY_HEAL_POWDER_NAME, "min": 1, "max": 2, "essence_chance": 0, "kind": "edible"},
+    "Клюква": {"powder": BERRY_HEAL_POWDER_NAME, "min": 2, "max": 3, "essence_chance": 0, "kind": "edible"},
+    "Можжевельник": {"powder": BERRY_HEAL_POWDER_NAME, "min": 2, "max": 3, "essence_chance": 0, "kind": "edible"},
+    "Боярышник": {"powder": BERRY_HEAL_POWDER_NAME, "min": 3, "max": 4, "essence_chance": 4,
+                  "kind": "edible", "essence": BERRY_ESSENCE_NAME},
+    "Паслён сладко-горький": {"powder": BERRY_POISON_POWDER_NAME, "min": 2, "max": 3, "essence_chance": 0, "kind": "toxic"},
+    "Бересклет бородавчатый": {"powder": BERRY_POISON_POWDER_NAME, "min": 4, "max": 5, "essence_chance": 8,
+                               "kind": "toxic", "essence": BERRY_POISON_ESSENCE_NAME},
+}
+
+
+def berry_powder_spec(name: str, rarity: int = 1, kind: str = "edible") -> dict:
+    """Параметры переработки ягоды; для незнакомых ягод — по редкости (как у грибов)."""
+    if name in BERRY_POWDER_SPECS:
+        return dict(BERRY_POWDER_SPECS[name])
+    r = max(1, int(rarity or 1))
+    if kind == "toxic":
+        min_q, max_q = (1, 2) if r <= 1 else (2, 3)
+        return {"powder": BERRY_POISON_POWDER_NAME, "min": min_q, "max": max_q,
+                "essence_chance": 0, "kind": "toxic"}
+    if r <= 1:
+        min_q, max_q, ess = 1, 2, 0
+    elif r == 2:
+        min_q, max_q, ess = 2, 3, 0
+    elif r == 3:
+        min_q, max_q, ess = 3, 4, 4
+    else:
+        min_q, max_q, ess = 4, 5, 8
+    return {"powder": BERRY_HEAL_POWDER_NAME, "min": min_q, "max": max_q,
+            "essence_chance": ess, "kind": "edible", "essence": BERRY_ESSENCE_NAME}
+
+
+async def get_user_raw_berries(user_id: int) -> list[dict]:
+    """Сырые ягоды в инвентаре пилота (для переработки на кухне)."""
+    conn = await get_db()
+    try:
+        pool_rows = await (await conn.execute(
+            "SELECT DISTINCT item_id FROM forest_berry_zone WHERE item_id IS NOT NULL")).fetchall()
+        pool_ids = {int(r["item_id"]) for r in pool_rows}
+    except Exception:
+        # Таблица пула ягод заводится стартовым сидом леса; без неё ягод по пулу просто нет.
+        pool_ids = set()
+    inv = [dict(i) for i in await get_inventory(user_id)]
+    by_item: dict[int, dict] = {}
+    for row in inv:
+        qty = int(row.get("quantity") or 0)
+        if qty <= 0:
+            continue
+        item_id = int(row.get("item_id") or row["id"])
+        name = row.get("name") or ""
+        if name in config.FIRE_DONATION_ONLY:
+            continue
+        if name not in BERRY_POWDER_SPECS and item_id not in pool_ids:
+            continue
+        rarity = int(row.get("rarity") or 1)
+        kind = BERRY_POWDER_SPECS[name]["kind"] if name in BERRY_POWDER_SPECS else "edible"
+        if item_id in by_item:
+            by_item[item_id]["quantity"] += qty
+        else:
+            by_item[item_id] = {
+                "item_id": item_id,
+                "name": name,
+                "quantity": qty,
+                "rarity": rarity,
+                "kind": kind,
+                "spec": berry_powder_spec(name, rarity=rarity, kind=kind),
+            }
+    return sorted(by_item.values(), key=lambda d: (d["kind"] != "edible", d["name"]))
+
+
+async def process_berries(user_id: int, item_id: int, mode: str = "1", rng=None) -> dict:
+    """Перерабатывает 1 или все ягоды выбранного вида в порошок (+эссенцию). Как process_mushrooms."""
+    if user_id in CRAFTING:
+        raise CraftError("⏳ Уже готовишься!")
+    rng = rng or random
+    berries = await get_user_raw_berries(user_id)
+    target = next((m for m in berries if int(m["item_id"]) == int(item_id)), None)
+    if not target or int(target["quantity"]) <= 0:
+        raise CraftError("❌ У тебя нет таких ягод.")
+
+    have_qty = int(target["quantity"])
+    if mode == "1":
+        count = 1
+    elif mode == "all":
+        count = have_qty
+    else:
+        try:
+            count = max(1, int(mode))
+        except (TypeError, ValueError):
+            count = 1
+    if count > have_qty:
+        raise CraftError("❌ Недостаточно ягод в инвентаре.")
+
+    ap_cost = count * BERRY_PROCESS_AP_COST
+    user = await get_user(user_id)
+    have_ap = int((user or {}).get("ap") or 0)
+    if have_ap < ap_cost:
+        raise CraftError(
+            f"❌ Не хватает ОД: нужно {ap_cost} ОД "
+            f"(по {BERRY_PROCESS_AP_COST} ОД за ягоду), а у тебя {have_ap} ОД."
+        )
+
+    spec = target["spec"]
+    powder_item = await get_item_by_name(spec["powder"])
+    if not powder_item:
+        raise CraftError(f"❌ Предмет «{spec['powder']}» не найден.")
+    essence_name = spec.get("essence", BERRY_ESSENCE_NAME)
+    essence_item = None
+    if int(spec.get("essence_chance") or 0) > 0:
+        essence_item = await get_item_by_name(essence_name)
+
+    if not await remove_inventory_item(user_id, int(item_id), count):
+        raise CraftError("❌ Не удалось списать ягоды.")
+    if not await remove_ap(
+        user_id, ap_cost, reason=f"переработка ягод ({target['name']} x{count})"
+    ):
+        await add_inventory_item(user_id, int(item_id), count)
+        raise CraftError("❌ Не хватает ОД!")
+
+    powder_qty = sum(rng.randint(int(spec["min"]), int(spec["max"])) for _ in range(count))
+    ess_chance = float(spec.get("essence_chance") or 0)
+    essence_qty = 0
+    if ess_chance > 0 and essence_item:
+        essence_qty = sum(1 for _ in range(count) if rng.random() * 100 < ess_chance)
+
+    await add_inventory_item(user_id, int(powder_item["id"]), powder_qty)
+    if essence_qty > 0 and essence_item:
+        await add_inventory_item(user_id, int(essence_item["id"]), essence_qty)
+
+    ess_note = f" + «{essence_name}» x{essence_qty}" if essence_qty > 0 else ""
+    await log_activity(
+        user_id,
+        "crafting",
+        f"Переработал ягоды «{target['name']}» x{count} (−{ap_cost} ОД) → "
+        f"«{spec['powder']}» x{powder_qty}{ess_note}",
+    )
+    return {
+        "berry_id": int(item_id),
+        "berry_name": target["name"],
+        "processed_count": count,
+        "ap_spent": ap_cost,
+        "powder_name": spec["powder"],
+        "powder_qty": powder_qty,
+        "essence_name": essence_name if essence_qty > 0 else None,
+        "essence_qty": essence_qty,
+        "kind": spec["kind"],
+    }
+
+
 async def get_user_raw_mushrooms(user_id: int) -> list[dict]:
     """Сырые грибы в инвентаре пилота (для переработки на кухне без рецепта)."""
     conn = await get_db()
