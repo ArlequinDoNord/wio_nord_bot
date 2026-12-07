@@ -273,6 +273,7 @@ async def use_shower(user_id: int, level: int, *, ap_by_level: dict,
 MUSHROOM_HEAL_POWDER_NAME = "Грибной целебный порошок"
 MUSHROOM_ESSENCE_NAME = "Грибная эссенция"
 MUSHROOM_POISON_POWDER_NAME = "Ядовитый грибной порошок"
+MUSHROOM_POISON_ESSENCE_NAME = "Ядовитая грибная эссенция"
 MUSHROOM_PROCESS_AP_COST = 1
 
 MUSHROOM_POWDER_SPECS = {
@@ -307,6 +308,45 @@ MUSHROOM_POWDER_SPECS = {
     "Бледная поганка": {
         "powder": MUSHROOM_POISON_POWDER_NAME,
         "min": 2, "max": 3, "essence_chance": 0, "kind": "toxic",
+    },
+    # Зимние грибы (решение владельца 2026-12-07): съедобные — грибной порошок, ядовитые — ядовитый.
+    "Трутовик берёзовый": {
+        "powder": MUSHROOM_HEAL_POWDER_NAME,
+        "min": 1, "max": 2, "essence_chance": 0, "kind": "edible",
+    },
+    "Зимний опёнок": {
+        "powder": MUSHROOM_HEAL_POWDER_NAME,
+        "min": 1, "max": 2, "essence_chance": 0, "kind": "edible",
+    },
+    "Чага": {
+        "powder": MUSHROOM_HEAL_POWDER_NAME,
+        "min": 2, "max": 3, "essence_chance": 0, "kind": "edible",
+    },
+    "Вешенка устричная": {
+        "powder": MUSHROOM_HEAL_POWDER_NAME,
+        "min": 2, "max": 3, "essence_chance": 0, "kind": "edible",
+    },
+    "Дрожалка оранжевая": {
+        "powder": MUSHROOM_HEAL_POWDER_NAME,
+        "min": 3, "max": 4, "essence_chance": 8, "kind": "edible",
+    },
+    "Шепот Ильмы": {
+        "powder": MUSHROOM_HEAL_POWDER_NAME,
+        "min": 4, "max": 5, "essence_chance": 17, "kind": "edible",
+    },
+    "Чешуйчатка": {
+        "powder": MUSHROOM_POISON_POWDER_NAME,
+        "min": 2, "max": 3, "essence_chance": 0, "kind": "toxic",
+    },
+    "Ложноопёнок серо-жёлтый": {
+        "powder": MUSHROOM_POISON_POWDER_NAME,
+        "min": 3, "max": 4, "essence_chance": 8, "kind": "toxic",
+        "essence": MUSHROOM_POISON_ESSENCE_NAME,
+    },
+    "Галерина окаймлённая": {
+        "powder": MUSHROOM_POISON_POWDER_NAME,
+        "min": 4, "max": 5, "essence_chance": 17, "kind": "toxic",
+        "essence": MUSHROOM_POISON_ESSENCE_NAME,
     },
 }
 
@@ -425,9 +465,10 @@ async def process_mushrooms(user_id: int, item_id: int, mode: str = "1",
     powder_item = await get_item_by_name(spec["powder"])
     if not powder_item:
         raise CraftError(f"❌ Предмет «{spec['powder']}» не найден.")
+    essence_name = spec.get("essence", MUSHROOM_ESSENCE_NAME)
     essence_item = None
     if int(spec.get("essence_chance") or 0) > 0:
-        essence_item = await get_item_by_name(MUSHROOM_ESSENCE_NAME)
+        essence_item = await get_item_by_name(essence_name)
 
     if not await remove_inventory_item(user_id, int(item_id), count):
         raise CraftError("❌ Не удалось списать грибы.")
@@ -447,7 +488,7 @@ async def process_mushrooms(user_id: int, item_id: int, mode: str = "1",
     if essence_qty > 0 and essence_item:
         await add_inventory_item(user_id, int(essence_item["id"]), essence_qty)
 
-    ess_note = f" + «{MUSHROOM_ESSENCE_NAME}» x{essence_qty}" if essence_qty > 0 else ""
+    ess_note = f" + «{essence_name}» x{essence_qty}" if essence_qty > 0 else ""
     await log_activity(
         user_id,
         "crafting",
@@ -461,7 +502,7 @@ async def process_mushrooms(user_id: int, item_id: int, mode: str = "1",
         "ap_spent": ap_cost,
         "powder_name": spec["powder"],
         "powder_qty": powder_qty,
-        "essence_name": MUSHROOM_ESSENCE_NAME if essence_qty > 0 else None,
+        "essence_name": essence_name if essence_qty > 0 else None,
         "essence_qty": essence_qty,
         "kind": spec["kind"],
     }

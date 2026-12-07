@@ -3203,6 +3203,15 @@ async def mark_shop_cooldown(user_id: int, item_id: int) -> None:
     await conn.commit()
 
 
+async def items_without_photo_ids() -> set:
+    """ID предметов без картинки: нет фото ни в items, ни у гриба леса (forest_mushrooms)."""
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT id FROM items WHERE COALESCE(TRIM(photo_file_id), '') = '' "
+        "AND id NOT IN (SELECT item_id FROM forest_mushrooms WHERE COALESCE(TRIM(photo_file_id), '') <> '')")
+    return {int(r["id"]) for r in await cur.fetchall()}
+
+
 async def get_inventory_moves(user_id: int, since: str = None, item_id: int = None) -> list:
     """Журнал движений инвентаря пилота: что, сколько и когда пришло (+) или ушло (−)."""
     conn = await get_db()
@@ -11273,6 +11282,89 @@ async def create_forest_mushroom(name: str, description: str, sell_price: int,
     except Exception:
         await conn.rollback()
         return False, "Не удалось создать гриб — проверь параметры."
+
+
+# Зимние грибы и ягоды леса (решение владельца 2026-12-07). Формат гриба:
+# (имя, описание, цена, казна, редкость, шанс в пуле %, тип, лечение в бою).
+WINTER_MUSHROOM_SEEDS = [
+    ("Трутовик берёзовый", "Трутовик с берёзы: плотный и тёплый, лечит в бою. Зимний гриб леса.",
+     24, 4, 1, 18, "edible", 6),
+    ("Зимний опёнок", "Опёнок, который растёт под снегом. Зимний гриб леса.",
+     26, 5, 1, 15, "edible", 4),
+    ("Чага", "Чёрный наплыв на берёзе: лесная лечебная добавка.",
+     52, 9, 2, 10, "edible", 8),
+    ("Вешенка устричная", "Вешенка с мягкой мякотью, растёт на стволах зимой.",
+     64, 13, 2, 8, "edible", 10),
+    ("Дрожалка оранжевая", "Яркая дрожалка с ветвей: редкая зимняя находка.",
+     130, 22, 3, 6, "edible", 14),
+    ("Шепот Ильмы", "Аурикулярия уховидная, которую в Нордхайме зовут Шепотом Ильмы. Самый редкий съедобный зимний гриб.",
+     210, 38, 4, 3, "edible", 18),
+    ("Чешуйчатка", "Ядовитый зимний гриб с чешуйчатой шляпкой. Есть нельзя.",
+     18, 3, 2, 18, "toxic", 0),
+    ("Ложноопёнок серо-жёлтый", "Ядовитый ложноопёнок, похожий на опёнка. Редкий и опасный.",
+     40, 7, 3, 9, "toxic", 0),
+    ("Галерина окаймлённая", "Смертельно ядовитый гриб. Супер редкий, только для ремесла.",
+     90, 15, 4, 3, "toxic", 0),
+]
+
+# Зимние ягоды: (имя, описание, цена, казна, редкость, шанс в пуле %, тип).
+WINTER_BERRY_SEEDS = [
+    ("Брусника", "Брусника из зимнего леса. Съедобная: идёт на ягодный порошок.", 14, 7, 1, 30, "edible"),
+    ("Клюква", "Клюква из болотистых низин. Съедобная: идёт на ягодный порошок.", 20, 10, 2, 18, "edible"),
+    ("Можжевельник", "Можжевеловые ягоды с колючих кустов. Съедобные: идут на ягодный порошок.", 24, 12, 2, 12, "edible"),
+    ("Боярышник", "Яркие ягоды боярышника: редкая зимняя находка. Идут на ягодный порошок и эссенцию.", 36, 18, 3, 5, "edible"),
+    ("Паслён сладко-горький", "Ядовитая ягода. Есть нельзя, идёт на ядовитый ягодный порошок.", 20, 4, 2, 20, "toxic"),
+    ("Бересклет бородавчатый", "Очень ядовитая ягода. Идёт на ядовитую ягодную эссенцию.", 80, 14, 4, 5, "toxic"),
+]
+
+# Ингредиенты переработки ягод и ядовитой грибной эссенции: (имя, описание, цена, казна, редкость).
+WINTER_PROCESS_ITEM_SEEDS = [
+    ("Ягодный порошок", "Сухой порошок из лесных ягод. Универсальный ингредиент для будущих рецептов.", 15, 5, 2),
+    ("Ягодная эссенция", "Концентрат из редких ягод. Универсальный ингредиент для будущих рецептов.", 120, 45, 3),
+    ("Ядовитый ягодный порошок", "Едкий порошок из ядовитых ягод. Ингредиент для ядов и ремесла.", 20, 6, 2),
+    ("Ядовитая ягодная эссенция", "Концентрат из ядовитых ягод. Опасный ингредиент для особых рецептов.", 150, 50, 4),
+    ("Ядовитая грибная эссенция", "Концентрат из ядовитых зимних грибов. Опасный ингредиент для особых рецептов.", 150, 50, 4),
+]
+
+WINTER_POOL_AREAS = ("glade", "clearing")
+
+
+async def ensure_winter_forest() -> None:
+    """Создаёт зимние грибы, ягоды и ингредиенты переработки и кладёт их в зимние пулы.
+
+    Идемпотентно: что уже есть в каталоге, не трогается. Летние пулы не меняются:
+    созданный гриб сначала попадает в летний пул поляны (так устроено в create_forest_mushroom),
+    поэтому строки этого сезона удаляются сразу.
+    """
+    conn = await get_db()
+    for name, desc, price, sell, rarity, chance, kind, heal in WINTER_MUSHROOM_SEEDS:
+        existing = await get_item_by_name(name)
+        if existing:
+            continue
+        ok, res = await create_forest_mushroom(name, desc, sell, chance=chance, kind=kind)
+        if not ok:
+            continue
+        item_id, f_id = res["item_id"], res["f_id"]
+        await update_item(item_id, price=price, rarity=rarity, heal=heal)
+        await conn.execute("DELETE FROM forest_zone_pool WHERE mushroom_id = ? AND season = 'all'", (f_id,))
+        for area in WINTER_POOL_AREAS:
+            await add_forest_mushroom_to_zone(area, f_id, chance, season="winter")
+    for name, desc, price, sell, rarity, chance, kind in WINTER_BERRY_SEEDS:
+        if await get_item_by_name(name):
+            continue
+        item_id = await create_berry_item("glade", name, sell, chance, description=desc, season="winter")
+        if not item_id:
+            continue
+        await update_item(item_id, price=price, rarity=rarity)
+        await add_berry_to_zone("clearing", item_id, chance, season="winter")
+    for name, desc, price, sell, rarity in WINTER_PROCESS_ITEM_SEEDS:
+        if await get_item_by_name(name):
+            continue
+        item_id = await add_item(name=name, description=desc, price=price, sell_price=sell,
+                                 rarity=rarity, category="resource", stock=-1, added_by=0,
+                                 ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(item_id, is_available=0)
+    await conn.commit()
 
 
 async def get_forest_mushroom_candidates():

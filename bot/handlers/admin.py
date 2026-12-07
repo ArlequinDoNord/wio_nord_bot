@@ -68,6 +68,7 @@ from database.db import (
     get_forest_zones, get_forest_zone, update_forest_zone,
     get_forest_setting, set_forest_setting,
     get_forest_zone_pool, get_forest_zone_candidates, get_forest_edit_season, set_forest_edit_season,
+    items_without_photo_ids,
     add_forest_mushroom_to_zone, remove_forest_mushroom_from_zone,
     set_forest_zone_chance, FOREST_AREAS,
     log_activity, get_user_activity, clear_user_photo,
@@ -961,7 +962,7 @@ def _storage_pages(total: int):
     return max(1, (total + STORAGE_PER_PAGE - 1) // STORAGE_PER_PAGE)
 
 
-def storage_markup(items, page: int = 0, cat_key: str = "all"):
+def storage_markup(items, page: int = 0, cat_key: str = "all", no_photo: set = None):
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     total = len(items)
     pages = _storage_pages(total)
@@ -979,6 +980,8 @@ def storage_markup(items, page: int = 0, cat_key: str = "all"):
             marker = f"{status} {it['name']} (ост. {it['stock']}){market}"
         else:
             marker = f"🔴 {it['name']} — снят с продажи{market}"
+        if no_photo and it['id'] in no_photo:
+            marker += " 🖼❌"
         rows.append([InlineKeyboardButton(
             text=marker,
             callback_data=f"storage:item:{it['id']}"
@@ -1063,9 +1066,10 @@ async def storage_category(callback: CallbackQuery):
     await callback.message.edit_text(
         f"📦 {cat_name}\nВсего: {len(items)}\n\n"
         "🟢 — в продаже, 🟡 — почти распродан, 🔴 — снят с продажи, "
-        "🎯 — только лут; 🏪 — можно выставлять на рынок. "
+        "🎯 — только лут; 🏪 — можно выставлять на рынок; 🖼❌ — нет картинки. "
         "Нажми на предмет для редактирования.",
-        reply_markup=storage_markup(items, page, cat_key=cat_key)
+        reply_markup=storage_markup(items, page, cat_key=cat_key,
+                                    no_photo=await items_without_photo_ids())
     )
 
 
@@ -1078,8 +1082,10 @@ async def storage_page(callback: CallbackQuery):
     items = await get_all_items()
     await callback.message.edit_text(
         "📦 ХРАНИЛИЩЕ НОРДХАЙМА\n\n"
-        "🟢 — в продаже, 🟡 — почти распродан, 🔴 — скрыт. Нажми на предмет для редактирования.",
-        reply_markup=storage_markup(items, page, cat_key="all")
+        "🟢 — в продаже, 🟡 — почти распродан, 🔴 — скрыт, 🖼❌ — нет картинки. "
+        "Нажми на предмет для редактирования.",
+        reply_markup=storage_markup(items, page, cat_key="all",
+                                    no_photo=await items_without_photo_ids())
     )
 
 

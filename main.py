@@ -27,7 +27,7 @@ from database.db import (
     ensure_achievements,
     ensure_tourist_booklet, ensure_passport_item,
     ensure_water_fish, migrate_legacy_junk,
-    ensure_forest_items, ensure_forest_mushrooms, ensure_forest_zones,
+    ensure_forest_items, ensure_forest_mushrooms, ensure_forest_zones, ensure_winter_forest,
     ensure_forest_enemies, ensure_fishing_enemies, ensure_mollusk_items,
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
     ensure_firelab_items,
@@ -570,6 +570,9 @@ async def main():
     # в поляну и засев пула опушки (4 простых гриба + Бледная поганка).
     await ensure_forest_zones()
     logger.info("Зоны леса: опушка и лесная поляна настроены")
+
+    await ensure_winter_forest()
+    logger.info("Зимние грибы, ягоды и ингредиенты переработки добавлены")
 
     # Враги леса и рыбалки (единый админ-редактор «⚔️ Враги»).
     forest_enemy_seeded = await ensure_forest_enemies()
