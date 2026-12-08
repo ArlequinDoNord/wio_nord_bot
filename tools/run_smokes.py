@@ -1,21 +1,25 @@
-"""Единый прогон smoke-тестов проекта (последовательно или параллельно).
+"""Прогон смоуков в одном процессе (aiogram импортируется один раз) — основной раннер.
 
-Примеры запуска:
-    .venv\\Scripts\\python.exe tools/run_smokes.py                 # все смоуки в 4 потока
-    .venv\\Scripts\\python.exe tools/run_smokes.py -j 1            # строго последовательно
-    .venv\\Scripts\\python.exe tools/run_smokes.py --last 10       # последние 10 смоуков
-    .venv\\Scripts\\python.exe tools/run_smokes.py 146 158 159     # выбранные номера
-    .venv\\Scripts\\python.exe tools/run_smokes.py 150-159         # диапазон номеров
+Между смоуками выгружаются только модули проекта (config, database, utils, bot, ...):
+они читают DATABASE_PATH при импорте. Сторонние пакеты (aiogram, aiosqlite) остаются.
+Упавший смоук перепроверяется в отдельном процессе с чистым окружением; такие смоуки
+выводятся отдельным списком. Тестовые базы удаляются после каждого смоука.
 
-Каждый smoke_NNN.py автономен (свой тестовый БД-файл `_test_smokeNNN.db`).
-После завершения каждого теста раннер дополнительно подчищает осиротевшие
-`_test_smokeNNN.db*`, чтобы корень проекта не засорялся.
+Запуск:
+    .venv\\Scripts\\python.exe tools/run_smokes.py                 # все смоуки
+    .venv\\Scripts\\python.exe tools/run_smokes.py 285 286         # выбранные
+    .venv\\Scripts\\python.exe tools/run_smokes.py --related       # затронутые незакоммиченными правками
+    .venv\\Scripts\\python.exe tools/run_smokes.py --related origin/main
+    .venv\\Scripts\\python.exe tools/run_smokes.py --parallel      # старый раннер (4 процесса), эталон
 """
 from __future__ import annotations
+
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import asyncio
+import contextlib
+import io
 import os
-import re
+import runpy
 import subprocess
 import sys
 import time
@@ -24,298 +28,134 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PYTHON = sys.executable
+TOOLS = os.path.join(ROOT, "tools")
+sys.path.insert(0, ROOT)
+sys.path.insert(0, TOOLS)
+
+from run_smokes_parallel import (  # noqa: E402  (фильтр и очистка общие со старым раннером)
+    cleanup_smoke_db, collect_changed_files, find_smokes, related_to_changes,
+)
+
+ENV_AT_START = dict(os.environ)
+# Смоук 166 подменяет asyncio.sleep глобально и не возвращает его. В общем процессе
+# это ломало следующие смоуки (195 видел мгновенные паузы), поэтому восстанавливаем перед каждым.
+REAL_SLEEP = asyncio.sleep
+LAST_OUTPUT: dict = {}
 
 
-def find_smokes() -> list[tuple[int, str]]:
-    smokes = []
-    for name in sorted(os.listdir(ROOT)):
-        mtch = re.fullmatch(r"smoke_(\d{2,3})\.py", name)
-        if mtch:
-            smokes.append((int(mtch.group(1)), os.path.join(ROOT, name)))
-    return smokes
-
-
-def parse_targets(specs: list[str]) -> set[int]:
-    wanted: set[int] = set()
-    for raw in specs:
-        for part in raw.split(","):
-            part = part.strip()
-            if not part:
-                continue
-            m_range = re.fullmatch(r"(?:smoke_)?(\d+)\s*[-..]+\s*(?:smoke_)?(\d+)", part)
-            if m_range:
-                a, b = int(m_range.group(1)), int(m_range.group(2))
-                for x in range(min(a, b), max(a, b) + 1):
-                    wanted.add(x)
-                continue
-            m_one = re.fullmatch(r"(?:smoke_)?(\d+)(?:\.py)?", part)
-            if m_one:
-                wanted.add(int(m_one.group(1)))
-    return wanted
-
-
-def collect_changed_files(base: str) -> set[str] | None:
-    """Изменённые файлы (относительные пути с '/' из корня репо) или None при сбое.
-
-    base == WORKING → незакоммиченное: diff HEAD (включая staged) + untracked.
-    Иначе → diff от git-базы (commit/branch/тег): 'origin/main', 'HEAD~1', тег.
-    Работает только внутри git-репозитория.
-    """
-    def run_git(*cmd: str) -> str | None:
-        try:
-            proc = subprocess.run(["git", *cmd], cwd=ROOT, capture_output=True,
-                                  text=True, encoding="utf-8", errors="replace",
-                                  timeout=30)
-        except (OSError, subprocess.TimeoutExpired):
-            return None
-        return proc.stdout if proc.returncode == 0 else None
-
-    files: set[str] = set()
-    if base == "WORKING":
-        out = run_git("diff", "--name-only", "HEAD")
-        if out is None:
-            return None
-        files |= {line.strip().replace("\\", "/") for line in out.splitlines()
-                  if line.strip()}
-        out = run_git("ls-files", "--others", "--exclude-standard")
-        if out is None:
-            return None
-        files |= {line.strip().replace("\\", "/") for line in out.splitlines()
-                  if line.strip()}
-    else:
-        out = run_git("diff", "--name-only", f"{base}...HEAD")
-        if out is None:
-            out = run_git("diff", "--name-only", base)
-            if out is None:
-                return None
-        files |= {line.strip().replace("\\", "/") for line in out.splitlines()
-                  if line.strip()}
-    return files
-
-
-def _smoke_import_paths(path: str) -> set[str]:
-    """Проектные пути, которые смоук тянет своими импортами (ast, в т.ч. внутри функций).
-
-    Возвращает относительные пути-кандидаты с '/': точные файлы модулей и их
-    pkg-префиксы (bot/handlers/fire_event.py, utils/helpers.py, database/db.py…).
-    'from pkg import name' добавляет и кандидата pkg/name (модуль), и самого pkg.
-    """
-    import ast
-
-    def norm(mod: str) -> str:
-        return mod.replace(".", "/")
-
-    cands: set[str] = set()
-    try:
-        tree = ast.parse(open(path, encoding="utf-8", errors="replace").read())
-    except SyntaxError:
-        return cands
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                cands.add(norm(alias.name))
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            base = norm(node.module)
-            cands.add(base)
-            for alias in node.names:
-                if alias.name != "*":
-                    cands.add(f"{base}/{alias.name}")
-    # Оставляем только то, что реально существует в ROOT (файл или каталог).
-    out: set[str] = set()
-    for c in cands:
-        if os.path.isfile(os.path.join(ROOT, c + ".py")):
-            out.add(c + ".py")
-        elif os.path.isfile(os.path.join(ROOT, c)):
-            out.add(c)
-        elif os.path.isdir(os.path.join(ROOT, c)):
-            out.add(c + "/__init__.py")
+def project_modules() -> list[str]:
+    out = []
+    for name, mod in list(sys.modules.items()):
+        path = getattr(mod, "__file__", None)
+        if path and os.path.abspath(path).startswith(ROOT + os.sep) and "\\.venv\\" not in path:
+            out.append(name)
     return out
 
 
-def _walk_files_importing(fpath: str) -> set[str]:
-    """Файлы пакета (__init__.py) держат wildcard-импорты; берём также вложенные модули."""
-    deps: set[str] = set()
-    aux = fpath
-    while "/" in aux:
-        aux = aux.rsplit("/", 1)[0]
-        init = aux + "/__init__.py"
-        if os.path.isfile(os.path.join(ROOT, init)):
-            deps |= _smoke_import_paths(os.path.join(ROOT, init))
-    return deps
-
-
-def related_to_changes(smoke_path: str, changed: set[str]) -> bool:
-    """Импортирует ли смоук хоть один изменённый файл (или сам изменён)."""
-    smoke_rel = os.path.relpath(smoke_path, ROOT).replace("\\", "/")
-    if smoke_rel in changed:
-        return True
-    touched = _smoke_import_paths(smoke_path)
-    for p in list(touched):
-        touched |= _walk_files_importing(p)
-    if not touched:
-        return False
-    # Совпадение точное ИЛИ смоук импортирует пакет, а изменён его файл.
-    for t in touched:
-        t_norm = t
-        if t_norm.endswith("/__init__.py"):
-            t_norm = t_norm[:-len("/__init__.py")]
-        for c in changed:
-            if c == t_norm or c.startswith(t_norm + "/"):
-                return True
-    return False
-
-
-def cleanup_smoke_db(num: int) -> None:
-    for prefix in (f"_test_smoke{num:03d}.db", f"_test_smoke{num}.db"):
-        base = os.path.join(ROOT, prefix)
-        for suffix in ("", "-wal", "-shm"):
-            try:
-                os.remove(base + suffix)
-            except OSError:
-                pass
-
-
-def run_one(num: int, path: str, timeout: int = 180) -> tuple[int, bool, float, list[str]]:
-    env = dict(os.environ)
-    env["PYTHONIOENCODING"] = "utf-8"
-    t0 = time.monotonic()
-    try:
-        proc = subprocess.run(
-            [PYTHON, path],
-            cwd=ROOT,
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=timeout,
-            errors="replace",
-        )
-    except subprocess.TimeoutExpired:
-        dt = time.monotonic() - t0
-        cleanup_smoke_db(num)
-        return num, False, dt, [f"HANG: тест не завершился за {timeout} сек"]
-    dt = time.monotonic() - t0
+def run_isolated(num: int, path: str) -> tuple[bool, float, str]:
+    """Перепроверка в отдельном процессе с окружением как при старте (смоуки меняют os.environ)."""
+    t0 = time.time()
+    res = subprocess.run([sys.executable, path], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", cwd=ROOT, env=ENV_AT_START)
     cleanup_smoke_db(num)
-    tail = (proc.stdout or "").strip().splitlines()[-6:]
-    if proc.returncode != 0 and not tail:
-        err_lines = (proc.stderr or "").strip().splitlines()
-        tail = [err_lines[-1] if err_lines else "без вывода"]
-    return num, proc.returncode == 0, dt, tail
+    lines = [ln for ln in (res.stdout or "").splitlines() if ln.strip()]
+    return res.returncode == 0, time.time() - t0, (lines[-1] if lines else "")
+
+
+def run_one(num: int, path: str) -> tuple[bool, float, str]:
+    for name in project_modules():
+        del sys.modules[name]
+    os.environ.clear()
+    os.environ.update(ENV_AT_START)
+    asyncio.sleep = REAL_SLEEP
+    asyncio.set_event_loop(asyncio.new_event_loop())
+    buf = io.StringIO()
+    t0 = time.time()
+    code = 0
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        try:
+            runpy.run_path(path, run_name="__main__")
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        except Exception as e:
+            code = 1
+            print(f"EXC {type(e).__name__}: {e}")
+    dbmod = sys.modules.get("database.db")
+    if dbmod is not None:
+        try:
+            asyncio.run(dbmod.close_db())
+        except Exception:
+            pass
+    cleanup_smoke_db(num)
+    LAST_OUTPUT["text"] = buf.getvalue()
+    tail = [ln for ln in buf.getvalue().splitlines() if ln.strip()][-1:] or [""]
+    return code == 0, time.time() - t0, tail[0]
+
+
+def _exit_as_exception(code=0):
+    # smoke_054 и smoke_126 завершаются через os._exit: в общем процессе это убило бы раннер.
+    raise SystemExit(code)
+
+
+def select_smokes(args) -> list[tuple[int, str]]:
+    smokes = find_smokes()
+    if args.related is not None:
+        changed = collect_changed_files(args.related)
+        if changed is None:
+            raise SystemExit("Не удалось определить изменённые файлы (нужен git).")
+        if not changed:
+            print("Изменённых файлов нет — нечего прогонять по --related.")
+            return []
+        if {"config.py", "database/db.py"} & changed:
+            print("⚠️ Изменён config.py или database/db.py: фильтр берёт ВСЕ смоуки.")
+        else:
+            smokes = [(n, p) for n, p in smokes if related_to_changes(p, changed)]
+        print(f"После фильтра --related: {len(smokes)} шт.\n")
+    if args.numbers:
+        wanted = {int(x) for x in args.numbers}
+        smokes = [(n, p) for n, p in smokes if n in wanted]
+    return smokes
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Запуск smoke-тестов N.O.R.D.")
-    parser.add_argument(
-        "targets",
-        nargs="*",
-        help="Номера или диапазоны смоуков (например: 146 158-159). Без аргументов — все.",
-    )
-    parser.add_argument(
-        "-j",
-        "--jobs",
-        type=int,
-        default=4,
-        help="Число параллельных потоков (по умолчанию 4; -j 1 для последовательного).",
-    )
-    parser.add_argument(
-        "--last",
-        type=int,
-        default=0,
-        help="Запустить только последние N смоуков.",
-    )
-    parser.add_argument(
-        "--timeout",
-        type=int,
-        default=180,
-        help="Таймаут на один смоук в секундах (по умолчанию 180).",
-    )
-    parser.add_argument(
-        "--related",
-        nargs="?",
-        const="WORKING",
-        default=None,
-        help=("Запустить только смоуки, чьи импорты пересекаются с изменёнными "
-              "файлами. Без значения — незакоммиченные изменения (git diff "
-              "HEAD + untracked); со значением — изменения относительно git-базы "
-              "(коммит/ветка/тег, напр. 'origin/main'). Изменения config.py или "
-              "database/db.py тянут ВСЕТ смоуки. Каркас для быстрой проверки — "
-              "перед деплоем всё равно гонять полный прогон."),
-    )
+    parser = argparse.ArgumentParser(description="Прогон смоуков N.O.R.D. в одном процессе.")
+    parser.add_argument("numbers", nargs="*", help="номера смоуков; без них — все")
+    parser.add_argument("--related", nargs="?", const="", default=None,
+                        help="только затронутые незакоммиченными правками (или правками после коммита)")
     args = parser.parse_args()
 
-    smokes = find_smokes()
-    if not smokes:
-        print("Smoke-тесты не найдены.")
-        return 1
-
-    if args.targets:
-        wanted = parse_targets(args.targets)
-        smokes = [(n, p) for n, p in smokes if n in wanted]
-    if args.last and args.last > 0:
-        smokes = smokes[-args.last :]
-    if args.related:
-        changed = collect_changed_files(args.related)
-        if changed is None:
-            print("Не удалось получить изменённые файлы через git.")
-            return 1
-        if not changed:
-            print("Изменённых файлов нет — нечего прогонять по --related.")
-            return 0
-        if {"config.py", "database/db.py"} & changed:
-            print("Изменены config.py или database/db.py — затронуты ВСЕ смоуки, "
-                  "фильтр не используется.")
-        else:
-            smokes = [(n, p) for n, p in smokes
-                      if related_to_changes(p, changed)]
-        names = ", ".join(f"smoke_{n:03d}" for n, _ in smokes) or "—"
-        print(f"После фильтра --related: {len(smokes)} шт. ({names})\n")
-
-    if not smokes:
-        print("Не найдено смоуков по заданному фильтру.")
-        return 1
-
-    jobs = max(1, min(args.jobs, len(smokes)))
-    print(f"Всего smoke к запуску: {len(smokes)} (потоков: {jobs})\n")
-
-    t_start = time.monotonic()
-    results: dict[int, tuple[bool, float, list[str]]] = {}
-
-    if jobs == 1:
-        for num, path in smokes:
-            _, ok, dt, tail = run_one(num, path, timeout=args.timeout)
-            results[num] = (ok, dt, tail)
-            mark = "OK  " if ok else "FAIL"
-            print(f"[{mark}] smoke_{num:03d} ({dt:.1f}s)")
-            for line in tail[-2:] if ok else tail:
-                print(f"        {line}")
-    else:
-        with ThreadPoolExecutor(max_workers=jobs) as pool:
-            futs = {
-                pool.submit(run_one, num, path, args.timeout): num
-                for num, path in smokes
-            }
-            for fut in as_completed(futs):
-                num, ok, dt, tail = fut.result()
-                results[num] = (ok, dt, tail)
-                mark = "OK  " if ok else "FAIL"
-                summary = tail[-1] if tail else ""
-                print(f"[{mark}] smoke_{num:03d} ({dt:.1f}s)  {summary}")
-                if not ok:
-                    for line in tail[:-1]:
-                        print(f"        {line}")
-
-    passed = sum(1 for ok, _, _ in results.values() if ok)
-    failed = sum(1 for ok, _, _ in results.values() if not ok)
-    total_dt = time.monotonic() - t_start
-
-    print("\n===== СВОДКА =====")
-    print(f"PASSED: {passed}   FAILED: {failed}   TIME: {total_dt:.1f}s")
-    if failed:
-        bad = [f"smoke_{n:03d}" for n in sorted(results) if not results[n][0]]
-        print("FAILED LIST:", ", ".join(bad))
+    smokes = select_smokes(args)
+    failed, rechecked = [], []
+    t_all = time.time()
+    real_exit = os._exit
+    os._exit = _exit_as_exception
+    try:
+        for n, path in smokes:
+            ok, dt, last = run_one(n, path)
+            if not ok:
+                rechecked.append(n)
+                fails = [ln for ln in LAST_OUTPUT.get("text", "").splitlines()
+                         if "FAIL" in ln or "Error" in ln or "EXC" in ln][:5]
+                print(f"  в общем процессе: {fails or '(нет строк FAIL — см. код возврата)'}", flush=True)
+                ok2, dt2, last2 = run_isolated(n, path)
+                print(f"[{'OK  ' if ok2 else 'FAIL'}] smoke_{n:03d} ({dt + dt2:.1f}s, перепроверен отдельно) {last2}",
+                      flush=True)
+                if not ok2:
+                    failed.append(n)
+                continue
+            print(f"[OK  ] smoke_{n:03d} ({dt:.1f}s) {last}", flush=True)
+    finally:
+        os._exit = real_exit
+    print(f"\n===== СВОДКА =====\nПРОГОНОВ: {len(smokes)}  УПАЛИ: {failed or 'нет'}  ВРЕМЯ: {time.time() - t_all:.1f}s")
+    if rechecked:
+        print(f"Перепроверены отдельно (упали в общем процессе): {rechecked}")
     return 1 if failed else 0
 
 
 if __name__ == "__main__":
+    if "--parallel" in sys.argv:
+        # Старый параллельный раннер (4 процесса): эталон для сравнения.
+        sys.argv.remove("--parallel")
+        from run_smokes_parallel import main as parallel_main
+        sys.exit(parallel_main())
     sys.exit(main())

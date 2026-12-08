@@ -3082,9 +3082,9 @@
 
 ### fire.bait.choose
 
-- ТЕКУЩИЙ RU: `"🪱 Выбери наживку. Она списывается с каждым забросом.\nБез наживки рыба не клюёт, но со дна иногда поднимаются моток проволоки или пучок сена."`
+- ТЕКУЩИЙ RU: `"🪱 Выбери наживку. Она списывается с каждым забросом.\nВлияет на качество улова: чем лучше наживка, тем выше шанс редкой рыбы.\nБез наживки рыба не клюёт, но со дна иногда поднимаются моток проволоки или пучок сена."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🪱 Pick your bait. It's used up with every cast.\nWithout bait the fish won't bite, but now and then something surfaces from the bottom: a coil of wire or a bundle of hay."`
+- ТЕКУЩИЙ EN: `"🪱 Pick your bait. It's used up with every cast.\nIt affects the catch quality: the better the bait, the higher the chance of rare fish.\nWithout bait the fish won't bite, but now and then something surfaces from the bottom: a coil of wire or a bundle of hay."`
 - ✏️ НОВЫЙ EN:
 
 
