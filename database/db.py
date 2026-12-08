@@ -3344,6 +3344,7 @@ async def process_item_use(user_id: int, item_id: int) -> tuple:
                                 AP_EXHAUSTED_MINUTES, AP_EXHAUSTED_DAILY_RECOVERY, AP_EXHAUSTED_MAX_AP,
                                 SEAWEED_DAILY_LIMIT, DIGESTIVE_UPSET_MINUTES,
                                 FIRE_LANTERN_EXHAUST_REDUCE_PCT)
+            AP_DAILY_RESTORE_LIMIT = AP_DAILY_RESTORE_LIMIT + await career_ap_bonus(user_id)
 
             if 'истощён' in state_keys:
                 return False, (
@@ -7535,6 +7536,7 @@ async def ensure_base_status(user_id: int):
             (user_id, status_id)
         )
         await conn.commit()
+        await refresh_ap_max(user_id)
     except Exception:
         pass
 
@@ -7577,6 +7579,7 @@ async def grant_status(user_id: int, status_id: int, granted_by: int = None):
             (user_id, status_id, granted_by)
         )
         await conn.commit()
+        await refresh_ap_max(user_id)
         return True, "Статус выдан"
     except Exception as e:
         error = str(e).lower()
@@ -7592,6 +7595,38 @@ async def revoke_status(user_id: int, status_id: int):
         (user_id, status_id)
     )
     await conn.commit()
+    await refresh_ap_max(user_id)
+
+
+# ОД за статус карьеры: +10 к максимуму и к дневному порогу восстановления за каждую ступень.
+CAREER_AP_STEP = {"pilot2": 1, "pilot1": 2, "veteran": 3, "master_pilot": 4, "ace": 5}
+CAREER_AP_PER_STEP = 10
+
+
+async def career_ap_bonus(user_id: int) -> int:
+    """Бонус ОД за высшую ступень карьеры пилота (Турист, Хранитель, Легионер — без бонуса)."""
+    rows = await get_user_statuses(user_id)
+    step = max((CAREER_AP_STEP.get(r['access_tag'], 0) for r in rows), default=0)
+    return step * CAREER_AP_PER_STEP
+
+
+async def refresh_ap_max(user_id: int) -> int:
+    """Пересчитывает users.ap_max = AP_MAX + бонус статуса. Возвращает бонус."""
+    from config import AP_MAX
+    bonus = await career_ap_bonus(user_id)
+    conn = await get_db()
+    await conn.execute("UPDATE users SET ap_max = ? WHERE user_id = ?", (AP_MAX + bonus, user_id))
+    await conn.commit()
+    return bonus
+
+
+async def sync_career_ap_max() -> int:
+    """Старт бота: пересчитывает ap_max всем пилотам (статусы могли выдаться до этой правки)."""
+    conn = await get_db()
+    ids = [r['user_id'] for r in await (await conn.execute("SELECT user_id FROM users")).fetchall()]
+    for uid in ids:
+        await refresh_ap_max(uid)
+    return len(ids)
 
 
 async def get_user_statuses(user_id: int):
@@ -10552,6 +10587,12 @@ FOREST_ITEM_SEEDS = [
     ("Мясо кабана",
      "Свежее мясо кабана с лесной охоты. В сыром виде есть нельзя — прожарь на кухне.",
      40, 10, 2, "resource", 0, 1),
+    ("Мясо медведя",
+     "Тяжёлое мясо медведя с лесной охоты. В сыром виде есть нельзя — прожарь или разделай на кухне.",
+     60, 15, 3, "resource", 0, 1),
+    ("Мясо змеи",
+     "Мясо лесной змеи. Не самое вкусное, но сытное — разделай на кухне.",
+     30, 8, 2, "resource", 0, 1),
     ("Шкура кабана",
      "Сырая и тяжёлая шкура старого кабана. Битва была не зря — пригодится для крафта.",
      60, 15, 3, "resource", 0, 1),
@@ -17690,6 +17731,8 @@ async def recipe_item_already_learned(user_id: int, item) -> bool:
         return False
     if item['name'] in PROCESSING_RECIPE_SKILLS:
         return await has_processing_skill(user_id, PROCESSING_RECIPE_SKILLS[item['name']][0])
+    if item['name'] in CUT_RECIPE_SKILLS:
+        return await has_processing_skill(user_id, CUT_RECIPE_SKILLS[item['name']][0])
     if item['name'] == PROCESSING_BOOK_NAME:
         return await processing_book_learned(user_id)
     book_recipes = await get_recipe_book_recipes(item['id'])
@@ -17899,6 +17942,59 @@ PROCESSING_RECIPE_SKILLS = {
     "Рецепт: Переработка съедобных ягод": ("edible_berry", 100),
     "Рецепт: Переработка ядовитых ягод": ("toxic_berry", 150),
 }
+
+
+# Рецепты разделки рыбы и мяса (отдельно от книги переработки: книга их не открывает).
+CUT_RECIPE_SKILLS = {
+    "Рецепт: Разделка рыбы": ("fish_cut", 100),
+    "Рецепт: Разделка мяса": ("meat_cut", 100),
+}
+
+
+async def ensure_cutting_recipes() -> None:
+    """Создаёт рецепты разделки как товары магазина (идемпотентно)."""
+    for name, (skill, price) in CUT_RECIPE_SKILLS.items():
+        if await get_item_by_name(name):
+            continue
+        item_id = await add_item(
+            name=name,
+            description="Открывает разделку рыбы или мяса на кухне: требуха, ломтики, филе. Изучается использованием.",
+            price=price, sell_price=0, rarity=1, category="recipes", stock=-1, added_by=0,
+            ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(item_id, is_available=1)
+
+
+async def ensure_cutting_items() -> None:
+    """Продукты разделки (требуха, ломтики, филе) — ресурсы вне магазина (идемпотентно)."""
+    from utils.cutting import CUT_ITEM_SEEDS
+    for name, desc, price, sell, rarity in CUT_ITEM_SEEDS:
+        if await get_item_by_name(name):
+            continue
+        item_id = await add_item(
+            name=name, description=desc, price=price, sell_price=sell,
+            rarity=rarity, category="resource", stock=-1, added_by=0,
+            ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(item_id, is_available=0)
+
+
+async def ensure_snake_meat_v1() -> None:
+    """Однократно: змея лесозаготовки даёт мясо как кабан (50%) — дописываем дроп в уже засеянную базу."""
+    if await get_setting("snake_meat_v1"):
+        return
+    snake = await get_source_enemy_by_key("logging", "snake")
+    meat = await get_item_by_name("Мясо змеи")
+    if snake and meat:
+        await add_source_enemy_drop("logging", snake["id"], meat["id"], 0.5)
+    await set_setting("snake_meat_v1", "1")
+
+
+async def is_water_fish_name(name: str) -> bool:
+    """Рыба водоёмов (kind='fish'), а не водоросли и мусор: её разделываем на кухне."""
+    conn = await get_db()
+    row = await (await conn.execute(
+        "SELECT 1 FROM water_fish w JOIN items i ON i.id = w.item_id "
+        "WHERE i.name = ? AND w.kind = 'fish' LIMIT 1", (name,))).fetchone()
+    return row is not None
 
 
 async def ensure_processing_recipes() -> None:
@@ -18135,8 +18231,8 @@ async def learn_recipe_from_item(user_id: int, item_id: int):
     if not inv_row or (inv_row.get('quantity') or 0) < 1:
         return False, "У тебя нет этого рецепта в инвентаре."
 
-    if item['name'] in PROCESSING_RECIPE_SKILLS:
-        skill, _ = PROCESSING_RECIPE_SKILLS[item['name']]
+    if item['name'] in PROCESSING_RECIPE_SKILLS or item['name'] in CUT_RECIPE_SKILLS:
+        skill, _ = (PROCESSING_RECIPE_SKILLS.get(item['name']) or CUT_RECIPE_SKILLS[item['name']])
         if await has_processing_skill(user_id, skill):
             return False, "Этот рецепт переработки уже изучен."
         await learn_processing_skill(user_id, skill)

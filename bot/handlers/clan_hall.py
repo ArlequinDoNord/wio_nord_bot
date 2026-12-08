@@ -1039,6 +1039,24 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
                      if not await has_user_recipe(cb.from_user.id, int(r["id"]))]
         text = build_clan_room_text(clan, building, exp, learned, level, clan_only=clan_only)
         rows = []
+        if et == "kitchen":
+            from database.db import has_processing_skill, clan_has_processing_skill
+            uid = cb.from_user.id
+            if await has_processing_skill(uid, "fish_cut"):
+                rows.append([InlineKeyboardButton(
+                    text="🔪 Разделка рыбы",
+                    callback_data=f"clanh:cut:{clan_id}:{slot_index}:fish")])
+            if await has_processing_skill(uid, "meat_cut"):
+                rows.append([InlineKeyboardButton(
+                    text="🔪 Разделка мяса",
+                    callback_data=f"clanh:cut:{clan_id}:{slot_index}:meat")])
+            base_skills = ("edible_mushroom", "toxic_mushroom", "edible_berry", "toxic_berry")
+            base_learned = any([await has_processing_skill(uid, s) or
+                                await clan_has_processing_skill(clan_id, s) for s in base_skills])
+            if base_learned:
+                rows.append([InlineKeyboardButton(
+                    text="🍄 Переработка грибов и ягод",
+                    callback_data=f"clanh:mushrooms:{clan_id}:{slot_index}")])
         for r in learned:
             if int(r["required_level"] or 1) <= level:
                 rows.append([InlineKeyboardButton(
@@ -1049,7 +1067,7 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
                 rows.append([InlineKeyboardButton(
                     text=f"📚 {r['name']}",
                     callback_data=f"clanh:recipe:{clan_id}:{slot_index}:{r['id']}")])
-        if et == "kitchen":
+        if et == "kitchen" and not base_learned:
             rows.append([InlineKeyboardButton(
                 text="🍄 Переработка грибов",
                 callback_data=f"clanh:mushrooms:{clan_id}:{slot_index}")])
@@ -1391,6 +1409,73 @@ async def _render_clan_library(cb: CallbackQuery, clan, building, exp):
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:library")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
+
+
+async def _render_clan_cut(cb: CallbackQuery, clan, building, exp, kind: str):
+    """Разделка рыбы/мяса на клановой кухне: предметы из инвентаря пилота."""
+    from database.db import has_processing_skill, get_inventory
+    from utils.cutting import cut_kind
+    clan_id = int(clan["id"])
+    slot_index = int(exp["slot_index"])
+    skill = "fish_cut" if kind == "fish" else "meat_cut"
+    title = "Разделка рыбы" if kind == "fish" else "Разделка мяса"
+    lines = [f"🔪 <b>{title}</b> — клан «{_esc(clan['name'])}»", ""]
+    rows = []
+    if not await has_processing_skill(cb.from_user.id, skill):
+        lines.append("❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи.")
+    else:
+        lines.append("Каждый предмет даёт требуху и продукт. Стоимость: 1 ОД за предмет.")
+        for item in await get_inventory(cb.from_user.id):
+            qty = int(item.get("quantity") or 0)
+            if qty <= 0:
+                continue
+            k, _ = await cut_kind(dict(item))
+            if k != kind:
+                continue
+            rows.append([InlineKeyboardButton(
+                text=f"🔪 1 × {item['name']} ({qty} шт.)",
+                callback_data=f"clanh:cut_do:{clan_id}:{slot_index}:{item['id']}:1")])
+            if qty > 1:
+                rows.append([InlineKeyboardButton(
+                    text=f"🔪 Всё: {item['name']} ({qty} шт.)",
+                    callback_data=f"clanh:cut_do:{clan_id}:{slot_index}:{item['id']}:all")])
+    rows.append([InlineKeyboardButton(
+        text="🔙 К кухне", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+    photo = await resolve_expansion_photo(building, exp)
+    await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
+
+
+@router.callback_query(F.data.startswith("clanh:cut:"))
+async def clan_hall_cut_cb(cb: CallbackQuery):
+    await cb.answer()
+    parts = cb.data.split(":")
+    clan_id, slot_index, kind = int(parts[2]), int(parts[3]), parts[4]
+    clan, building, exp = await _load_usable(cb, clan_id, slot_index)
+    if not clan or exp["expansion_type"] != "kitchen":
+        return
+    await _render_clan_cut(cb, clan, building, exp, kind)
+
+
+@router.callback_query(F.data.startswith("clanh:cut_do:"))
+async def clan_hall_cut_do_cb(cb: CallbackQuery):
+    from utils.crafting import CraftError
+    from utils.cutting import process_cutting, cut_kind
+    from database.db import get_item
+    parts = cb.data.split(":")
+    clan_id, slot_index, item_id, mode = int(parts[2]), int(parts[3]), int(parts[4]), parts[5]
+    clan, building, exp = await _load_usable(cb, clan_id, slot_index)
+    if not clan or exp["expansion_type"] != "kitchen":
+        return
+    try:
+        out = await process_cutting(cb.from_user.id, item_id, mode=mode)
+    except CraftError as e:
+        await cb.answer(str(e), show_alert=True)
+        return
+    await cb.answer(
+        f"🔪 «{out['item_name']}» x{out['count']}: требуха {out['guts']}, ломтики {out['slices']}, "
+        f"филе {out['fillet']}, изысканное {out['exquisite']}.", show_alert=True)
+    kind, _ = await cut_kind(dict(await get_item(item_id) or {}))
+    await _render_clan_cut(cb, clan, building, exp, kind or "fish")
 
 
 @router.callback_query(F.data.startswith("clanh:libbook:"))

@@ -452,13 +452,93 @@ async def _kitchen_recipes(cb, uid, idx, slot, ht, lvl):
             for r in locked:
                 lines.append(f"  • {r['name']} — кухня {r['required_level']} ур.")
 
+    from database.db import has_processing_skill
+    base_skills = ("edible_mushroom", "toxic_mushroom", "edible_berry", "toxic_berry")
+    base_learned = any([await has_processing_skill(uid, s) for s in base_skills])
     rows = []
+    if await has_processing_skill(uid, "fish_cut"):
+        rows.append([_inv_row("🔪 Разделка рыбы", f"housing:cut:{idx}:fish")])
+    if await has_processing_skill(uid, "meat_cut"):
+        rows.append([_inv_row("🔪 Разделка мяса", f"housing:cut:{idx}:meat")])
+    if base_learned:
+        rows.append([_inv_row("🍄 Переработка грибов и ягод", f"housing:mushrooms:{idx}")])
     for r in available:
         rows.append([_inv_row(f"📋 {r['name']}", f"housing:recipe:{idx}:{r['id']}")])
-    rows.append([_inv_row("🍄 Переработка грибов", f"housing:mushrooms:{idx}")])
+    if not base_learned:
+        rows.append([_inv_row("🍄 Переработка грибов", f"housing:mushrooms:{idx}")])
     rows.append([_inv_row("🔙 К кухне", f"housing:room:{idx}")])
     kb = InlineKeyboardMarkup(inline_keyboard=rows)
     await _paint(cb, "\n".join(lines), _housing_photo(ht), kb)
+
+
+async def _cut_candidates(uid: int, kind: str) -> list:
+    """Предметы инвентаря для разделки: рыба (fish) или мясо (meat)."""
+    from utils.cutting import cut_kind
+    out = []
+    for item in await get_inventory(uid):
+        if int(item.get("quantity") or 0) <= 0:
+            continue
+        k, _ = await cut_kind(dict(item))
+        if k == kind:
+            out.append(item)
+    return out
+
+
+async def _render_cut_menu(cb: CallbackQuery, uid: int, idx: int, kind: str) -> None:
+    from database.db import has_processing_skill
+    slot = (await get_housing_slots(uid)).get(idx)
+    if not slot or slot.get("expansion_type") != "kitchen":
+        return
+    skill = "fish_cut" if kind == "fish" else "meat_cut"
+    title = "Разделка рыбы" if kind == "fish" else "Разделка мяса"
+    learned = await has_processing_skill(uid, skill)
+    lines = [f"🔪 *{title}* — {_slot_name(slot)} (слот {idx+1})\n"]
+    rows = []
+    if not learned:
+        lines.append("❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи.")
+    else:
+        lines.append("Каждый предмет даёт требуху и продукт: ломтики, филе или изысканное филе.")
+        lines.append("Стоимость: *1 ОД* за предмет.")
+        candidates = await _cut_candidates(uid, kind)
+        for item in candidates:
+            qty = int(item.get("quantity") or 0)
+            rows.append([_inv_row(f"🔪 1 × {item['name']} ({qty} шт.)",
+                                  f"housing:cut_do:{idx}:{item['id']}:1")])
+            if qty > 1:
+                rows.append([_inv_row(f"🔪 Всё: {item['name']} ({qty} шт.)",
+                                      f"housing:cut_do:{idx}:{item['id']}:all")])
+        if not candidates:
+            lines.append("\nПодходящих предметов в инвентаре нет.")
+    rows.append([_inv_row("🔙 К кухне", f"housing:kitchen:{idx}")])
+    h = await get_player_housing(uid)
+    await _paint(cb, "\n".join(lines), _housing_photo(h["housing_type"]),
+                 InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("housing:cut:"))
+async def housing_cut_menu(cb: CallbackQuery):
+    await cb.answer()
+    _, _, idx_s, kind = cb.data.split(":")
+    await _render_cut_menu(cb, cb.from_user.id, int(idx_s), kind)
+
+
+@router.callback_query(F.data.startswith("housing:cut_do:"))
+async def housing_cut_do(cb: CallbackQuery):
+    from utils.crafting import CraftError
+    from utils.cutting import process_cutting, cut_kind
+    uid = cb.from_user.id
+    _, _, idx_s, iid_s, mode = cb.data.split(":")
+    idx, item_id = int(idx_s), int(iid_s)
+    try:
+        out = await process_cutting(uid, item_id, mode=mode)
+    except CraftError as e:
+        await cb.answer(str(e), show_alert=True)
+        return
+    await cb.answer(
+        f"🔪 «{out['item_name']}» x{out['count']}: требуха {out['guts']}, ломтики {out['slices']}, "
+        f"филе {out['fillet']}, изысканное {out['exquisite']}.", show_alert=True)
+    kind_name, _ = await cut_kind(dict(await get_item(item_id) or {}))
+    await _render_cut_menu(cb, uid, idx, kind_name or "fish")
 
 
 async def _kitchen_mushrooms(cb, uid, idx, slot, ht, lvl, notice: str = ""):

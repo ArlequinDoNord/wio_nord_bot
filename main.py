@@ -30,6 +30,7 @@ from database.db import (
     ensure_forest_items, ensure_forest_mushrooms, ensure_forest_zones, ensure_winter_forest,
     ensure_glade_basic_only, ensure_fried_firewood_v1, ensure_kitchen_recipes_v2,
     ensure_processing_recipes, ensure_processing_book, ensure_bookshelf_item,
+    ensure_cutting_items, ensure_cutting_recipes, ensure_snake_meat_v1, sync_career_ap_max,
     ensure_forest_enemies, ensure_fishing_enemies, ensure_mollusk_items,
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
     ensure_firelab_items,
@@ -578,6 +579,14 @@ async def main():
 
     await ensure_glade_basic_only()
     logger.info("Опушка леса: только базовые грибы и ягоды")
+
+    await ensure_cutting_items()
+    await ensure_cutting_recipes()
+    await ensure_snake_meat_v1()
+    logger.info("Разделка рыбы и мяса: продукты, рецепты, мясо медведя и змеи")
+
+    await sync_career_ap_max()
+    logger.info("ОД за статус карьеры: максимум пересчитан")
 
     await ensure_fried_firewood_v1()
     logger.info("Жареные блюда: пак дров, лечение +15%, цена продажи +10")

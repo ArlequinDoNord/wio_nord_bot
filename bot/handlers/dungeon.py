@@ -45,7 +45,7 @@ from bot.handlers.fishing import (
     WORMS_NAME, SPIDER_LEG_NAME, COMBINED_BAIT_NAME,
     BAIT_BONUS, ROD_BONUS_PER_RANK,
     _rod_for, _resolve_bait, _bait_label, _bait_line,
-    _catch_chance, _roll_fish_weight, _pick_junk,
+    _catch_chance, _roll_fish_weight, _pick_junk, junk_bag_comp,
     junk_hint, junk_photo,
     FISHING_CASTING,
 )
@@ -195,6 +195,25 @@ def _reservoir_photo() -> str:
     if not os.path.isfile(path):
         path = resolve_image("city/lake")
     return path
+
+
+async def reservoir_bait_bag_comp(catch_chance: int) -> dict:
+    """Состав мешка наживки водохранилища: поклёвка (рыба по дневным весам), водоросли, пусто."""
+    from config import GATHER_BAG_SIZE
+    from utils.gather_bag import largest_remainder
+    scale = GATHER_BAG_SIZE / 100
+    pool_rows = await get_water_fish_pool("reservoir")
+    pool = [(r['name'], r['day_weight']) for r in pool_rows if r['day_weight'] > 0]
+    if not pool:
+        pool = list(RESERVOIR_FISH_POOL)
+    total = sum(w for _, w in pool)
+    parts = {}
+    if total > 0:
+        for name, w in pool:
+            parts[f"f:{name}"] = catch_chance * w / total * scale
+    parts["seaweed"] = FISH_BAIT_SEAWEED_CHANCE * scale
+    parts["none"] = max(0.0, 100 - catch_chance - FISH_BAIT_SEAWEED_CHANCE) * scale
+    return largest_remainder(parts, GATHER_BAG_SIZE)
 
 
 async def _pick_reservoir_fish() -> str:
@@ -2207,10 +2226,12 @@ async def resv_cast(callback: CallbackQuery, state: FSMContext):
 
         if bait_name:
             chance = _catch_chance(rod, bait_name, (await get_award_bonus(callback.from_user.id))['fishing'])
-            roll = random.random() * 100
-            caught = roll < chance
+            from database.db import draw_gather_card
+            card = await draw_gather_card(user_id, f"fish_reservoir_{bait_name}",
+                                          await reservoir_bait_bag_comp(chance))
+            caught = card.startswith("f:")
             if caught:
-                fish_name = await _pick_reservoir_fish()
+                fish_name = card[2:]
                 item = await get_item_by_name(fish_name)
                 if not item:
                     result = _LT("resv.catch.error")
@@ -2245,7 +2266,7 @@ async def resv_cast(callback: CallbackQuery, state: FSMContext):
                     return
             else:
                 # Промах с наживкой: шанс вытащить водоросли (как на озере).
-                if roll < chance + FISH_BAIT_SEAWEED_CHANCE:
+                if card == "seaweed":
                     sea = await get_item_by_name("Кусочек водорослей")
                     if sea:
                         kind = await get_water_fish_kind("reservoir", "Кусочек водорослей")
@@ -2272,7 +2293,9 @@ async def resv_cast(callback: CallbackQuery, state: FSMContext):
                 result = _LT("resv.catch.miss")
         else:
             # Без наживки рыба не клюёт — из глубины достаётся только мусор.
-            junk_name = await _pick_junk("reservoir")
+            from database.db import draw_gather_card
+            junk_card = await draw_gather_card(user_id, "fish_reservoir_none", await junk_bag_comp("reservoir"))
+            junk_name = junk_card[2:] if junk_card.startswith("j:") else None
             if junk_name:
                 junk_item = await get_item_by_name(junk_name)
                 if junk_item:

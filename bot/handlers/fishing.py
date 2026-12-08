@@ -355,14 +355,8 @@ def _catch_chance(rod, bait_name: str, fishing_bonus: int = 0) -> int:
     return min(CHANCE_CAP, FISHING_BASE_CHANCE + bonus + bait + fishing_bonus)
 
 
-async def _pick_fish(user_id: int) -> str:
-    """Случайная рыба озера по весам из БД (water_fish); ночью — ночной пул.
-
-    Если таблица пуста/не засеяна — откат на константы FISH_POOL_*.
-
-    Достижение «Бывалый» приподнимает шанс вылова редкой рыбы: вес рыбы
-    умножается на (1 + (rarity−1) × rarity_pct/100), обычная (rarity 1) не меняется.
-    """
+async def _lake_fish_pool(user_id: int) -> list:
+    """Пул рыбы озера [(имя, вес)] для пилота: день/ночь, редкость, достижения."""
     tod = time_of_day_key()
     rarity_pct = await get_achievement_bonus(user_id, "fishing", "rarity_pct")
     can_super_rare = await get_achievement_bonus(user_id, "fishing", "super_rare") > 0
@@ -380,6 +374,50 @@ async def _pick_fish(user_id: int) -> str:
                 pool.append((r['name'], w))
     if not pool:
         pool = FISH_POOL_NIGHT if tod == "night" else FISH_POOL_DAY
+    return pool
+
+
+async def lake_bait_bag_comp(user_id: int, catch_chance: int) -> dict:
+    """Состав мешка наживки: поклёвка (рыба по весам пула), водоросли, пусто — в карточках."""
+    from config import GATHER_BAG_SIZE
+    from utils.gather_bag import largest_remainder
+    scale = GATHER_BAG_SIZE / 100
+    pool = await _lake_fish_pool(user_id)
+    total = sum(w for _, w in pool)
+    parts = {}
+    if total > 0:
+        for name, w in pool:
+            parts[f"f:{name}"] = catch_chance * w / total * scale
+    parts["seaweed"] = FISH_BAIT_SEAWEED_CHANCE * scale
+    parts["none"] = max(0.0, 100 - catch_chance - FISH_BAIT_SEAWEED_CHANCE) * scale
+    return largest_remainder(parts, GATHER_BAG_SIZE)
+
+
+async def junk_bag_comp(water: str = "lake") -> dict:
+    """Состав мешка без наживки: мусор водоёма по своим шансам, остальное — пусто."""
+    from config import GATHER_BAG_SIZE
+    from utils.gather_bag import largest_remainder
+    scale = GATHER_BAG_SIZE / 100
+    parts = {}
+    for name, chance in (await junk_chances(water)).items():
+        if chance and chance > 0:
+            parts[f"j:{name}"] = float(chance) * scale
+    if sum(parts.values()) > GATHER_BAG_SIZE:
+        k = GATHER_BAG_SIZE / sum(parts.values())
+        parts = {key: v * k for key, v in parts.items()}
+    parts["none"] = GATHER_BAG_SIZE - sum(parts.values())
+    return largest_remainder(parts, GATHER_BAG_SIZE)
+
+
+async def _pick_fish(user_id: int) -> str:
+    """Случайная рыба озера по весам из БД (water_fish); ночью — ночной пул.
+
+    Если таблица пуста/не засеяна — откат на константы FISH_POOL_*.
+
+    Достижение «Бывалый» приподнимает шанс вылова редкой рыбы: вес рыбы
+    умножается на (1 + (rarity−1) × rarity_pct/100), обычная (rarity 1) не меняется.
+    """
+    pool = await _lake_fish_pool(user_id)
     total = sum(w for _, w in pool)
     r = random.random() * total
     acc = 0
@@ -697,10 +735,12 @@ async def fish_cast(callback: CallbackQuery):
 
         if bait_name:
             # С наживкой — рыбалка как раньше.
-            roll = random.random() * 100
-            caught = roll < chance
+            from database.db import draw_gather_card
+            card = await draw_gather_card(user_id, f"fish_lake_{bait_name}",
+                                          await lake_bait_bag_comp(user_id, chance))
+            caught = card.startswith("f:")
             if caught:
-                fish_name = await _pick_fish(user_id)
+                fish_name = card[2:]
                 fish_item = await get_item_by_name(fish_name)
                 if fish_item:
                     weight_idx = _roll_fish_weight()
@@ -733,7 +773,7 @@ async def fish_cast(callback: CallbackQuery):
                     text = "🎣 Рыбалка\n\n🐟 Что-то поймал, но предмет потерялся. Сообщи хранителю."
             else:
                 # Промах с наживкой: с небольшим шансом можно вытащить водоросли.
-                if roll < chance + FISH_BAIT_SEAWEED_CHANCE:
+                if card == "seaweed":
                     sea = await get_item_by_name(SEAWEED_NAME)
                     if sea:
                         kind = await get_water_fish_kind("lake", SEAWEED_NAME)
@@ -766,7 +806,9 @@ async def fish_cast(callback: CallbackQuery):
                 )
         else:
             # Без наживки рыба не клюёт — из дна достаётся только мусор.
-            junk_name = await _pick_junk("lake")
+            from database.db import draw_gather_card
+            junk_card = await draw_gather_card(user_id, "fish_lake_none", await junk_bag_comp("lake"))
+            junk_name = junk_card[2:] if junk_card.startswith("j:") else None
             if junk_name:
                 junk_item = await get_item_by_name(junk_name)
                 if junk_item:

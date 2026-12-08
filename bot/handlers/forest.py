@@ -346,6 +346,48 @@ def pick_forest_mushroom(pool_rows, r: float, rarity_bonus: float = 0, empty_cha
     return None
 
 
+def _largest_remainder(parts: dict, total: int) -> dict:
+    from utils.gather_bag import largest_remainder
+    return largest_remainder(parts, total)
+
+
+def forest_mushroom_bag_comp(pool_rows, empty_pct: float, rarity_bonus: float = 0) -> dict:
+    """Состав мешка грибов зоны: те же веса, что в pick_forest_mushroom, в карточках."""
+    from config import GATHER_BAG_SIZE
+    scale = GATHER_BAG_SIZE / 100
+    total = sum(int(r['chance'] or 0) for r in pool_rows)
+    if total <= 0:
+        return {"none": GATHER_BAG_SIZE}
+    eff_empty = max(0.0, float(empty_pct) * (100 - rarity_bonus) / 100)
+    parts = {"none": eff_empty * scale}
+    for r in pool_rows:
+        parts[f"m:{r['item_id']}"] = int(r['chance'] or 0) * (100.0 - eff_empty) / total * scale
+    return _largest_remainder(parts, GATHER_BAG_SIZE)
+
+
+def forest_berry_bag_comp(pool_rows, rare_bonus: float = 0) -> dict:
+    """Состав мешка ягод зоны: те же веса и бонус «Собирателя», что в pick_forest_berry."""
+    from config import GATHER_BAG_SIZE
+    from database.db import BEAR_REF
+    scale = GATHER_BAG_SIZE / 100
+    blueberry = next((r for r in pool_rows if r['name'] == config.FOREST_BERRY_BLUEBERRY), None)
+    bonus = float(rare_bonus or 0) if blueberry is not None else 0.0
+    parts = {}
+    for r in pool_rows:
+        w = float(r['chance'] or 0)
+        if r is blueberry:
+            w = max(0.0, w - sum(float(x['chance'] or 0) for x in pool_rows
+                                 if x['ref'] != BEAR_REF and x is not blueberry) * bonus / 100.0)
+        elif r['ref'] != BEAR_REF:
+            w += w * bonus / 100.0
+        parts[f"b:{r['ref']}"] = w * scale
+    if sum(parts.values()) > GATHER_BAG_SIZE:
+        k = GATHER_BAG_SIZE / sum(parts.values())
+        parts = {key: v * k for key, v in parts.items()}
+    parts["none"] = GATHER_BAG_SIZE - sum(parts.values())
+    return _largest_remainder(parts, GATHER_BAG_SIZE)
+
+
 # ───────── зоны леса: опушка и лесная поляна ─────────
 
 async def _open_zone_window(callback: CallbackQuery, area: str):
@@ -629,7 +671,7 @@ async def forest_cast(callback: CallbackQuery):
 
         # ── выбор гриба из пула ЗОНЫ ──
         pool = await get_forest_mushroom_pool(area)
-        from database.db import tree_collect_allowed
+        from database.db import tree_collect_allowed, draw_gather_card
         allowed_pool = []
         for _row in pool:
             _it = await get_item(_row['item_id'])
@@ -638,8 +680,9 @@ async def forest_cast(callback: CallbackQuery):
                 allowed_pool.append(_row)
         pool = allowed_pool
         rarity_pct = await get_achievement_bonus(user_id, "mushrooms", "rarity_pct")
-        row = pick_forest_mushroom(pool, random.random() * 100, rarity_bonus=rarity_pct,
-                                   empty_chance=FOREST_EMPTY_BY_AREA.get(area, FOREST_EMPTY_CHANCE))
+        comp = forest_mushroom_bag_comp(pool, FOREST_EMPTY_BY_AREA.get(area, FOREST_EMPTY_CHANCE), rarity_pct)
+        card = await draw_gather_card(user_id, f"forest_{area}_mush", comp)
+        row = next((r for r in pool if card == f"m:{r['item_id']}"), None)
         fresh = await get_user(user_id) or {}
         _ap = fresh.get('ap', 0) or 0
         _ap_max = fresh.get('ap_max', _ap) or _ap
@@ -775,9 +818,12 @@ async def forest_berry(callback: CallbackQuery):
         await log_activity(user_id, "forest", f"Поиск ягод: {area_name} ({ap_cost} ОД)")
         await asyncio.sleep(delay)
 
-        from database.db import get_berry_pool_now, BEAR_REF
+        from database.db import get_berry_pool_now, BEAR_REF, draw_gather_card
         rare_pct = await get_achievement_bonus(user_id, "berries", "rarity_pct")
-        row = pick_forest_berry(await get_berry_pool_now(area), random.random() * 100, rare_bonus=rare_pct)
+        berry_pool = await get_berry_pool_now(area)
+        card = await draw_gather_card(user_id, f"forest_{area}_berry",
+                                      forest_berry_bag_comp(berry_pool, rare_pct))
+        row = next((r for r in berry_pool if card == f"b:{r['ref']}"), None)
         outcome = None if row is None else ("bear" if row['ref'] == BEAR_REF else row['name'])
 
         token = FOREST_TOKEN.get(user_id, "")
@@ -903,13 +949,28 @@ async def _roll_extra_beast(user_id: int = None, exclude_key: str = "boar") -> d
     return None
 
 
+def roll_bear_loot(r: float, loot_pct: float = 0) -> str:
+    """Добыча за победу над медведем: один бросок по FOREST_BEAR_LOOT (пустая строка — ничего)."""
+    acc = 0
+    for name, chance in config.FOREST_BEAR_LOOT:
+        sc = chance * (1 + loot_pct / 100.0) if loot_pct else chance
+        acc += sc
+        if r < acc:
+            return name
+    return ""
+
+
 async def _roll_boar_loot_items(boar: dict, user_id: int) -> list:
     """Добыча из кабана: список названий предметов (может быть пустым).
 
     Каждый дроп бросается независимо, поэтому шкура и клык достижимы,
     а не «затеняются» мясом. Нет дропов в БД — запасной вариант из конфига.
+    Медведь — один бросок по таблице: мясо и шкура делят карточки, часть — пусто.
     """
     loot_pct = await get_achievement_bonus(user_id, "hunter", "loot_pct")
+    if boar.get('key') == 'bear':
+        name = roll_bear_loot(random.random() * 100, loot_pct)
+        return [name] if name else []
     if boar.get('id'):
         drops = await get_source_enemy_drops("forest", boar['id'])
         if drops:
