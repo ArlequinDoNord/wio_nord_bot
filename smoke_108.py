@@ -140,7 +140,7 @@ async def run():
     fried_full = await get_item((await get_item_by_name("Жареное мясо моллюска"))['id'])
     check("жареное мясо моллюска (крафт) остаётся торгуемым", fried_full['market_ok'] == 1)
     fried = await get_item_by_name("Жареное мясо моллюска")
-    check("жареное мясо лечит 26 HP", fried['heal'] == 26)
+    check("жареное мясо лечит 30 HP (+15% к 26)", fried['heal'] == 30)
     await ensure_recipes()
     mollusk_recipes = [r for r in await get_recipes() if r['name'] == "Жареное мясо моллюска"]
     check("рецепт «Жареное мясо моллюска» есть", bool(mollusk_recipes))

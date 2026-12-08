@@ -17953,10 +17953,17 @@ async def ensure_recipe_shop_items():
     # а learn_recipe_from_item() на них отвечает «Рецепт не найден».
     known = {r['name'] for r in await (await conn.execute(
         "SELECT name FROM recipes WHERE is_available = 1")).fetchall()}
+    # Рецепты переработки и разделки — навыки, строки в recipes у них нет: не гасим и включаем обратно
+    # (иначе старт скрывал их, и пилот не мог купить).
+    for skill_name in list(PROCESSING_RECIPE_SKILLS) + list(CUT_RECIPE_SKILLS):
+        await conn.execute(
+            "UPDATE items SET is_available = 1 WHERE name = ? AND category = 'recipes'", (skill_name,))
     for it in await (await conn.execute(
             "SELECT id, name FROM items WHERE category = 'recipes' AND is_available = 1"
     )).fetchall():
         title = it['name']
+        if title in PROCESSING_RECIPE_SKILLS or title in CUT_RECIPE_SKILLS:
+            continue
         if title.startswith(BOOK_ITEM_PREFIX):
             # Книги рецептов — отдельный вид носителя: их состав лежит в
             # recipe_book_items, а видимостью управляет менеджер книг.
