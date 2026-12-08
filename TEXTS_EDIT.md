@@ -8130,25 +8130,25 @@
 
 ### snow.chat_fort
 
-- ТЕКУЩИЙ RU: `"🏰 {thrower} {verb} снежком в крепость {target}! Крепость выдержала."`
+- ТЕКУЩИЙ RU: `"🏰 {thrower} атакует крепость {target}."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🏰 {thrower} hit {target}'s snow fort! The fort held."`
+- ТЕКУЩИЙ EN: `"🏰 {thrower} is attacking {target}'s fort."`
 - ✏️ НОВЫЙ EN:
 
 
 ### snow.chat_hit
 
-- ТЕКУЩИЙ RU: `"❄️ {thrower} {verb} снежком в {target}! −{ap} ОД."`
+- ТЕКУЩИЙ RU: `"❄️ {thrower} кидается снежками в пилота {target}! −{ap} ОД."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"❄️ {thrower} hit {target} with a snowball! −{ap} AP."`
+- ТЕКУЩИЙ EN: `"❄️ {thrower} throws snowballs at pilot {target}! −{ap} AP."`
 - ✏️ НОВЫЙ EN:
 
 
 ### snow.chat_hit_icy
 
-- ТЕКУЩИЙ RU: `"❄️ {thrower} {verb} ледяным снежком в {target}! −{ap} ОД."`
+- ТЕКУЩИЙ RU: `"❄️ {thrower} кидается ледяными снежками в пилота {target}! −{ap} ОД."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"❄️ {thrower} hit {target} with an ice snowball! −{ap} AP."`
+- ТЕКУЩИЙ EN: `"❄️ {thrower} throws ice snowballs at pilot {target}! −{ap} AP."`
 - ✏️ НОВЫЙ EN:
 
 

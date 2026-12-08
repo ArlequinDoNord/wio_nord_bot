@@ -921,11 +921,11 @@
 - `shop_admin:special_code`: `bot/handlers/admin.py:2763`
 - `shop_del:cats`: `bot/handlers/admin.py:2037`
 - `shop_edit:cats`: `bot/handlers/admin.py:2022`
-- `snow:def`: `bot/handlers/snow.py:230`
-- `snow:fort_build`: `bot/handlers/snow.py:239`
+- `snow:def`: `bot/handlers/snow.py:231`
+- `snow:fort_build`: `bot/handlers/snow.py:240`
 - `snow:make`: `bot/handlers/snow.py:80`
 - `snow:menu`: `bot/handlers/snow.py:66`
-- `snow:snowman_build`: `bot/handlers/snow.py:249`
+- `snow:snowman_build`: `bot/handlers/snow.py:250`
 - `snow:throw`: `bot/handlers/snow.py:95`
 - `st:create`: `bot/handlers/admin.py:3590`
 - `st:delete`: `bot/handlers/admin.py:3664`

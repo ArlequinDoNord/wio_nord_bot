@@ -576,6 +576,14 @@ async def init_db():
             fort_absorb INTEGER NOT NULL DEFAULT 0
         );
 
+        -- Текущая цель метателя и что уже объявлено в общем чате по ней (сбрасывается при смене цели).
+        CREATE TABLE IF NOT EXISTS snow_focus (
+            thrower_id INTEGER PRIMARY KEY,
+            target_id INTEGER NOT NULL,
+            fort_announced INTEGER NOT NULL DEFAULT 0,
+            pilot_announced INTEGER NOT NULL DEFAULT 0
+        );
+
         CREATE TABLE IF NOT EXISTS user_message_blocks (
             owner_id INTEGER NOT NULL,
             blocked_id INTEGER NOT NULL,
@@ -8784,6 +8792,26 @@ async def snow_targets(user_id: int, limit: int = 30) -> list:
     return [dict(r) for r in await cursor.fetchall()]
 
 
+async def _snow_focus(conn, thrower_id: int, target_id: int) -> dict:
+    """Фокус метателя на цели: при смене цели объявления в общий чат начинаются заново.
+
+    Возвращает, что уже объявлено по текущей цели: fort_announced (про крепость),
+    pilot_announced (про первое результативное попадание в пилота).
+    """
+    row = await (await conn.execute(
+        "SELECT target_id, fort_announced, pilot_announced FROM snow_focus WHERE thrower_id = ?",
+        (thrower_id,))).fetchone()
+    if row and int(row['target_id']) == int(target_id):
+        return {"fort_announced": bool(row['fort_announced']),
+                "pilot_announced": bool(row['pilot_announced'])}
+    await conn.execute(
+        "INSERT INTO snow_focus (thrower_id, target_id, fort_announced, pilot_announced) VALUES (?, ?, 0, 0) "
+        "ON CONFLICT(thrower_id) DO UPDATE SET target_id = excluded.target_id, "
+        "fort_announced = 0, pilot_announced = 0",
+        (thrower_id, target_id))
+    return {"fort_announced": False, "pilot_announced": False}
+
+
 async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     """Кинуть самый старый снежок в цель.
 
@@ -8802,6 +8830,7 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
         return None
     await conn.execute("DELETE FROM snowballs WHERE id = ?", (row['id'],))
     await conn.commit()
+    focus = await _snow_focus(conn, thrower_id, target_id)
 
     level = await snow_level(thrower_id)
     dodge = await get_player_dodge(target_id)
@@ -8817,7 +8846,8 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     hit = value < chance
     result = {"hit": hit, "power": int(row['power']), "chance": chance,
               "ap_taken": 0, "new_level": None, "frost": [],
-              "absorbed": False, "fort_destroyed": False}
+              "absorbed": False, "fort_destroyed": False,
+              "chat_fort": False, "chat_hit": False}
     if not hit:
         await conn.execute("UPDATE users SET snow_misses = snow_misses + 1 WHERE user_id = ?",
                            (thrower_id,))
@@ -8833,14 +8863,20 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
         result["fort_destroyed"] = left <= 0
         await _save_snow_defense(conn, target_id, victim["snowmen"],
                                  0 if left <= 0 else 1, max(0, left))
+        result["chat_fort"] = not focus["fort_announced"]
+        if result["chat_fort"]:
+            await conn.execute("UPDATE snow_focus SET fort_announced = 1 WHERE thrower_id = ?", (thrower_id,))
         await conn.commit()
         return result
     cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
     before = int((await cursor.fetchone())['ap'] or 0)
     after = max(0, before - result["power"])
     await conn.execute("UPDATE users SET ap = ? WHERE user_id = ?", (after, target_id))
-    await conn.commit()
     result["ap_taken"] = before - after
+    result["chat_hit"] = result["ap_taken"] >= 1 and not focus["pilot_announced"]
+    if result["chat_hit"]:
+        await conn.execute("UPDATE snow_focus SET pilot_announced = 1 WHERE thrower_id = ?", (thrower_id,))
+    await conn.commit()
     result["frost"] = await add_frost_hit(target_id)
     return result
 

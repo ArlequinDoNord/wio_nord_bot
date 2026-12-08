@@ -145,8 +145,9 @@ async def snow_pick(callback: CallbackQuery):
     verb_key = pick_by_gender(gender, "snow.verb_hit_m", "snow.verb_hit_f")
     thrower_name = _name(thrower) if thrower else "—"
     if result["absorbed"]:
-        await notify(callback.bot, t("snow.chat_fort", thrower=thrower_name,
-                                     verb=t(verb_key), target=target_name))
+        if result["chat_fort"]:
+            await notify(callback.bot, t("snow.chat_fort", thrower=thrower_name,
+                                         verb=t(verb_key), target=target_name))
         await callback.message.answer(t("snow.hit_fort_self", target=target_name))
         if result["fort_destroyed"]:
             await callback.message.answer(t("snow.fort_destroyed_self", target=target_name))
@@ -154,7 +155,7 @@ async def snow_pick(callback: CallbackQuery):
         target_now = await get_user(target_id)
         left_ap = int((target_now['ap'] or 0) if target_now else 0)
         chat_key = "snow.chat_hit_icy" if snow_is_icy(result["power"]) else "snow.chat_hit"
-        if result["ap_taken"] >= 1:
+        if result["chat_hit"]:
             await notify(callback.bot, t(chat_key, thrower=thrower_name,
                                          verb=t(verb_key), target=target_name, ap=result["ap_taken"]))
         await callback.message.answer(t("snow.hit_self", target=target_name,
