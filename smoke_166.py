@@ -408,6 +408,7 @@ async def main():
                   not has_alert(cb_craft, "Не хватает ОД") or
                   int((await get_user(MEMBER2))["ap"]) == ap_before)
             check("CRAFTING свободен", MEMBER2 not in crafting_mod.CRAFTING)
+        crafting_mod.asyncio.sleep = real_sleep
 
         print("\n9. Книга рецептов: сдача добавляет все доступные рецепты")
         if r1:
