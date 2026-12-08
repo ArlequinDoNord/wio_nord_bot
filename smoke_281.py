@@ -73,9 +73,8 @@ async def run():
             check("рецепт: соль и опёнок сохранены", "Соль" in names and "Опёнок" in names)
             check("лечение +15%", int(fried_after["heal"]) == round(heal_before * 1.15))
             check("цена продажи +10 НМ", int(fried_after["sell_price"]) == sell_before + 10)
-            check("пирог без пака дров", config.LOGGING_FIREWOOD_NAME not in
-                  {i[0] for i in json.loads((await recipe("Рыбный пирог"))["ingredients"])}
-                  and json.loads((await recipe("Рыбный пирог"))["ingredients"]) == fish_before)
+            check("пирог не меняется миграцией жарки (пак дров из сида)",
+                  json.loads((await recipe("Рыбный пирог"))["ingredients"]) == fish_before)
 
             heal_mid = int(fried_after["heal"])
             sell_mid = int(fried_after["sell_price"])

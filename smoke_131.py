@@ -151,6 +151,9 @@ async def run():
     # ── 1. Уровневый барьер: кухня 1 ур. + рецепт 2 ур. ──
     await add_inventory_item(uid, items_needed["Белый гриб"]["id"], 1)
     await add_inventory_item(uid, items_needed["Соль"]["id"], 1)
+    from database.db import ensure_logging_items
+    await ensure_logging_items()
+    await add_inventory_item(uid, (await get_item_by_name("Пак дров"))["id"], 2)
 
     bot_guard = FakeSender()
     cb_guard = FakeCallback(uid, data=f"housing:craft:0:{rec_lvl2['id']}", bot=bot_guard)
@@ -169,6 +172,7 @@ async def run():
     await set_housing_slot(uid, 0, "kitchen", 2)
     await add_inventory_item(uid, items_needed["Бутылка чистой воды"]["id"], 1)
     await add_inventory_item(uid, items_needed["Осколок кристалла"]["id"], 1)
+    await add_inventory_item(uid, (await get_item_by_name("Пак дров"))["id"], 1)
 
     real_remove_ap = crafting.remove_ap
 

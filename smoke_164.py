@@ -233,8 +233,10 @@ async def main():
         for r in (r1, r2, rw):
             await learn_recipe(uid, r["id"])
 
+    from database.db import ensure_logging_items
+    await ensure_logging_items()
     names = ("Опёнок", "Соль", "Белый гриб", "Лапка паука", "Черви",
-             "Жареный опёнок", "Комбинированная наживка")
+             "Жареный опёнок", "Комбинированная наживка", "Пак дров")
     items = {n: await get_item_by_name(n) for n in names}
     check("все предметы для теста существуют", all(items.values()))
 
@@ -250,9 +252,9 @@ async def main():
 
     # Личное сырьё: у каждого своё.
     for name, q in (("Опёнок", 2), ("Соль", 2), ("Белый гриб", 1),
-                    ("Лапка паука", 1), ("Черви", 1)):
+                    ("Лапка паука", 1), ("Черви", 1), ("Пак дров", 1)):
         await add_inventory_item(LEADER, items[name]["id"], q)
-    for name, q in (("Опёнок", 2), ("Соль", 2), ("Белый гриб", 1)):
+    for name, q in (("Опёнок", 2), ("Соль", 2), ("Белый гриб", 1), ("Пак дров", 1)):
         await add_inventory_item(MEMBER, items[name]["id"], q)
 
     real_sleep = crafting.asyncio.sleep
@@ -344,6 +346,9 @@ async def main():
 
         await add_inventory_item(MEMBER2, items["Опёнок"]["id"], 1)
         await add_inventory_item(MEMBER2, items["Соль"]["id"], 1)
+        from database.db import ensure_logging_items
+        await ensure_logging_items()
+        await add_inventory_item(MEMBER2, (await get_item_by_name("Пак дров"))["id"], 1)
         await update_user(MEMBER2, ap=0)
         cb_noap = FakeCallback(MEMBER2, f"clanh:craft:{clan_id}:1:{r1['id']}")
         await clan_hall.clan_hall_craft_cb(cb_noap)
