@@ -71,7 +71,7 @@ async def run():
         r = recipes[0]
         check("кухня 2 уровня", r["required_expansion"] == "kitchen" and int(r["required_level"]) == 2)
         check("состав стейка",
-              json.loads(r["ingredients"]) == [["Рыбный стейк", 1], ["Соль", 1],
+              json.loads(r["ingredients"]) == [["Рыбное филе", 1], ["Соль", 1],
                                                ["Грибной целебный порошок", 2], ["Мука", 1], ["Пак дров", 1]])
 
         stake = await D.get_item_by_name(D.SAUCE_STAKE_NAME)

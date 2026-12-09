@@ -40,6 +40,24 @@ MEAT_SOURCE = {
     "Мясо медведя": "bear",
 }
 
+# Съедобные грибы по редкости (решение владельца 2026-12-09): шансы те же, что у рыбы.
+MUSHROOM_TIER = {
+    "Опёнок": 1, "Подберёзовик": 1, "Лисичка": 1, "Трутовик берёзовый": 1, "Зимний опёнок": 1,
+    "Белый гриб": 2, "Чага": 2, "Вешенка устричная": 2,
+    "Гиропор": 3, "Дрожалка оранжевая": 3,
+    "Ежовик гребенчатый": 4, "Шепот Ильмы": 4,
+}
+MUSH_CUT_TABLE = {
+    1: {"fillet": 0, "exquisite": 0},
+    2: {"fillet": 45, "exquisite": 5},
+    3: {"fillet": 25, "exquisite": 45},
+    4: {"fillet": 25, "exquisite": 75},
+}
+MUSH_PRODUCTS = {
+    "guts": None, "slices": "Грибные кубики",
+    "fillet": "Грибные дольки", "exquisite": "Изысканные грибные слайсы",
+}
+
 FISH_PRODUCTS = {
     "guts": "Рыбная требуха", "slices": "Рыбные ломтики",
     "fillet": "Рыбное филе", "exquisite": "Изысканное рыбное филе",
@@ -56,6 +74,9 @@ CUT_ITEM_SEEDS = [
     ("Рыбное филе", "Филе из рыбы, которую ловят реже. Из него можно нарезать ломтики.", 0, 60, 2),
     ("Изысканное рыбное филе", "Филе из самой редкой рыбы. Нужно для изысканных блюд.", 0, 200, 3),
     ("Требуха", "Внутренности животного или моллюска. Получается при любой разделке мяса.", 0, 3, 1),
+    ("Грибные кубики", "Кубики из съедобного гриба: базовый ингредиент для блюд из грибов.", 0, 8, 1),
+    ("Грибные дольки", "Дольки из съедобного гриба средней редкости.", 0, 40, 2),
+    ("Изысканные грибные слайсы", "Слайсы из самого редкого съедобного гриба.", 0, 150, 3),
     ("Мясные ломтики", "Тонкие ломтики мяса — базовая позиция.", 0, 12, 1),
     ("Мясное филе", "Мясное филе — редкий результат разделки. Из него можно нарезать ломтики.", 0, 70, 2),
     ("Изысканное мясное филе", "Изысканное мясное филе — самый редкий результат разделки.", 0, 220, 3),
@@ -76,6 +97,8 @@ def roll_cut(table: dict, rng=None) -> str:
 async def cut_kind(item: dict):
     """('fish', table) для рыбы, ('meat', table) для мяса, иначе (None, None)."""
     name = item.get("name") or ""
+    if name in MUSHROOM_TIER:
+        return "mush", MUSH_CUT_TABLE[MUSHROOM_TIER[name]]
     if name in MEAT_SOURCE:
         return "meat", MEAT_CUT_TABLE[MEAT_SOURCE[name]]
     from database.db import is_water_fish_name
@@ -98,7 +121,7 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
     kind, table = await cut_kind(item)
     if not kind:
         raise CraftError("❌ Это нельзя разделать.")
-    skill = "fish_cut" if kind == "fish" else "meat_cut"
+    skill = {"fish": "fish_cut", "meat": "meat_cut"}.get(kind, "mush_cut")
     from database.db import clan_has_cutting_skill, get_clan_member_role
     clan_ok = (bool(clan_id) and bool(await get_clan_member_role(clan_id, user_id))
                and await clan_has_cutting_skill(clan_id, skill))
@@ -111,8 +134,9 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
     if have_ap < ap_cost:
         raise CraftError(f"❌ Не хватает ОД: нужно {ap_cost} ОД, а у тебя {have_ap} ОД.")
 
-    products = FISH_PRODUCTS if kind == "fish" else MEAT_PRODUCTS
-    outcomes = {"guts": count, "slices": 0, "fillet": 0, "exquisite": 0}
+    products = {"fish": FISH_PRODUCTS, "meat": MEAT_PRODUCTS}.get(kind, MUSH_PRODUCTS)
+    guts_count = count if kind != "mush" else 0
+    outcomes = {"guts": guts_count, "slices": 0, "fillet": 0, "exquisite": 0}
     slices = 0
     for _ in range(count):
         out = roll_cut(table, rng)
@@ -128,7 +152,7 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
         await add_inventory_item(user_id, item_id, count)
         raise CraftError("❌ Не хватает ОД!")
 
-    for key, qty in (("guts", count), ("fillet", outcomes["fillet"]), ("exquisite", outcomes["exquisite"])):
+    for key, qty in (("guts", guts_count), ("fillet", outcomes["fillet"]), ("exquisite", outcomes["exquisite"])):
         if qty > 0:
             produced = await get_item_by_name(products[key])
             if produced:
@@ -143,29 +167,44 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
         f"Разделал «{item['name']}» x{count} (−{ap_cost} ОД): требуха {count}, "
         f"ломтики {slices}, филе {outcomes['fillet']}, изысканное {outcomes['exquisite']}")
     return {"item_name": item["name"], "count": count, "slices": slices,
-            "fillet": outcomes["fillet"], "exquisite": outcomes["exquisite"], "guts": count}
+            "fillet": outcomes["fillet"], "exquisite": outcomes["exquisite"], "guts": guts_count}
 
 
-async def convert_fillet_to_slices(user_id: int, item_id: int, count: int = 1) -> dict:
-    """Филе в ломтики (одна сторона): рыбное/мясное филе — 4 ломтика, изысканное — 7."""
+# Конвертация только вниз по цене: дорогой расходник → больше дешёвых (обратно нельзя).
+CONVERT_DOWN = {
+    "Изысканное рыбное филе": ("Рыбные ломтики", 7),
+    "Рыбное филе": ("Рыбные ломтики", 4),
+    "Изысканное мясное филе": ("Мясные ломтики", 7),
+    "Мясное филе": ("Мясные ломтики", 4),
+    "Изысканные грибные слайсы": ("Грибные дольки", 2),
+    "Грибные дольки": ("Грибные кубики", 4),
+}
+
+
+async def convert_down(user_id: int, item_id: int, count: int = 1) -> dict:
+    """Конвертация расходника в более дешёвый: слайсы → 2 дольки, дольки → 4 кубика, филе → ломтики (4/7)."""
     item = await get_item_by_name_by_id(item_id)
     if not item:
         raise CraftError("❌ Предмет не найден.")
-    per = EXQUISITE_TO_SLICES if item["name"] in ("Изысканное рыбное филе", "Изысканное мясное филе") else (
-        FILLET_TO_SLICES if item["name"] in ("Рыбное филе", "Мясное филе") else 0)
-    if not per:
-        raise CraftError("❌ Это не филе.")
+    if item["name"] not in CONVERT_DOWN:
+        raise CraftError("❌ Этот предмет нельзя конвертировать.")
+    target_name, per = CONVERT_DOWN[item["name"]]
     inv = await get_inventory_qty(user_id, item_id)
     if inv < count:
-        raise CraftError("❌ Недостаточно филе в инвентаре.")
+        raise CraftError("❌ Недостаточно предметов в инвентаре.")
     if not await remove_inventory_item(user_id, item_id, count):
-        raise CraftError("❌ Не удалось списать филе.")
-    slices_name = "Рыбные ломтики" if "рыб" in item["name"].lower() else "Мясные ломтики"
-    slices_item = await get_item_by_name(slices_name)
+        raise CraftError("❌ Не удалось списать предмет.")
+    target = await get_item_by_name(target_name)
     total = per * count
-    if slices_item:
-        await add_inventory_item(user_id, int(slices_item["id"]), total)
-    return {"item_name": item["name"], "slices": total}
+    if target:
+        await add_inventory_item(user_id, int(target["id"]), total)
+    return {"item_name": item["name"], "result": target_name, "count": total}
+
+
+async def convert_fillet_to_slices(user_id: int, item_id: int, count: int = 1) -> dict:
+    """Совместимость: филе → ломтики (см. convert_down)."""
+    out = await convert_down(user_id, item_id, count)
+    return {"item_name": out["item_name"], "slices": out["count"]}
 
 
 async def get_item_by_name_by_id(item_id: int):

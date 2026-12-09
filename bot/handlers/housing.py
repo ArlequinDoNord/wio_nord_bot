@@ -460,6 +460,8 @@ async def _kitchen_recipes(cb, uid, idx, slot, ht, lvl):
         rows.append([_inv_row("🔪 Разделка рыбы", f"housing:cut:{idx}:fish")])
     if await has_processing_skill(uid, "meat_cut"):
         rows.append([_inv_row("🔪 Разделка мяса", f"housing:cut:{idx}:meat")])
+    if await has_processing_skill(uid, "mush_cut"):
+        rows.append([_inv_row("🔪 Разделка грибов", f"housing:cut:{idx}:mush")])
     if base_learned:
         rows.append([_inv_row("🍄 Переработка грибов и ягод", f"housing:mushrooms:{idx}")])
     for r in available:
@@ -489,8 +491,8 @@ async def _render_cut_menu(cb: CallbackQuery, uid: int, idx: int, kind: str) -> 
     slot = (await get_housing_slots(uid)).get(idx)
     if not slot or slot.get("expansion_type") != "kitchen":
         return
-    skill = "fish_cut" if kind == "fish" else "meat_cut"
-    title = "Разделка рыбы" if kind == "fish" else "Разделка мяса"
+    skill = {"fish": "fish_cut", "meat": "meat_cut"}.get(kind, "mush_cut")
+    title = {"fish": "Разделка рыбы", "meat": "Разделка мяса"}.get(kind, "Разделка грибов")
     learned = await has_processing_skill(uid, skill)
     lines = [f"🔪 *{title}* — {_slot_name(slot)} (слот {idx+1})\n"]
     rows = []
@@ -535,8 +537,8 @@ async def housing_cut_do(cb: CallbackQuery):
         await cb.answer(str(e), show_alert=True)
         return
     await cb.answer(
-        f"🔪 «{out['item_name']}» x{out['count']}: требуха {out['guts']}, ломтики {out['slices']}, "
-        f"филе {out['fillet']}, изысканное {out['exquisite']}.", show_alert=True)
+        f"🔪 «{out['item_name']}» x{out['count']}: " + (f"требуха {out['guts']}, " if out['guts'] else "")
+        + f"ломтики {out['slices']}, филе {out['fillet']}, изысканное {out['exquisite']}.", show_alert=True)
     kind_name, _ = await cut_kind(dict(await get_item(item_id) or {}))
     await _render_cut_menu(cb, uid, idx, kind_name or "fish")
 

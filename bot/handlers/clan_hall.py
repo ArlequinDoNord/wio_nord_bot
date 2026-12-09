@@ -1050,6 +1050,10 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
                 rows.append([InlineKeyboardButton(
                     text="🔪 Разделка мяса",
                     callback_data=f"clanh:cut:{clan_id}:{slot_index}:meat")])
+            if await has_processing_skill(uid, "mush_cut") or await clan_has_cutting_skill(clan_id, "mush_cut"):
+                rows.append([InlineKeyboardButton(
+                    text="🔪 Разделка грибов",
+                    callback_data=f"clanh:cut:{clan_id}:{slot_index}:mush")])
             base_skills = ("edible_mushroom", "toxic_mushroom", "edible_berry", "toxic_berry")
             base_learned = any([await has_processing_skill(uid, s) or
                                 await clan_has_processing_skill(clan_id, s) for s in base_skills])
@@ -1417,8 +1421,8 @@ async def _render_clan_cut(cb: CallbackQuery, clan, building, exp, kind: str):
     from utils.cutting import cut_kind
     clan_id = int(clan["id"])
     slot_index = int(exp["slot_index"])
-    skill = "fish_cut" if kind == "fish" else "meat_cut"
-    title = "Разделка рыбы" if kind == "fish" else "Разделка мяса"
+    skill = {"fish": "fish_cut", "meat": "meat_cut"}.get(kind, "mush_cut")
+    title = {"fish": "Разделка рыбы", "meat": "Разделка мяса"}.get(kind, "Разделка грибов")
     lines = [f"🔪 <b>{title}</b> — клан «{_esc(clan['name'])}»", ""]
     rows = []
     if not (await has_processing_skill(cb.from_user.id, skill) or await clan_has_cutting_skill(clan_id, skill)):
@@ -1472,7 +1476,7 @@ async def clan_hall_cut_do_cb(cb: CallbackQuery):
         await cb.answer(str(e), show_alert=True)
         return
     await cb.answer(
-        f"🔪 «{out['item_name']}» x{out['count']}: требуха {out['guts']}, ломтики {out['slices']}, "
+        f"🔪 «{out['item_name']}» x{out['count']}: " + (f"требуха {out['guts']}, " if out['guts'] else "") + f"ломтики {out['slices']}, "
         f"филе {out['fillet']}, изысканное {out['exquisite']}.", show_alert=True)
     kind, _ = await cut_kind(dict(await get_item(item_id) or {}))
     await _render_clan_cut(cb, clan, building, exp, kind or "fish")

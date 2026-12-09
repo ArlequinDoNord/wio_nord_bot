@@ -32,6 +32,7 @@ from database.db import (
     ensure_processing_recipes, ensure_processing_book, ensure_bookshelf_item,
     ensure_cutting_items, ensure_cutting_recipes, ensure_snake_meat_v1, sync_career_ap_max,
     ensure_cooked_base_dishes, retire_fried_fish_meat_recipes, ensure_cutting_book,
+    ensure_mushroom_book, retire_fried_mushrooms, ensure_themed_books,
     ensure_forest_enemies, ensure_fishing_enemies, ensure_mollusk_items,
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
     ensure_firelab_items,
@@ -587,6 +588,9 @@ async def main():
     await ensure_cooked_base_dishes()
     await retire_fried_fish_meat_recipes()
     await ensure_cutting_book()
+    await ensure_mushroom_book()
+    await ensure_themed_books()
+    await retire_fried_mushrooms()
     logger.info("Разделка рыбы и мяса: продукты, рецепты, мясо медведя и змеи")
 
     await sync_career_ap_max()

@@ -11612,6 +11612,44 @@ async def retire_fried_fish_meat_recipes() -> None:
     await set_setting("retired_fried_fish_meat_v1", "1")
 
 
+RETIRED_FRIED_MUSHROOMS = (
+    "Жареный опёнок", "Жареный подберёзовик", "Жареные лисички",
+    "Жареный белый гриб", "Жареный гиропор", "Жареный ежовик гребенчатый",
+)
+
+
+async def retire_fried_mushrooms() -> None:
+    """Скрывает простые жареные грибы (решение владельца 2026-12-09): у пилотов рецепты удаляются,
+    компенсация 50 НМ за каждый рецепт из казны. Если казны не хватает — миграция откладывается.
+    Однократно: флаг retired_fried_mushrooms_v1."""
+    if await get_setting("retired_fried_mushrooms_v1"):
+        return
+    conn = await get_db()
+    recipe_ids, refund = {}, {}
+    for name in RETIRED_FRIED_MUSHROOMS:
+        recipe = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", (name,))).fetchone()
+        if recipe:
+            recipe_ids[name] = recipe["id"]
+            for h in await (await conn.execute(
+                    "SELECT user_id FROM user_recipes WHERE recipe_id = ?", (recipe["id"],))).fetchall():
+                refund[h["user_id"]] = refund.get(h["user_id"], 0) + RETIRED_RECIPE_REFUND
+    total = sum(refund.values())
+    if total > await get_treasury_balance():
+        print(f"retire_fried_mushrooms: казна не покрывает {total}, отложено")
+        return
+    for name, rid in recipe_ids.items():
+        await conn.execute("UPDATE recipes SET is_available = 0 WHERE id = ?", (rid,))
+        await conn.execute("DELETE FROM user_recipes WHERE recipe_id = ?", (rid,))
+    for name in RETIRED_FRIED_MUSHROOMS:
+        await conn.execute(
+            "UPDATE items SET is_available = 0 WHERE name = ? AND category = 'recipes'",
+            (RECIPE_ITEM_PREFIX + name,))
+    await conn.commit()
+    for uid, amount in refund.items():
+        await transfer_from_treasury(uid, amount, "Компенсация за снятый рецепт жареного гриба")
+    await set_setting("retired_fried_mushrooms_v1", "1")
+
+
 async def ensure_cooked_base_dishes() -> None:
     """Создаёт предметы шести базовых блюд и синхронизирует лечение и цены с COOKED_BASE_DISHES.
 
@@ -16415,7 +16453,7 @@ RECIPES_DEF = [
     # мука (рыба) и расходник. Лечение, цена и ОД — в COOKED_BASE_DISHES (единый источник).
     {"name": "Жареные рыбные ломтики", "desc": "Жареные рыбные ломтики: базовое блюдо из рыбных ломтиков.",
      "result": "Жареные рыбные ломтики", "qty": 1, "exp": "kitchen", "lvl": 1,
-     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мука", 1), ("Рыбные ломтики", 1)], "ap": 5, "time": 10, "rarity": 1},
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мука", 1), ("Рыбные ломтики", 4)], "ap": 5, "time": 10, "rarity": 1},
     {"name": "Рыбный стейк", "desc": "Рыбный стейк из рыбного филе.",
      "result": "Рыбный стейк", "qty": 1, "exp": "kitchen", "lvl": 1,
      "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мука", 1), ("Рыбное филе", 1)], "ap": 8, "time": 20, "rarity": 2},
@@ -16424,13 +16462,23 @@ RECIPES_DEF = [
      "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мука", 1), ("Изысканное рыбное филе", 1)], "ap": 10, "time": 30, "rarity": 3},
     {"name": "Жареные мясные ломтики", "desc": "Жареные мясные ломтики: базовое блюдо из мясных ломтиков.",
      "result": "Жареные мясные ломтики", "qty": 1, "exp": "kitchen", "lvl": 1,
-     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мясные ломтики", 1)], "ap": 5, "time": 10, "rarity": 1},
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мясные ломтики", 3)], "ap": 5, "time": 10, "rarity": 1},
     {"name": "Мясной стейк", "desc": "Мясной стейк из мясного филе.",
      "result": "Мясной стейк", "qty": 1, "exp": "kitchen", "lvl": 1,
      "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мясное филе", 1)], "ap": 8, "time": 20, "rarity": 2},
     {"name": "Изысканный мясной стейк", "desc": "Изысканный мясной стейк из изысканного мясного филе.",
      "result": "Изысканный мясной стейк", "qty": 1, "exp": "kitchen", "lvl": 1,
      "ingredients": [("Соль", 1), ("Пак дров", 1), ("Изысканное мясное филе", 1)], "ap": 10, "time": 30, "rarity": 3},
+    # Блюда из грибных расходников (решение владельца 2026-12-09): соль, пак дров, мука и расходник.
+    {"name": "Обычное рагу из грибов", "desc": "Рагу из грибных кубиков: базовое блюдо из грибов.",
+     "result": "Обычное рагу из грибов", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Мука", 1), ("Соль", 1), ("Пак дров", 1), ("Грибные кубики", 4)], "ap": 5, "time": 10, "rarity": 1},
+    {"name": "Грибное жаркое", "desc": "Жаркое из грибных долек.",
+     "result": "Грибное жаркое", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Грибные дольки", 1), ("Мука", 1), ("Соль", 1), ("Пак дров", 1)], "ap": 8, "time": 20, "rarity": 2},
+    {"name": "Грибное карпачо", "desc": "Карпачо из изысканных грибных слайсов.",
+     "result": "Грибное карпачо", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Изысканные грибные слайсы", 1), ("Соль", 1), ("Мука", 1), ("Пак дров", 1)], "ap": 10, "time": 30, "rarity": 3},
 ]
 
 # Шесть базовых блюд: лечение (HP), цена покупки, цена продажи (НМ). Единый источник значений:
@@ -16442,6 +16490,9 @@ COOKED_BASE_DISHES = {
     "Жареные мясные ломтики": {"heal": 20, "price": 40, "sell": 20},
     "Мясной стейк": {"heal": 45, "price": 90, "sell": 45},
     "Изысканный мясной стейк": {"heal": 100, "price": 220, "sell": 110},
+    "Обычное рагу из грибов": {"heal": 20, "price": 40, "sell": 20},
+    "Грибное жаркое": {"heal": 45, "price": 120, "sell": 60},
+    "Грибное карпачо": {"heal": 100, "price": 300, "sell": 150},
 }
 
 
@@ -17875,6 +17926,10 @@ async def recipe_item_already_learned(user_id: int, item) -> bool:
         return await processing_book_learned(user_id)
     if item['name'] == CUTTING_BOOK_NAME:
         return await cutting_book_learned(user_id)
+    if item['name'] == MUSH_BOOK_NAME:
+        return await mushroom_book_learned(user_id)
+    if item['name'] in THEMED_BOOKS:
+        return await themed_book_learned(user_id, item['name'])
     book_recipes = await get_recipe_book_recipes(item['id'])
     if book_recipes:
         flags = [await has_user_recipe(user_id, r['id']) for r in book_recipes]
@@ -17938,6 +17993,9 @@ RECIPE_ITEM_PRICES = {
     "Жареные мясные ломтики": 100,
     "Мясной стейк": 100,
     "Изысканный мясной стейк": 100,
+    "Обычное рагу из грибов": 100,
+    "Грибное жаркое": 100,
+    "Грибное карпачо": 100,
     "Жареный сиг": 60,
     "Жареный муксун": 60,
     "Жареный чир": 70,
@@ -18292,6 +18350,9 @@ async def place_book_on_shelf(user_id: int, book_item_id: int) -> tuple:
     if book["name"] == CUTTING_BOOK_NAME:
         for skill in CUTTING_SKILLS:
             await learn_processing_skill(user_id, skill)
+    if book["name"] == MUSH_BOOK_NAME:
+        for skill in MUSH_SKILLS:
+            await learn_processing_skill(user_id, skill)
     for recipe in await get_recipe_book_recipes(book_item_id):
         if not await has_user_recipe(user_id, recipe["id"]):
             await learn_recipe(user_id, recipe["id"])
@@ -18349,7 +18410,7 @@ SAUCE_STAKE_HEAL = 70
 SAUCE_STAKE_REGEN_PCT = 43  # 43% от 70 = 30 HP, тики 15/10/5 за 3 хода (линейное затухание)
 SAUCE_STAKE_REGEN_TURNS = 3
 SAUCE_STAKE_INGREDIENTS = [
-    ["Рыбный стейк", 1], ["Соль", 1], ["Грибной целебный порошок", 2], ["Мука", 1], ["Пак дров", 1],
+    ["Рыбное филе", 1], ["Соль", 1], ["Грибной целебный порошок", 2], ["Мука", 1], ["Пак дров", 1],
 ]
 CUTTING_SKILLS = ("fish_cut", "meat_cut")
 
@@ -18367,6 +18428,10 @@ async def ensure_cutting_book() -> None:
                           regen_turns=SAUCE_STAKE_REGEN_TURNS)
     recipe = await (await conn.execute(
         "SELECT id FROM recipes WHERE name = ?", (SAUCE_STAKE_NAME,))).fetchone()
+    if recipe:
+        await conn.execute("UPDATE recipes SET ingredients = ? WHERE id = ?",
+                           (json.dumps(SAUCE_STAKE_INGREDIENTS, ensure_ascii=False), recipe["id"]))
+        await conn.commit()
     if not recipe:
         cur = await conn.execute(
             "INSERT INTO recipes (name, description, result_item_name, result_quantity, required_expansion, "
@@ -18406,11 +18471,160 @@ async def cutting_book_learned(user_id: int) -> bool:
     return True
 
 
-async def clan_has_cutting_skill(clan_id: int, skill: str) -> bool:
-    """Клановая библиотека открывает разделку всему клану, если в ней книга разделки."""
-    if not clan_id or skill not in CUTTING_SKILLS:
+MUSH_BOOK_NAME = BOOK_ITEM_PREFIX + "Основы грибной кухни Том 1"
+MUSH_BOOK_PRICE = 350  # решение владельца 2026-12-09
+MUSH_SKILLS = ("mush_cut",)
+MUSH_SOTE_NAME = "Грибное соте с дикими ягодами"
+MUSH_SOTE_HEAL = 65
+MUSH_SOTE_REGEN_PCT = 46  # 46% от 65 = 30 HP, тики 15/10/5
+MUSH_SOTE_REGEN_TURNS = 3
+MUSH_BOOK_DISHES = ("Обычное рагу из грибов", "Грибное жаркое", "Грибное карпачо")
+MUSH_SOTE_INGREDIENTS = [
+    ["Грибные дольки", 1], ["Соль", 1], ["Мука", 1], ["Ягодный порошок", 2],
+    ["Бутылка чистой воды", 1], ["Пак дров", 1],
+]
+
+
+async def ensure_mushroom_book() -> None:
+    """Книга «Основы грибной кухни Том 1»: три блюда из грибных расходников и эксклюзивное соте."""
+    conn = await get_db()
+    if not await get_item_by_name(MUSH_SOTE_NAME):
+        item_id = await add_item(
+            name=MUSH_SOTE_NAME,
+            description="Грибное соте с дикими ягодами: лечит 65 HP и даёт затухающую регенерацию на 3 хода в бою.",
+            price=0, sell_price=60, rarity=3, category="consumable", stock=-1, added_by=0,
+            ap_cost=0, damage=0, heal=MUSH_SOTE_HEAL, market_ok=1)
+        await update_item(item_id, is_available=0, regen=MUSH_SOTE_REGEN_PCT,
+                          regen_turns=MUSH_SOTE_REGEN_TURNS)
+    await conn.execute(
+        "UPDATE items SET heal = ?, regen = ?, regen_turns = ? WHERE name = ?",
+        (MUSH_SOTE_HEAL, MUSH_SOTE_REGEN_PCT, MUSH_SOTE_REGEN_TURNS, MUSH_SOTE_NAME))
+    recipe = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", (MUSH_SOTE_NAME,))).fetchone()
+    if not recipe:
+        cur = await conn.execute(
+            "INSERT INTO recipes (name, description, result_item_name, result_quantity, required_expansion, "
+            "required_level, ingredients, ap_cost, production_time, rarity, is_available) "
+            "VALUES (?, ?, ?, 1, 'kitchen', 2, ?, 10, 30, 3, 1)",
+            (MUSH_SOTE_NAME, "Эксклюзивный рецепт книги «Основы грибной кухни».", MUSH_SOTE_NAME,
+             json.dumps(MUSH_SOTE_INGREDIENTS, ensure_ascii=False)))
+        sote_id = cur.lastrowid
+        await conn.commit()
+    else:
+        sote_id = recipe["id"]
+    book_recipe_ids = [sote_id]
+    for name in MUSH_BOOK_DISHES:
+        row = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", (name,))).fetchone()
+        if row:
+            book_recipe_ids.append(row["id"])
+    book = await get_item_by_name(MUSH_BOOK_NAME)
+    if not book:
+        book_id = await add_item(
+            name=MUSH_BOOK_NAME,
+            description=("Книга для пилота: изучается на книжном шкафу. Открывает три блюда из грибных расходников "
+                         "и рецепт «Грибное соте с дикими ягодами». В клановой библиотеке — доступна всему клану."),
+            price=MUSH_BOOK_PRICE, sell_price=0, rarity=3, category="recipes", stock=-1,
+            added_by=0, ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(book_id, is_available=1)
+    else:
+        book_id = book["id"]
+    await set_recipe_book(book_id, book_recipe_ids)
+
+
+FISH_BOOK_NAME = BOOK_ITEM_PREFIX + "Основы рыбной кухни Севера"
+MEAT_BOOK_NAME = BOOK_ITEM_PREFIX + "Основы мясной кухни Севера"
+THEMED_BOOKS = {
+    FISH_BOOK_NAME: {
+        "price": 350,
+        "description": ("Книга для пилота: изучается на книжном шкафу. Открывает три базовых рыбных блюда "
+                        "и рецепт «Филе северной рыбы в ягодной вуали»."),
+        "base": ("Жареные рыбные ломтики", "Рыбный стейк", "Изысканный рыбный стейк"),
+        "exclusive": {"name": "Филе северной рыбы в ягодной вуали", "heal": 90, "regen_pct": 33,
+                      "ingredients": [["Рыбное филе", 1], ["Соль", 1], ["Мука", 1], ["Бутылка чистой воды", 1],
+                                      ["Ягодный порошок", 2], ["Пак дров", 1]],
+                      "ap": 10, "time": 30, "rarity": 3},
+    },
+    MEAT_BOOK_NAME: {
+        "price": 350,
+        "description": ("Книга для пилота: изучается на книжном шкафу. Открывает три базовых мясных блюда "
+                        "и рецепт «Северный гриль в ягодно-грибной глазури»."),
+        "base": ("Жареные мясные ломтики", "Мясной стейк", "Изысканный мясной стейк"),
+        "exclusive": {"name": "Северный гриль в ягодно-грибной глазури", "heal": 75, "regen_pct": 40,
+                      "ingredients": [["Мясное филе", 1], ["Ягодный порошок", 1], ["Бутылка чистой воды", 1],
+                                      ["Мука", 1], ["Соль", 1], ["Грибные кубики", 1], ["Пак дров", 1]],
+                      "ap": 12, "time": 40, "rarity": 3},
+    },
+}
+
+
+async def ensure_themed_books() -> None:
+    """Книги «Основы рыбной/мясной кухни Севера»: три базовых блюда и эксклюзивное блюдо с регенерацией."""
+    conn = await get_db()
+    for book_name, spec in THEMED_BOOKS.items():
+        ex = spec["exclusive"]
+        if not await get_item_by_name(ex["name"]):
+            item_id = await add_item(
+                name=ex["name"], description=f"{ex['name']}: лечит {ex['heal']} HP и даёт затухающую регенерацию на 3 хода.",
+                price=0, sell_price=80, rarity=ex["rarity"], category="consumable", stock=-1, added_by=0,
+                ap_cost=0, damage=0, heal=ex["heal"], market_ok=1)
+            await update_item(item_id, is_available=0, regen=ex["regen_pct"], regen_turns=3)
+        recipe = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", (ex["name"],))).fetchone()
+        if not recipe:
+            cur = await conn.execute(
+                "INSERT INTO recipes (name, description, result_item_name, result_quantity, required_expansion, "
+                "required_level, ingredients, ap_cost, production_time, rarity, is_available) "
+                "VALUES (?, ?, ?, 1, 'kitchen', 2, ?, ?, ?, ?, 1)",
+                (ex["name"], f"Эксклюзивный рецепт книги «{book_name[len(BOOK_ITEM_PREFIX):]}».", ex["name"],
+                 json.dumps(ex["ingredients"], ensure_ascii=False), ex["ap"], ex["time"], ex["rarity"]))
+            ex_id = cur.lastrowid
+            await conn.commit()
+        else:
+            ex_id = recipe["id"]
+        ids = [ex_id]
+        for base in spec["base"]:
+            row = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", (base,))).fetchone()
+            if row:
+                ids.append(row["id"])
+        book = await get_item_by_name(book_name)
+        if not book:
+            book_id = await add_item(
+                name=book_name, description=spec["description"], price=spec["price"], sell_price=0,
+                rarity=3, category="recipes", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0, market_ok=0)
+            await update_item(book_id, is_available=1)
+        else:
+            book_id = book["id"]
+        await set_recipe_book(book_id, ids)
+
+
+async def themed_book_learned(user_id: int, book_name: str) -> bool:
+    """Тематическая книга выучена: все её рецепты открыты пилоту."""
+    book = await get_item_by_name(book_name)
+    if not book:
         return False
-    book = await get_item_by_name(CUTTING_BOOK_NAME)
+    for r in await get_recipe_book_recipes(book["id"]):
+        if not await has_user_recipe(user_id, r["id"]):
+            return False
+    return True
+
+
+async def mushroom_book_learned(user_id: int) -> bool:
+    """Книга грибов выучена: открыт навык разделки грибов и все рецепты книги."""
+    for skill in MUSH_SKILLS:
+        if not await has_processing_skill(user_id, skill):
+            return False
+    book = await get_item_by_name(MUSH_BOOK_NAME)
+    if not book:
+        return False
+    for r in await get_recipe_book_recipes(book["id"]):
+        if not await has_user_recipe(user_id, r["id"]):
+            return False
+    return True
+
+
+async def clan_has_cutting_skill(clan_id: int, skill: str) -> bool:
+    """Клановая библиотека открывает разделку всему клану: рыба/мясо — книгой разделки, грибы — книгой грибов."""
+    if not clan_id or skill not in CUTTING_SKILLS + MUSH_SKILLS:
+        return False
+    book = await get_item_by_name(MUSH_BOOK_NAME if skill in MUSH_SKILLS else CUTTING_BOOK_NAME)
     if not book:
         return False
     return book["id"] in await clan_library_book_ids(clan_id)
@@ -18475,6 +18689,15 @@ async def learn_recipe_from_item(user_id: int, item_id: int):
         return await place_book_on_shelf(user_id, item_id)
     if item['name'] == CUTTING_BOOK_NAME:
         if await cutting_book_learned(user_id):
+            return False, "Эта книга уже выучена."
+        return await place_book_on_shelf(user_id, item_id)
+    if item['name'] == MUSH_BOOK_NAME:
+        if await mushroom_book_learned(user_id):
+            return False, "Эта книга уже выучена."
+        return await place_book_on_shelf(user_id, item_id)
+
+    if item['name'] in THEMED_BOOKS:
+        if await themed_book_learned(user_id, item['name']):
             return False, "Эта книга уже выучена."
         return await place_book_on_shelf(user_id, item_id)
 
