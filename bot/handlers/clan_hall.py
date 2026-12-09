@@ -1071,6 +1071,10 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
                 rows.append([InlineKeyboardButton(
                     text=f"📚 {r['name']}",
                     callback_data=f"clanh:recipe:{clan_id}:{slot_index}:{r['id']}")])
+        if et == "kitchen":
+            rows.append([InlineKeyboardButton(
+                text="🥄 Измельчить",
+                callback_data=f"clanh:grind:{clan_id}:{slot_index}")])
         if et == "kitchen" and not base_learned:
             rows.append([InlineKeyboardButton(
                 text="🍄 Переработка грибов",
@@ -1447,6 +1451,63 @@ async def _render_clan_cut(cb: CallbackQuery, clan, building, exp, kind: str):
         text="🔙 К кухне", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
+
+
+async def _render_clan_grind(cb: CallbackQuery, clan, building, exp):
+    """Измельчение на клановой кухне: предметы из инвентаря пилота (понижение на один уровень)."""
+    from utils.cutting import grind_candidates, CONVERT_DOWN
+    clan_id = int(clan["id"])
+    slot_index = int(exp["slot_index"])
+    lines = [f"🥄 <b>Измельчить</b> — клан «{_esc(clan['name'])}»", "",
+             "Понижает предмет на один уровень: слайс → 2 дольки, долька → 4 кубика, филе → ломтики (4 или 7). Обратно нельзя."]
+    rows = []
+    cands = await grind_candidates(cb.from_user.id)
+    for item in cands:
+        qty = int(item.get("quantity") or 0)
+        target, per = CONVERT_DOWN[item["name"]]
+        rows.append([InlineKeyboardButton(
+            text=f"🥄 1 × {item['name']} → {per} «{target}» ({qty} шт.)",
+            callback_data=f"clanh:grind_do:{clan_id}:{slot_index}:{item['id']}:1")])
+        if qty > 1:
+            rows.append([InlineKeyboardButton(
+                text=f"🥄 Всё: {item['name']} ({qty} шт.)",
+                callback_data=f"clanh:grind_do:{clan_id}:{slot_index}:{item['id']}:all")])
+    if not cands:
+        lines.append("\nПодходящих предметов в инвентаре нет.")
+    rows.append([InlineKeyboardButton(
+        text="🔙 К кухне", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+    photo = await resolve_expansion_photo(building, exp)
+    await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
+
+
+@router.callback_query(F.data.startswith("clanh:grind:"))
+async def clan_hall_grind_cb(cb: CallbackQuery):
+    await cb.answer()
+    parts = cb.data.split(":")
+    clan_id, slot_index = int(parts[2]), int(parts[3])
+    clan, building, exp = await _load_usable(cb, clan_id, slot_index)
+    if not clan or exp["expansion_type"] != "kitchen":
+        return
+    await _render_clan_grind(cb, clan, building, exp)
+
+
+@router.callback_query(F.data.startswith("clanh:grind_do:"))
+async def clan_hall_grind_do_cb(cb: CallbackQuery):
+    from utils.crafting import CraftError
+    from utils.cutting import convert_down, get_inventory_qty
+    parts = cb.data.split(":")
+    clan_id, slot_index, item_id, mode = int(parts[2]), int(parts[3]), int(parts[4]), parts[5]
+    clan, building, exp = await _load_usable(cb, clan_id, slot_index)
+    if not clan or exp["expansion_type"] != "kitchen":
+        return
+    count = await get_inventory_qty(cb.from_user.id, item_id) if mode == "all" else 1
+    try:
+        out = await convert_down(cb.from_user.id, item_id, count)
+    except CraftError as e:
+        await cb.answer(str(e), show_alert=True)
+        return
+    await cb.answer(f"🥄 «{out['item_name']}» x{count} → {out['count']} «{out['result']}».", show_alert=True)
+    await _render_clan_grind(cb, clan, building, exp)
 
 
 @router.callback_query(F.data.startswith("clanh:cut:"))

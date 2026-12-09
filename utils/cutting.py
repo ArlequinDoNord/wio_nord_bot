@@ -213,6 +213,16 @@ async def get_item_by_name_by_id(item_id: int):
     return dict(row) if row else None
 
 
+async def grind_candidates(user_id: int) -> list:
+    """Предметы из инвентаря, которые можно измельчить (понизить на один уровень)."""
+    from database.db import get_inventory
+    out = []
+    for item in await get_inventory(user_id):
+        if int(item.get("quantity") or 0) > 0 and item["name"] in CONVERT_DOWN:
+            out.append(dict(item))
+    return out
+
+
 async def get_inventory_qty(user_id: int, item_id: int) -> int:
     from database.db import get_inventory_item
     row = await get_inventory_item(user_id, int(item_id))

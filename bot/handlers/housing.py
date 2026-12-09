@@ -462,6 +462,7 @@ async def _kitchen_recipes(cb, uid, idx, slot, ht, lvl):
         rows.append([_inv_row("🔪 Разделка мяса", f"housing:cut:{idx}:meat")])
     if await has_processing_skill(uid, "mush_cut"):
         rows.append([_inv_row("🔪 Разделка грибов", f"housing:cut:{idx}:mush")])
+    rows.append([_inv_row("🥄 Измельчить", f"housing:grind:{idx}")])
     if base_learned:
         rows.append([_inv_row("🍄 Переработка грибов и ягод", f"housing:mushrooms:{idx}")])
     for r in available:
@@ -922,6 +923,54 @@ async def housing_shelf_do(cb: CallbackQuery):
     slot = (await get_housing_slots(uid)).get(idx)
     if slot and slot.get("expansion_type") == BOOKSHELF_EXPANSION:
         await _room_bookshelf(cb, uid, idx, slot, h["housing_type"])
+
+
+@router.callback_query(F.data.startswith("housing:grind:"))
+async def housing_grind_menu(cb: CallbackQuery):
+    await cb.answer()
+    uid = cb.from_user.id
+    idx = int(cb.data.split(":")[2])
+    slot = (await get_housing_slots(uid)).get(idx)
+    if not slot or slot.get("expansion_type") != "kitchen":
+        return
+    from utils.cutting import grind_candidates, CONVERT_DOWN
+    lines = [f"🥄 *Измельчить* — {_slot_name(slot)} (слот {idx+1})\n",
+             "Понижает предмет на один уровень: слайс → 2 дольки, долька → 4 кубика, "
+             "филе → ломтики (4 или 7). Обратно нельзя."]
+    rows = []
+    cands = await grind_candidates(uid)
+    for item in cands:
+        qty = int(item.get("quantity") or 0)
+        target, per = CONVERT_DOWN[item["name"]]
+        rows.append([_inv_row(f"🥄 1 × {item['name']} → {per} «{target}» ({qty} шт.)",
+                              f"housing:grind_do:{idx}:{item['id']}:1")])
+        if qty > 1:
+            rows.append([_inv_row(f"🥄 Всё: {item['name']} ({qty} шт.)",
+                                  f"housing:grind_do:{idx}:{item['id']}:all")])
+    if not cands:
+        lines.append("\nПодходящих предметов в инвентаре нет.")
+    rows.append([_inv_row("🔙 К кухне", f"housing:kitchen:{idx}")])
+    h = await get_player_housing(uid)
+    await _paint(cb, "\n".join(lines), _housing_photo(h["housing_type"]),
+                 InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("housing:grind_do:"))
+async def housing_grind_do(cb: CallbackQuery):
+    from utils.crafting import CraftError
+    from utils.cutting import convert_down, get_inventory_qty
+    uid = cb.from_user.id
+    _, _, idx_s, iid_s, mode = cb.data.split(":")
+    idx, item_id = int(idx_s), int(iid_s)
+    count = await get_inventory_qty(uid, item_id) if mode == "all" else 1
+    try:
+        out = await convert_down(uid, item_id, count)
+    except CraftError as e:
+        await cb.answer(str(e), show_alert=True)
+        return
+    await cb.answer(f"🥄 «{out['item_name']}» x{count} → {out['count']} «{out['result']}».", show_alert=True)
+    cb.data = f"housing:grind:{idx}"
+    await housing_grind_menu(cb)
 
 
 async def _room_plant(cb, uid, idx, slot, ht):

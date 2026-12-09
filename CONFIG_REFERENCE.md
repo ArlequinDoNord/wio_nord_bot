@@ -271,7 +271,7 @@
 | `SPECIAL_DEPT_ATTEMPTS_LIMIT` | `3` | ошибок кода подряд | :771 |
 | `SPECIAL_DEPT_BLOCK_MINUTES` | `1440` | бан на 24 часа после 3 ошибок | :772 |
 | `FISH_AP_COST` | `3` | стоимость одного заброса удочки | :775 |
-| `FISH_BAIT_SEAWEED_CHANCE` | `4` |  | :778 |
+| `FISH_BAIT_SEAWEED_CHANCE` | `8` |  | :778 |
 | `RESERVOIR_AP_COST` | `5` |  | :783 |
 | `FISH_WEIGHTS` | `[{'key': 'small', 'label': 'Мелкая', 'mult': 1.0, 'chance': 40}, {'key': 'medium', 'label': 'Средняя', 'mult': 1.15, 'chance': 40}, {'key': 'large', 'label': 'Большая', 'mult': 1.25, 'chance': 20}]` |  | :788 |
 | `FISH_TREASURY_SALE_MULT` | `0.5` |  | :796 |

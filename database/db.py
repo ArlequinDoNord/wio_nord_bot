@@ -845,6 +845,15 @@ async def init_db():
             FOREIGN KEY (item_id) REFERENCES items(id)
         );
 
+        -- Журнал поступлений на городской склад: каждая запись — сколько и откуда поступило.
+        CREATE TABLE IF NOT EXISTS city_storage_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id INTEGER NOT NULL,
+            qty INTEGER NOT NULL,
+            source TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
         CREATE TABLE IF NOT EXISTS player_housing (
             user_id INTEGER PRIMARY KEY,
             housing_type TEXT DEFAULT 'municipal',
@@ -9483,11 +9492,12 @@ async def update_location_logging_photo(location_id: int, file_id):
     return True
 
 
-async def add_city_storage(item_id: int, qty: int) -> None:
-    """Накопительно кладёт на городской склад qty единиц ресурса.
+async def add_city_storage(item_id: int, qty: int, source: str = "sale") -> None:
+    """Накопительно кладёт на городской склад qty единиц ресурса и пишет журнал поступления.
 
     Продажа ресурса в казну не «сжигает» его: город копит проданное (руду,
     самоцветы, а позже дерево/уголь и т.п.). Позже склад пойдёт на строительство.
+    source — откуда поступило (по умолчанию выкуп казной у пилота).
     """
     if not item_id or qty <= 0:
         return
@@ -9498,7 +9508,25 @@ async def add_city_storage(item_id: int, qty: int) -> None:
         "ON CONFLICT(item_id) DO UPDATE SET "
         "qty = qty + excluded.qty, updated_at = CURRENT_TIMESTAMP",
         (item_id, qty))
+    await conn.execute(
+        "INSERT INTO city_storage_log (item_id, qty, source) VALUES (?, ?, ?)",
+        (item_id, qty, source))
     await conn.commit()
+
+
+async def get_city_storage_log(item_id: int = None, limit: int = 50) -> list:
+    """Журнал поступлений на городской склад (новые сверху), опционально по предмету."""
+    conn = await get_db()
+    if item_id:
+        cur = await conn.execute(
+            "SELECT l.created_at, l.qty, l.source, i.name FROM city_storage_log l "
+            "JOIN items i ON i.id = l.item_id WHERE l.item_id = ? ORDER BY l.id DESC LIMIT ?",
+            (item_id, limit))
+    else:
+        cur = await conn.execute(
+            "SELECT l.created_at, l.qty, l.source, i.name FROM city_storage_log l "
+            "JOIN items i ON i.id = l.item_id ORDER BY l.id DESC LIMIT ?", (limit,))
+    return await cur.fetchall()
 
 
 async def get_city_storage() -> list:
