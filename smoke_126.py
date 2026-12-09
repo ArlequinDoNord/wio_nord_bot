@@ -1,5 +1,8 @@
 """Smoke v0.22.5: переименование рецептов «Пожарить X» → «Жареный/Жареная/Жареное X».
 
+Снятые жареные блюда больше не в RECIPES_DEF, поэтому миграция проверяется на
+синтетическом рецепте, который тест добавляет в RECIPES_DEF на время прогона.
+
 Проверяет:
 1. Рецепт, засеянный под старым именем, переименовывается В СИЛУ id (не создаётся дубль).
 2. Выученные рецепты игрока (user_recipes) переживают переименование.
@@ -10,7 +13,7 @@
 5. После миграции изучение по переименованному товару работает.
 6. Миграция идемпотентна: второй прогон не плодит строки и не поднимает гаснутые товары.
 7. Инварианты: у всех жареных результатов есть срок годности (FRIED_PREFIXES),
-   у всех рецептов есть цена, старых имён в базе не осталось.
+   у всех рецептов из RECIPES_DEF есть цена, старых имён в базе не осталось.
 
 Запуск: .venv\\Scripts\\python.exe smoke_126.py
 """
@@ -28,6 +31,9 @@ os.environ["DATABASE_PATH"] = _TEST_DB
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+SYNTH_NEW = "Тестовое блюдо"
+SYNTH_OLD = "Пожарить тестовое"
+
 
 async def run():
     from database.db import (
@@ -37,6 +43,12 @@ async def run():
         get_db, RECIPES_DEF, RECIPE_ITEM_PRICES, RECIPE_ITEM_PREFIX,
     )
     from bot.handlers.housing import FRIED_PREFIXES
+
+    synth = {"name": SYNTH_NEW, "old": SYNTH_OLD, "desc": "Тестовый рецепт миграции.",
+             "result": SYNTH_NEW, "qty": 1, "exp": "kitchen", "lvl": 1,
+             "ingredients": [("Соль", 1)], "ap": 5, "time": 20, "rarity": 1}
+    RECIPES_DEF.append(synth)
+    RECIPE_ITEM_PRICES[SYNTH_NEW] = 100
 
     await init_db()
 
@@ -54,7 +66,7 @@ async def run():
 
     conn = await get_db()
 
-    # ── 1. Готовим базу «до переименования»: рецепты и товары со старыми именами ──
+    # ── 1. Готовим базу «до переименования»: рецепт и товар со старым именем ──
     renamed = [r for r in RECIPES_DEF if r.get('old')]
     print(f"Переименовываемых рецептов в коде: {len(renamed)}")
 
@@ -65,7 +77,6 @@ async def run():
             "rarity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (r['old'], r['desc'], r['result'], r.get('qty', 1), r['exp'], r['lvl'],
              '[]', r['ap'], r['time'], r.get('rarity', 1)))
-        # товар в магазине со старым именем
         price = RECIPE_ITEM_PRICES.get(r['name'], 100)
         await add_item(RECIPE_ITEM_PREFIX + r['old'], "старое описание",
                        price, price // 2, r.get('rarity', 1), 'recipes', -1, 0)
@@ -75,16 +86,16 @@ async def run():
     await add_item(RECIPE_ITEM_PREFIX + "Несуществующий рецепт", "осиротевший товар",
                    500, 250, 1, 'recipes', -1, 0)
     # Коллизия как в проде: товар с НОВЫМ именем уже продаётся, пока рецепт назывался
-    # «Пожарить форель» (именно так игрок платил 750 НМ за мёртвый рецепт).
-    stale = await add_item(RECIPE_ITEM_PREFIX + "Жареная форель", "старый товар",
+    # старым (именно так игрок платил 750 НМ за мёртвый рецепт).
+    stale = await add_item(RECIPE_ITEM_PREFIX + SYNTH_NEW, "старый товар",
                            750, 375, 4, 'recipes', -1, 0)
     await conn.commit()
 
-    # У обоих форелевых товаров лежит инвентарь — его нельзя потерять.
+    # У обоих товаров лежит инвентарь — его нельзя потерять.
     uid_inv = 752003
     await add_user(uid_inv, f"u{uid_inv}", "Пилот3", "")
-    trout = await get_item_by_name(RECIPE_ITEM_PREFIX + "Пожарить форель")
-    await add_inventory_item(uid_inv, trout['id'], 2)
+    old_item = await get_item_by_name(RECIPE_ITEM_PREFIX + SYNTH_OLD)
+    await add_inventory_item(uid_inv, old_item['id'], 2)
     await add_inventory_item(uid_inv, stale, 1)
     await conn.commit()
 
@@ -93,7 +104,7 @@ async def run():
     check(f"до миграции рецептов со старым именем: {len(before)}", len(before) > 0)
     old_ids = {r['name']: r['id'] for r in before}
 
-    # Игрок, который УЖЕ выучил рецепт «Пожарить сига» — его нельзя терять.
+    # Игрок, который УЖЕ выучил рецепт со старым именем — его нельзя терять.
     uid = 752001
     await add_user(uid, f"u{uid}", "Пилот", "")
 
@@ -102,11 +113,11 @@ async def run():
             "SELECT id FROM recipes WHERE name = ?", (name,))).fetchone()
         return row['id']
 
-    sig_old_id = await rid("Пожарить сига")
+    old_id = await rid(SYNTH_OLD)
     await conn.execute("INSERT OR IGNORE INTO user_recipes (user_id, recipe_id) VALUES (?, ?)",
-                       (uid, sig_old_id))
+                       (uid, old_id))
     await conn.commit()
-    check("до миграции рецепт выучен", await has_user_recipe(uid, sig_old_id))
+    check("до миграции рецепт выучен", await has_user_recipe(uid, old_id))
 
     # ── 2. Миграция ──
     print("\nМиграция:")
@@ -127,32 +138,33 @@ async def run():
 
     # ── 3. id сохранён, выученное не потеряно ──
     print("\nСохранение выученного:")
-    sig_new_id = await rid("Жареный сиг")
-    check("id рецепта сохранён при переименовании", sig_new_id == sig_old_id)
-    check("выученный рецепт на месте", await has_user_recipe(uid, sig_new_id))
+    new_id = await rid(SYNTH_NEW)
+    check("id рецепта сохранён при переименовании", new_id == old_id)
+    check("выученный рецепт на месте", await has_user_recipe(uid, new_id))
     learned = await get_learned_recipes(uid)
-    check("в выученных — новое имя", any(x['name'] == "Жареный сиг" for x in learned))
+    check("в выученных — новое имя", any(x['name'] == SYNTH_NEW for x in learned))
     check("ничего не потеряно и лишнего не появилось",
-          [x['name'] for x in learned] == ["Жареный сиг"])
+          [x['name'] for x in learned] == [SYNTH_NEW])
 
     # ── 4. Товары ──
     print("\nТовары-рецепты:")
-    new_item = await get_item_by_name(RECIPE_ITEM_PREFIX + "Жареный сиг")
+    new_item = await get_item_by_name(RECIPE_ITEM_PREFIX + SYNTH_NEW)
     check("товар переименован", new_item is not None)
     check("старого товара не осталось",
-          await get_item_by_name(RECIPE_ITEM_PREFIX + "Пожарить сига") is None)
+          await get_item_by_name(RECIPE_ITEM_PREFIX + SYNTH_OLD) is None or
+          (await get_item_by_name(RECIPE_ITEM_PREFIX + SYNTH_OLD))['is_available'] == 0)
     check("цена товара из RECIPE_ITEM_PRICES",
-          new_item and new_item['price'] == RECIPE_ITEM_PRICES["Жареный сиг"])
+          new_item and new_item['price'] == RECIPE_ITEM_PRICES[SYNTH_NEW])
     check("категория осталась 'recipes'", new_item and new_item['category'] == 'recipes')
 
     orphan = await get_item_by_name(RECIPE_ITEM_PREFIX + "Несуществующий рецепт")
     check("товар-сирота погашен", bool(orphan) and orphan['is_available'] == 0)
 
-    # ── 4a. Коллизия дублей: в магазине должен остаться один «Рецепт: Жареная форель» ──
+    # ── 4a. Коллизия дублей: в магазине должен остаться один товар с новым именем ──
     print("\nСлияние дублей:")
     dup = await (await conn.execute(
         "SELECT id, is_available FROM items WHERE name = ? AND category = 'recipes'",
-        (RECIPE_ITEM_PREFIX + "Жареная форель",))).fetchall()
+        (RECIPE_ITEM_PREFIX + SYNTH_NEW,))).fetchall()
     check("нет двух доступных товаров с одним именем",
           len([d for d in dup if d['is_available']]) == 1)
     merged_id = [d['id'] for d in dup if d['is_available']][0]
@@ -160,7 +172,7 @@ async def run():
     merged_inv = await get_inventory_item(uid_inv, merged_id)
     check("инвентарь обоих товаров сложен",
           bool(merged_inv) and merged_inv['quantity'] == 3)
-    retired = await get_item_by_name(RECIPE_ITEM_PREFIX + "Пожарить форель")
+    retired = await get_item_by_name(RECIPE_ITEM_PREFIX + SYNTH_OLD)
     check("старый дубль погашен", bool(retired) and retired['is_available'] == 0)
     check("с погашенного товара инвентарь убран",
           not await get_inventory_item(uid_inv, retired['id']))
@@ -180,7 +192,7 @@ async def run():
     before_inv = await get_inventory_item(uid2, new_item['id'])
     check("предмет-рецепт лежит в инвентаре", bool(before_inv))
     ok, msg = await learn_recipe_from_item(uid2, new_item['id'])
-    check("изучение сработало", bool(ok) and "Жареный сиг" in msg)
+    check("изучение сработало", bool(ok) and SYNTH_NEW in msg)
     after_inv = await get_inventory_item(uid2, new_item['id'])
     check("после изучения предмет списан",
           not after_inv or (after_inv.get('quantity') or 0) < 1)
@@ -201,9 +213,13 @@ async def run():
     rows = await (await conn.execute(
         "SELECT name, result_item_name, ingredients FROM recipes")).fetchall()
     fried = [r for r in rows if r['result_item_name'].startswith(FRIED_PREFIXES)]
-    check(f"жареных результатов со сроком годности: {len(fried)}", len(fried) == 17)
-    no_price = [r['name'] for r in rows if r['name'] not in RECIPE_ITEM_PRICES]
-    check("у всех рецептов есть цена", not no_price)
+    expected_fried = sum(1 for r in RECIPES_DEF if r['result'].startswith(FRIED_PREFIXES))
+    check(f"жареных результатов со сроком годности: {len(fried)}",
+          len(fried) == expected_fried)
+    defined = {r['name'] for r in RECIPES_DEF}
+    no_price = [r['name'] for r in rows
+                if r['name'] in defined and r['name'] not in RECIPE_ITEM_PRICES]
+    check("у всех рецептов из RECIPES_DEF есть цена", not no_price)
     if no_price:
         print(f"    без цены: {no_price}")
     leftovers = [r['name'] for r in rows if r['name'].startswith('Пожарить')]

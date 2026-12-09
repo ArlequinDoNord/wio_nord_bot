@@ -4,7 +4,7 @@
 1. Каждое жареное блюдо, пирог, настойка, энергетик и «Сварить яд» содержат «Пак дров» по сиду.
 2. «Сварить яд»: вода 1, ядовитый грибной порошок 3, ядовитая грибная эссенция 1, пак дров 1.
 3. Повторный ensure_recipes и синхронизация не меняют состав (засев идемпотентен).
-4. Лечение жареного сига/сома/угря/форели/опёнка соответствует +15% (итоговые значения).
+4. Лечение жареных ломтиков (рыбных и мясных) по базовой таблице; снятые жареные блюда не засеваются.
 
 Запуск: .venv\\Scripts\\python.exe smoke_288.py
 """
@@ -40,6 +40,7 @@ async def run():
     await D.ensure_life_items()
     await D.ensure_dungeon_reservoir_items()
     await D.ensure_life_items()
+    await D.ensure_cooked_base_dishes()
     passed = failed = 0
 
     def check(name, cond):
@@ -82,10 +83,10 @@ async def run():
         after = {n: await ings(n) for n in firewood_recipes}
         check("повторный засев не меняет состав рецептов", before == after)
 
-        check("сиг: лечение 17", await heal("Жареный сиг") == 17)
-        check("сом: лечение 75", await heal("Жареный сом") == 75)
-        check("угорь: лечение 104", await heal("Жареный угорь") == 104)
-        check("опёнок: лечение 14", await heal("Жареный опёнок") == 14)
+        check("рыбные ломтики: лечение 20", await heal("Жареные рыбные ломтики") == 20)
+        check("мясные ломтики: лечение 20", await heal("Жареные мясные ломтики") == 20)
+        check("снятый сиг не засеян", await heal("Жареный сиг") is None)
+        check("снятый опёнок не засеян", await heal("Жареный опёнок") is None)
     finally:
         await D.close_db()
 

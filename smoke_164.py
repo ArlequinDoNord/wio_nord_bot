@@ -192,7 +192,13 @@ async def main():
     from bot.handlers import housing as hh
     import utils.crafting as crafting
 
+    from database.db import RECIPES_DEF, add_item
+    RECIPES_DEF.append({"name": "Жареное тестовое", "desc": "Тестовый рецепт кухни 1 ур.",
+                        "result": "Жареное тестовое", "qty": 1, "exp": "kitchen", "lvl": 1,
+                        "ingredients": [("Опёнок", 1), ("Соль", 1), ("Пак дров", 1)],
+                        "ap": 5, "time": 20, "rarity": 1})
     await init_db()
+    await add_item("Жареное тестовое", "Тестовое блюдо кухни.", 100, 50, 1, "consumable", -1, 0)
     await seed_default_items()
     await ensure_dungeon_shop_items()
     await ensure_life_items()
@@ -218,9 +224,9 @@ async def main():
         check(f"установлено расширение {et} в слот {slot}", ok is True)
 
     r1 = next((r for r in await get_recipes("kitchen", 1)
-               if r["name"] == "Жареный опёнок"), None)
+               if r["name"] == "Жареное тестовое"), None)
     r2 = next((r for r in await get_recipes("kitchen", 2)
-               if r["name"] == "Жареный белый гриб"), None)
+               if r["name"] == "Сварить яд"), None)
     rw = next((r for r in await get_recipes("workbench", 1)
                if r["name"] == "Комбинированная наживка"), None)
     check("нужные рецепты найдены", all((r1, r2, rw)))
@@ -236,7 +242,7 @@ async def main():
     from database.db import ensure_logging_items
     await ensure_logging_items()
     names = ("Опёнок", "Соль", "Белый гриб", "Лапка паука", "Черви",
-             "Жареный опёнок", "Комбинированная наживка", "Пак дров")
+             "Жареное тестовое", "Комбинированная наживка", "Пак дров")
     items = {n: await get_item_by_name(n) for n in names}
     check("все предметы для теста существуют", all(items.values()))
 
@@ -393,11 +399,11 @@ async def main():
               has_alert(cb_m, "Начал готовить"))
         check("член клана: итог «готово»", "готово" in last_text(bot_m))
         check("член клана: результат в своём инвентаре",
-              await qty(MEMBER, "Жареный опёнок") == 1)
+              await qty(MEMBER, "Жареное тестовое") == 1)
         check("член клана: ОД списаны (-5)", await ap(MEMBER) == ap_m - int(r1["ap_cost"]))
         check("лидер пока не получил чужой результат",
-              await qty(LEADER, "Жареный опёнок") == 0)
-        inv_food = await get_inventory_item(MEMBER, items["Жареный опёнок"]["id"])
+              await qty(LEADER, "Жареное тестовое") == 0)
+        inv_food = await get_inventory_item(MEMBER, items["Жареное тестовое"]["id"])
         check("еда получила срок годности", bool(inv_food and inv_food["expires_at"]))
         check("после крафта CRAFTING свободен", MEMBER not in crafting.CRAFTING)
 
@@ -406,10 +412,10 @@ async def main():
         cb_l = FakeCallback(LEADER, f"clanh:craft:{clan_id}:1:{r1['id']}", bot=bot_l)
         await clan_hall.clan_hall_craft_cb(cb_l)
         check("лидер: свой результат в своём инвентаре",
-              await qty(LEADER, "Жареный опёнок") == 1)
+              await qty(LEADER, "Жареное тестовое") == 1)
         check("лидер: ОД списаны со своего баланса", await ap(LEADER) == ap_l - int(r1["ap_cost"]))
         check("член клана не получил результат лидера",
-              await qty(MEMBER, "Жареный опёнок") == 1)
+              await qty(MEMBER, "Жареное тестовое") == 1)
 
         print("\n8. Крафтовый стол (верстак)")
         ap_w = await ap(LEADER)
@@ -515,7 +521,7 @@ async def main():
         await clan_hall.clan_hall_craft_cb(cb_up_craft)
         check("во время upgrading крафт работает",
               has_alert(cb_up_craft, "Начал готовить")
-              and await qty(MEMBER2, "Жареный опёнок") == 1)
+              and await qty(MEMBER2, "Жареное тестовое") == 1)
         check("во время upgrading ОД списаны",
               await ap(MEMBER2) == ap_up - int(r1["ap_cost"]))
 
@@ -537,7 +543,7 @@ async def main():
         check("CRAFTING пуст после всех сценариев",
               not crafting.CRAFTING)
         check("расширения не списывали клановый склад (личный крафт)",
-              await qty(LEADER, "Жареный опёнок") == 1)
+              await qty(LEADER, "Жареное тестовое") == 1)
     finally:
         crafting.asyncio.sleep = real_sleep
         await close_db()

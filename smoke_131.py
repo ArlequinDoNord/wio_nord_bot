@@ -118,9 +118,9 @@ async def run():
 
     # ── Рецепты и предметы ──
     rec_lvl2 = next((x for x in await get_recipes("kitchen", 2)
-                     if x['name'] == "Жареный белый гриб"), None)
+                     if x['name'] == "Сварить яд"), None)
     rec_lvl1_names = {x['name'] for x in await get_recipes("kitchen", 1)}
-    check("рецепт «Жареный белый гриб» есть на кухне 2 ур.",
+    check("рецепт «Сварить яд» есть на кухне 2 ур.",
           rec_lvl2 is not None)
     check("на кухне 1 ур. его нет (список фильтруется по уровню)",
           rec_lvl2 is not None and rec_lvl2['name'] not in rec_lvl1_names)

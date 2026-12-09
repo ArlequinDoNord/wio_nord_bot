@@ -71,7 +71,7 @@ async def main():
 
     print("\n3. Старые предметы спрятаны, очистка не трогает запасы")
     await purge_retired_items()
-    check("старый сом не удалён, а спрятан", (await get_item_by_name("Испорченный сом"))['is_available'] == 0)
+    check("старый сом удалён чисткой снятых предметов", await get_item_by_name("Испорченный сом") is None)
     inv1 = await get_inventory_item(U1, target['id'])
     check("у игрока 1 после очистки всё ещё 5", inv1 is not None and int(inv1['quantity']) == 5)
 

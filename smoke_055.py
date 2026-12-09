@@ -87,15 +87,12 @@ async def run():
     photo = await get_water_fish_photo_by_name("reservoir", "Мерцающий сом")
     check("фото отсутствует (None)", photo is None)
 
-    # ── рецепты жареной рыбы ──
+    # ── рецепты жареной рыбы сняты с игры ──
     names = [r['result'] for r in RECIPES_DEF]
-    check("рецепты: Жареный сом", "Жареный сом" in names)
-    check("рецепты: Жареный угорь", "Жареный угорь" in names)
-    check("рецепты: Жареный форель", "Жареный форель" in names)
     for n in ("Жареный сом", "Жареный угорь", "Жареный форель"):
+        check(f"рецепт {n} снят из RECIPES_DEF", n not in names)
         it = await get_item_by_name(n)
-        check(f"предмет {n} существует", it is not None)
-        check(f"{n}: is_available=0", it and it['is_available'] == 0)
+        check(f"предмет {n} снят (строки нет или скрыт)", it is None or it['is_available'] == 0)
     spoiled = await get_item_by_name("Испорченная еда")
     check("Испорченная еда засеяна", spoiled is not None)
 

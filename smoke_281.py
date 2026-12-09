@@ -1,8 +1,8 @@
 """Smoke v0.45.2: жареные блюда — пак дров в рецепте, лечение +15%, цена продажи +10 НМ.
 
 Проверяет:
-1. Рецепт «Жареный опёнок» после миграции требует пак дров (1 шт.), соль и опёнка сохраняет.
-2. Лечение жареного опёнка выросло на 15% (round), цена продажи +10 НМ.
+1. Рецепт «Жареные рыбные ломтики» после миграции требует пак дров (1 шт.), соль и ломтики сохраняет.
+2. Лечение жареных ломтиков выросло на 15% (round), цена продажи +10 НМ.
 3. Пироги и настойки миграцией не затронуты (рецепт «Рыбный пирог» без пака дров).
 4. Повторный запуск миграции ничего не меняет (флаг fried_firewood_v1).
 
@@ -37,6 +37,7 @@ async def run():
     await D.ensure_forest_berry_pool()
     await D.ensure_winter_forest()
     await D.ensure_recipes()
+    await D.ensure_cooked_base_dishes()
     passed = failed = 0
 
     def check(name, cond):
@@ -52,10 +53,10 @@ async def run():
         return await (await conn.execute("SELECT * FROM recipes WHERE result_item_name = ?", (name,))).fetchone()
 
     try:
-        fried = await D.get_item_by_name("Жареный опёнок")
-        fried_recipe = await recipe("Жареный опёнок")
+        fried = await D.get_item_by_name("Жареные рыбные ломтики")
+        fried_recipe = await recipe("Жареные рыбные ломтики")
         if not fried or not fried_recipe:
-            check("жареный опёнок засеян", False)
+            check("жареные ломтики засеяны", False)
         else:
             heal_before = int(fried["heal"] or 0)
             sell_before = int(fried["sell_price"] or 0)
@@ -66,11 +67,11 @@ async def run():
 
             await D.ensure_fried_firewood_v1()
 
-            fried_after = await D.get_item_by_name("Жареный опёнок")
-            ings = json.loads((await recipe("Жареный опёнок"))["ingredients"])
+            fried_after = await D.get_item_by_name("Жареные рыбные ломтики")
+            ings = json.loads((await recipe("Жареные рыбные ломтики"))["ingredients"])
             names = {i[0]: i[1] for i in ings}
             check("рецепт: пак дров 1 шт.", names.get(config.LOGGING_FIREWOOD_NAME) == 1)
-            check("рецепт: соль и опёнок сохранены", "Соль" in names and "Опёнок" in names)
+            check("рецепт: соль и ломтики сохранены", "Соль" in names and "Рыбные ломтики" in names)
             check("лечение +15%", int(fried_after["heal"]) == round(heal_before * 1.15))
             check("цена продажи +10 НМ", int(fried_after["sell_price"]) == sell_before + 10)
             check("пирог не меняется миграцией жарки (пак дров из сида)",
@@ -79,8 +80,8 @@ async def run():
             heal_mid = int(fried_after["heal"])
             sell_mid = int(fried_after["sell_price"])
             await D.ensure_fried_firewood_v1()
-            again = await D.get_item_by_name("Жареный опёнок")
-            again_ings = json.loads((await recipe("Жареный опёнок"))["ingredients"])
+            again = await D.get_item_by_name("Жареные рыбные ломтики")
+            again_ings = json.loads((await recipe("Жареные рыбные ломтики"))["ingredients"])
             check("повтор: лечение не растёт второй раз", int(again["heal"]) == heal_mid)
             check("повтор: цена не растёт второй раз", int(again["sell_price"]) == sell_mid)
             check("повтор: пак дров не дублируется",

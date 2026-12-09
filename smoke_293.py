@@ -150,7 +150,8 @@ async def run():
             check("кубики нельзя конвертировать вверх", True)
 
         # Снятие простых жареных грибов с компенсацией
-        fried = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", ("Жареный опёнок",))).fetchone()
+        fried = {"id": await D.upsert_recipe("Жареный опёнок", "тест", "Жареный опёнок", 1, "kitchen", 1,
+                                             [("Опёнок", 1), ("Соль", 1)], 5, 10, 1)}
         await conn.execute("INSERT OR IGNORE INTO user_recipes (user_id, recipe_id) VALUES (?, ?)", (OUT, fried["id"]))
         await conn.execute("UPDATE users SET nordmarks = 0 WHERE user_id = ?", (OUT,))
         await conn.execute("UPDATE treasury SET balance = 1000 WHERE id = 1")

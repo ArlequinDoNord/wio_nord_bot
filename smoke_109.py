@@ -152,11 +152,11 @@ async def main():
     check("ни один лут врага не в магазине",
           not (set(FOREST_ENEMY_DROPS) | set(MOLLUSK_ENEMY_DROPS)) & shop_names)
 
-    # Крафт/готовые блюда остаются торгуемыми.
-    for name in ("Жареное мясо кабана", "Жареное мясо моллюска"):
-        row = await (await conn.execute(
-            "SELECT market_ok FROM items WHERE name = ?", (name,))).fetchone()
-        check(f"{name} (крафт) остаётся на рынке", row is not None and row['market_ok'] == 1)
+    # Жареное мясо кабана и моллюска сняты с игры вместе с рецептами.
+    for name in ("Жареное мясо кабана", "Жареное мясо моллюска"):
+        row = await (await conn.execute(
+            "SELECT is_available FROM items WHERE name = ?", (name,))).fetchone()
+        check(f"{name} снято (строки нет или скрыто)", row is None or row['is_available'] == 0)
 
     # Идемпотентность: повторный seed не возвращает дроп в продажу.
     await conn.execute("UPDATE items SET market_ok = 1, is_available = 1 WHERE name = ?",
@@ -315,30 +315,30 @@ async def main():
     # Кап распространяется и на сырые грибы, и на жареные, но не на прочее.
     check("сырой гриб — гриб", is_forest_mushroom_name("Опёнок"))
     check("ядовитый гриб тоже под капом", is_forest_mushroom_name("Мухомор"))
-    check("жареный гриб под капом", is_forest_mushroom_name("Жареный ежовик гребенчатый"))
+    check("ежовик (сырой) под капом", is_forest_mushroom_name("Ежовик гребенчатый"))
     check("мясо кабана — не гриб", not is_forest_mushroom_name("Мясо кабана"))
     check("пустое имя — не гриб", not is_forest_mushroom_name(""))
-    opt = await get_item_by_name("Опёнок")
-    fried_opt = await get_item_by_name("Жареный опёнок")
-    meat = await get_item_by_name("Мясо кабана")
-    check("is_forest_mushroom по БД: Опёнок — да", await is_forest_mushroom(opt))
-    check("is_forest_mushroom по БД: жареный — да", await is_forest_mushroom(fried_opt))
-    check("is_forest_mushroom по БД: мясо — нет", not await is_forest_mushroom(meat))
-    check("is_forest_mushroom(None) не падает", not await is_forest_mushroom(None))
-
-    # Сколько грибов влезает в остаток лимита.
-    check("в полный лимит 250 НМ влезает 27 жареных опёнков",
-          250 // fried_opt['sell_price'] == 27)
-    check("в полный лимит 250 НМ влезает 83 сырых Опёнка",
-          250 // opt['sell_price'] == 83)
-
-    # Продажа 100 жареных опёнков (900 НМ) должна урезаться до 27 шт. (243 НМ).
-    await add_forest_sale_amount(UB, 243)
-    check("остаток лимита 7 НМ", await forest_sale_daily_left(UB) == 7)
-    check("7 НМ не хватает даже на 1 жареный опёнок (9 НМ)", 7 // fried_opt['sell_price'] == 0)
-    await add_inventory_item(UB, fried_opt['id'], 1)
-    check("инвентарь: 1 жареный опёнок на месте",
-          (await get_inventory_item(UB, fried_opt['id']))['quantity'] == 1)
+    opt = await get_item_by_name("Опёнок")
+    ezh = await get_item_by_name("Ежовик гребенчатый")
+    meat = await get_item_by_name("Мясо кабана")
+    check("is_forest_mushroom по БД: Опёнок — да", await is_forest_mushroom(opt))
+    check("is_forest_mushroom по БД: ежовик — да", await is_forest_mushroom(ezh))
+    check("is_forest_mushroom по БД: мясо — нет", not await is_forest_mushroom(meat))
+    check("is_forest_mushroom(None) не падает", not await is_forest_mushroom(None))
+
+    # Сколько грибов влезает в остаток лимита (цена ежовика 35 НМ).
+    check("в полный лимит 250 НМ влезает 7 ежовиков",
+          250 // ezh['sell_price'] == 7)
+    check("в полный лимит 250 НМ влезает 83 сырых Опёнка",
+          250 // opt['sell_price'] == 83)
+
+    # Остаток 7 НМ не хватает даже на один ежовик (35 НМ).
+    await add_forest_sale_amount(UB, 243)
+    check("остаток лимита 7 НМ", await forest_sale_daily_left(UB) == 7)
+    check("7 НМ не хватает даже на 1 ежовик", 7 // ezh['sell_price'] == 0)
+    await add_inventory_item(UB, ezh['id'], 1)
+    check("инвентарь: 1 ежовик на месте",
+          (await get_inventory_item(UB, ezh['id']))['quantity'] == 1)
 
     # Лимт не трогает обычные товары: мясо кабана продаётся без ограничений.
     await add_inventory_item(UB, meat['id'], 2)

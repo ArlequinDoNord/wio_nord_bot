@@ -1,8 +1,8 @@
 """Smoke v0.46.3: лечение жареных блюд и видимость рецептов переработки, разделки и книги.
 
 Проверяет:
-1. Жареная форель, у которой на старте лечение 140, после синхронизации становится 161.
-2. Мясо моллюска после засева имеет лечение 30 (+15%).
+1. Жареные рыбные ломтики, у которых лечение сбито, после синхронизации возвращаются к 20.
+2. Жареные мясные ломтики после засева имеют лечение 20.
 3. Рецепты переработки (4) и разделки (2) после старта доступны в магазине, даже если были скрыты.
 4. Книга рецептов переработки остаётся доступной (не гасится проверкой рецептов).
 5. Старый рецепт «Пожарить …» по-прежнему скрыт (его рецепта нет в recipes).
@@ -43,6 +43,7 @@ async def run():
     await D.ensure_processing_recipes()
     await D.ensure_processing_book()
     await D.ensure_cutting_recipes()
+    await D.ensure_cooked_base_dishes()
     passed = failed = 0
 
     def check(name, cond):
@@ -59,13 +60,13 @@ async def run():
 
     try:
         conn = await D.get_db()
-        forel = "Жареный форель"
-        await conn.execute("UPDATE items SET heal = 140 WHERE name = ?", (forel,))
+        lomtiki = "Жареные рыбные ломтики"
+        await conn.execute("UPDATE items SET heal = 140 WHERE name = ?", (lomtiki,))
         await conn.commit()
-        await D.ensure_life_items()
-        check("форель: лечение после синхронизации 161", int((await row(forel))["heal"]) == 161)
+        await D.ensure_cooked_base_dishes()
+        check("ломтики: лечение после синхронизации 20", int((await row(lomtiki))["heal"]) == 20)
 
-        check("мясо моллюска: лечение 30", int((await row("Жареное мясо моллюска"))["heal"]) == 30)
+        check("мясные ломтики: лечение 20", int((await row("Жареные мясные ломтики"))["heal"]) == 20)
 
         for skill in ("Рецепт: Переработка съедобных грибов", "Рецепт: Переработка ядовитых ягод",
                       "Рецепт: Разделка рыбы", "Рецепт: Разделка мяса"):

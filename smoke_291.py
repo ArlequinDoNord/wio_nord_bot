@@ -60,11 +60,14 @@ async def run():
 
     try:
         await D.add_user(U, "retire291", "Пилот", "")
-        sig = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", ("Жареный сиг",))).fetchone()
-        check("сиг есть в базе до скрытия", sig is not None)
-        mom = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", ("Жареный муксун",))).fetchone()
-        await conn.execute("INSERT OR IGNORE INTO user_recipes (user_id, recipe_id) VALUES (?, ?)", (U, sig["id"]))
-        await conn.execute("INSERT OR IGNORE INTO user_recipes (user_id, recipe_id) VALUES (?, ?)", (U, mom["id"]))
+        sig_id = await D.upsert_recipe("Жареный сиг", "тест", "Жареный сиг", 1, "kitchen", 1,
+                                       [("Сиг", 1), ("Соль", 1)], 5, 10, 1)
+        mom_id = await D.upsert_recipe("Жареный муксун", "тест", "Жареный муксун", 1, "kitchen", 1,
+                                       [("Муксун", 1), ("Соль", 1)], 5, 10, 1)
+        sig = {"id": sig_id}
+        check("сиг есть в базе до скрытия", sig_id is not None)
+        await conn.execute("INSERT OR IGNORE INTO user_recipes (user_id, recipe_id) VALUES (?, ?)", (U, sig_id))
+        await conn.execute("INSERT OR IGNORE INTO user_recipes (user_id, recipe_id) VALUES (?, ?)", (U, mom_id))
         await conn.execute("UPDATE users SET nordmarks = 0 WHERE user_id = ?", (U,))
         await conn.execute("UPDATE treasury SET balance = 1000 WHERE id = 1")
         await conn.commit()
@@ -85,7 +88,7 @@ async def run():
             (U, sig["id"]))).fetchone()
         check("у пилота удалён выученный старый рецепт", int(left["c"]) == 0)
 
-        for name in ("Жареный опёнок", "Жареный белый гриб", "Рыбный пирог"):
+        for name in ("Рыбный пирог",):
             r = await (await conn.execute("SELECT is_available FROM recipes WHERE name = ?", (name,))).fetchone()
             check(f"не затронут: {name}", r is not None and int(r["is_available"]) == 1)
 

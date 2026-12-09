@@ -42,7 +42,6 @@ async def run():
         get_forest_boar_attempts, set_forest_boar_attempts, reset_forest_boar_counter,
         remove_ap_or_floor, get_location_by_key,
         FOREST_RAW_MUSHROOMS, FOREST_ITEM_SEEDS, FOREST_DEFAULTS, RECIPES_DEF,
-        FOREST_FRIED_PRICES,
     )
 
     import database.db as _dbmod
@@ -204,31 +203,18 @@ async def run():
     meat = await get_item_by_name("Мясо кабана")
     check("Мясо кабана — ресурс (сырым есть нельзя)",
           meat and meat['category'] == "resource")
-    fried = await get_item_by_name("Жареный белый гриб")
-    check("Жареный белый гриб — расходник +34 HP",
-          fried and fried['category'] == "consumable" and fried['heal'] == 34)
+    raw_white = await get_item_by_name("Белый гриб")
+    check("Белый гриб (сырой) — расходник +10 HP",
+          raw_white and raw_white['category'] == "consumable" and raw_white['heal'] == 10)
 
-    # ── 5b. v0.18.16: цены жареных грибов снижены примерно вдвое ──
-    fried_expected = {"Жареный опёнок": 9, "Жареный подберёзовик": 14,
-                      "Жареные лисички": 22, "Жареный белый гриб": 32,
-                      "Жареный гиропор": 60, "Жареный ежовик гребенчатый": 100}
-    check("цены жареных грибов из FOREST_FRIED_PRICES",
-          {n: s for n, _p, s in FOREST_FRIED_PRICES} == fried_expected)
-    db_fried_prices = {}
-    for n in fried_expected:
+    # ── 5b. Жареные грибы сняты с игры (строк нет или скрыты) ──
+    for n in ("Жареный опёнок", "Жареный подберёзовик", "Жареные лисички",
+              "Жареный белый гриб", "Жареный гиропор", "Жареный ежовик гребенчатый"):
         row = await get_item_by_name(n)
-        db_fried_prices[n] = row['sell_price'] if row else None
-    check("в БД цены жареных грибов обновлены (синхронизация)",
-          db_fried_prices == fried_expected)
-    check("обновление цен идемпотентно (повторный ensure_forest_items — False)",
+        check(f"жареный «{n}» снят (строки нет или скрыт)",
+              row is None or row['is_available'] == 0)
+    check("ensure_forest_items не возвращает жареные грибы",
           await ensure_forest_items() is False)
-    check("цены жареных грибов не поехали после повторного старта",
-          {n: (await get_item_by_name(n))['sell_price'] for n in fried_expected}
-          == fried_expected)
-    check("сырой гриб стоит втрое дешевле жареного (2.5–3x, как рыба)",
-          all(2.5 <= fried_sell / raw_sell <= 3.01
-              for raw_sell, fried_sell in [(3, 9), (5, 14), (8, 22), (12, 32),
-                                           (20, 60), (35, 100)]))
 
     # ── 6. Пул грибов: 8 строк, шансы дефолтов, идемпотентность ──
     pool_rows = await get_forest_mushroom_pool()
@@ -367,12 +353,13 @@ async def run():
           loc and (loc.get('preview_photo') or "") == "city/forest")
 
     # ── 14. Новые рецепты ──
-    new_recipes = ["Жареный опёнок", "Жареный подберёзовик", "Жареные лисички",
-                   "Жареный белый гриб", "Жареный гиропор", "Жареный ежовик гребенчатый",
-                   "Жареное мясо кабана", "Сварить яд"]
+    retired_recipes = ["Жареный опёнок", "Жареный подберёзовик", "Жареные лисички",
+                       "Жареный белый гриб", "Жареный гиропор", "Жареный ежовик гребенчатый",
+                       "Жареное мясо кабана"]
     rcp_names = {r['name'] for r in RECIPES_DEF}
-    for rn in new_recipes:
-        check(f"рецепт «{rn}» в RECIPES_DEF", rn in rcp_names)
+    for rn in retired_recipes:
+        check(f"рецепт «{rn}» снят из RECIPES_DEF", rn not in rcp_names)
+    check("рецепт «Сварить яд» в RECIPES_DEF", "Сварить яд" in rcp_names)
     from database.db import get_recipes
     db_recipes = await get_recipes()
     jad = [r for r in db_recipes if r['name'] == "Сварить яд"]

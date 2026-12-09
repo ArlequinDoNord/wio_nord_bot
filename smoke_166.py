@@ -202,7 +202,13 @@ async def main():
     )
     from bot.handlers import clan_hall
 
+    from database.db import RECIPES_DEF, add_item
+    RECIPES_DEF.append({"name": "Жареное тестовое", "desc": "Тестовый рецепт кухни 1 ур.",
+                        "result": "Жареное тестовое", "qty": 1, "exp": "kitchen", "lvl": 1,
+                        "ingredients": [("Опёнок", 1), ("Соль", 1), ("Пак дров", 1)],
+                        "ap": 5, "time": 20, "rarity": 1})
     await init_db()
+    await add_item("Жареное тестовое", "Тестовое блюдо кухни.", 100, 50, 1, "consumable", -1, 0)
     await seed_default_items()
     await ensure_recipes()
     await ensure_recipe_shop_items()
@@ -249,7 +255,8 @@ async def main():
         import json as _json
         r1 = None
         for row in await (await conn.execute(
-            "SELECT * FROM recipes WHERE is_available = 1 ORDER BY required_level, id"
+            "SELECT * FROM recipes WHERE is_available = 1 AND name = 'Жареное тестовое' "
+            "ORDER BY required_level, id"
         )).fetchall():
             try:
                 raw = _json.loads(row["ingredients"] or "[]")

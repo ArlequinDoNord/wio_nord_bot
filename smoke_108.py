@@ -39,7 +39,7 @@ async def run():
         get_source_enemy_drops, set_source_enemy_drops, add_source_enemy_drop,
         remove_source_enemy_drop, get_fishing_spots,
         roll_enemy_drops, enemy_encounter_hit, ENEMY_SOURCE_TABLES,
-        get_item_by_name, get_item, get_recipes,
+        get_item_by_name, get_item, get_recipes, RECIPES_DEF,
         remove_ap_or_floor,
     )
     from bot.handlers.forest import (
@@ -122,14 +122,16 @@ async def run():
     pearl_id = (await get_item_by_name("Жемчужина"))['id']
     pearl = next(d for d in mollusk_drops if d['item_id'] == pearl_id)
     check("жемчужина — очень редко (2%)", abs(pearl['chance'] - 0.02) < 0.001)
-    check("сумма шансов дропов ≤ 100%", sum(d['chance'] for d in mollusk_drops) <= 1.0)
+    check("сумма шансов дропов <= 100%", sum(d['chance'] for d in mollusk_drops) <= 1.0)
 
     # ── 4. Предметы моллюска ──
-    for iname in ("Мясо моллюска", "Жемчужина", "Жареное мясо моллюска"):
+    for iname in ("Мясо моллюска", "Жемчужина"):
         it = await get_item_by_name(iname)
         check(f"предмет «{iname}» создан", bool(it))
         check(f"«{iname}» вне магазина (is_available=0)",
               it and (await get_item(it['id']))['is_available'] == 0)
+    check("«Жареное мясо моллюска» снято (строки нет)",
+          await get_item_by_name("Жареное мясо моллюска") is None)
     pearl_item = await get_item_by_name("Жемчужина")
     check("жемчужина продаётся (sell_price > 0)", pearl_item['sell_price'] > 0)
     # Прямой лут врага — только с врага: вне магазина, вне рынка игроков, loot_only.
@@ -137,19 +139,11 @@ async def run():
         full = await get_item((await get_item_by_name(iname))['id'])
         check(f"«{iname}» только лут: market_ok=0 и loot_only=1",
               full['market_ok'] == 0 and (full['loot_only'] or 0) == 1)
-    fried_full = await get_item((await get_item_by_name("Жареное мясо моллюска"))['id'])
-    check("жареное мясо моллюска (крафт) остаётся торгуемым", fried_full['market_ok'] == 1)
-    fried = await get_item_by_name("Жареное мясо моллюска")
-    check("жареное мясо лечит 30 HP (+15% к 26)", fried['heal'] == 30)
     await ensure_recipes()
     mollusk_recipes = [r for r in await get_recipes() if r['name'] == "Жареное мясо моллюска"]
-    check("рецепт «Жареное мясо моллюска» есть", bool(mollusk_recipes))
-    check("рецепт: кухня, ур. 2",
-          bool(mollusk_recipes) and mollusk_recipes[0]['required_expansion'] == "kitchen"
-          and mollusk_recipes[0]['required_level'] == 2)
-    check("рецепт: результат — жареное мясо моллюска",
-          bool(mollusk_recipes)
-          and mollusk_recipes[0]['result_item_name'] == "Жареное мясо моллюска")
+    check("рецепт «Жареное мясо моллюска» снят (не в БД активных)", not mollusk_recipes)
+    check("рецепт «Жареное мясо моллюска» нет в RECIPES_DEF",
+          all(r['name'] != "Жареное мясо моллюска" for r in RECIPES_DEF))
 
     # ── 5. CRUD врага ──
     new_id = await add_source_enemy("fishing", spot="reservoir", name="Тестовый моллюск",

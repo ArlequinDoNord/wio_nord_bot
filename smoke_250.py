@@ -60,9 +60,9 @@ async def run():
         await ensure_recipe_shop_items()
         await add_user(U_RECRUIT, "s250_recruit", "Рекрут", "")
         conn = await get_db()
-        cur = await conn.execute("SELECT * FROM recipes WHERE name = ?", ("Жареный сиг",))
+        cur = await conn.execute("SELECT * FROM recipes WHERE name = ?", ("Сварить яд",))
         recipe = await cur.fetchone()
-        item = await get_item_by_name(RECIPE_ITEM_PREFIX + "Жареный сиг")
+        item = await get_item_by_name(RECIPE_ITEM_PREFIX + "Сварить яд")
         check("рецепт и предмет-свиток существуют", bool(recipe) and bool(item))
         if recipe and item:
             check("до изучения рецепт не отмечен",
