@@ -59,7 +59,7 @@ from database.db import (
     get_clan_project_progress,
     get_clan_recipes,
     get_clan_recipes_ids,
-    get_clan_member_role, clan_library_book_cards, BOOK_ITEM_PREFIX,
+    get_clan_member_role, clan_library_book_cards, BOOK_ITEM_PREFIX, clan_has_cutting_skill,
     get_clan_shop_items,
     get_clan_shop_item,
     get_clan_storage,
@@ -1042,11 +1042,11 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
         if et == "kitchen":
             from database.db import has_processing_skill, clan_has_processing_skill
             uid = cb.from_user.id
-            if await has_processing_skill(uid, "fish_cut"):
+            if await has_processing_skill(uid, "fish_cut") or await clan_has_cutting_skill(clan_id, "fish_cut"):
                 rows.append([InlineKeyboardButton(
                     text="🔪 Разделка рыбы",
                     callback_data=f"clanh:cut:{clan_id}:{slot_index}:fish")])
-            if await has_processing_skill(uid, "meat_cut"):
+            if await has_processing_skill(uid, "meat_cut") or await clan_has_cutting_skill(clan_id, "meat_cut"):
                 rows.append([InlineKeyboardButton(
                     text="🔪 Разделка мяса",
                     callback_data=f"clanh:cut:{clan_id}:{slot_index}:meat")])
@@ -1421,7 +1421,7 @@ async def _render_clan_cut(cb: CallbackQuery, clan, building, exp, kind: str):
     title = "Разделка рыбы" if kind == "fish" else "Разделка мяса"
     lines = [f"🔪 <b>{title}</b> — клан «{_esc(clan['name'])}»", ""]
     rows = []
-    if not await has_processing_skill(cb.from_user.id, skill):
+    if not (await has_processing_skill(cb.from_user.id, skill) or await clan_has_cutting_skill(clan_id, skill)):
         lines.append("❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи.")
     else:
         lines.append("Каждый предмет даёт требуху и продукт. Стоимость: 1 ОД за предмет.")
@@ -1467,7 +1467,7 @@ async def clan_hall_cut_do_cb(cb: CallbackQuery):
     if not clan or exp["expansion_type"] != "kitchen":
         return
     try:
-        out = await process_cutting(cb.from_user.id, item_id, mode=mode)
+        out = await process_cutting(cb.from_user.id, item_id, mode=mode, clan_id=clan_id)
     except CraftError as e:
         await cb.answer(str(e), show_alert=True)
         return

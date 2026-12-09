@@ -84,7 +84,7 @@ async def cut_kind(item: dict):
     return None, None
 
 
-async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None) -> dict:
+async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None, clan_id: int = None) -> dict:
     """Разделка 1 или всех предметов выбранного вида: требуха + продукт на каждый предмет."""
     if user_id in CRAFTING:
         raise CraftError("⏳ Уже готовишься!")
@@ -99,7 +99,10 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None)
     if not kind:
         raise CraftError("❌ Это нельзя разделать.")
     skill = "fish_cut" if kind == "fish" else "meat_cut"
-    if not await has_processing_skill(user_id, skill):
+    from database.db import clan_has_cutting_skill, get_clan_member_role
+    clan_ok = (bool(clan_id) and bool(await get_clan_member_role(clan_id, user_id))
+               and await clan_has_cutting_skill(clan_id, skill))
+    if not clan_ok and not await has_processing_skill(user_id, skill):
         raise CraftError("❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи.")
 
     count = inv if mode == "all" else max(1, min(inv, int(mode) if str(mode).isdigit() else 1))

@@ -11567,6 +11567,73 @@ async def ensure_kitchen_recipes_v2() -> None:
     await set_setting("kitchen_firewood_v2", "1")
 
 
+RETIRED_RECIPE_REFUND = 50  # НМ за каждый выученный и снятый рецепт (решение владельца 2026-12-09)
+RETIRED_FRIED_FISH_MEAT = (
+    "Жареный сиг", "Жареный муксун", "Жареный чир", "Жареный налим", "Жареный сом",
+    "Жареный угорь", "Жареная форель", "Жареное мясо кабана", "Жареное мясо моллюска",
+)
+
+
+async def retire_fried_fish_meat_recipes() -> None:
+    """Скрывает старые рецепты жареной рыбы и мяса (решение владельца 2026-12-09).
+
+    Рецепт и предмет «Рецепт: …» выставляются недоступными (строки не удаляются), а у пилотов
+    удаляются выученные рецепты (user_recipes). Крафт, уже лежащий на руках, остаётся.
+    Однократно: флаг retired_fried_fish_meat_v1.
+    """
+    if await get_setting("retired_fried_fish_meat_v1"):
+        return
+    conn = await get_db()
+    recipe_ids = {}
+    refund: dict[int, int] = {}
+    for name in RETIRED_FRIED_FISH_MEAT:
+        recipe = await (await conn.execute("SELECT id FROM recipes WHERE name = ?", (name,))).fetchone()
+        if recipe:
+            recipe_ids[name] = recipe["id"]
+            holders = await (await conn.execute(
+                "SELECT user_id FROM user_recipes WHERE recipe_id = ?", (recipe["id"],))).fetchall()
+            for h in holders:
+                refund[h["user_id"]] = refund.get(h["user_id"], 0) + RETIRED_RECIPE_REFUND
+    total = sum(refund.values())
+    if total > await get_treasury_balance():
+        # Казна не покрывает компенсацию: ничего не меняем, миграция повторится на следующем старте.
+        print(f"retire_fried_fish_meat: казна {await get_treasury_balance()} < {total}, отложено")
+        return
+    for name, rid in recipe_ids.items():
+        await conn.execute("UPDATE recipes SET is_available = 0 WHERE id = ?", (rid,))
+        await conn.execute("DELETE FROM user_recipes WHERE recipe_id = ?", (rid,))
+    for name in RETIRED_FRIED_FISH_MEAT:
+        await conn.execute(
+            "UPDATE items SET is_available = 0 WHERE name = ? AND category = 'recipes'",
+            (RECIPE_ITEM_PREFIX + name,))
+    await conn.commit()
+    for uid, amount in refund.items():
+        await transfer_from_treasury(uid, amount, "Компенсация за снятый рецепт жареной рыбы/мяса")
+    await set_setting("retired_fried_fish_meat_v1", "1")
+
+
+async def ensure_cooked_base_dishes() -> None:
+    """Создаёт предметы шести базовых блюд и синхронизирует лечение и цены с COOKED_BASE_DISHES.
+
+    Вызывается при каждом старте: правка значений в одной таблице меняет и предмет, и рецепт.
+    Блюда крафтятся на кухне, в магазин напрямую не выставляются (is_available = 0).
+    """
+    conn = await get_db()
+    for name, vals in COOKED_BASE_DISHES.items():
+        item = await get_item_by_name(name)
+        if item is None:
+            item_id = await add_item(
+                name=name, description=f"Блюдо кухни: {name}. Лечит в бою подземелья.",
+                price=vals["price"], sell_price=vals["sell"], rarity=1, category="consumable",
+                stock=-1, added_by=0, ap_cost=0, damage=0, heal=vals["heal"], market_ok=1)
+            await update_item(item_id, is_available=0)
+        else:
+            await conn.execute(
+                "UPDATE items SET heal = ?, price = ?, sell_price = ?, category = 'consumable' WHERE name = ?",
+                (vals["heal"], vals["price"], vals["sell"], name))
+    await conn.commit()
+
+
 async def get_forest_mushroom_candidates():
     """Расходники/ресурсы (вне магазина), которых ещё нет в пуле леса, —
     для кнопки «➕ Добавить гриб»."""
@@ -16344,7 +16411,38 @@ RECIPES_DEF = [
      "result": "Рыбный пирог", "qty": 1, "exp": "kitchen", "lvl": 2,
      "ingredients": [("Карась", 5), ("Сиг", 1), ("Муксун", 1), ("Соль", 1), ("Мука", 1), ("Пак дров", 1)],
      "ap": 8, "time": 40, "rarity": 3},
+    # Базовые блюда из расходников переработки (решение владельца 2026-12-09): соль, пак дров,
+    # мука (рыба) и расходник. Лечение, цена и ОД — в COOKED_BASE_DISHES (единый источник).
+    {"name": "Жареные рыбные ломтики", "desc": "Жареные рыбные ломтики: базовое блюдо из рыбных ломтиков.",
+     "result": "Жареные рыбные ломтики", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мука", 1), ("Рыбные ломтики", 1)], "ap": 5, "time": 10, "rarity": 1},
+    {"name": "Рыбный стейк", "desc": "Рыбный стейк из рыбного филе.",
+     "result": "Рыбный стейк", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мука", 1), ("Рыбное филе", 1)], "ap": 8, "time": 20, "rarity": 2},
+    {"name": "Изысканный рыбный стейк", "desc": "Изысканный рыбный стейк из изысканного рыбного филе.",
+     "result": "Изысканный рыбный стейк", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мука", 1), ("Изысканное рыбное филе", 1)], "ap": 10, "time": 30, "rarity": 3},
+    {"name": "Жареные мясные ломтики", "desc": "Жареные мясные ломтики: базовое блюдо из мясных ломтиков.",
+     "result": "Жареные мясные ломтики", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мясные ломтики", 1)], "ap": 5, "time": 10, "rarity": 1},
+    {"name": "Мясной стейк", "desc": "Мясной стейк из мясного филе.",
+     "result": "Мясной стейк", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Мясное филе", 1)], "ap": 8, "time": 20, "rarity": 2},
+    {"name": "Изысканный мясной стейк", "desc": "Изысканный мясной стейк из изысканного мясного филе.",
+     "result": "Изысканный мясной стейк", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Соль", 1), ("Пак дров", 1), ("Изысканное мясное филе", 1)], "ap": 10, "time": 30, "rarity": 3},
 ]
+
+# Шесть базовых блюд: лечение (HP), цена покупки, цена продажи (НМ). Единый источник значений:
+# предметы-результаты синхронизируются с этой таблицей при каждом старте.
+COOKED_BASE_DISHES = {
+    "Жареные рыбные ломтики": {"heal": 20, "price": 40, "sell": 20},
+    "Рыбный стейк": {"heal": 55, "price": 120, "sell": 60},
+    "Изысканный рыбный стейк": {"heal": 120, "price": 300, "sell": 150},
+    "Жареные мясные ломтики": {"heal": 20, "price": 40, "sell": 20},
+    "Мясной стейк": {"heal": 45, "price": 90, "sell": 45},
+    "Изысканный мясной стейк": {"heal": 100, "price": 220, "sell": 110},
+}
 
 
 async def ensure_recipes():
@@ -17775,6 +17873,8 @@ async def recipe_item_already_learned(user_id: int, item) -> bool:
         return await has_processing_skill(user_id, CUT_RECIPE_SKILLS[item['name']][0])
     if item['name'] == PROCESSING_BOOK_NAME:
         return await processing_book_learned(user_id)
+    if item['name'] == CUTTING_BOOK_NAME:
+        return await cutting_book_learned(user_id)
     book_recipes = await get_recipe_book_recipes(item['id'])
     if book_recipes:
         flags = [await has_user_recipe(user_id, r['id']) for r in book_recipes]
@@ -17832,6 +17932,12 @@ RECIPE_ITEM_PREFIX = "Рецепт: "
 BOOK_ITEM_PREFIX = "Книга рецептов: "
 
 RECIPE_ITEM_PRICES = {
+    "Жареные рыбные ломтики": 100,
+    "Рыбный стейк": 100,
+    "Изысканный рыбный стейк": 100,
+    "Жареные мясные ломтики": 100,
+    "Мясной стейк": 100,
+    "Изысканный мясной стейк": 100,
     "Жареный сиг": 60,
     "Жареный муксун": 60,
     "Жареный чир": 70,
@@ -18183,6 +18289,9 @@ async def place_book_on_shelf(user_id: int, book_item_id: int) -> tuple:
     if book["name"] == PROCESSING_BOOK_NAME:
         for skill, _ in PROCESSING_RECIPE_SKILLS.values():
             await learn_processing_skill(user_id, skill)
+    if book["name"] == CUTTING_BOOK_NAME:
+        for skill in CUTTING_SKILLS:
+            await learn_processing_skill(user_id, skill)
     for recipe in await get_recipe_book_recipes(book_item_id):
         if not await has_user_recipe(user_id, recipe["id"]):
             await learn_recipe(user_id, recipe["id"])
@@ -18228,6 +18337,80 @@ async def clan_has_processing_skill(clan_id: int, skill: str) -> bool:
     if not clan_id:
         return False
     book = await get_item_by_name(PROCESSING_BOOK_NAME)
+    if not book:
+        return False
+    return book["id"] in await clan_library_book_ids(clan_id)
+
+
+CUTTING_BOOK_NAME = BOOK_ITEM_PREFIX + "Разделка рыбы и мяса"
+CUTTING_BOOK_PRICE = 250  # решение владельца 2026-12-09: чуть меньше суммы (2×100 рецепты + эксклюзив)
+SAUCE_STAKE_NAME = "Рыбный стейк с грибным соусом"
+SAUCE_STAKE_HEAL = 70
+SAUCE_STAKE_REGEN_PCT = 43  # 43% от 70 = 30 HP, тики 15/10/5 за 3 хода (линейное затухание)
+SAUCE_STAKE_REGEN_TURNS = 3
+SAUCE_STAKE_INGREDIENTS = [
+    ["Рыбный стейк", 1], ["Соль", 1], ["Грибной целебный порошок", 2], ["Мука", 1], ["Пак дров", 1],
+]
+CUTTING_SKILLS = ("fish_cut", "meat_cut")
+
+
+async def ensure_cutting_book() -> None:
+    """Книга разделки для клановой библиотеки + эксклюзивный рецепт «Рыбный стейк с грибным соусом»."""
+    conn = await get_db()
+    if not await get_item_by_name(SAUCE_STAKE_NAME):
+        item_id = await add_item(
+            name=SAUCE_STAKE_NAME,
+            description="Рыбный стейк с грибным соусом: лечит 70 HP и даёт затухающую регенерацию на 3 хода в бою.",
+            price=0, sell_price=60, rarity=3, category="consumable", stock=-1, added_by=0,
+            ap_cost=0, damage=0, heal=SAUCE_STAKE_HEAL, market_ok=1)
+        await update_item(item_id, is_available=0, regen=SAUCE_STAKE_REGEN_PCT,
+                          regen_turns=SAUCE_STAKE_REGEN_TURNS)
+    recipe = await (await conn.execute(
+        "SELECT id FROM recipes WHERE name = ?", (SAUCE_STAKE_NAME,))).fetchone()
+    if not recipe:
+        cur = await conn.execute(
+            "INSERT INTO recipes (name, description, result_item_name, result_quantity, required_expansion, "
+            "required_level, ingredients, ap_cost, production_time, rarity, is_available) "
+            "VALUES (?, ?, ?, 1, 'kitchen', 2, ?, 10, 30, 3, 1)",
+            (SAUCE_STAKE_NAME, "Эксклюзивный рецепт книги «Разделка рыбы и мяса».", SAUCE_STAKE_NAME,
+             json.dumps(SAUCE_STAKE_INGREDIENTS, ensure_ascii=False)))
+        recipe_id = cur.lastrowid
+        await conn.commit()
+    else:
+        recipe_id = recipe["id"]
+    book = await get_item_by_name(CUTTING_BOOK_NAME)
+    if not book:
+        book_id = await add_item(
+            name=CUTTING_BOOK_NAME,
+            description=("Книга для пилота: изучается на книжном шкафу. Открывает разделку рыбы и мяса на кухне "
+                         "и рецепт «Рыбный стейк с грибным соусом». Внесённая в клановую библиотеку — доступна всему клану."),
+            price=CUTTING_BOOK_PRICE, sell_price=0, rarity=3, category="recipes", stock=-1,
+            added_by=0, ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(book_id, is_available=1)
+    else:
+        book_id = book["id"]
+    await set_recipe_book(book_id, [recipe_id])
+
+
+async def cutting_book_learned(user_id: int) -> bool:
+    """Книга разделки выучена: открыты оба навыка разделки и эксклюзивный рецепт."""
+    for skill in CUTTING_SKILLS:
+        if not await has_processing_skill(user_id, skill):
+            return False
+    book = await get_item_by_name(CUTTING_BOOK_NAME)
+    if not book:
+        return False
+    for r in await get_recipe_book_recipes(book["id"]):
+        if not await has_user_recipe(user_id, r["id"]):
+            return False
+    return True
+
+
+async def clan_has_cutting_skill(clan_id: int, skill: str) -> bool:
+    """Клановая библиотека открывает разделку всему клану, если в ней книга разделки."""
+    if not clan_id or skill not in CUTTING_SKILLS:
+        return False
+    book = await get_item_by_name(CUTTING_BOOK_NAME)
     if not book:
         return False
     return book["id"] in await clan_library_book_ids(clan_id)
@@ -18288,6 +18471,10 @@ async def learn_recipe_from_item(user_id: int, item_id: int):
 
     if item['name'] == PROCESSING_BOOK_NAME:
         if await processing_book_learned(user_id):
+            return False, "Эта книга уже выучена."
+        return await place_book_on_shelf(user_id, item_id)
+    if item['name'] == CUTTING_BOOK_NAME:
+        if await cutting_book_learned(user_id):
             return False, "Эта книга уже выучена."
         return await place_book_on_shelf(user_id, item_id)
 

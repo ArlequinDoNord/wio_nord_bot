@@ -201,7 +201,7 @@ async def run():
     rows = await (await conn.execute(
         "SELECT name, result_item_name, ingredients FROM recipes")).fetchall()
     fried = [r for r in rows if r['result_item_name'].startswith(FRIED_PREFIXES)]
-    check(f"жареных результатов со сроком годности: {len(fried)}", len(fried) == 15)
+    check(f"жареных результатов со сроком годности: {len(fried)}", len(fried) == 17)
     no_price = [r['name'] for r in rows if r['name'] not in RECIPE_ITEM_PRICES]
     check("у всех рецептов есть цена", not no_price)
     if no_price:
