@@ -151,6 +151,22 @@ def check_texts_edit() -> bool:
     return True
 
 
+def check_registry() -> bool:
+    """Каждый *.md в корне должен быть описан в DOCS_INDEX.md (полный реестр документации)."""
+    index = ROOT / "DOCS_INDEX.md"
+    if not index.exists():
+        print("[DOCS_INDEX.md] MISSING — реестр документации не найден")
+        return False
+    text = index.read_text(encoding="utf-8")
+    missing = sorted(p.name for p in ROOT.glob("*.md") if p.name not in text)
+    if missing:
+        print(f"[DOCS_INDEX.md] НЕ В РЕЕСТРЕ: {', '.join(missing)}")
+        print("  Добавь строку в раздел «Полный реестр» DOCS_INDEX.md (тип, владелец, правило обновления).")
+        return False
+    print("[DOCS_INDEX.md] реестр полный: все *.md в корне описаны")
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Проверка синхронизации автодоков.")
     parser.add_argument(
@@ -198,6 +214,8 @@ def main() -> int:
         print("")
 
     if not check_texts_edit():
+        issues += 1
+    if not check_registry():
         issues += 1
 
     if issues == 0:

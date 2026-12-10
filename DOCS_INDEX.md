@@ -71,3 +71,37 @@
 ```
 
 `tools/export_balance.py` печатает Markdown в stdout из базы (`BALANCE.md` вручную не перезаписывает). Разделы `BALANCE.md` 13–15 (лимиты казны, сроки годности, разделка) и пометки устаревших снимков написаны вручную — при пересборке их нужно перенести.
+
+## 7) Полный реестр документов
+Здесь перечислены **все** `*.md` в корне репозитория. `tools/docs_check_sync.py` падает, если появился файл, которого нет в этом списке. Новый документ — сначала строка сюда.
+
+Типы: **авто** — генерируется скриптом, руками не править; **живой** — ведётся вручную при изменениях; **справочник** — актуален, пока не меняется код; **снимок/история** — срез на дату, помечен и не обновляется.
+
+| Файл | Тип | Кто обновляет / правило |
+|---|---|---|
+| [AGENTS.md](AGENTS.md) | живой | Правила агента и релиза. Менять только по решению владельца. |
+| [README.md](README.md) | живой | Кратко о проекте; при новых механиках и ролях. |
+| [PLAN.md](PLAN.md) | живой | Шапка и «Текущий статус» — при каждом релизе. Длинные журналы — историческая часть. |
+| [CHANGELOG.md](CHANGELOG.md) | живой | Каждый релиз (секция `## vX.Y.Z`). |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | живой | При изменении структуры модулей, middleware, FSM-хранилища. |
+| [GLOSSARY.md](GLOSSARY.md) | живой | Новые термины игры и кнопки. |
+| [MENU_MAP.md](MENU_MAP.md) | живой | При добавлении или переименовании reply-кнопок. |
+| [HANDLERS.md](HANDLERS.md) | авто | `tools/export_handlers.py` (через `docs_check_sync --fix`). |
+| [FSM_STATES.md](FSM_STATES.md) | авто | `tools/export_states.py`. |
+| [db_schema.md](db_schema.md) | живой | При новых таблицах и колонках (сверка с `init_db`). |
+| [MIGRATIONS.md](MIGRATIONS.md) | авто | `tools/export_migrations.py`. |
+| [SMOKE_INDEX.md](SMOKE_INDEX.md) | авто | `tools/export_smokes.py`. |
+| [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md) | авто | `tools/export_config.py`. |
+| [TEXTS_EDIT.md](TEXTS_EDIT.md) | авто + владелец | Правит владелец; проверка `apply_texts.py --check`. |
+| [BALANCE.md](BALANCE.md) | живой | Балансные числа из `config.py` и `utils/cutting.py`; разделы 13–15 вручную. |
+| [BALANCE_ANALYSIS.md](BALANCE_ANALYSIS.md) | снимок/история | Старый анализ баланса; перекрыт `BALANCE.md`. Кандидат в архив. |
+| [BALANCE_AUDIT.md](BALANCE_AUDIT.md) | снимок/история | Журнал решений по балансу; номера строк устарели. |
+| [TAX_HISTORY.md](TAX_HISTORY.md) | справочник | Ставки и история смен; пересчёт `tools/tax_report.py`. |
+| [CLAN_HALL.md](CLAN_HALL.md) | живой | Спека клан-холла; при изменении клановых зданий. |
+| [FIRE_EVENT.md](FIRE_EVENT.md) | снимок/история | ТЗ события «Дни Пламенного Круговорота» (проведено 30.10–~06.11). |
+| [REGION_STATS.md](REGION_STATS.md) | снимок/история | Срез отчётов с прода (2026-11-27); содержит ники и ID — не публиковать. |
+| [SERVER_MAINTENANCE.md](SERVER_MAINTENANCE.md) | живой | Сервер, бэкапы, хук деплоя. |
+| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | живой | Чек-лист релиза; при изменении процесса. |
+| [DOCS_INDEX.md](DOCS_INDEX.md) | живой | Этот реестр. |
+
+Правило: если меняешь поведение, которое описано в документе, обнови его в том же коммите. Автодоки не править руками — `docs_check_sync.py --fix`.
