@@ -223,7 +223,8 @@ async def get_item_by_name_by_id(item_id: int):
 
 async def grind_candidates(user_id: int) -> list:
     """Предметы из инвентаря, которые можно измельчить (понизить на один уровень)."""
-    from database.db import get_inventory
+    from database.db import get_inventory, process_food_expiry
+    await process_food_expiry(user_id)
     out = []
     for item in await get_inventory(user_id):
         if int(item.get("quantity") or 0) > 0 and item["name"] in CONVERT_DOWN:

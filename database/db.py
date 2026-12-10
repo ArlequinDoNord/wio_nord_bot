@@ -743,6 +743,7 @@ async def init_db():
             FOREIGN KEY (item_id) REFERENCES items(id)
         );
         CREATE INDEX IF NOT EXISTS idx_fish_catches_user ON fish_catches(user_id, sold_at);
+        CREATE INDEX IF NOT EXISTS idx_items_name ON items(name);
 
         CREATE TABLE IF NOT EXISTS market_fish (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -16852,6 +16853,14 @@ async def consume_cuttable(user_id: int, item_id: int, qty: int) -> bool:
 
 # ---------- Порча жареной рыбы ----------
 
+def _is_number(value) -> bool:
+    try:
+        float(value)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 async def process_food_expiry(user_id: int) -> int:
     """Протухшая рыба (жареная в инвентаре и сырая в уловах) → «Испорченная еда».
 
@@ -16868,6 +16877,8 @@ async def process_food_expiry(user_id: int) -> int:
     )
     rows = await cursor.fetchall()
     converted = 0
+    if not any(float(r['expires_at']) < now for r in rows if _is_number(r['expires_at'])):
+        return fish_spoiled
     spoiled_item = await get_item_by_name(config.FIRE_SPOILED_FOOD_NAME)
     if not spoiled_item:
         # на случай если ещё не заведён

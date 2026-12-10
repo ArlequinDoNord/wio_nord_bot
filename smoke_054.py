@@ -193,8 +193,6 @@ async def run():
     print(f"\n{'='*40}")
     print(f"  PASSED: {passed}   FAILED: {failed}")
     print(f"{'='*40}")
-    with open(os.path.join(os.path.dirname(__file__), "_smoke_result.txt"), "w", encoding="utf-8") as f:
-        f.write(f"PASSED: {passed}   FAILED: {failed}\n")
     return failed
 
 
