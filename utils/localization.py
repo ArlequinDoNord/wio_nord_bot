@@ -35,6 +35,31 @@ STRINGS = {
                            "en": "❌ You need a cutting recipe. Buy it in the shop (category «Recipes») and learn it."},
     "ck.cut.one": {"ru": "🔪 1 × {item} ({qty} шт.)", "en": "🔪 1 × {item} ({qty} pcs)"},
     "ck.cut.all": {"ru": "🔪 Всё: {item} ({qty} шт.)", "en": "🔪 All: {item} ({qty} pcs)"},
+    "ck.mush.only_kitchen": {"ru": "❌ Переработка грибов доступна только на кухне.",
+                             "en": "❌ Mushroom processing is only available in the kitchen."},
+    "ck.mush.header": {"ru": "🍄 <b>Переработка грибов</b> — Кухня (ур. {level}) — «{clan}»",
+                       "en": "🍄 <b>Mushroom processing</b> — Kitchen (lvl {level}) — «{clan}»"},
+    "ck.mush.info": {"ru": "Рецепт не нужен. Стоимость: <b>{cost} ОД</b> за 1 гриб.\n"
+                           "• Съедобные → «{heal}» (из Гиропора и Ежовика редко выпадает «{essence}»).\n"
+                           "• Ядовитые → «{poison}».\n"
+                           "⚡ Твои ОД: <b>{ap}/{ap_max}</b>",
+                     "en": "No recipe needed. Cost: <b>{cost} AP</b> per mushroom.\n"
+                           "• Edible → «{heal}» (Gyropore and Hedgehog rarely give «{essence}»).\n"
+                           "• Toxic → «{poison}».\n"
+                           "⚡ Your AP: <b>{ap}/{ap_max}</b>"},
+    "ck.mush.none": {"ru": "У тебя нет сырых грибов для переработки.",
+                     "en": "You have no raw mushrooms to process."},
+    "ck.mush.yours": {"ru": "Твои сырые грибы:", "en": "Your raw mushrooms:"},
+    "ck.mush.line": {"ru": "  • {icon} {name} ×{qty} → {lo}–{hi} порошка{ess}",
+                     "en": "  • {icon} {name} ×{qty} → {lo}–{hi} powder{ess}"},
+    "ck.mush.ess": {"ru": ", эссенция {chance}%", "en": ", essence {chance}%"},
+    "ck.craft.started": {"ru": "🏭 Начал готовить!", "en": "🏭 Started cooking!"},
+    "ck.craft.done": {"ru": "✅ <b>{name}</b> готово!", "en": "✅ <b>{name}</b> is ready!"},
+    "ck.craft.qty": {"ru": "Количество: ×{qty}", "en": "Quantity: ×{qty}"},
+    "ck.craft.shelf": {"ru": "⏳ Срок годности: {days} дней", "en": "⏳ Shelf life: {days} days"},
+    "ck.craft.added": {"ru": "Добавлено в твой инвентарь.", "en": "Added to your inventory."},
+    "ck.craft.again": {"ru": "🔄 <b>Можно приготовить ещё:</b>", "en": "🔄 <b>You can cook more:</b>"},
+    "ck.craft.again_btn": {"ru": "🔄 Готовить ещё ({ap} ОД)", "en": "🔄 Cook again ({ap} AP)"},
     "ck.grind.title": {"ru": "Измельчить", "en": "Grind"},
     "ck.grind.header": {"ru": "🥄 <b>{title}</b> — клан «{clan}»", "en": "🥄 <b>{title}</b> — clan «{clan}»"},
     "ck.grind.intro": {"ru": "Понижает предмет на один уровень: слайс → 2 дольки, долька → 4 кубика, филе → ломтики (4 или 7). Обратно нельзя.",

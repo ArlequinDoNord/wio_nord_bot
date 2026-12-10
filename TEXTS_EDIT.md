@@ -1344,6 +1344,62 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.craft.added
+
+- ТЕКУЩИЙ RU: `"Добавлено в твой инвентарь."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Added to your inventory."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.craft.again
+
+- ТЕКУЩИЙ RU: `"🔄 <b>Можно приготовить ещё:</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔄 <b>You can cook more:</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.craft.again_btn
+
+- ТЕКУЩИЙ RU: `"🔄 Готовить ещё ({ap} ОД)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔄 Cook again ({ap} AP)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.craft.done
+
+- ТЕКУЩИЙ RU: `"✅ <b>{name}</b> готово!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ <b>{name}</b> is ready!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.craft.qty
+
+- ТЕКУЩИЙ RU: `"Количество: ×{qty}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Quantity: ×{qty}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.craft.shelf
+
+- ТЕКУЩИЙ RU: `"⏳ Срок годности: {days} дней"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⏳ Shelf life: {days} days"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.craft.started
+
+- ТЕКУЩИЙ RU: `"🏭 Начал готовить!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏭 Started cooking!"`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.cut.all
 
 - ТЕКУЩИЙ RU: `"🔪 Всё: {item} ({qty} шт.)"`
@@ -1453,6 +1509,62 @@
 - ТЕКУЩИЙ RU: `"Измельчить"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Grind"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.ess
+
+- ТЕКУЩИЙ RU: `", эссенция {chance}%"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `", essence {chance}%"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.header
+
+- ТЕКУЩИЙ RU: `"🍄 <b>Переработка грибов</b> — Кухня (ур. {level}) — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍄 <b>Mushroom processing</b> — Kitchen (lvl {level}) — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.info
+
+- ТЕКУЩИЙ RU: `"Рецепт не нужен. Стоимость: <b>{cost} ОД</b> за 1 гриб.\n• Съедобные → «{heal}» (из Гиропора и Ежовика редко выпадает «{essence}»).\n• Ядовитые → «{poison}».\n⚡ Твои ОД: <b>{ap}/{ap_max}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No recipe needed. Cost: <b>{cost} AP</b> per mushroom.\n• Edible → «{heal}» (Gyropore and Hedgehog rarely give «{essence}»).\n• Toxic → «{poison}».\n⚡ Your AP: <b>{ap}/{ap_max}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.line
+
+- ТЕКУЩИЙ RU: `"  • {icon} {name} ×{qty} → {lo}–{hi} порошка{ess}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"  • {icon} {name} ×{qty} → {lo}–{hi} powder{ess}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.none
+
+- ТЕКУЩИЙ RU: `"У тебя нет сырых грибов для переработки."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You have no raw mushrooms to process."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.only_kitchen
+
+- ТЕКУЩИЙ RU: `"❌ Переработка грибов доступна только на кухне."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Mushroom processing is only available in the kitchen."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.yours
+
+- ТЕКУЩИЙ RU: `"Твои сырые грибы:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Your raw mushrooms:"`
 - ✏️ НОВЫЙ EN:
 
 

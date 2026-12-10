@@ -1855,7 +1855,7 @@ async def clan_hall_craft_cb(cb: CallbackQuery):
     recipe = ctx["recipe"]
     ap_cost = ctx["ap_cost"]
     try:
-        await cb.answer("🏭 Начал готовить!")
+        await cb.answer(_LT("ck.craft.started"))
         photo = await resolve_expansion_photo(building, exp)
         await animate_craft(cb.bot, cb.message.chat.id, recipe,
                             photo=photo, noop_data="clanh:noop")
@@ -1867,15 +1867,15 @@ async def clan_hall_craft_cb(cb: CallbackQuery):
         # Результат уже выдан — при сбое отправки сообщения сырьё не возвращаем.
         ctx["consumed"] = []
 
-        lines = [f"✅ <b>{_esc(outcome['name'])}</b> готово!",
-                 f"Количество: ×{outcome['qty']}"]
+        lines = [_LT("ck.craft.done", name=_esc(outcome['name'])),
+                 _LT("ck.craft.qty", qty=outcome['qty'])]
         if outcome["expires_at"]:
-            lines.append("⏳ Срок годности: 10 дней")
-        lines.append("\nДобавлено в твой инвентарь.")
+            lines.append(_LT("ck.craft.shelf", days=config.COOKED_DISH_SHELF_DAYS))
+        lines.append("\n" + _LT("ck.craft.added"))
 
         if outcome["can_repeat"]:
             inv_map = await get_ingredient_map(uid)
-            lines.append("\n🔄 <b>Можно приготовить ещё:</b>")
+            lines.append("\n" + _LT("ck.craft.again"))
             for ing_name, qty in ctx["ingredients"]:
                 have = inv_map.get(ing_name, 0)
                 lines.append(f"• {_esc(ing_name)}: {have}/{qty}")
@@ -1883,12 +1883,12 @@ async def clan_hall_craft_cb(cb: CallbackQuery):
         rows = []
         if outcome["can_repeat"]:
             rows.append([InlineKeyboardButton(
-                text=f"🔄 Готовить ещё ({ap_cost} ОД)",
+                text=_LT("ck.craft.again_btn", ap=ap_cost),
                 callback_data=f"clanh:craft:{clan_id}:{slot_index}:{recipe_id}")])
         rows.append([InlineKeyboardButton(
-            text="📋 К рецептам", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+            text=_LT("ck.btn.back_recipes"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
         rows.append([InlineKeyboardButton(
-            text="🚪 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+            text=_LT("ck.btn.enter"), callback_data=f"clanh:inside:{clan_id}")])
         await cb.bot.send_message(cb.message.chat.id, "\n".join(lines),
                                   parse_mode="HTML",
                                   reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
@@ -1912,33 +1912,27 @@ async def _render_clan_mushrooms(cb: CallbackQuery, clan, building, exp,
     mushrooms = await get_user_raw_mushrooms(uid)
 
     lines = [
-        f"🍄 <b>Переработка грибов</b> — Кухня (ур. {level}) — «{_esc(clan['name'])}»",
+        _LT("ck.mush.header", level=level, clan=_esc(clan['name'])),
         "",
     ]
     if notice:
         lines.append(notice)
         lines.append("")
-    lines.append(
-        f"Рецепт не нужен. Стоимость: <b>{MUSHROOM_PROCESS_AP_COST} ОД</b> за 1 гриб.\n"
-        f"• Съедобные → «{_esc(MUSHROOM_HEAL_POWDER_NAME)}» "
-        f"(из Гиропора и Ежовика редко выпадает «{_esc(MUSHROOM_ESSENCE_NAME)}»).\n"
-        f"• Ядовитые → «{_esc(MUSHROOM_POISON_POWDER_NAME)}».\n"
-        f"⚡ Твои ОД: <b>{ap}/{ap_max}</b>"
-    )
+    lines.append(_LT("ck.mush.info", cost=MUSHROOM_PROCESS_AP_COST, heal=_esc(MUSHROOM_HEAL_POWDER_NAME),
+                     essence=_esc(MUSHROOM_ESSENCE_NAME), poison=_esc(MUSHROOM_POISON_POWDER_NAME),
+                     ap=ap, ap_max=ap_max))
     rows = []
     if not mushrooms:
-        lines.append("\nУ тебя нет сырых грибов для переработки.")
+        lines.append("\n" + _LT("ck.mush.none"))
     else:
-        lines.append("\nТвои сырые грибы:")
+        lines.append("\n" + _LT("ck.mush.yours"))
         for m in mushrooms:
             spec = m["spec"]
-            ess = f", эссенция {spec['essence_chance']}%" if spec.get("essence_chance") else ""
+            ess = _LT("ck.mush.ess", chance=spec['essence_chance']) if spec.get("essence_chance") else ""
             icon = "☠" if m["kind"] == "toxic" else "🍄"
             qty = int(m["quantity"])
-            lines.append(
-                f"  • {icon} {_esc(m['name'])} ×{qty} → "
-                f"{spec['min']}–{spec['max']} порошка{ess}"
-            )
+            lines.append(_LT("ck.mush.line", icon=icon, name=_esc(m['name']), qty=qty,
+                             lo=spec['min'], hi=spec['max'], ess=ess))
             iid = int(m["item_id"])
             btn_one = InlineKeyboardButton(
                 text=f"{icon} {m['name']}: 1 шт. ({MUSHROOM_PROCESS_AP_COST} ОД)",
@@ -1998,8 +1992,7 @@ async def clan_hall_mushrooms_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "kitchen":
-        await cb.answer("❌ Переработка грибов доступна только на кухне.",
-                        show_alert=True)
+        await cb.answer(_LT("ck.mush.only_kitchen"), show_alert=True)
         return
     await cb.answer()
     await _render_clan_mushrooms(cb, clan, building, exp)
@@ -2017,8 +2010,7 @@ async def clan_hall_mushproc_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "kitchen":
-        await cb.answer("❌ Переработка грибов доступна только на кухне.",
-                        show_alert=True)
+        await cb.answer(_LT("ck.mush.only_kitchen"), show_alert=True)
         return
     try:
         out = await process_mushrooms(cb.from_user.id, item_id, mode=mode, clan_id=clan_id)
