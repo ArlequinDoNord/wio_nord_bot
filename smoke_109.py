@@ -307,7 +307,7 @@ async def main():
     check("перебор не уходит в минус", await forest_sold_today(UB) == 300)
 
     # Смена суток МСК обнуляет счётчик.
-    await conn.execute("UPDATE users SET forest_sold_day = '2000-01-01' WHERE user_id = ?", (UB,))
+    await conn.execute("UPDATE sale_daily SET day = '2000-01-01' WHERE user_id = ? AND bucket = 'mush'", (UB,))
     await conn.commit()
     check("после смены суток лимит снова полный", await forest_sale_daily_left(UB) == 250)
     check("счётчик сбросился", await forest_sold_today(UB) == 0)

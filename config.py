@@ -809,6 +809,11 @@ FISH_TREASURY_SALE_MULT = 0.5
 # ограничить «деньгопечатник у озера», не трогая цены сырья и крафт.
 # Общий для сырой рыбы и жареной: жареное блюдо тоже уходит в этот лимит.
 FISH_TREASURY_DAILY_LIMIT = 500
+# Корзины суточного лимита казны (v0.48): сырое мясо, субпродукты разделки/переработки, готовые блюда.
+# Сырая рыба — FISH_TREASURY_DAILY_LIMIT, сырые грибы и ягоды — FOREST_SOLD_DAILY_LIMIT (правится в админке).
+MEAT_TREASURY_DAILY_LIMIT = 300
+SUBPRODUCT_TREASURY_DAILY_LIMIT = 300
+DISH_TREASURY_DAILY_LIMIT = 400
 
 # Жареная рыба: продаётся на треть дороже сырой из каталога (×4/3, см. миграцию
 # _migrate_fried_fish_prices). Под общий лимит FISH_TREASURY_DAILY_LIMIT.

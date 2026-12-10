@@ -16,6 +16,7 @@ from database.db import (
     process_food_expiry, add_fish_offer, add_fish_catch, RAW_FISH_SHELF_SEC,
     place_item_offer,
     fish_sale_daily_left, add_fish_sale_amount, fish_sold_today, fish_treasury_left, is_water_fish_name, fish_inventory_to_catch,
+    sale_bucket, sale_limit, sale_left, add_sale_amount,
     fish_kind_sold_today, mark_fish_kind_sold,
     is_forest_mushroom, forest_sale_daily_left, add_forest_sale_amount,
     get_market_slots_info,
@@ -1006,28 +1007,40 @@ async def inv_sell_keep1(callback: CallbackQuery):
     await _sell_confirm(callback, item_id, inv['quantity'] - 1)
 
 
-async def _fried_fish_cap(user_id: int, item, qty: int) -> tuple:
-    """Лимит казны на жареную рыбу: (qty, текст примечания, текст ошибки).
+BUCKET_LABELS = {
+    "fish": "рыбу", "meat": "мясо", "mush": "грибы и ягоды",
+    "sub": "субпродукты", "dish": "готовые блюда",
+}
 
-    Жареная рыба идёт в тот же суточный лимит, что и сырая (FISH_TREASURY_DAILY_LIMIT).
+
+async def _bucket_cap(user_id: int, item, qty: int, bucket: str) -> tuple:
+    """Суточный лимит казны по корзине: (qty, текст примечания, текст ошибки).
+
+    Продажа ужимается по остатку лимита, а не отменяется. Одна штука каждого вида рыбы
+    в сутки продаётся всегда, даже сверх лимита (только корзина fish).
     """
-    from config import FISH_TREASURY_DAILY_LIMIT
-    left = await fish_treasury_left(user_id)
+    limit = await sale_limit(bucket)
+    left = await sale_left(user_id, bucket)
+    label = BUCKET_LABELS[bucket]
     unit = await recipe_unit_sell_value(user_id, item)
     max_by_cap = left // unit if unit > 0 else qty
-    if max_by_cap <= 0 and not await fish_kind_sold_today(user_id, item['id']):
-        # Одна штука каждого вида в сутки продаётся всегда, даже сверх лимита.
+    if bucket == "fish" and max_by_cap <= 0 and not await fish_kind_sold_today(user_id, item['id']):
         max_by_cap = 1
     if max_by_cap <= 0:
         if left <= 0:
-            return 0, "", (f"🚫 Суточный лимит выкупа рыбы ({FISH_TREASURY_DAILY_LIMIT} НМ) исчерпан. "
+            return 0, "", (f"🚫 Суточный лимит выкупа — {label} ({limit} НМ) исчерпан. "
                            f"Продажа возобновится завтра.")
         return 0, "", f"🚫 Остаток лимита {left} НМ не хватает даже на 1 шт. Продажа — завтра."
     if qty > max_by_cap:
-        note = (f"\n\n🚫 Казна выкупает рыбу до {FISH_TREASURY_DAILY_LIMIT} НМ в сутки — "
+        note = (f"\n\n🚫 Казна выкупает {label} до {limit} НМ в сутки — "
                 f"продать можно не больше {max_by_cap} шт. Остальное — завтра или на рынок.")
         return max_by_cap, note, ""
     return qty, "", ""
+
+
+async def _fried_fish_cap(user_id: int, item, qty: int) -> tuple:
+    """Лимит рыбной корзины (сырая и жареная рыба) — см. _bucket_cap."""
+    return await _bucket_cap(user_id, item, qty, "fish")
 
 
 async def _sell_confirm(callback: CallbackQuery, item_id: int, qty: int):
@@ -1042,32 +1055,12 @@ async def _sell_confirm(callback: CallbackQuery, item_id: int, qty: int):
     # Суточный лимит выкупа грибов казной (v0.18.16): продажа ужимается по остатку
     # лимита, а не отменяется — игрок может продать часть грибов и прийти завтра.
     cap_note = ""
-    if await is_forest_mushroom(item):
-        from config import FOREST_SOLD_DAILY_LIMIT
-        left = await forest_sale_daily_left(user_id)
-        if left <= 0:
-            await callback.answer(
-                f"🚫 Суточный лимит выкупа грибов ({FOREST_SOLD_DAILY_LIMIT} НМ) "
-                f"исчерпан. Продажа возобновится завтра.", show_alert=True)
+    bucket = await sale_bucket(item)
+    if bucket:
+        qty, cap_note, cap_err = await _bucket_cap(user_id, item, qty, bucket)
+        if cap_err:
+            await callback.answer(cap_err, show_alert=True)
             return
-        max_by_cap = left // item['sell_price'] if item['sell_price'] > 0 else 0
-        if qty > max_by_cap:
-            if max_by_cap <= 0:
-                await callback.answer(
-                    f"🚫 Остаток лимита {left} НМ не хватает даже на 1 шт. "
-                    f"Продажа грибов возобновится завтра.", show_alert=True)
-                return
-            qty = max_by_cap
-            cap_note = (f"\n\n🚫 Сегодня казна покупает грибы до "
-                        f"{FOREST_SOLD_DAILY_LIMIT} НМ в сутки — продать можно "
-                        f"не больше {qty} шт. Остальное — завтра или на рынок.")
-
-    if await is_water_fish_name(item['name']) or item['name'] in FRIED_FISH_NAMES:
-        qty, fried_note, fried_err = await _fried_fish_cap(user_id, item, qty)
-        if fried_err:
-            await callback.answer(fried_err, show_alert=True)
-            return
-        cap_note = fried_note
 
     # Занятые слотом экземпляры продать нельзя (иначе останется «призрачный слот»);
     # продаются только лишние, сверх надетых/занятых.
@@ -1157,28 +1150,12 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
     # Кап грибов проверяем ещё раз на самой сделке: между подтверждением и
     # продажей лимит мог быть выбран другим товаром (или кнопка устарела).
     cap_note = ""
-    if await is_forest_mushroom(item):
-        from config import FOREST_SOLD_DAILY_LIMIT
-        left = await forest_sale_daily_left(user_id)
-        if left <= 0:
-            await callback.answer(
-                f"🚫 Суточный лимит выкупа грибов ({FOREST_SOLD_DAILY_LIMIT} НМ) исчерпан.",
-                show_alert=True)
+    bucket = await sale_bucket(item)
+    if bucket:
+        qty, cap_note, cap_err = await _bucket_cap(user_id, item, qty, bucket)
+        if cap_err:
+            await callback.answer(cap_err, show_alert=True)
             return
-        max_by_cap = left // item['sell_price'] if item['sell_price'] > 0 else 0
-        if max_by_cap <= 0:
-            await callback.answer(
-                f"🚫 Остаток лимита {left} НМ не хватает даже на 1 шт.", show_alert=True)
-            return
-        if qty > max_by_cap:
-            qty = max_by_cap
-            cap_note = f"\n\n🚫 Уложились в остаток суточного лимита грибов."
-    if await is_water_fish_name(item['name']) or item['name'] in FRIED_FISH_NAMES:
-        qty, fried_note, fried_err = await _fried_fish_cap(user_id, item, qty)
-        if fried_err:
-            await callback.answer(fried_err, show_alert=True)
-            return
-        cap_note = fried_note
     # Отвечаем ровно один раз: с текстом, если продажа ужалась по лимиту.
     if cap_note:
         await callback.answer(cap_note.strip(), show_alert=True)
@@ -1189,10 +1166,9 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
     total = await recipe_unit_sell_value(user_id, item) * qty
     await add_nordmarks(user_id, total, "shop_sale", f"Продажа: {item['name']} x{qty}")
     await log_activity(user_id, "shop_sale", f"Продал «{item['name']}» x{qty} за {total} НМ")
-    if await is_forest_mushroom(item):
-        await add_forest_sale_amount(user_id, total)
-    if await is_water_fish_name(item['name']) or item['name'] in FRIED_FISH_NAMES:
-        await add_fish_sale_amount(user_id, total)
+    if bucket:
+        await add_sale_amount(user_id, bucket, total)
+    if bucket == "fish":
         await mark_fish_kind_sold(user_id, item['id'], qty)
 
     # Городские склады: проданные казне ресурсы не исчезают — казна складывает

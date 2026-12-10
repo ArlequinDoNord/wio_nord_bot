@@ -237,6 +237,14 @@ async def init_db():
             PRIMARY KEY (user_id, day, item_id)
         );
 
+        CREATE TABLE IF NOT EXISTS sale_daily (
+            user_id INTEGER NOT NULL,
+            bucket TEXT NOT NULL,
+            day TEXT NOT NULL,
+            amount INTEGER DEFAULT 0,
+            PRIMARY KEY (user_id, bucket, day)
+        );
+
         CREATE TABLE IF NOT EXISTS passport_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER NOT NULL,
@@ -9918,15 +9926,91 @@ def fish_sold_day_key() -> str:
     return today_report_day()
 
 
-async def fish_sold_today(user_id: int) -> int:
-    """Сколько НМ игрок уже выручил за рыбу «скупщику» сегодня (МСК)."""
+def _subproduct_names() -> set:
+    """Субпродукты: продукты разделки, измельчения и переработки (ломтики, филе, порошки, эссенции)."""
+    from utils.cutting import FISH_PRODUCTS, MEAT_PRODUCTS, MUSH_PRODUCTS
+    from utils.crafting import (
+        MUSHROOM_HEAL_POWDER_NAME, MUSHROOM_ESSENCE_NAME, MUSHROOM_POISON_POWDER_NAME,
+        BERRY_HEAL_POWDER_NAME, BERRY_ESSENCE_NAME, BERRY_POISON_POWDER_NAME,
+    )
+    names = {v for d in (FISH_PRODUCTS, MEAT_PRODUCTS, MUSH_PRODUCTS) for v in d.values() if v}
+    names.update({MUSHROOM_HEAL_POWDER_NAME, MUSHROOM_ESSENCE_NAME, MUSHROOM_POISON_POWDER_NAME,
+                  BERRY_HEAL_POWDER_NAME, BERRY_ESSENCE_NAME, BERRY_POISON_POWDER_NAME})
+    return names
+
+
+async def sale_bucket(item) -> str | None:
+    """Корзина суточного лимита казны: fish / meat / mush / sub / dish или None (без лимита)."""
+    from utils.cutting import MEAT_SOURCE, MUSHROOM_TIER
+    from utils.crafting import BERRY_POWDER_SPECS
+    d = dict(item)
+    name = d.get("name") or ""
+    if name in MEAT_SOURCE:
+        return "meat"
+    if name in MUSHROOM_TIER or name in BERRY_POWDER_SPECS:
+        return "mush"
+    conn = await get_db()
+    try:
+        in_berry_pool = await (await conn.execute(
+            "SELECT 1 FROM forest_berry_zone WHERE item_id = ? LIMIT 1", (d.get("id"),))).fetchone()
+    except Exception:
+        in_berry_pool = None
+    if in_berry_pool:
+        return "mush"
+    if await is_water_fish_name(name):
+        return "fish"
+    if name in _subproduct_names():
+        return "sub"
+    if d.get("category") == "consumable" and not d.get("drink_effect") and name not in config.COOKED_NON_FOOD:
+        row = await (await conn.execute(
+            "SELECT 1 FROM recipes WHERE result_item_name = ? AND required_expansion = 'kitchen' LIMIT 1",
+            (name,))).fetchone()
+        if row:
+            return "dish"
+    return None
+
+
+async def sale_limit(bucket: str) -> int:
+    """Суточный лимит корзины в НМ. Для грибов и ягод — из настроек леса (админка)."""
+    from config import (FISH_TREASURY_DAILY_LIMIT, MEAT_TREASURY_DAILY_LIMIT,
+                        SUBPRODUCT_TREASURY_DAILY_LIMIT, DISH_TREASURY_DAILY_LIMIT, FOREST_SOLD_DAILY_LIMIT)
+    if bucket == "mush":
+        stored = await get_forest_setting("sold_daily_limit", FOREST_SOLD_DAILY_LIMIT)
+        try:
+            return max(0, int(stored))
+        except (TypeError, ValueError):
+            return FOREST_SOLD_DAILY_LIMIT
+    return {"fish": FISH_TREASURY_DAILY_LIMIT, "meat": MEAT_TREASURY_DAILY_LIMIT,
+            "sub": SUBPRODUCT_TREASURY_DAILY_LIMIT, "dish": DISH_TREASURY_DAILY_LIMIT}[bucket]
+
+
+async def sale_amount(user_id: int, bucket: str) -> int:
+    """Сколько НМ пилот уже выручил казне по корзине сегодня (игровые сутки)."""
     conn = await get_db()
     row = await (await conn.execute(
-        "SELECT fish_sold_today FROM users WHERE user_id = ?", (user_id,)
-    )).fetchone()
-    if not row:
-        return 0
-    return row['fish_sold_today'] or 0
+        "SELECT amount FROM sale_daily WHERE user_id = ? AND bucket = ? AND day = ?",
+        (user_id, bucket, fish_sold_day_key()))).fetchone()
+    return int(row['amount']) if row else 0
+
+
+async def sale_left(user_id: int, bucket: str) -> int:
+    """Сколько НМ ещё можно выручить казне по корзине сегодня."""
+    return max(0, await sale_limit(bucket) - await sale_amount(user_id, bucket))
+
+
+async def add_sale_amount(user_id: int, bucket: str, amount: int):
+    """Учитывает выручку казне по корзине за сутки."""
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO sale_daily (user_id, bucket, day, amount) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(user_id, bucket, day) DO UPDATE SET amount = amount + excluded.amount",
+        (user_id, bucket, fish_sold_day_key(), amount))
+    await conn.commit()
+
+
+async def fish_sold_today(user_id: int) -> int:
+    """Сколько НМ игрок уже выручил за рыбу «скупщику» сегодня (МСК)."""
+    return await sale_amount(user_id, "fish")
 
 
 async def fish_sale_daily_left(user_id: int) -> bool:
@@ -9935,22 +10019,7 @@ async def fish_sale_daily_left(user_id: int) -> bool:
     Сбрасывает счётчик при смене суток (фолбэк, если daily_ap_recovery
     не успел или пользователь новый).
     """
-    from config import FISH_TREASURY_DAILY_LIMIT
-    conn = await get_db()
-    user = await (await conn.execute(
-        "SELECT fish_sold_today, fish_sold_day FROM users WHERE user_id = ?", (user_id,)
-    )).fetchone()
-    if not user:
-        return True
-    day = fish_sold_day_key()
-    if user['fish_sold_day'] != day:
-        await conn.execute(
-            "UPDATE users SET fish_sold_today = 0, fish_sold_day = ? WHERE user_id = ?",
-            (day, user_id)
-        )
-        await conn.commit()
-        return True
-    return (user['fish_sold_today'] or 0) < FISH_TREASURY_DAILY_LIMIT
+    return await sale_left(user_id, "fish") > 0
 
 
 async def fish_kind_sold_today(user_id: int, item_id: int) -> bool:
@@ -9974,31 +10043,12 @@ async def mark_fish_kind_sold(user_id: int, item_id: int, qty: int = 1):
 
 async def fish_treasury_left(user_id: int) -> int:
     """Сколько НМ ещё можно выручить казне за рыбу (сырую и жареную) сегодня."""
-    from config import FISH_TREASURY_DAILY_LIMIT
-    await fish_sale_daily_left(user_id)
-    return max(0, FISH_TREASURY_DAILY_LIMIT - await fish_sold_today(user_id))
+    return await sale_left(user_id, "fish")
 
 
 async def add_fish_sale_amount(user_id: int, amount: int):
     """Учитывает вырученные НМ за рыбу в суточном лимите выкупа."""
-    conn = await get_db()
-    day = fish_sold_day_key()
-    user = await (await conn.execute(
-        "SELECT fish_sold_today, fish_sold_day FROM users WHERE user_id = ?", (user_id,)
-    )).fetchone()
-    if not user:
-        return
-    if user['fish_sold_day'] != day:
-        await conn.execute(
-            "UPDATE users SET fish_sold_today = ?, fish_sold_day = ? WHERE user_id = ?",
-            (amount, day, user_id)
-        )
-    else:
-        await conn.execute(
-            "UPDATE users SET fish_sold_today = fish_sold_today + ? WHERE user_id = ?",
-            (amount, user_id)
-        )
-    await conn.commit()
+    await add_sale_amount(user_id, "fish", amount)
 
 
 # ──────────────── Выкуп грибов казной: суточный лимит (v0.18.16) ────────────────
@@ -10030,14 +10080,8 @@ async def is_forest_mushroom(item: dict) -> bool:
 
 
 async def forest_sold_today(user_id: int) -> int:
-    """Сколько НМ игрок уже выручил за грибы сегодня (МСК)."""
-    conn = await get_db()
-    row = await (await conn.execute(
-        "SELECT forest_sold_today FROM users WHERE user_id = ?", (user_id,)
-    )).fetchone()
-    if not row:
-        return 0
-    return row['forest_sold_today'] or 0
+    """Сколько НМ игрок уже выручил за грибы и ягоды сегодня (МСК)."""
+    return await sale_amount(user_id, "mush")
 
 
 async def forest_sale_daily_left(user_id: int) -> int:
@@ -10046,49 +10090,12 @@ async def forest_sale_daily_left(user_id: int) -> int:
     Лимит берётся из настроек леса (forest_settings 'sold_daily_limit'), поэтому
     правится из админки без правки кода; при отсутствии записи — из конфига.
     """
-    from config import FOREST_SOLD_DAILY_LIMIT
-    stored = await get_forest_setting("sold_daily_limit", FOREST_SOLD_DAILY_LIMIT)
-    try:
-        limit = max(0, int(stored))
-    except (TypeError, ValueError):
-        limit = FOREST_SOLD_DAILY_LIMIT
-    conn = await get_db()
-    user = await (await conn.execute(
-        "SELECT forest_sold_today, forest_sold_day FROM users WHERE user_id = ?", (user_id,)
-    )).fetchone()
-    if not user:
-        return limit
-    day = fish_sold_day_key()
-    if user['forest_sold_day'] != day:
-        await conn.execute(
-            "UPDATE users SET forest_sold_today = 0, forest_sold_day = ? WHERE user_id = ?",
-            (day, user_id)
-        )
-        await conn.commit()
-        return limit
-    return max(0, limit - (user['forest_sold_today'] or 0))
+    return await sale_left(user_id, "mush")
 
 
 async def add_forest_sale_amount(user_id: int, amount: int):
-    """Учитывает вырученные НМ за грибы в суточном лимите выкупа."""
-    conn = await get_db()
-    day = fish_sold_day_key()
-    user = await (await conn.execute(
-        "SELECT forest_sold_day FROM users WHERE user_id = ?", (user_id,)
-    )).fetchone()
-    if not user:
-        return
-    if user['forest_sold_day'] != day:
-        await conn.execute(
-            "UPDATE users SET forest_sold_today = ?, forest_sold_day = ? WHERE user_id = ?",
-            (amount, day, user_id)
-        )
-    else:
-        await conn.execute(
-            "UPDATE users SET forest_sold_today = forest_sold_today + ? WHERE user_id = ?",
-            (amount, user_id)
-        )
-    await conn.commit()
+    """Учитывает вырученные НМ за грибы и ягоды в суточном лимите выкупа."""
+    await add_sale_amount(user_id, "mush", amount)
 
 
 async def migrate_legacy_junk():
