@@ -743,20 +743,18 @@ async def fish_cast(callback: CallbackQuery):
                 fish_name = card[2:]
                 fish_item = await get_item_by_name(fish_name)
                 if fish_item:
-                    weight_idx = _roll_fish_weight()
-                    tier = fish_weight_tier(weight_idx)
-                    sell = fish_sell_price(fish_item['sell_price'], weight_idx)
+                    sell = fish_sell_price(fish_item['sell_price'])
                     kind = await get_water_fish_kind("lake", fish_name)
-                    await add_fish_catch(user_id, fish_item['id'], weight_idx, kind=kind)
-                    await log_activity(user_id, "fishing", f"Поймал «{fish_name}» ({tier['label']})")
+                    await add_fish_catch(user_id, fish_item['id'], 1, kind=kind)
+                    await log_activity(user_id, "fishing", f"Поймал «{fish_name}»")
                     if kind == "fish":
                         await bump_achievement(user_id, "fishing", 1)
                     text = (
                         f"{FISH_EMOJI.get(fish_name, '🐟')} РЫБАЛКА\n\n"
                         f"Поплавок дёрнулся — поклёвка!\n"
-                        f"Ты поймал: «{fish_name}» — {tier['label'].lower()}!\n\n"
-                        f"🎒 Улов записан в «Улов».\n"
-                        f"Вес влияет на цену: продажа за {sell} {plural_nordmark(sell)}."
+                        f"Ты поймал: «{fish_name}»!\n\n"
+                        f"🎒 Рыба в инвентаре. Портится через 4 дня: успей приготовить или разделать.\n"
+                        f"Скупщику: {sell} {plural_nordmark(sell)} за штуку."
                     )
                     from config import ACTIVITY_XP_FISH_CATCH
                     from utils.activity_xp import activity_xp_line

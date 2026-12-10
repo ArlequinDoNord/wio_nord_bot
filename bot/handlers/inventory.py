@@ -15,7 +15,7 @@ from database.db import (
     get_fish_catches, take_fish_catch, sell_one_fish_catch, get_active_run,
     process_food_expiry, add_fish_offer, add_fish_catch, RAW_FISH_SHELF_SEC,
     place_item_offer,
-    fish_sale_daily_left, add_fish_sale_amount, fish_sold_today, fish_treasury_left,
+    fish_sale_daily_left, add_fish_sale_amount, fish_sold_today, fish_treasury_left, is_water_fish_name, fish_inventory_to_catch,
     fish_kind_sold_today, mark_fish_kind_sold,
     is_forest_mushroom, forest_sale_daily_left, add_forest_sale_amount,
     get_market_slots_info,
@@ -1013,7 +1013,8 @@ async def _fried_fish_cap(user_id: int, item, qty: int) -> tuple:
     """
     from config import FISH_TREASURY_DAILY_LIMIT
     left = await fish_treasury_left(user_id)
-    max_by_cap = left // item['sell_price'] if item['sell_price'] > 0 else qty
+    unit = await recipe_unit_sell_value(user_id, item)
+    max_by_cap = left // unit if unit > 0 else qty
     if max_by_cap <= 0 and not await fish_kind_sold_today(user_id, item['id']):
         # Одна штука каждого вида в сутки продаётся всегда, даже сверх лимита.
         max_by_cap = 1
@@ -1061,7 +1062,7 @@ async def _sell_confirm(callback: CallbackQuery, item_id: int, qty: int):
                         f"{FOREST_SOLD_DAILY_LIMIT} НМ в сутки — продать можно "
                         f"не больше {qty} шт. Остальное — завтра или на рынок.")
 
-    if item['name'] in FRIED_FISH_NAMES:
+    if await is_water_fish_name(item['name']) or item['name'] in FRIED_FISH_NAMES:
         qty, fried_note, fried_err = await _fried_fish_cap(user_id, item, qty)
         if fried_err:
             await callback.answer(fried_err, show_alert=True)
@@ -1172,7 +1173,7 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
         if qty > max_by_cap:
             qty = max_by_cap
             cap_note = f"\n\n🚫 Уложились в остаток суточного лимита грибов."
-    if item['name'] in FRIED_FISH_NAMES:
+    if await is_water_fish_name(item['name']) or item['name'] in FRIED_FISH_NAMES:
         qty, fried_note, fried_err = await _fried_fish_cap(user_id, item, qty)
         if fried_err:
             await callback.answer(fried_err, show_alert=True)
@@ -1190,7 +1191,7 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
     await log_activity(user_id, "shop_sale", f"Продал «{item['name']}» x{qty} за {total} НМ")
     if await is_forest_mushroom(item):
         await add_forest_sale_amount(user_id, total)
-    if item['name'] in FRIED_FISH_NAMES:
+    if await is_water_fish_name(item['name']) or item['name'] in FRIED_FISH_NAMES:
         await add_fish_sale_amount(user_id, total)
         await mark_fish_kind_sold(user_id, item['id'], qty)
 
@@ -1261,6 +1262,12 @@ async def item_market_set_price(callback: CallbackQuery):
         return
     item = await get_item(item_id)
     if not item:
+        return
+    if await is_water_fish_name(item['name']):
+        if await fish_inventory_to_catch(user_id, item_id):
+            await _show_fish_catch(callback.message, user_id, item_id, 1)
+        else:
+            await callback.message.answer("❌ Предмета уже нет в инвентаре.")
         return
     if not item.get('market_ok'):
         await callback.message.answer("❌ Этот предмет запрещён к продаже на рынке.")

@@ -3106,9 +3106,24 @@ async def delete_item_completely(item_id: int):
     return report
 
 
+async def raw_food_expiry(item_id: int):
+    """Срок годности сырой еды (рыба, мясо, грибы): RAW_FOOD_SHELF_DAYS от сейчас; None — не портится."""
+    from utils.cutting import MEAT_SOURCE, MUSHROOM_TIER
+    conn = await get_db()
+    row = await (await conn.execute("SELECT name FROM items WHERE id = ?", (item_id,))).fetchone()
+    if not row:
+        return None
+    name = row['name']
+    if name in MEAT_SOURCE or name in MUSHROOM_TIER or await is_water_fish_name(name):
+        return str(int(time.time()) + config.RAW_FOOD_SHELF_DAYS * 86400)
+    return None
+
+
 async def add_inventory_item(user_id: int, item_id: int, quantity: int = 1, expires_at: str = None,
                              from_shop: bool = False):
     conn = await get_db()
+    if expires_at is None:
+        expires_at = await raw_food_expiry(item_id)
     cursor = await conn.execute(
         "SELECT quantity, expires_at FROM inventory WHERE user_id = ? AND item_id = ?",
         (user_id, item_id)
@@ -9773,13 +9788,14 @@ async def add_fish_catch(user_id: int, item_id: int, weight: int = 1,
                          kind: str = "fish", expires_at: str | None = None) -> int:
     """Записывает пойманный улов с весом/типом.
 
-    kind='fish' — рыба, портится через 4 дня по умолчанию.
+    kind='fish' — рыба сразу в инвентаре (v0.47.4), срок сырой еды 4 дня; если expires_at
+    передан (покупка на рынке), используется он. Вес больше не учитывается.
     kind='resource' — ресурс/находка, портится не портится (expires_at=None).
-    Если expires_at передан явно (рынок: мороз улова), используется он.
     """
     conn = await get_db()
-    if expires_at is None and kind == "fish":
-        expires_at = str(int(time.time()) + RAW_FISH_SHELF_SEC)
+    if kind == "fish":
+        await add_inventory_item(user_id, item_id, 1, expires_at=expires_at)
+        return item_id
     cursor = await conn.execute(
         "INSERT INTO fish_catches (user_id, item_id, weight, kind, expires_at) "
         "VALUES (?, ?, ?, ?, ?)",
@@ -15424,7 +15440,7 @@ async def ensure_life_items():
             name="Рыбный пирог",
             description=("Запечённый пирог с карасём, сигом и муксуном. "
                          "+80 HP в бою подземелья и регенерация 60% от лечения следующие "
-                         "3 хода. Срок годности 4 суток."),
+                         "3 хода. Срок годности 10 дней."),
             price=400, sell_price=200, rarity=3, category="consumable", stock=-1,
             added_by=0, ap_cost=0, damage=0, heal=80, regen=60,
         )
@@ -15433,6 +15449,9 @@ async def ensure_life_items():
     await conn.execute("UPDATE items SET heal = 80 WHERE name = 'Рыбный пирог' AND heal != 80")
     await conn.execute("UPDATE items SET regen = 60 WHERE name = 'Рыбный пирог' AND regen != 60")
     await conn.execute("UPDATE items SET is_available = 0 WHERE name = 'Рыбный пирог'")
+    await conn.execute(
+        "UPDATE items SET description = REPLACE(description, 'Срок годности 4 суток', "
+        "'Срок годности 10 дней') WHERE name = 'Рыбный пирог'")
 
     # Типы напитков: привязываем действие на состояние к напиткам по имени
     # (миграция старых БД + сидирование новых). Один напиток — одно действие.
@@ -16365,7 +16384,7 @@ RECIPES_DEF = [
      "ingredients": [("Яблоко", 1), ("Бутылка чистой воды", 1), ("Осколок кристалла", 1), ("Кусочек водорослей", 2), ("Пак дров", 1)],
      "ap": 20, "time": 60, "rarity": 3},
     {"name": "Рыбный пирог", "desc": "Праздничный пирог из пяти карасей, сига и муксуна: "
-     "+80 HP в бою подземелья и регенерация 60% от лечения следующие 3 хода. Срок годности 4 суток.",
+     "+80 HP в бою подземелья и регенерация 60% от лечения следующие 3 хода. Срок годности 10 дней.",
      "result": "Рыбный пирог", "qty": 1, "exp": "kitchen", "lvl": 2,
      "ingredients": [("Карась", 5), ("Сиг", 1), ("Муксун", 1), ("Соль", 1), ("Мука", 1), ("Пак дров", 1)],
      "ap": 8, "time": 40, "rarity": 3},
@@ -16768,6 +16787,47 @@ async def consume_ingredient(user_id: int, name: str, qty: int) -> bool:
             remaining -= from_inv
     if remaining > 0:
         return await remove_fish_catches_by_name(user_id, name, remaining)
+    return True
+
+
+async def fish_inventory_to_catch(user_id: int, item_id: int) -> bool:
+    """Одна штука рыбы из инвентаря → улов с тем же сроком (для выкладки на рынок с заморозкой свежести)."""
+    await process_food_expiry(user_id)
+    inv = await get_inventory_item(user_id, item_id)
+    if not inv or inv['quantity'] < 1 or not inv['expires_at']:
+        return False
+    if not await remove_inventory_item(user_id, item_id, 1):
+        return False
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO fish_catches (user_id, item_id, weight, kind, expires_at) VALUES (?, ?, 1, 'fish', ?)",
+        (user_id, item_id, inv['expires_at']))
+    await conn.commit()
+    return True
+
+
+async def get_cuttable_qty(user_id: int, item_id: int) -> int:
+    """Сколько штук предмета можно разделать: инвентарь плюс свежие непроданные уловы."""
+    await process_food_expiry(user_id)
+    inv = await get_inventory_item(user_id, item_id)
+    qty = int(inv['quantity']) if inv and inv['quantity'] else 0
+    catches = await get_fish_catches(user_id)
+    return qty + sum(1 for c in catches if c['item_id'] == item_id)
+
+
+async def consume_cuttable(user_id: int, item_id: int, qty: int) -> bool:
+    """Списывает qty штук для разделки: сначала инвентарь, затем свежие уловы (срок годности сохраняется)."""
+    await process_food_expiry(user_id)
+    item = await get_item(item_id)
+    if not item:
+        return False
+    inv = await get_inventory_item(user_id, item_id)
+    from_inv = min(qty, int(inv['quantity'])) if inv and inv['quantity'] else 0
+    if from_inv and not await remove_inventory_item(user_id, item_id, from_inv):
+        return False
+    rest = qty - from_inv
+    if rest and not await remove_fish_catches_by_name(user_id, item['name'], rest):
+        return False
     return True
 
 
@@ -17871,6 +17931,8 @@ async def recipe_unit_sell_value(user_id: int, item) -> int:
     base = item.get('sell_price') or 0
     if item.get('category') == 'recipes' and await recipe_item_already_learned(user_id, item):
         return max(base, config.RECIPE_SCRAP_PRICE)
+    if await is_water_fish_name(item.get('name') or ''):
+        return round(base * config.FISH_UNIT_MULT * config.FISH_TREASURY_SALE_MULT)
     return base
 
 

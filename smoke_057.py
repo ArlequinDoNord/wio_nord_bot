@@ -1,5 +1,5 @@
-"""Smoke v0.13.3: весь улов рыбалки в fish_catches (kind: fish/resource),
-ресурсы-находки без срока годности; тип и рынок в админке водоёма;
+"""Smoke v0.13.3: улов ресурсов в fish_catches (kind: resource, без срока годности),
+рыба (kind: fish) — в инвентаре со сроком 4 дня; тип и рынок в админке водоёма;
 находки «Использовать»; дефолт market_ok=1 для рыбы; миграция легаси-мусора.
 
 Запуск: .venv\\Scripts\\python.exe smoke_057.py
@@ -7,6 +7,7 @@
 import asyncio
 import os
 import sys
+import time
 
 _TEST_DB = os.path.join(os.path.dirname(__file__), "_test_smoke057.db")
 if os.path.exists(_TEST_DB):
@@ -78,23 +79,24 @@ async def run():
 
     boot_cid = await add_fish_catch(uid, boot['id'], 1, kind="resource")
     weed_cid = await add_fish_catch(uid, weed['id'], 1, kind="resource")
-    sig_cid = await add_fish_catch(uid, sig['id'], 1)  # kind по умолчанию = fish
+    await add_fish_catch(uid, sig['id'], 1)  # kind по умолчанию = fish -> в инвентарь
     row_boot = await (await conn.execute(
         "SELECT expires_at, kind FROM fish_catches WHERE id = ?", (boot_cid,))).fetchone()
-    row_sig = await (await conn.execute(
-        "SELECT expires_at, kind FROM fish_catches WHERE id = ?", (sig_cid,))).fetchone()
     check("ресурс: kind=resource, expires NULL",
           row_boot['kind'] == 'resource' and row_boot['expires_at'] is None)
-    check("рыба: kind=fish, expires задан",
-          row_sig['kind'] == 'fish' and row_sig['expires_at'] is not None)
+    sig_catches = await (await conn.execute(
+        "SELECT COUNT(*) AS c FROM fish_catches WHERE user_id = ? AND item_id = ?",
+        (uid, sig['id']))).fetchone()
+    check("рыба не попадает в fish_catches", sig_catches['c'] == 0)
+    inv_sig = await get_inventory_item(uid, sig['id'])
+    check("рыба в инвентаре, срок ~4 дня",
+          inv_sig is not None and inv_sig['quantity'] == 1 and inv_sig['expires_at'] is not None
+          and abs(float(inv_sig['expires_at']) - (time.time() + 4 * 86400)) < 120)
 
     catches = await get_fish_catches(uid)
     c = next((x for x in catches if x['id'] == boot_cid), None)
     check("get_fish_catches отдаёт kind ресурса",
           c is not None and c['kind'] == 'resource' and c['remaining_sec'] == 0)
-    c2 = next((x for x in catches if x['id'] == sig_cid), None)
-    check("get_fish_catches: у рыбы считает свежесть",
-          c2 is not None and c2['kind'] == 'fish' and c2['remaining_sec'] > 0)
 
     # ── 3. дефолт market_ok=1 для рыбы (разовая миграция v0.13.3) ──
     sig_ok = await get_item(sig['id'])
@@ -149,7 +151,7 @@ async def run():
     boot_key = (boot['id'], 1)
     sig_keys = [k for k in groups if k[0] == sig['id']]
     check("группа сапога kind=resource", groups[boot_key]['kind'] == 'resource')
-    check("группа сига kind=fish", bool(sig_keys) and groups[sig_keys[0]]['kind'] == 'fish')
+    check("рыба не в группах улова (лежит в инвентаре)", not sig_keys)
     kb = inv_list_markup(await _test_inv(), catches=await get_fish_catches(uid),
                          back_cb="inventory:list", back_label="🔙")
     texts = [b.text for row in kb.inline_keyboard for b in row]

@@ -1108,10 +1108,15 @@ async def _cancel_offer(callback: CallbackQuery, kind: str, offer_id: int):
         await add_fish_catch(user_id, offer['item_id'], offer['weight'] or 1,
                              kind="fish" if is_fish else "resource",
                              expires_at=expires_at)
-        back_line = "🧺 Улов вернулся в «Улов» — свежесть продолжается."
-        rows.append([InlineKeyboardButton(
-            text="🧺 Посмотреть улов",
-            callback_data=f"fishcatch:{offer['item_id']}:{offer['weight'] or 1}")])
+        if is_fish:
+            back_line = "🎒 Рыба вернулась в инвентарь — свежесть продолжается."
+            rows.append([InlineKeyboardButton(
+                text="🎒 Посмотреть предмет", callback_data=f"invitem:{offer['item_id']}")])
+        else:
+            back_line = "🧺 Улов вернулся в «Улов» — свежесть продолжается."
+            rows.append([InlineKeyboardButton(
+                text="🧺 Посмотреть улов",
+                callback_data=f"fishcatch:{offer['item_id']}:{offer['weight'] or 1}")])
 
     rows.append([InlineKeyboardButton(text="🏪 Рынок", callback_data="shopcat:market")])
     await log_activity(user_id, "market_cancel",

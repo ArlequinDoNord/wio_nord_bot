@@ -177,12 +177,13 @@ async def run():
         sell_price=60, rarity=1, category="fishing", stock=-1,
         added_by=uid, market_ok=1)
     weight = 1500
+    # рыба с улова лежит в инвентаре (не в fish_catches), поэтому выкладка
+    # из «Улова» её не берёт: объявление создаём напрямую с замороженным остатком
     await add_fish_catch(uid, fish_id, weight, kind="fish")
-    taken = await take_fish_catch(uid, fish_id, weight)
-    check("улов: забран для выкладки", taken is not None)
-    now = int(time.time())
-    rem = max(1, int(float(taken['expires_at'])) - now)
+    check("улов: рыба в инвентаре", (await get_inventory_item(uid, fish_id))['quantity'] == 1)
+    rem = 2 * 86400
     f_offer_id = await add_fish_offer(uid, fish_id, weight, 90, rem, base_price=80)
+    await remove_inventory_item(uid, fish_id, 1)
     check("улов: объявление выставлено", await get_fish_offer(f_offer_id) is not None)
 
     f_own = _CB(uid, f"fishoffer:{f_offer_id}")
@@ -198,17 +199,15 @@ async def run():
                         "fish", f_offer_id)
     check("снятие улова: объявления больше нет",
           await get_fish_offer(f_offer_id) is None)
-    back = await get_fish_catches(uid)
-    mine = [c for c in back if c['item_id'] == fish_id and c['weight'] == weight]
-    check("снятие улова: улов вернулся", len(mine) == 1)
-    if mine:
+    back = await get_inventory_item(uid, fish_id)
+    check("снятие улова: рыба вернулась в инвентарь", back is not None and back['quantity'] == 1)
+    if back:
+        exp_left = float(back['expires_at']) - time.time() if back['expires_at'] else None
         check("снятие улова: свежесть не потеряна (≤2 с удержания)",
-              mine[0]['remaining_sec'] <= rem and mine[0]['remaining_sec'] > rem - 6)
-        check("снятие улова: вид «рыба»", mine[0]['kind'] == 'fish')
-        check("снятие улова: срок не None", mine[0]['expires_at'] is not None)
+              exp_left is not None and rem - 6 < exp_left <= rem)
     check("снятие улова: подтверждение", "снят с продажы" in f_msg.edits[-1][0])
-    check("снятие улова: кнопка к улову",
-          f"fishcatch:{fish_id}:{weight}" in cbs(f_msg.edits[-1][1]))
+    check("снятие рыбы: кнопка к предмету в инвентаре",
+          f"invitem:{fish_id}" in cbs(f_msg.edits[-1][1]))
 
     # ── 6. находка-ресурс: возвращается без срока порчи ──
     res_id = await add_item(

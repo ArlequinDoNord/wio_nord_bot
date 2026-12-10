@@ -9,7 +9,7 @@ import random
 
 from database.db import (
     get_item_by_name, get_user, add_inventory_item, remove_inventory_item, remove_ap,
-    log_activity, has_processing_skill,
+    log_activity, has_processing_skill, get_cuttable_qty, consume_cuttable,
 )
 from utils.crafting import CRAFTING, CraftError
 
@@ -115,7 +115,7 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
     item = await get_item_by_name_by_id(item_id)
     if not item:
         raise CraftError("❌ Предмет не найден.")
-    inv = await get_inventory_qty(user_id, item_id)
+    inv = await get_cuttable_qty(user_id, item_id)
     if inv <= 0:
         raise CraftError("❌ У тебя нет такого предмета.")
     kind, table = await cut_kind(item)
@@ -146,7 +146,7 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
         else:
             outcomes[out] += 1
 
-    if not await remove_inventory_item(user_id, item_id, count):
+    if not await consume_cuttable(user_id, item_id, count):
         raise CraftError("❌ Не удалось списать предмет.")
     if not await remove_ap(user_id, ap_cost, reason=f"разделка ({item['name']} x{count})"):
         await add_inventory_item(user_id, item_id, count)
@@ -227,3 +227,27 @@ async def get_inventory_qty(user_id: int, item_id: int) -> int:
     from database.db import get_inventory_item
     row = await get_inventory_item(user_id, int(item_id))
     return int((row or {}).get("quantity") or 0)
+
+
+async def cut_candidates(user_id: int, kind: str) -> list:
+    """Предметы для разделки вида kind (fish/meat/mush): инвентарь плюс свежие уловы рыбы."""
+    from database.db import get_inventory, get_fish_catches, get_item, process_food_expiry
+    await process_food_expiry(user_id)
+    stock = {}
+    for item in await get_inventory(user_id):
+        row = dict(item)
+        if int(row.get("quantity") or 0) > 0:
+            stock[row["id"]] = row
+    for catch in await get_fish_catches(user_id):
+        if catch["item_id"] in stock:
+            stock[catch["item_id"]]["quantity"] += 1
+        else:
+            row = dict(await get_item(catch["item_id"]))
+            row["quantity"] = 1
+            stock[row["id"]] = row
+    out = []
+    for row in stock.values():
+        k, _ = await cut_kind(row)
+        if k == kind:
+            out.append(row)
+    return out

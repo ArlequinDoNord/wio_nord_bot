@@ -46,11 +46,11 @@ class CraftError(Exception):
     """Отказ крафта: текст сообщения уже готов для показа игроку."""
 
 
-# Готовая еда протухает через 6 дней: жареные блюда и выпечка (рыбный пирог).
+# Готовая еда протухает через 10 дней (COOKED_DISH_SHELF_DAYS). Срок ставится всем блюдам
+# кухни из еды; напитки, яды и полуфабрикаты его не получают (COOKED_NON_FOOD).
 FRIED_PREFIX = "Жареный "
 FRIED_PREFIXES = ("Жареный ", "Жареная ", "Жареное ", "Жареные ")
-FOOD_EXPIRY_SEC = 6 * 86400
-FOOD_EXPIRY_PREFIXES = FRIED_PREFIXES + ("Рыбный ", "Жареный гриб", "Жареные грибы")
+FOOD_EXPIRY_SEC = config.COOKED_DISH_SHELF_DAYS * 86400
 
 # Защита от двойного крафта (общая для жилья и клан-холла).
 CRAFTING: set = set()
@@ -199,7 +199,8 @@ async def finish_craft(user_id: int, ctx: dict) -> dict:
             raise CraftError(f"❌ Предмет «{result_name}» не найден.")
 
         expires_at = None
-        if result_name.startswith(FOOD_EXPIRY_PREFIXES):
+        if (recipe["required_expansion"] == "kitchen" and item["category"] == "consumable"
+                and not item["drink_effect"] and result_name not in config.COOKED_NON_FOOD):
             expires_at = str(int(time.time()) + FOOD_EXPIRY_SEC)
 
         await add_inventory_item(user_id, item["id"], result_qty, expires_at=expires_at)

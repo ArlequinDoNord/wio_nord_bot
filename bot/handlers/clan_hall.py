@@ -1421,8 +1421,8 @@ async def _render_clan_library(cb: CallbackQuery, clan, building, exp):
 
 async def _render_clan_cut(cb: CallbackQuery, clan, building, exp, kind: str):
     """Разделка рыбы/мяса на клановой кухне: предметы из инвентаря пилота."""
-    from database.db import has_processing_skill, get_inventory
-    from utils.cutting import cut_kind
+    from database.db import has_processing_skill
+    from utils.cutting import cut_candidates
     clan_id = int(clan["id"])
     slot_index = int(exp["slot_index"])
     skill = {"fish": "fish_cut", "meat": "meat_cut"}.get(kind, "mush_cut")
@@ -1433,12 +1433,9 @@ async def _render_clan_cut(cb: CallbackQuery, clan, building, exp, kind: str):
         lines.append("❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи.")
     else:
         lines.append("Каждый предмет даёт требуху и продукт. Стоимость: 1 ОД за предмет.")
-        for item in await get_inventory(cb.from_user.id):
+        for item in await cut_candidates(cb.from_user.id, kind):
             qty = int(item.get("quantity") or 0)
             if qty <= 0:
-                continue
-            k, _ = await cut_kind(dict(item))
-            if k != kind:
                 continue
             rows.append([InlineKeyboardButton(
                 text=f"🔪 1 × {item['name']} ({qty} шт.)",
@@ -1872,7 +1869,7 @@ async def clan_hall_craft_cb(cb: CallbackQuery):
         lines = [f"✅ <b>{_esc(outcome['name'])}</b> готово!",
                  f"Количество: ×{outcome['qty']}"]
         if outcome["expires_at"]:
-            lines.append("⏳ Срок годности: 6 дней")
+            lines.append("⏳ Срок годности: 10 дней")
         lines.append("\nДобавлено в твой инвентарь.")
 
         if outcome["can_repeat"]:

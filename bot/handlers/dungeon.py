@@ -2236,13 +2236,11 @@ async def resv_cast(callback: CallbackQuery, state: FSMContext):
                 if not item:
                     result = _LT("resv.catch.error")
                 else:
-                    weight_idx = _roll_fish_weight()
-                    tier = fish_weight_tier(weight_idx)
-                    sell = fish_sell_price(item['sell_price'], weight_idx)
+                    sell = fish_sell_price(item['sell_price'])
                     kind = await get_water_fish_kind("reservoir", fish_name)
-                    await add_fish_catch(user_id, item['id'], weight_idx, kind=kind)
+                    await add_fish_catch(user_id, item['id'], 1, kind=kind)
                     await log_activity(user_id, "dungeon_reservoir_fish",
-                                       f"Поймал «{fish_name}» ({tier['label']}) в водохранилище")
+                                       f"Поймал «{fish_name}» в водохранилище")
                     if kind == "fish":
                         await bump_achievement(user_id, "fishing", 1)
                     if fish_name == "Светящаяся форель":
@@ -2256,7 +2254,7 @@ async def resv_cast(callback: CallbackQuery, state: FSMContext):
                     xp = await activity_xp_line(user_id, ACTIVITY_XP_FISH_CATCH, light=True)
                     result = _LT(
                         "resv.catch.hit", emoji=RESERVOIR_EMOJI.get(fish_name, '🐟'), fish=fish_name,
-                        tier=tier['label'].lower(), name_line=name_line, sell=sell,
+                        name_line=name_line, sell=sell,
                         money=plural_nordmark(sell)) + ap_block + xp
                     wf_photo = await get_water_fish_photo_by_name("reservoir", fish_name)
                     local_photo = item_local_photo(fish_name) if not wf_photo else None

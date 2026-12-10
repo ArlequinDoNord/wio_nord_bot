@@ -30,7 +30,7 @@ from database.db import (
     BOOKSHELF_EXPANSION, BOOK_ITEM_PREFIX,
 )
 from utils.crafting import (
-    CRAFTING, FOOD_EXPIRY_PREFIXES, FOOD_EXPIRY_SEC, FRIED_PREFIX, FRIED_PREFIXES,
+    CRAFTING, FOOD_EXPIRY_SEC, FRIED_PREFIX, FRIED_PREFIXES,
     MUSHROOM_ESSENCE_NAME, MUSHROOM_HEAL_POWDER_NAME, MUSHROOM_POISON_POWDER_NAME,
     MUSHROOM_POWDER_SPECS, MUSHROOM_PROCESS_AP_COST,
     CraftError, animate_craft, begin_craft, cancel_craft, end_craft, finish_craft,
@@ -475,16 +475,9 @@ async def _kitchen_recipes(cb, uid, idx, slot, ht, lvl):
 
 
 async def _cut_candidates(uid: int, kind: str) -> list:
-    """Предметы инвентаря для разделки: рыба (fish) или мясо (meat)."""
-    from utils.cutting import cut_kind
-    out = []
-    for item in await get_inventory(uid):
-        if int(item.get("quantity") or 0) <= 0:
-            continue
-        k, _ = await cut_kind(dict(item))
-        if k == kind:
-            out.append(item)
-    return out
+    """Предметы для разделки: рыба (fish) или мясо (meat), из инвентаря и свежих уловов."""
+    from utils.cutting import cut_candidates
+    return await cut_candidates(uid, kind)
 
 
 async def _render_cut_menu(cb: CallbackQuery, uid: int, idx: int, kind: str) -> None:
@@ -1116,7 +1109,7 @@ async def housing_craft(cb: CallbackQuery):
         lines = [f"✅ *{outcome['name']}* готово!",
                  f"Количество: ×{outcome['qty']}"]
         if outcome["expires_at"]:
-            lines.append("⏳ Срок годности: 6 дней")
+            lines.append("⏳ Срок годности: 10 дней")
         lines.append("\nДобавлено в инвентарь.")
 
         if outcome["can_repeat"]:

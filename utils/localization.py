@@ -1240,8 +1240,8 @@ STRINGS = {
     "resv.catch.eel": {"ru": "\n🐡 Искрящийся угорь! Редкий улов.", "en": "\n🐡 A sparkling eel! A rare catch."},
     "resv.catch.catfish": {"ru": "\n🐟 Мерцающий сом. Обычный, но вкусный.", "en": "\n🐟 A shimmering catfish. Common, but tasty."},
     "resv.catch.hit": {
-        "ru": "🎣 ПОКЛЁВКА!\n{emoji} Ты поймал: «{fish}» — {tier}!\n{name_line}\n\n🎒 Улов записан в «Улов» (Рыба). Раз в 4 дня сырая рыба портится.\nВес влияет на цену: продажа за {sell} {money}.",
-        "en": "🎣 BITE!\n{emoji} You caught: «{fish}» — {tier}!\n{name_line}\n\n🎒 The catch is logged in «Catch» (Fish). Raw fish spoils every 4 days.\nWeight affects the price: sells for {sell} {money}.",
+        "ru": "🎣 ПОКЛЁВКА!\n{emoji} Ты поймал: «{fish}»!\n{name_line}\n\n🎒 Рыба в инвентаре. Сырая рыба портится через 4 дня.\nСкупщику: {sell} {money} за штуку.",
+        "en": "🎣 BITE!\n{emoji} You caught: «{fish}»!\n{name_line}\n\n🎒 The fish is in your inventory. Raw fish spoils in 4 days.\nTo the buyer: {sell} {money} each.",
     },
     "resv.seaweed.hit": {
         "ru": "🎣 РЫБАЛКА\n\nПоплавок дёрнулся, ты подсекаешь... и вдруг пусто.\nЗато на крючке что-то зацепилось: «Кусочек водорослей»!\n\n🎒 Улов записан в «Улов».",

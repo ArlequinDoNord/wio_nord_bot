@@ -17,7 +17,7 @@ async def run():
     from database.db import (
         init_db, get_db, close_db, seed_default_items, seed_dungeon,
         ensure_dungeon_shop_items, ensure_dungeon_enemy_drops, ensure_life_items,
-        ensure_recipes, add_item, get_item_by_name,
+        ensure_recipes, ensure_water_fish, add_item, get_item_by_name,
         get_inventory_item, add_inventory_item, remove_inventory_item,
         get_inventory, get_ingredient_map, consume_ingredient,
         remove_fish_catches_by_name, add_fish_catch, get_fish_catches,
@@ -30,6 +30,7 @@ async def run():
     await ensure_dungeon_enemy_drops()
     await ensure_life_items()
     await ensure_recipes()
+    await ensure_water_fish()
 
     uid = 999901
     passed = 0
@@ -58,30 +59,37 @@ async def run():
     catches = await get_fish_catches(uid)
     check("no catches initially", len(catches) == 0)
 
-    await add_fish_catch(uid, sig["id"], 1)  # weight=1
-    await add_fish_catch(uid, sig["id"], 2)  # weight=2
+    # рыба с улова сразу в инвентарь (вес не учитывается), срок сырой еды 4 дня
+    await add_fish_catch(uid, sig["id"], 1)
+    await add_fish_catch(uid, sig["id"], 2)
+    inv = await get_inventory_item(uid, sig["id"])
+    check("caught fish -> inventory quantity 4", inv and inv["quantity"] == 4)
+    check("caught fish not in fish_catches", len(await get_fish_catches(uid)) == 0)
+    check("fish expires_at ~ now+4d",
+          inv and inv["expires_at"] and
+          abs(float(inv["expires_at"]) - (time.time() + 4 * 86400)) < 120)
 
     iamap = await get_ingredient_map(uid)
-    check("ingredient_map Сиг = 2(inv) + 2(catch) = 4", iamap.get("Сиг") == 4)
+    check("ingredient_map Сиг = 4 (inventory)", iamap.get("Сиг") == 4)
 
-    # ── 2. consume_ingredient: сначала инвентарь, потом уловы ──
+    # ── 2. consume_ingredient: списание из инвентаря ──
     ok = await consume_ingredient(uid, "Сиг", 2)
     check("consume 2 Сиг from inventory", ok)
 
     inv = await get_inventory_item(uid, sig["id"])
-    check("inventory depleted (quantity or gone)", not inv or inv["quantity"] == 0)
+    check("after consume 2: inventory quantity 2", inv and inv["quantity"] == 2)
 
     iamap = await get_ingredient_map(uid)
-    check("after consume 2: remaining 2 in catches", iamap.get("Сиг") == 2)
+    check("after consume 2: remaining 2", iamap.get("Сиг") == 2)
 
     ok = await consume_ingredient(uid, "Сиг", 1)
-    check("consume 1 Сиг from catches", ok)
+    check("consume 1 Сиг from inventory", ok)
 
     iamap = await get_ingredient_map(uid)
     check("after consume 1: remaining 1", iamap.get("Сиг") == 1)
 
     ok = await consume_ingredient(uid, "Сиг", 1)
-    check("consume last Сиг from catches", ok)
+    check("consume last Сиг from inventory", ok)
 
     iamap = await get_ingredient_map(uid)
     check("all Сиг consumed", iamap.get("Сиг", 0) == 0)
@@ -89,17 +97,20 @@ async def run():
     ok = await consume_ingredient(uid, "Сиг", 1)
     check("consume Сиг when none -> False", not ok)
 
-    # ── 3. remove_fish_catches_by_name ──
-    await add_fish_catch(uid, sig["id"], 3)
-    await add_fish_catch(uid, sig["id"], 1)
-    ok = await remove_fish_catches_by_name(uid, "Сиг", 2)
-    check("remove 2 Сиг catches", ok)
+    # ── 3. remove_fish_catches_by_name: уловы ресурсов (рыба в инвентаре) ──
+    weed = await get_item_by_name("Кусочек водорослей")
+    await add_fish_catch(uid, weed["id"], 3, kind="resource")
+    await add_fish_catch(uid, weed["id"], 1, kind="resource")
+    ok = await remove_fish_catches_by_name(uid, "Кусочек водорослей", 2)
+    check("remove 2 water-weed catches", ok)
     catches = await get_fish_catches(uid)
-    remaining = sum(1 for c in catches if c["name"] == "Сиг")
-    check("0 Сиг catch remains", remaining == 0)
+    remaining = sum(1 for c in catches if c["name"] == "Кусочек водорослей")
+    check("0 water-weed catch remains", remaining == 0)
 
-    ok = await remove_fish_catches_by_name(uid, "Сиг", 2)
-    check("remove 2 Сиг when only 1 -> False", not ok)
+    ok = await remove_fish_catches_by_name(uid, "Кусочек водорослей", 2)
+    check("remove 2 water-weed when none -> False", not ok)
+    ok = await remove_fish_catches_by_name(uid, "Сиг", 1)
+    check("fish is not in catches -> remove Сиг False", not ok)
 
     # ── 4. rename Кадка миграция ──
     conn = await get_db()

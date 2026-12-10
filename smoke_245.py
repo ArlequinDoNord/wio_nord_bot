@@ -7,7 +7,8 @@
 2. Лимит казны на рыбу FISH_TREASURY_DAILY_LIMIT = 500, жареная рыба в FRIED_FISH_NAMES.
 3. Остаток лимита учитывает и сырую, и жареную рыбу (общий счётчик).
 4. _fried_fish_cap режет количество по остатку и отказывает при исчерпании.
-5. Протухшая сырая рыба → одна «Испорченная еда» за каждую штуку; цена испорченной 3 НМ.
+5. Протухшая сырая рыба (в инвентаре, через add_fish_catch kind='fish') → «Испорченная еда»
+   за каждую штуку; свежая рыба остаётся; ресурс-улов остаётся в fish_catches; цена испорченной 3 НМ.
 
 Запуск: .venv\\Scripts\\python.exe smoke_245.py
 """
@@ -116,7 +117,7 @@ async def run():
         # 5. Протухшая сырая рыба → «Испорченная еда», по одной штуке на улов
         import time
         from config import FIRE_SPOILED_FOOD_NAME
-        from database.db import spoil_expired_catches, add_fish_catch, get_inventory_item
+        from database.db import spoil_expired_catches, add_fish_catch, get_inventory_item, process_food_expiry
         await add_item(name="Мерцающий сом", description="тест", price=240, sell_price=120,
                        rarity=1, category="fishing", stock=-1, added_by=0,
                        ap_cost=0, damage=0, heal=0)
@@ -131,16 +132,27 @@ async def run():
         now = int(time.time())
         await add_fish_catch(PILOT2, fish['id'], 1, kind="fish", expires_at=str(now - 10))
         await add_fish_catch(PILOT2, fish['id'], 1, kind="fish", expires_at=str(now - 5))
-        await add_fish_catch(PILOT2, fish['id'], 1, kind="fish", expires_at=str(now + 3600))
-        converted = await spoil_expired_catches(PILOT2)
-        check("два протухших улова превращены", converted == 2)
+        inv_raw = await get_inventory_item(PILOT2, fish['id'])
+        check("сырая рыба лежит в инвентаре, не в уловах",
+              inv_raw is not None and inv_raw['quantity'] == 2)
+        converted = await process_food_expiry(PILOT2)
+        check("два протухших сома превращены", converted == 2)
+        inv_raw = await get_inventory_item(PILOT2, fish['id'])
+        check("протухшая сырая рыба ушла из инвентаря", inv_raw is None)
         inv = await get_inventory_item(PILOT2, spoiled['id'])
         check("в инвентаре две испорченные еды", inv is not None and inv['quantity'] == 2)
+        await add_fish_catch(PILOT2, fish['id'], 1, kind="fish", expires_at=str(now + 3600))
+        check("свежая рыба не протухла",
+              await process_food_expiry(PILOT2) == 0)
+        inv_raw = await get_inventory_item(PILOT2, fish['id'])
+        check("свежая рыба осталась в инвентаре", inv_raw is not None and inv_raw['quantity'] == 1)
+        await add_fish_catch(PILOT2, fish['id'], 1, kind="resource")
+        converted = await spoil_expired_catches(PILOT2)
         conn = await get_db()
         left = (await (await conn.execute(
             "SELECT COUNT(*) AS c FROM fish_catches WHERE user_id = ? AND sold_at IS NULL",
             (PILOT2,))).fetchone())['c']
-        check("свежий улов остался", left == 1)
+        check("ресурс-улов не портится и остался в fish_catches", converted == 0 and left == 1)
     finally:
         await close_db()
         if os.path.exists(_TEST_DB):
