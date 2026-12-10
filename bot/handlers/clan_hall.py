@@ -1456,22 +1456,22 @@ async def _render_clan_grind(cb: CallbackQuery, clan, building, exp):
     from utils.cutting import grind_candidates, CONVERT_DOWN
     clan_id = int(clan["id"])
     slot_index = int(exp["slot_index"])
-    lines = [f"🥄 <b>Измельчить</b> — клан «{_esc(clan['name'])}»", "",
-             "Понижает предмет на один уровень: слайс → 2 дольки, долька → 4 кубика, филе → ломтики (4 или 7). Обратно нельзя."]
+    lines = [_LT("ck.grind.header", title=_LT("ck.grind.title"), clan=_esc(clan['name'])), "",
+             _LT("ck.grind.intro")]
     rows = []
     cands = await grind_candidates(cb.from_user.id)
     for item in cands:
         qty = int(item.get("quantity") or 0)
         target, per = CONVERT_DOWN[item["name"]]
         rows.append([InlineKeyboardButton(
-            text=f"🥄 1 × {item['name']} → {per} «{target}» ({qty} шт.)",
+            text=_LT("ck.grind.one", item=item['name'], per=per, target=target, qty=qty),
             callback_data=f"clanh:grind_do:{clan_id}:{slot_index}:{item['id']}:1")])
         if qty > 1:
             rows.append([InlineKeyboardButton(
-                text=f"🥄 Всё: {item['name']} ({qty} шт.)",
+                text=_LT("ck.grind.all", item=item['name'], qty=qty),
                 callback_data=f"clanh:grind_do:{clan_id}:{slot_index}:{item['id']}:all")])
     if not cands:
-        lines.append("\nПодходящих предметов в инвентаре нет.")
+        lines.append("\n" + _LT("ck.grind.none"))
     rows.append([InlineKeyboardButton(
         text=_LT("ck.btn.back_kitchen"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     photo = await resolve_expansion_photo(building, exp)
@@ -1773,21 +1773,21 @@ async def clan_hall_recipe_cb(cb: CallbackQuery):
     et = exp["expansion_type"]
     level = int(exp["expansion_level"] or 1)
     if et not in ("kitchen", "workbench"):
-        await cb.answer("❌ Здесь нельзя готовить.", show_alert=True)
+        await cb.answer(_LT("ck.rcp.no_cook"), show_alert=True)
         return
     recipe = await get_recipe(recipe_id)
     if not recipe:
-        await cb.answer("❌ Рецепт не найден.", show_alert=True)
+        await cb.answer(_LT("ck.rcp.not_found"), show_alert=True)
         return
     if not (await has_user_recipe(cb.from_user.id, recipe_id)
             or await has_clan_recipe(clan_id, recipe_id)):
-        await cb.answer("❌ Ты ещё не изучил этот рецепт.", show_alert=True)
+        await cb.answer(_LT("ck.rcp.not_learned"), show_alert=True)
         return
     if recipe["required_expansion"] != et:
-        await cb.answer("❌ Это расширение не подходит для рецепта.", show_alert=True)
+        await cb.answer(_LT("ck.rcp.wrong_exp"), show_alert=True)
         return
     if int(recipe["required_level"] or 1) > level:
-        await cb.answer("❌ Рецепт выше уровня расширения.", show_alert=True)
+        await cb.answer(_LT("ck.rcp.too_high"), show_alert=True)
         return
 
     ingredients = parse_ingredients(recipe)
@@ -1796,10 +1796,10 @@ async def clan_hall_recipe_cb(cb: CallbackQuery):
     time_sec = int(recipe["production_time"] or 0)
     lines = [
         f"📋 <b>{_esc(recipe['name'])}</b>",
-        f"Клан «{_esc(clan['name'])}» • {clan_expansion_name(et)} ур. {level}",
+        _LT("ck.rcp.clan", clan=_esc(clan['name']), exp=clan_expansion_name(et), level=level),
         f"{_esc(recipe['description'] or '')}",
         "",
-        "Ингредиенты:",
+        _LT("ck.rcp.ing"),
     ]
     can_craft = True
     for ing_name, qty in ingredients:
@@ -1809,18 +1809,18 @@ async def clan_hall_recipe_cb(cb: CallbackQuery):
         mark = "✅" if have >= qty else "❌"
         lines.append(f"  {mark} {_esc(ing_name)}: {have}/{qty}")
     lines.append("")
-    lines.append(f"ОД: <b>{ap_cost}</b> • Время: ~{time_sec} сек")
-    lines.append("Крафт личный: ингредиенты и ОД — твои, результат — тебе.")
+    lines.append(_LT("ck.rcp.ap", ap=ap_cost, time=time_sec))
+    lines.append(_LT("ck.rcp.personal"))
 
     rows = []
     if can_craft:
         rows.append([InlineKeyboardButton(
-            text=f"🏭 Готовить ({time_sec} сек)",
+            text=_LT("ck.btn.cook", time=time_sec),
             callback_data=f"clanh:craft:{clan_id}:{slot_index}:{recipe_id}")])
     else:
-        lines.append("\n⚠️ Не хватает ингредиентов!")
+        lines.append("\n" + _LT("ck.rcp.short"))
     rows.append([InlineKeyboardButton(
-        text="🔙 К рецептам", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+        text=_LT("ck.btn.back_recipes"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     rows.append([InlineKeyboardButton(
         text="🚪 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
 
@@ -1841,7 +1841,7 @@ async def clan_hall_craft_cb(cb: CallbackQuery):
         return
     et = exp["expansion_type"]
     if et not in ("kitchen", "workbench"):
-        await cb.answer("❌ Здесь нельзя готовить.", show_alert=True)
+        await cb.answer(_LT("ck.rcp.no_cook"), show_alert=True)
         return
 
     uid = cb.from_user.id

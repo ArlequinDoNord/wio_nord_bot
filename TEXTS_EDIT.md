@@ -1408,6 +1408,134 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.grind.all
+
+- ТЕКУЩИЙ RU: `"🥄 Всё: {item} ({qty} шт.)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🥄 All: {item} ({qty} pcs)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.grind.header
+
+- ТЕКУЩИЙ RU: `"🥄 <b>{title}</b> — клан «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🥄 <b>{title}</b> — clan «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.grind.intro
+
+- ТЕКУЩИЙ RU: `"Понижает предмет на один уровень: слайс → 2 дольки, долька → 4 кубика, филе → ломтики (4 или 7). Обратно нельзя."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Lowers an item by one tier: slice → 2 chunks, chunk → 4 cubes, fillet → slices (4 or 7). Can't be undone."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.grind.none
+
+- ТЕКУЩИЙ RU: `"Подходящих предметов в инвентаре нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No suitable items in your inventory."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.grind.one
+
+- ТЕКУЩИЙ RU: `"🥄 1 × {item} → {per} «{target}» ({qty} шт.)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🥄 1 × {item} → {per} «{target}» ({qty} pcs)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.grind.title
+
+- ТЕКУЩИЙ RU: `"Измельчить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Grind"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.ap
+
+- ТЕКУЩИЙ RU: `"ОД: <b>{ap}</b> • Время: ~{time} сек"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"AP: <b>{ap}</b> • Time: ~{time} sec"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.clan
+
+- ТЕКУЩИЙ RU: `"Клан «{clan}» • {exp} ур. {level}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Clan «{clan}» • {exp} lvl {level}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.ing
+
+- ТЕКУЩИЙ RU: `"Ингредиенты:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Ingredients:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.no_cook
+
+- ТЕКУЩИЙ RU: `"❌ Здесь нельзя готовить."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ You can't cook here."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.not_found
+
+- ТЕКУЩИЙ RU: `"❌ Рецепт не найден."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Recipe not found."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.not_learned
+
+- ТЕКУЩИЙ RU: `"❌ Ты ещё не изучил этот рецепт."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ You haven't learned this recipe yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.personal
+
+- ТЕКУЩИЙ RU: `"Крафт личный: ингредиенты и ОД — твои, результат — тебе."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Personal craft: ingredients and AP are yours, the result goes to you."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.short
+
+- ТЕКУЩИЙ RU: `"⚠️ Не хватает ингредиентов!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚠️ Not enough ingredients!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.too_high
+
+- ТЕКУЩИЙ RU: `"❌ Рецепт выше уровня расширения."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ The recipe is above the expansion level."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rcp.wrong_exp
+
+- ТЕКУЩИЙ RU: `"❌ Это расширение не подходит для рецепта."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This expansion doesn't suit the recipe."`
+- ✏️ НОВЫЙ EN:
+
+
 ### common.back
 
 - ТЕКУЩИЙ RU: `"Назад"`
