@@ -56,6 +56,22 @@ def run() -> int:
 
     check("ck.* исключены из кнопок меню", all(k.startswith(L._NOT_MENU_PREFIXES) for k in keys))
 
+    # Раздел: экраны клан-холла (библиотека, душевые, дерево, сад, лавка, здание/комната).
+    import re
+    new_keys = [k for k in L.STRINGS if k.startswith(("ck.lib.", "ck.bld.", "ck.house.", "ck.shop."))]
+    check(f"новых ключей клан-холла заведено: {len(new_keys)}", len(new_keys) >= 130)
+    for k in new_keys:
+        entry = L.STRINGS[k]
+        ru, en = entry.get("ru") or "", entry.get("en") or ""
+        check(f"{k}: есть ru и en", bool(ru) and bool(en))
+        check(f"{k}: en отличается от ru", en != ru)
+        check(f"{k}: плейсхолдеры ru и en совпадают",
+              sorted(re.findall(r"\{(\w+)\}", ru)) == sorted(re.findall(r"\{(\w+)\}", en)))
+    shop_card = L.STRINGS["ck.shop.card"]
+    check("ck.shop.card: в ru и en есть все поля", all(
+        "{" + f + "}" in shop_card["ru"] and "{" + f + "}" in shop_card["en"]
+        for f in ("name", "price", "avail", "limit_text", "left", "desc")))
+
     print(f"\nИТОГО: {passed} ok, {failed} FAIL")
     return 1 if failed else 0
 

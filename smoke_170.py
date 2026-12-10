@@ -103,7 +103,7 @@ async def main():
           and 'async def clan_hall_admexphoto_cb' in src)
     check("FSM wait_expansion_photo есть",
           'wait_expansion_photo' in src and 'wait_expansion_photo = State()' in src)
-    check("кнопки «🖼 Картинка (админ)» на экранах >=", src.count('Картинка (админ)') >= 5)
+    check("кнопки админ-картинки на экранах >=", src.count('clanh:admexphoto') >= 5)
 
     print("\n4. Guard при выключенном флаге")
     # Fake callback через guard middleware нельзя — проверяем текст заглушки

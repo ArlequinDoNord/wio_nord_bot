@@ -1256,6 +1256,414 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.bld.act_garden
+
+- ТЕКУЩИЙ RU: `"грядки"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"garden beds"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.act_kitchen
+
+- ТЕКУЩИЙ RU: `"готовить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"cook"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.act_library
+
+- ТЕКУЩИЙ RU: `"читать"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"read"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.act_open
+
+- ТЕКУЩИЙ RU: `"открыть"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"open"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.act_shop
+
+- ТЕКУЩИЙ RU: `"покупать"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"shop"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.act_shower
+
+- ТЕКУЩИЙ RU: `"помыться"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"wash up"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.act_workbench
+
+- ТЕКУЩИЙ RU: `"крафтить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"craft"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.admin_photo
+
+- ТЕКУЩИЙ RU: `"🖼 Картинка (админ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🖼 Picture (admin)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.building
+
+- ТЕКУЩИЙ RU: `"Здание: <b>{name}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Building: <b>{name}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.built_head
+
+- ТЕКУЩИЙ RU: `"🏰 <b>{bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 <b>{bname}</b> — clan «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.clear_photo
+
+- ТЕКУЩИЙ RU: `"❌ Убрать фото здания (админ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Remove building photo (admin)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.constr_photo
+
+- ТЕКУЩИЙ RU: `"🏗 Фото-заглушка стройки (админ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏗 Construction placeholder photo (admin)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.default_name
+
+- ТЕКУЩИЙ RU: `"Здание клана"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Clan building"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.donate
+
+- ТЕКУЩИЙ RU: `"➕ Внести ресурсы"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"➕ Contribute resources"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.empty_slot
+
+- ТЕКУЩИЙ RU: `"▫️ <i>Пустой слот</i>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"▫️ <i>Empty slot</i>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.enter_btn
+
+- ТЕКУЩИЙ RU: `"🚪 Войти в здание"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Enter building"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.exp_btn
+
+- ТЕКУЩИЙ RU: `"{icon} {name} (ур. {level}) — {action}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{icon} {name} (lvl {level}) — {action}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.exp_not_working
+
+- ТЕКУЩИЙ RU: `"❌ {name} пока не работает."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ {name} isn't working yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.facade_back
+
+- ТЕКУЩИЙ RU: `"🔙 К фасаду здания"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to building facade"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.inside_head
+
+- ТЕКУЩИЙ RU: `"🚪 <b>Внутри: {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 <b>Inside: {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.manage_exp
+
+- ТЕКУЩИЙ RU: `"⚙️ Управление расширениями"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚙️ Manage expansions"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.new_level
+
+- ТЕКУЩИЙ RU: `"новый уровень"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"next level"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.no_photo
+
+- ТЕКУЩИЙ RU: `"<i>🖼 Индивидуальная картинка здания ещё не загружена.</i>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"<i>🖼 The building's own picture hasn't been uploaded yet.</i>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.not_built
+
+- ТЕКУЩИЙ RU: `"❌ Здание клана ещё не построено."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ The clan building isn't built yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.available
+
+- ТЕКУЩИЙ RU: `"Доступные рецепты:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Available recipes:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.buy_hint
+
+- ТЕКУЩИЙ RU: `"Купи «📜 Рецепты» в Магазине 🏪 или сдай книгу в клановую библиотеку."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Buy «📜 Recipes» in the Shop 🏪 or donate a book to the clan library."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.from_lib
+
+- ТЕКУЩИЙ RU: `"Из клановой библиотеки:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"From the clan library:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.head
+
+- ТЕКУЩИЙ RU: `"{icon} <b>{name}</b> (ур. {level}) — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{icon} <b>{name}</b> (lvl {level}) — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.level_rule
+
+- ТЕКУЩИЙ RU: `"Уровень кланового расширения задаёт, какие рецепты доступны."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The clan expansion level decides which recipes are available."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.locked_clan
+
+- ТЕКУЩИЙ RU: `"🔒 В клановой библиотеке, но нужен уровень выше (твой — {level} ур.):"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 In the clan library, but needs a higher level (yours — lvl {level}):"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.locked_own
+
+- ТЕКУЩИЙ RU: `"🔒 Выучено, но нужно расширение выше (твоё — {level} ур.):"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 Learned, but needs a higher expansion (yours — lvl {level}):"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.need_lvl
+
+- ТЕКУЩИЙ RU: `"  • {name} — нужен ур. {req}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"  • {name} — needs lvl {req}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.none_learned
+
+- ТЕКУЩИЙ RU: `"Нет выученных рецептов."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No recipes learned yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.none_level
+
+- ТЕКУЩИЙ RU: `"Рецептов для этого уровня нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No recipes for this level."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.room.personal
+
+- ТЕКУЩИЙ RU: `"Крафт личный: ингредиенты и ОД списываются у тебя, результат — в твой инвентарь."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Personal crafting: ingredients and AP are taken from you, the result goes to your inventory."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.set_photo
+
+- ТЕКУЩИЙ RU: `"🖼 Установить фото здания (админ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🖼 Set building photo (admin)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.slot_filled
+
+- ТЕКУЩИЙ RU: `"  {idx}. {icon} <b>{name}</b> — ур. {lvl}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"  {idx}. {icon} <b>{name}</b> — lvl {lvl}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.slots_head
+
+- ТЕКУЩИЙ RU: `"Слоты расширений ({slots} шт., макс. ур. {max_lvl}):"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Expansion slots ({slots} total, max lvl {max_lvl}):"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.slots_line
+
+- ТЕКУЩИЙ RU: `"• Слотов расширений: <b>{slots}</b> (макс. уровень: <b>{max_lvl}</b>)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• Expansion slots: <b>{slots}</b> (max level: <b>{max_lvl}</b>)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.storage
+
+- ТЕКУЩИЙ RU: `"📦 Склад клана"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📦 Clan storage"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.storage_note
+
+- ТЕКУЩИЙ RU: `"📦 Клановый склад и взносы доступны всем членам клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📦 Clan storage and contributions are open to all clan members."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.to_clan
+
+- ТЕКУЩИЙ RU: `"🔙 К клану"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to clan"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.type_line
+
+- ТЕКУЩИЙ RU: `"• Тип здания: <b>{bname}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• Building type: <b>{bname}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.unavailable
+
+- ТЕКУЩИЙ RU: `"❌ Здание клана недоступно."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ The clan building is unavailable."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.upg_head
+
+- ТЕКУЩИЙ RU: `"🚧 Идёт улучшение до «<b>{target}</b>»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚧 Upgrading to «<b>{target}</b>»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.upg_line
+
+- ТЕКУЩИЙ RU: `"• 🚧 Идёт улучшение до «<b>{target}</b>» (до {completes} UTC)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• 🚧 Upgrading to «<b>{target}</b>» (until {completes} UTC)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.upg_rules
+
+- ТЕКУЩИЙ RU: `"Пока идут работы, доступны слоты и лимиты текущего уровня; ставить и улучшать расширения нельзя, а пользоваться уже установленными — можно."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"While work is under way, the current level's slots and limits are available; expansions can't be installed or upgraded, but installed ones can be used."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.upg_until
+
+- ТЕКУЩИЙ RU: `" (до {when} UTC)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `" (until {when} UTC)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.upgrade_btn
+
+- ТЕКУЩИЙ RU: `"⬆️ Улучшить до «{name}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⬆️ Upgrade to «{name}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.usable_note
+
+- ТЕКУЩИЙ RU: `"🛠 Кухня, стол, душевые, сад, библиотека и лавка доступны всем — крафт личный, урожай сада и книги идут на нужды клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛠 Kitchen, workbench, showers, garden, library and shop are open to everyone: crafting is personal, garden harvest and books go to the clan's needs."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.bld.welcome
+
+- ТЕКУЩИЙ RU: `"Добро пожаловать в клан-холл!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Welcome to the clan hall!"`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.btn.back_kitchen
 
 - ТЕКУЩИЙ RU: `"🔙 К кухне"`
@@ -1512,6 +1920,566 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.house.garden.back
+
+- ТЕКУЩИЙ RU: `"🔙 К саду"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to garden"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.empty
+
+- ТЕКУЩИЙ RU: `"▫️ <i>Пустая грядка</i>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"▫️ <i>Empty bed</i>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.harvest_all_btn
+
+- ТЕКУЩИЙ RU: `"🧺 Собрать весь урожай ({total} шт.)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧺 Harvest all ({total} pcs)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.harvest_all_ok
+
+- ТЕКУЩИЙ RU: `"🧺 Собрано на склад клана: {summary}!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧺 Harvested to clan storage: {summary}!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.harvest_btn
+
+- ТЕКУЩИЙ RU: `"🍎 Грядка {plot} ({plant}): собрать ×{fruits}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍎 Bed {plot} ({plant}): harvest ×{fruits}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.harvest_ok
+
+- ТЕКУЩИЙ RU: `"🍎 Собрано на склад клана: {name} ×{qty}!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍎 Harvested to clan storage: {name} ×{qty}!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.harvest_rule
+
+- ТЕКУЩИЙ RU: `"Собирает урожай только глава клана — плоды идут в клановый склад."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Only the clan leader harvests: the fruit goes to clan storage."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.header
+
+- ТЕКУЩИЙ RU: `"🌱 <b>Сад</b> (ур. {level}) — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌱 <b>Garden</b> (lvl {level}) — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.leader_only
+
+- ТЕКУЩИЙ RU: `"❌ Собирать урожай кланового сада может только глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only the clan leader can harvest the clan garden."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.no_plot
+
+- ТЕКУЩИЙ RU: `"❌ Такой грядки в саду нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ There is no such bed in the garden."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.no_seeds
+
+- ТЕКУЩИЙ RU: `"В твоём инвентаре нет семян."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You have no seeds in your inventory."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.no_slot
+
+- ТЕКУЩИЙ RU: `"❌ В этом слоте нет сада."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ There is no garden in this slot."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.none_ripe
+
+- ТЕКУЩИЙ RU: `"❌ Спелых плодов для сбора пока нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ No ripe fruit to harvest yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.pick_seed
+
+- ТЕКУЩИЙ RU: `"Выбери семечко из личного инвентаря:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Pick a seed from your inventory:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.plant_btn
+
+- ТЕКУЩИЙ RU: `"🌱 Грядка {plot}: посадить семечко"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌱 Bed {plot}: plant a seed"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.plant_head
+
+- ТЕКУЩИЙ RU: `"🌱 <b>Посадка на грядку {plot}</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌱 <b>Planting in bed {plot}</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.plant_rule
+
+- ТЕКУЩИЙ RU: `"Сажать может любой член клана (семя списывается из твоего инвентаря)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Any clan member can plant (the seed is taken from your inventory)."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.planted_by
+
+- ТЕКУЩИЙ RU: `" (посадил: {name})"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `" (planted by: {name})"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.planted_ok
+
+- ТЕКУЩИЙ RU: `"🌱 На грядку {plot} посажено: {msg}!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌱 Planted in bed {plot}: {msg}!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.plot_busy
+
+- ТЕКУЩИЙ RU: `"❌ Грядка уже занята."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ That bed is already taken."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.plots
+
+- ТЕКУЩИЙ RU: `"Здание: <b>{bname}</b> • Грядок: <b>{plots}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Building: <b>{bname}</b> • Beds: <b>{plots}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.ripe_hint
+
+- ТЕКУЩИЙ RU: `"<i>Собрать спелые плоды на клановый склад может глава клана.</i>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"<i>Only the clan leader can move ripe fruit to clan storage.</i>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.seed_btn
+
+- ТЕКУЩИЙ RU: `"🌱 {name} ({qty} шт.)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌱 {name} ({qty} pcs)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.tail_fruits
+
+- ТЕКУЩИЙ RU: `"{stage}, 🍎 плодов: {fruits}/5"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{stage}, 🍎 fruit: {fruits}/5"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.tail_stage
+
+- ТЕКУЩИЙ RU: `"{stage}, до след. стадии {days} сут."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{stage}, next stage in {days} days"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.garden.tail_wait
+
+- ТЕКУЩИЙ RU: `"{stage}, до плодов {days} сут."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{stage}, fruit in {days} days"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.btn
+
+- ТЕКУЩИЙ RU: `"🚿 Принять душ (+{ap} ОД)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚿 Take a shower (+{ap} AP)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.can
+
+- ТЕКУЩИЙ RU: `"Раз в игровые сутки можно освежиться: <b>+{ap} ОД</b> и −{sober} мин к состояниям «пьян» и «очень пьян»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Once per game day you can freshen up: <b>+{ap} AP</b> and −{sober} min off the «drunk» and «very drunk» states."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.cooldown
+
+- ТЕКУЩИЙ RU: `"Кулдаун личный и общий с душевой в жилье."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The cooldown is personal and shared with the housing shower."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.done_today
+
+- ТЕКУЩИЙ RU: `"✅ Сегодня ты уже мылся — приходи после сброса суток."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ You've already washed up today — come back after the daily reset."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.frost
+
+- ТЕКУЩИЙ RU: `"❄️ Морозные состояния (корка, обморожение, ледяной покров, глыба) тоже снимаются."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ Frost states (crust, frostbite, ice cover, ice block) are removed too."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.head
+
+- ТЕКУЩИЙ RU: `"🚿 <b>Душевые</b> (ур. {level}) — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚿 <b>Showers</b> (lvl {level}) — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.no_slot
+
+- ТЕКУЩИЙ RU: `"❌ В этом слоте нет душевых."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ There are no showers in this slot."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.ok_alert
+
+- ТЕКУЩИЙ RU: `"🚿 Освежился: +{ap} ОД!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚿 Freshened up: +{ap} AP!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.sober_alert
+
+- ТЕКУЩИЙ RU: `"🍺 {titles}: −{sober} мин."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍺 {titles}: −{sober} min."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.sober_all
+
+- ТЕКУЩИЙ RU: `"✅ Ты совсем трезв."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ You're completely sober."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.spa_head
+
+- ТЕКУЩИЙ RU: `"🧖 <b>Банный спа-комплекс</b> (ур. {level}) — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧖 <b>Bathhouse spa</b> (lvl {level}) — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.shower.today_alert
+
+- ТЕКУЩИЙ RU: `"🚿 Сегодня ты уже мылся — приходи завтра."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚿 You've already washed up today — come back tomorrow."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.back
+
+- ТЕКУЩИЙ RU: `"🔙 К Древу"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to the Tree"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.choose
+
+- ТЕКУЩИЙ RU: `"🌿 <b>{msg}</b>\n\nБольшой кристалл янтаря «{name}» созрел!\nКуда поместить?"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌿 <b>{msg}</b>\n\nA large amber crystal «{name}» has ripened!\nWhere should it go?"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.collect_btn
+
+- ТЕКУЩИЙ RU: `"🍯 Собрать {name}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍯 Collect {name}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.head
+
+- ТЕКУЩИЙ RU: `"🌳 *{name}* (слот {slot})\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌳 *{name}* (slot {slot})\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.intro
+
+- ТЕКУЩИЙ RU: `"Тёплое клановое Древо из Круговорота: члены клана медитируют у его корней, а крона со временем зреет Эссенцией Памяти."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The warm clan Tree from the Cycle: clan members meditate at its roots, and its crown slowly ripens Memory Essence."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.inv_ok
+
+- ТЕКУЩИЙ RU: `"🎒 «{name}» в инвентаре: продать за {sell} НМ на скупке или сберечь."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎒 «{name}» is in your inventory: sell it for {sell} NM at the buyer or keep it."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.lamps
+
+- ТЕКУЩИЙ RU: `"🪔 Ламп у членов клана: {lamps}/{req} (уходит вместе с Древом)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🪔 Lamps among clan members: {lamps}/{req} (they go with the Tree)."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.leader_collect
+
+- ТЕКУЩИЙ RU: `"❌ Собрать Эссенцию может только глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only the clan leader can collect the Essence."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.leader_only
+
+- ТЕКУЩИЙ RU: `"❌ Только глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Clan leader only."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.medit_btn
+
+- ТЕКУЩИЙ RU: `"🧘 Медитировать у Древа (+{ap} ОД)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧘 Meditate at the Tree (+{ap} AP)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.medit_can
+
+- ТЕКУЩИЙ RU: `"🧘 Раз в сутки у Древа: медитация — +{ap} ОД (в дополнение к домашней Лампе)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧘 Once a day at the Tree: meditation gives +{ap} AP (on top of the home Lamp)."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.medit_done
+
+- ТЕКУЩИЙ RU: `"🧘 Ты уже медитировал у Древа сегодня — приходи завтра."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧘 You already meditated at the Tree today — come back tomorrow."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.medit_ok
+
+- ТЕКУЩИЙ RU: `"🧘 Медитация у Древа: +{gained} ОД!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧘 Meditation at the Tree: +{gained} AP!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.no_item
+
+- ТЕКУЩИЙ RU: `"⚠️ Предмет Эссии не заведён."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚠️ The Essence item isn't set up."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.ripe
+
+- ТЕКУЩИЙ RU: `"🌿 Эссенция Памяти созрела! Глава может её собрать."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌿 Memory Essence is ripe! The leader can collect it."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.ripening
+
+- ТЕКУЩИЙ RU: `"🌿 Эссенция Памяти зреет: через ~{days} сут. ({when}), каждые {every} суток."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌿 Memory Essence is ripening: in ~{days} days ({when}), every {every} days."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.ripening_btn
+
+- ТЕКУЩИЙ RU: `"🌿 {name} зреет…"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌿 {name} is ripening…"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.store_ok
+
+- ТЕКУЩИЙ RU: `"📦 «{name}» отправлен на склад клана — в запас для будущих крафтов."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📦 «{name}» sent to clan storage, kept in reserve for future crafts."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.timer_wait
+
+- ТЕКУЩИЙ RU: `"🌿 Таймер Эссии запустится при установке Древа."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌿 The Essence timer starts when the Tree is installed."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.to_inv
+
+- ТЕКУЩИЙ RU: `"🎒 В инвентарь (на продажу)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎒 To inventory (for sale)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.house.tree.to_store
+
+- ТЕКУЩИЙ RU: `"📦 На склад клана (в запас)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📦 To clan storage (in reserve)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.back
+
+- ТЕКУЩИЙ RU: `"🔙 К библиотеке"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to library"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.empty
+
+- ТЕКУЩИЙ RU: `"Библиотека пуста. Сдай первую книгу рецептов из инвентаря!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The library is empty. Donate the first recipe book from your inventory!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.give_btn
+
+- ТЕКУЩИЙ RU: `"📄 Сдать: {name}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📄 Donate: {name}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.header
+
+- ТЕКУЩИЙ RU: `"📚 <b>Библиотека рецептов</b> (ур. {level}) — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📚 <b>Recipe library</b> (lvl {level}) — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.list_head
+
+- ТЕКУЩИЙ RU: `"Рецепты клана:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Clan recipes:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.no_book
+
+- ТЕКУЩИЙ RU: `"❌ Этой книги в библиотеке нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ That book isn't in the library."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.not_installed
+
+- ТЕКУЩИЙ RU: `"❌ Библиотека не установлена."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ The library isn't installed."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.not_lib
+
+- ТЕКУЩИЙ RU: `"❌ Это не библиотека."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This is not a library."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.rule
+
+- ТЕКУЩИЙ RU: `"Рецепты из библиотеки доступны ВСЕМ членам клана в кухне и крафтовом столе\n(гейт по уровню кухни/стола — как обычно). Книга сдаётся навсегда."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Recipes from the library are available to ALL clan members in the kitchen and workbench\n(level gate for kitchen/workbench as usual). A donated book stays in the library forever."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.teaches
+
+- ТЕКУЩИЙ RU: `"Чему учит:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Teaches:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.lib.total
+
+- ТЕКУЩИЙ RU: `"Всего рецептов: <b>{count}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Total recipes: <b>{count}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.mush.ess
 
 - ТЕКУЩИЙ RU: `", эссенция {chance}%"`
@@ -1645,6 +2613,142 @@
 - ТЕКУЩИЙ RU: `"❌ Это расширение не подходит для рецепта."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❌ This expansion doesn't suit the recipe."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.back_btn
+
+- ТЕКУЩИЙ RU: `"🏪 В лавку"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏪 Back to shop"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.buy_btn
+
+- ТЕКУЩИЙ RU: `"✅ Купить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Buy"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.card
+
+- ТЕКУЩИЙ RU: `"🛒 {name} — 💰 {price} НМ\nОплата НМ со склада клана: {avail}\n{limit_text}Осталось за сутки: {left}\n\n{desc}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛒 {name} — 💰 {price} NM\nNM paid from clan storage: {avail}\n{limit_text}Left today: {left}\n\n{desc}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.empty
+
+- ТЕКУЩИЙ RU: `"Лавка пока пуста — админ добавит товары накидкой и дисплеем."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The shop is empty for now. The admin will stock it soon."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.header
+
+- ТЕКУЩИЙ RU: `"🏪 <b>Клановая лавка</b> (ур. {level}) — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏪 <b>Clan shop</b> (lvl {level}) — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.item_btn
+
+- ТЕКУЩИЙ RU: `"🛒 {name} — 💰 {price} НМ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛒 {name} — 💰 {price} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.items
+
+- ТЕКУЩИЙ RU: `"Товары:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Items:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.left_extra
+
+- ТЕКУЩИЙ RU: `" Осталось покупок сегодня: {left}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `" Purchases left today: {left}."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.limit
+
+- ТЕКУЩИЙ RU: `"Лимит: {limit}/день.\n"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Limit: {limit}/day.\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.limit_today
+
+- ТЕКУЩИЙ RU: `"Покупок на тебя сегодня: <b>{bought}</b> из {limit}, лимит общий на всю лавку. Сутки — игровое время города."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Purchases for you today: <b>{bought}</b> of {limit}; the limit is shared across the whole shop. Days follow the city's game time."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.no_limit
+
+- ТЕКУЩИЙ RU: `"Без лимита на день."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No daily limit."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.no_limit_word
+
+- ТЕКУЩИЙ RU: `"без лимита"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"no limit"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.not_installed
+
+- ТЕКУЩИЙ RU: `"❌ Лавка не установлена."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ The shop isn't installed."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.pcs
+
+- ТЕКУЩИЙ RU: `"{n} шт."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{n} pcs"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.row
+
+- ТЕКУЩИЙ RU: `"  • {name} — 💰 {price} НМ ({stock})"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"  • {name} — 💰 {price} NM ({stock})"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.stock
+
+- ТЕКУЩИЙ RU: `"ост. {n}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"left {n}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.shop.unavailable
+
+- ТЕКУЩИЙ RU: `"❌ Товар скрыт или распродан."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ The item is hidden or sold out."`
 - ✏️ НОВЫЙ EN:
 
 

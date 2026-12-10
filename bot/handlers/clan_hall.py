@@ -421,20 +421,20 @@ def build_hall_building_text(clan, building_row) -> str:
 def build_hall_built_text(clan, building_row) -> str:
     btype = building_row["building_type"]
     cfg = _building_cfg(btype)
-    bname = cfg.get("name") or btype or "Здание клана"
+    bname = cfg.get("name") or btype or _LT("ck.bld.default_name")
     slots = cfg.get("slots", 0)
     max_lvl = cfg.get("max_level", 1)
     lines = [
-        f"🏰 <b>{_esc(bname)}</b> — «{_esc(clan['name'])}»",
+        _LT("ck.bld.built_head", bname=_esc(bname), clan=_esc(clan['name'])),
         "",
-        f"• Тип здания: <b>{_esc(bname)}</b>",
-        f"• Слотов расширений: <b>{slots}</b> (макс. уровень: <b>{max_lvl}</b>)",
+        _LT("ck.bld.type_line", bname=_esc(bname)),
+        _LT("ck.bld.slots_line", slots=slots, max_lvl=max_lvl),
     ]
     if building_row["status"] == "upgrading":
         tcfg = _building_cfg(building_row["target_type"])
-        tname = tcfg.get("name") or building_row["target_type"] or "новый уровень"
+        tname = tcfg.get("name") or building_row["target_type"] or _LT("ck.bld.new_level")
         completes = str(building_row["completes_at"] or "")[:16].replace("T", " ")
-        lines.append(f"• 🚧 Идёт улучшение до «<b>{_esc(tname)}</b>» (до {completes} UTC)")
+        lines.append(_LT("ck.bld.upg_line", target=_esc(tname), completes=completes))
     keys = building_row.keys()
     has_photo = any(
         (building_row.get(f"photo_{k}") or "").strip()
@@ -445,15 +445,15 @@ def build_hall_built_text(clan, building_row) -> str:
         and (building_row["building_photo_file_id"] or "").strip()
     )
     if not has_photo and building_row["status"] == "built":
-        lines.append("\n<i>🖼 Индивидуальная картинка здания ещё не загружена.</i>")
-    lines.append("\nДобро пожаловать в клан-холл!")
+        lines.append("\n" + _LT("ck.bld.no_photo"))
+    lines.append("\n" + _LT("ck.bld.welcome"))
     return "\n".join(lines)
 
 
 def build_hall_inside_text(clan, building_row, expansions=None) -> str:
     btype = building_row["building_type"]
     cfg = _building_cfg(btype)
-    bname = cfg.get("name") or btype or "Здание клана"
+    bname = cfg.get("name") or btype or _LT("ck.bld.default_name")
     slots = int(cfg.get("slots") or 0)
     max_lvl = int(cfg.get("max_level") or 1)
     by_slot = {}
@@ -463,8 +463,8 @@ def build_hall_inside_text(clan, building_row, expansions=None) -> str:
         except Exception:
             continue
     lines = [
-        f"🚪 <b>Внутри: {_esc(bname)}</b> — «{_esc(clan['name'])}»",
-        f"Слоты расширений ({slots} шт., макс. ур. {max_lvl}):",
+        _LT("ck.bld.inside_head", bname=_esc(bname), clan=_esc(clan['name'])),
+        _LT("ck.bld.slots_head", slots=slots, max_lvl=max_lvl),
         "",
     ]
     for idx in range(1, slots + 1):
@@ -472,32 +472,26 @@ def build_hall_inside_text(clan, building_row, expansions=None) -> str:
         if exp:
             et = exp["expansion_type"]
             lvl = int(exp["expansion_level"] or 1)
-            lines.append(
-                f"  {idx}. {clan_expansion_icon(et)} <b>{_esc(clan_expansion_name(et))}</b>"
-                f" — ур. {lvl}")
+            lines.append(_LT("ck.bld.slot_filled", idx=idx, icon=clan_expansion_icon(et),
+                             name=_esc(clan_expansion_name(et)), lvl=lvl))
         else:
-            lines.append(f"  {idx}. ▫️ <i>Пустой слот</i>")
+            lines.append(f"  {idx}. {_LT('ck.bld.empty_slot')}")
     status = building_row["status"] if "status" in building_row.keys() else None
     usable = [e for e in (expansions or [])
               if e["expansion_type"] in ("kitchen", "workbench", "shower",
                                          "garden", "library", "shop")]
     if usable:
-        lines.append("\n🛠 Кухня, стол, душевые, сад, библиотека и лавка доступны всем — "
-                     "крафт личный, урожай сада и книги идут на нужды клана.")
+        lines.append("\n" + _LT("ck.bld.usable_note"))
     if status == "upgrading":
         tcfg = _building_cfg(building_row["target_type"])
-        tname = tcfg.get("name") or building_row["target_type"] or "новый уровень"
+        tname = tcfg.get("name") or building_row["target_type"] or _LT("ck.bld.new_level")
         completes = str(building_row["completes_at"] or "")[:16].replace("T", " ")
         lines.append(
-            f"\n🚧 Идёт улучшение до «<b>{_esc(tname)}</b>»"
-            + (f" (до {completes} UTC)" if completes else "")
+            "\n" + _LT("ck.bld.upg_head", target=_esc(tname))
+            + (_LT("ck.bld.upg_until", when=completes) if completes else "")
         )
-        lines.append(
-            "Пока идут работы, доступны слоты и лимиты текущего уровня; "
-            "ставить и улучшать расширения нельзя, а пользоваться уже "
-            "установленными — можно."
-        )
-    lines.append("\n📦 Клановый склад и взносы доступны всем членам клана.")
+        lines.append(_LT("ck.bld.upg_rules"))
+    lines.append("\n" + _LT("ck.bld.storage_note"))
     return "\n".join(lines)
 
 
@@ -570,44 +564,46 @@ def build_clan_room_text(clan, building_row, expansion, learned, level: int,
     icon = clan_expansion_icon(et)
     name = clan_expansion_name(et)
     cfg = _building_cfg(building_row["building_type"])
-    bname = cfg.get("name") or building_row["building_type"] or "Здание клана"
+    bname = cfg.get("name") or building_row["building_type"] or _LT("ck.bld.default_name")
 
     available = [r for r in learned if int(r["required_level"] or 1) <= level]
     locked = [r for r in learned if int(r["required_level"] or 1) > level]
     clan_avail = [r for r in clan_only if int(r["required_level"] or 1) <= level]
     clan_locked = [r for r in clan_only if int(r["required_level"] or 1) > level]
     lines = [
-        f"{icon} <b>{_esc(name)}</b> (ур. {level}) — «{_esc(clan['name'])}»",
-        f"Здание: <b>{_esc(bname)}</b>",
+        _LT("ck.bld.room.head", icon=icon, name=_esc(name), level=level, clan=_esc(clan['name'])),
+        _LT("ck.bld.building", name=_esc(bname)),
         "",
-        "Крафт личный: ингредиенты и ОД списываются у тебя, результат — в твой инвентарь.",
-        "Уровень кланового расширения задаёт, какие рецепты доступны.",
+        _LT("ck.bld.room.personal"),
+        _LT("ck.bld.room.level_rule"),
         "",
     ]
     if not learned and not clan_only:
-        lines.append("Нет выученных рецептов.")
-        lines.append("Купи «📜 Рецепты» в Магазине 🏪 или сдай книгу в клановую библиотеку.")
+        lines.append(_LT("ck.bld.room.none_learned"))
+        lines.append(_LT("ck.bld.room.buy_hint"))
     else:
         if available:
-            lines.append("Доступные рецепты:")
+            lines.append(_LT("ck.bld.room.available"))
             for r in available:
                 lines.append(f"  • {_esc(r['name'])}")
         elif not clan_avail:
-            lines.append("Рецептов для этого уровня нет.")
+            lines.append(_LT("ck.bld.room.none_level"))
         if clan_avail:
-            lines.append("Из клановой библиотеки:")
+            lines.append(_LT("ck.bld.room.from_lib"))
             for r in clan_avail:
                 lines.append(f"  • 📚 {_esc(r['name'])}")
         if locked:
             lines.append("")
-            lines.append(f"🔒 Выучено, но нужно расширение выше (твоё — {level} ур.):")
+            lines.append(_LT("ck.bld.room.locked_own", level=level))
             for r in locked:
-                lines.append(f"  • {_esc(r['name'])} — нужен ур. {int(r['required_level'] or 1)}")
+                lines.append(_LT("ck.bld.room.need_lvl", name=_esc(r['name']),
+                                 req=int(r['required_level'] or 1)))
         if clan_locked:
             lines.append("")
-            lines.append(f"🔒 В клановой библиотеке, но нужен уровень выше (твой — {level} ур.):")
+            lines.append(_LT("ck.bld.room.locked_clan", level=level))
             for r in clan_locked:
-                lines.append(f"  • {_esc(r['name'])} — нужен ур. {int(r['required_level'] or 1)}")
+                lines.append(_LT("ck.bld.room.need_lvl", name=_esc(r['name']),
+                                 req=int(r['required_level'] or 1)))
     return "\n".join(lines)
 
 
@@ -616,17 +612,16 @@ def build_clan_shower_text(clan, expansion, level: int, can_use: bool) -> str:
     ap_gain = int(getattr(config, "CLAN_SHOWER_AP_BY_LEVEL", {}).get(level, 25))
     sober = int(getattr(config, "CLAN_SHOWER_SOBER_MINUTES", {}).get(level, 60))
     if level >= SHOWER_SPA_LEVEL:
-        head = f"🧖 <b>Банный спа-комплекс</b> (ур. {level}) — «{_esc(clan['name'])}»"
+        head = _LT("ck.house.shower.spa_head", level=level, clan=_esc(clan['name']))
     else:
-        head = f"🚿 <b>Душевые</b> (ур. {level}) — «{_esc(clan['name'])}»"
+        head = _LT("ck.house.shower.head", level=level, clan=_esc(clan['name']))
     lines = [head, ""]
     if can_use:
-        lines.append(f"Раз в игровые сутки можно освежиться: <b>+{ap_gain} ОД</b> "
-                     f"и −{sober} мин к состояниям «пьян» и «очень пьян».")
-        lines.append("❄️ Морозные состояния (корка, обморожение, ледяной покров, глыба) тоже снимаются.")
-        lines.append("Кулдаун личный и общий с душевой в жилье.")
+        lines.append(_LT("ck.house.shower.can", ap=ap_gain, sober=sober))
+        lines.append(_LT("ck.house.shower.frost"))
+        lines.append(_LT("ck.house.shower.cooldown"))
     else:
-        lines.append("✅ Сегодня ты уже мылся — приходи после сброса суток.")
+        lines.append(_LT("ck.house.shower.done_today"))
     return "\n".join(lines)
 
 
@@ -636,20 +631,20 @@ def build_clan_garden_text(clan, building_row, expansion, garden_map: dict,
     level = int(expansion["expansion_level"] or 1)
     max_plots = clan_garden_plots(level)
     cfg = _building_cfg(building_row["building_type"])
-    bname = cfg.get("name") or building_row["building_type"] or "Здание клана"
+    bname = cfg.get("name") or building_row["building_type"] or _LT("ck.bld.default_name")
     lines = [
-        f"🌱 <b>Сад</b> (ур. {level}) — «{_esc(clan['name'])}»",
-        f"Здание: <b>{_esc(bname)}</b> • Грядок: <b>{max_plots}</b>",
+        _LT("ck.house.garden.header", level=level, clan=_esc(clan['name'])),
+        _LT("ck.house.garden.plots", bname=_esc(bname), plots=max_plots),
         "",
-        "Сажать может любой член клана (семя списывается из твоего инвентаря).",
-        "Собирает урожай только глава клана — плоды идут в клановый склад.",
+        _LT("ck.house.garden.plant_rule"),
+        _LT("ck.house.garden.harvest_rule"),
         "",
     ]
     any_ripe = False
     for plot_idx in range(1, max_plots + 1):
         plot = (garden_map or {}).get(plot_idx)
         if not plot:
-            lines.append(f"  {plot_idx}. ▫️ <i>Пустая грядка</i>")
+            lines.append(f"  {plot_idx}. {_LT('ck.house.garden.empty')}")
             continue
         info = clan_plot_info(plot)
         stage = int(info["stage"] or 0)
@@ -660,17 +655,19 @@ def build_clan_garden_text(clan, building_row, expansion, garden_map: dict,
         plant_name = plot.get("plant_name") or PLANT_NAMES.get(seed_name, seed_name)
         planter_id = plot.get("planted_by")
         planter_name = (planters or {}).get(int(planter_id)) if planter_id else None
-        who = f" (посадил: {_esc(planter_name)})" if planter_name else ""
+        who = _LT("ck.house.garden.planted_by", name=_esc(planter_name)) if planter_name else ""
         if stage < 4 and next_in > 0:
-            tail = f"{stage_name}, до след. стадии {next_in / 86400:.1f} сут."
+            tail = _LT("ck.house.garden.tail_stage", stage=stage_name,
+                       days=f"{next_in / 86400:.1f}")
         elif fruits > 0:
             any_ripe = True
-            tail = f"{stage_name}, 🍎 плодов: {fruits}/5"
+            tail = _LT("ck.house.garden.tail_fruits", stage=stage_name, fruits=fruits)
         else:
-            tail = f"{stage_name}, до плодов {next_in / 86400:.1f} сут."
+            tail = _LT("ck.house.garden.tail_wait", stage=stage_name,
+                       days=f"{next_in / 86400:.1f}")
         lines.append(f"  {plot_idx}. 🌿 <b>{_esc(plant_name)}</b> — {tail}{who}")
     if any_ripe and not is_leader:
-        lines.append("\n<i>Собрать спелые плоды на клановый склад может глава клана.</i>")
+        lines.append("\n" + _LT("ck.house.garden.ripe_hint"))
     return "\n".join(lines)
 
 
@@ -678,22 +675,21 @@ def build_clan_library_text(clan, building_row, expansion, clan_recipe_rows) -> 
     """Экран клановой библиотеки рецептов (Фаза 6)."""
     level = int(expansion["expansion_level"] or 1)
     cfg = _building_cfg(building_row["building_type"])
-    bname = cfg.get("name") or building_row["building_type"] or "Здание клана"
+    bname = cfg.get("name") or building_row["building_type"] or _LT("ck.bld.default_name")
     lines = [
-        f"📚 <b>Библиотека рецептов</b> (ур. {level}) — «{_esc(clan['name'])}»",
-        f"Здание: <b>{_esc(bname)}</b>",
+        _LT("ck.lib.header", level=level, clan=_esc(clan['name'])),
+        _LT("ck.bld.building", name=_esc(bname)),
         "",
-        "Рецепты из библиотеки доступны ВСЕМ членам клана в кухне и крафтовом столе",
-        "(гейт по уровню кухни/стола — как обычно). Книга сдаётся навсегда.",
+        _LT("ck.lib.rule"),
         "",
     ]
     if not clan_recipe_rows:
-        lines.append("Библиотека пуста. Сдай первую книгу рецептов из инвентаря!")
+        lines.append(_LT("ck.lib.empty"))
     else:
-        lines.append("Рецепты клана:")
+        lines.append(_LT("ck.lib.list_head"))
         for r in clan_recipe_rows:
             lines.append(f"  📖 {_esc(r['recipe_name'] or ('#' + str(r['recipe_id'])))}")
-        lines.append(f"\nВсего рецептов: <b>{len(clan_recipe_rows)}</b>")
+        lines.append("\n" + _LT("ck.lib.total", count=len(clan_recipe_rows)))
     return "\n".join(lines)
 
 
@@ -702,26 +698,25 @@ def build_clan_shop_text(clan, building_row, expansion, shop_rows,
     """Экран клановой лавки (Фаза 7)."""
     level = int(expansion["expansion_level"] or 1)
     cfg = _building_cfg(building_row["building_type"])
-    bname = cfg.get("name") or building_row["building_type"] or "Здание клана"
+    bname = cfg.get("name") or building_row["building_type"] or _LT("ck.bld.default_name")
     limit = int(getattr(config, "CLAN_SHOP_DAILY_LIMIT", 3) or 0)
     lines = [
-        f"🏪 <b>Клановая лавка</b> (ур. {level}) — «{_esc(clan['name'])}»",
-        f"Здание: <b>{_esc(bname)}</b>",
+        _LT("ck.shop.header", level=level, clan=_esc(clan['name'])),
+        _LT("ck.bld.building", name=_esc(bname)),
         "",
     ]
     if limit > 0:
-        lines.append(f"Покупок на тебя сегодня: <b>{bought}</b> из {limit}, "
-                     "лимит общий на всю лавку. Сутки — игровое время города.")
+        lines.append(_LT("ck.shop.limit_today", bought=bought, limit=limit))
     lines.append("")
     if not shop_rows:
-        lines.append("Лавка пока пуста — админ добавит товары накидкой и дисплеем.")
+        lines.append(_LT("ck.shop.empty"))
     else:
-        lines.append("Товары:")
+        lines.append(_LT("ck.shop.items"))
         for r in shop_rows:
             stock = r.get("stock")
-            stock_txt = "∞" if stock is None or int(stock) < 0 else f"ост. {int(stock)}"
-            lines.append(f"  • {_esc(r['name'])} — 💰 {int(r['price'])} НМ "
-                         f"({stock_txt})")
+            stock_txt = "∞" if stock is None or int(stock) < 0 else _LT("ck.shop.stock", n=int(stock))
+            lines.append(_LT("ck.shop.row", name=_esc(r['name']), price=int(r['price']),
+                             stock=stock_txt))
     return "\n".join(lines)
 
 
@@ -870,21 +865,21 @@ async def _render_hall(cb: CallbackQuery, clan, building_row):
             ncfg = _building_cfg(nxt)
             nname = ncfg.get("name") or nxt
             rows.append([InlineKeyboardButton(
-                text=f"⬆️ Улучшить до «{nname}»",
+                text=_LT("ck.bld.upgrade_btn", name=nname),
                 callback_data=f"clanh:upgrade:{clan_id}",
             )])
-    rows.append([InlineKeyboardButton(text="🚪 Войти в здание",
+    rows.append([InlineKeyboardButton(text=_LT("ck.bld.enter_btn"),
                                       callback_data=f"clanh:inside:{clan_id}")])
-    rows.append([InlineKeyboardButton(text="📦 Склад клана",
+    rows.append([InlineKeyboardButton(text=_LT("ck.bld.storage"),
                                       callback_data=f"clanh:storage:{clan_id}")])
     if is_admin and status == "upgrading":
         rows.append([InlineKeyboardButton(
-            text="🏗 Фото-заглушка стройки (админ)",
+            text=_LT("ck.bld.constr_photo"),
             callback_data=f"clanh:admconstphoto:{clan_id}",
         )])
     if is_admin and status == "built":
         rows.append([InlineKeyboardButton(
-            text="🖼 Установить фото здания (админ)",
+            text=_LT("ck.bld.set_photo"),
             callback_data=f"clanh:admphoto:{clan_id}",
         )])
         has_bphoto = bool(
@@ -893,10 +888,10 @@ async def _render_hall(cb: CallbackQuery, clan, building_row):
         )
         if has_bphoto:
             rows.append([InlineKeyboardButton(
-                text="❌ Убрать фото здания (админ)",
+                text=_LT("ck.bld.clear_photo"),
                 callback_data=f"clanh:admnophoto:{clan_id}",
             )])
-    rows.append([InlineKeyboardButton(text="🔙 К клану",
+    rows.append([InlineKeyboardButton(text=_LT("ck.bld.to_clan"),
                                       callback_data=f"clans:view:{clan_id}")])
     return await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
 
@@ -1016,7 +1011,7 @@ async def _load_usable(cb: CallbackQuery, clan_id: int, slot_index: int):
         return None, None, None
     building = await _resolve_hall_for_expansions(cb, clan_id, clan)
     if not building or building["status"] not in ("built", "upgrading"):
-        await cb.answer("❌ Здание клана ещё не построено.", show_alert=True)
+        await cb.answer(_LT("ck.bld.not_built"), show_alert=True)
         return None, None, None
     exp = await get_clan_expansion(clan_id, slot_index)
     if not exp:
@@ -1103,7 +1098,7 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
     if et == "shop":
         return await _render_clan_shop(cb, clan, building, exp)
 
-    await cb.answer(f"❌ {clan_expansion_name(et)} пока не работает.", show_alert=True)
+    await cb.answer(_LT("ck.bld.exp_not_working", name=clan_expansion_name(et)), show_alert=True)
 
 
 # ───────── Древо Пламенного Круговорота (клановое расширение 'tree') ─────────
@@ -1121,14 +1116,12 @@ async def _render_clan_tree(cb: CallbackQuery, clan, building, exp):
     is_leader = await can_manage_clan_hall(clan_id, cb.from_user.id)
     medit_ap = int(_cfg.FIRE_TREE_CLAN_MEDIT_AP)
     can_medit = await _db.can_meditate_clan_tree(clan_id, cb.from_user.id)
-    lines = [f"🌳 *{clan_expansion_name('tree')}* (слот {slot_index})\n"]
-    lines.append("Тёплое клановое Древо из Круговорота: члены клана медитируют "
-                 "у его корней, а крона со временем зреет Эссенцией Памяти.")
+    lines = [_LT("ck.house.tree.head", name=clan_expansion_name('tree'), slot=slot_index)]
+    lines.append(_LT("ck.house.tree.intro"))
     if can_medit:
-        lines.append(f"\n🧘 Раз в сутки у Древа: медитация — +{medit_ap} ОД "
-                     "(в дополнение к домашней Лампе).")
+        lines.append("\n" + _LT("ck.house.tree.medit_can", ap=medit_ap))
     else:
-        lines.append("\n🧘 Ты уже медитировал у Древа сегодня — приходи завтра.")
+        lines.append("\n" + _LT("ck.house.tree.medit_done"))
     ess_name = _cfg.FIRE_TREE_CLAN_ESSENCE_NAME
     ts = await _db.get_clan_tree_essence_at(clan_id)
     if ts:
@@ -1136,36 +1129,37 @@ async def _render_clan_tree(cb: CallbackQuery, clan, building, exp):
         left = nxt - datetime.now(MOSCOW_TZ)
         if left.total_seconds() > 0:
             days_left = int(left.total_seconds() // 86400) + 1
-            lines.append(f"\n🌿 Эссенция Памяти зреет: через ~{days_left} сут. "
-                         f"({nxt.strftime('%d.%m %H:%M')}), каждые "
-                         f"{int(_cfg.FIRE_TREE_CLAN_ESSENCE_DAYS)} суток.")
+            lines.append("\n" + _LT("ck.house.tree.ripening", days=days_left,
+                                    when=nxt.strftime('%d.%m %H:%M'),
+                                    every=int(_cfg.FIRE_TREE_CLAN_ESSENCE_DAYS)))
         else:
-            lines.append(f"\n🌿 Эссенция Памяти созрела! Глава может её собрать.")
+            lines.append("\n" + _LT("ck.house.tree.ripe"))
     else:
-        lines.append(f"\n🌿 Таймер Эссии запустится при установке Древа.")
+        lines.append("\n" + _LT("ck.house.tree.timer_wait"))
     lamps_now = await _db.count_clan_lanterns(clan_id)
-    lines.append(f"\n🪔 Ламп у членов клана: {lamps_now}/"
-                 f"{int(_cfg.FIRE_TREE_CLAN_REQ_LAMPS)} (уходит вместе с Древом).")
+    lines.append("\n" + _LT("ck.house.tree.lamps", lamps=lamps_now,
+                            req=int(_cfg.FIRE_TREE_CLAN_REQ_LAMPS)))
     rows = []
     if can_medit:
         rows.append([InlineKeyboardButton(
-            text=f"🧘 Медитировать у Древа (+{medit_ap} ОД)",
+            text=_LT("ck.house.tree.medit_btn", ap=medit_ap),
             callback_data=f"clanh:tree_medit:{clan_id}:{slot_index}")])
     if is_leader:
         due = ts and datetime.now(MOSCOW_TZ).timestamp() >= ts
-        label = f"🍯 Собрать {ess_name}" if due else f"🌿 {ess_name} зреет…"
+        label = (_LT("ck.house.tree.collect_btn", name=ess_name) if due
+                 else _LT("ck.house.tree.ripening_btn", name=ess_name))
         if due:
             rows.append([InlineKeyboardButton(
                 text=label, callback_data=f"clanh:tree_essence:{clan_id}:{slot_index}")])
         else:
             rows.append([InlineKeyboardButton(text=label, callback_data="clanh:noop")])
     rows.append([InlineKeyboardButton(
-        text="📦 Склад клана", callback_data=f"clanh:storage:{clan_id}")])
+        text=_LT("ck.bld.storage"), callback_data=f"clanh:storage:{clan_id}")])
     rows.append([InlineKeyboardButton(
-        text="🔙 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+        text=_LT("ck.btn.inside"), callback_data=f"clanh:inside:{clan_id}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
         rows.append([InlineKeyboardButton(
-            text="🖼 Картинка (админ)",
+            text=_LT("ck.bld.admin_photo"),
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:tree")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, "\n".join(lines),
@@ -1181,10 +1175,9 @@ async def clan_hall_tree_medit_cb(cb: CallbackQuery):
         return
     gained = await use_clan_tree_meditation(clan_id, cb.from_user.id)
     if not gained:
-        await cb.answer("🧘 Ты уже медитировал у Древа сегодня — приходи завтра.",
-                        show_alert=True)
+        await cb.answer(_LT("ck.house.tree.medit_done"), show_alert=True)
         return
-    await cb.answer(f"🧘 Медитация у Древа: +{gained} ОД!", show_alert=True)
+    await cb.answer(_LT("ck.house.tree.medit_ok", gained=gained), show_alert=True)
     await _render_clan_tree(cb, clan, building, exp)
 
 
@@ -1194,8 +1187,7 @@ async def clan_hall_tree_essence_cb(cb: CallbackQuery):
     parts = cb.data.split(":")
     clan_id, slot_index = int(parts[2]), int(parts[3])
     if not await can_manage_clan_hall(clan_id, cb.from_user.id):
-        await cb.answer("❌ Собрать Эссенцию может только глава клана.",
-                        show_alert=True)
+        await cb.answer(_LT("ck.house.tree.leader_collect"), show_alert=True)
         return
     ok, msg = await collect_clan_tree_essence(clan_id)
     if not ok:
@@ -1204,22 +1196,20 @@ async def clan_hall_tree_essence_cb(cb: CallbackQuery):
     essence = await get_item_by_name(
         getattr(config, "FIRE_TREE_CLAN_ESSENCE_NAME", "Эссенция Памяти"))
     if not essence:
-        await cb.answer("⚠️ Предмет Эссии не заведён.", show_alert=True)
+        await cb.answer(_LT("ck.house.tree.no_item"), show_alert=True)
         return
     # Выбор: в инвентарь (продать) или на склад клана (к следующим крафтам)
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(
-            text="🎒 В инвентарь (на продажу)",
+            text=_LT("ck.house.tree.to_inv"),
             callback_data=f"clanh:tree_essence_inv:{clan_id}:{slot_index}")],
         [InlineKeyboardButton(
-            text="📦 На склад клана (в запас)",
+            text=_LT("ck.house.tree.to_store"),
             callback_data=f"clanh:tree_essence_store:{clan_id}:{slot_index}")],
-        [InlineKeyboardButton(text="🔙 К Древу",
+        [InlineKeyboardButton(text=_LT("ck.house.tree.back"),
                               callback_data=f"clanh:use:{clan_id}:{slot_index}")],
     ])
-    await _paint(cb, f"🌿 <b>{_esc(msg)}</b>\n\n"
-                 f"Большой кристалл янтаря «{_esc(essence['name'])}» созрел!\n"
-                 f"Куда поместить?",
+    await _paint(cb, _LT("ck.house.tree.choose", msg=_esc(msg), name=_esc(essence['name'])),
                  kb, photo=None)
 
 
@@ -1228,20 +1218,20 @@ async def clan_hall_tree_essence_inv_cb(cb: CallbackQuery):
     parts = cb.data.split(":")
     clan_id, slot_index = int(parts[2]), int(parts[3])
     if not await can_manage_clan_hall(clan_id, cb.from_user.id):
-        await cb.answer("❌ Только глава клана.", show_alert=True)
+        await cb.answer(_LT("ck.house.tree.leader_only"), show_alert=True)
         return
     essence = await get_item_by_name(
         getattr(config, "FIRE_TREE_CLAN_ESSENCE_NAME", "Эссенция Памяти"))
     if not essence:
-        await cb.answer("⚠️ Предмет Эссии не заведён.", show_alert=True)
+        await cb.answer(_LT("ck.house.tree.no_item"), show_alert=True)
         return
     await add_inventory_item(cb.from_user.id, essence['id'], 1)
     await log_activity(cb.from_user.id, "firelab",
                        f"Собрал «{essence['name']}» с Древа клана #{clan_id} "
                        f"(в инвентарь)")
-    await cb.answer(f"🎒 «{essence['name']}» в инвентаре: продать за "
-                    f"{getattr(config, 'FIRE_TREE_CLAN_ESSENCE_SELL', 500)} НМ "
-                    f"на скупке или сберечь.", show_alert=True)
+    await cb.answer(_LT("ck.house.tree.inv_ok", name=essence['name'],
+                        sell=getattr(config, 'FIRE_TREE_CLAN_ESSENCE_SELL', 500)),
+                    show_alert=True)
     clan = await _member_clan(cb, clan_id)
     if not clan:
         return
@@ -1256,19 +1246,18 @@ async def clan_hall_tree_essence_store_cb(cb: CallbackQuery):
     parts = cb.data.split(":")
     clan_id, slot_index = int(parts[2]), int(parts[3])
     if not await can_manage_clan_hall(clan_id, cb.from_user.id):
-        await cb.answer("❌ Только глава клана.", show_alert=True)
+        await cb.answer(_LT("ck.house.tree.leader_only"), show_alert=True)
         return
     essence = await get_item_by_name(
         getattr(config, "FIRE_TREE_CLAN_ESSENCE_NAME", "Эссенция Памяти"))
     if not essence:
-        await cb.answer("⚠️ Предмет Эссии не заведён.", show_alert=True)
+        await cb.answer(_LT("ck.house.tree.no_item"), show_alert=True)
         return
     await add_clan_storage(clan_id, essence['id'], 1)
     await log_activity(cb.from_user.id, "firelab",
                        f"Собрал «{essence['name']}» с Древа клана #{clan_id} "
                        f"(на склад клана)")
-    await cb.answer(f"📦 «{essence['name']}» отправлен на склад клана — "
-                    f"в запас для будущих крафтов.", show_alert=True)
+    await cb.answer(_LT("ck.house.tree.store_ok", name=essence['name']), show_alert=True)
     clan = await _member_clan(cb, clan_id)
     if not clan:
         return
@@ -1291,13 +1280,13 @@ async def _render_clan_shop(cb: CallbackQuery, clan, building, exp):
         if stock == 0:
             continue  # распродано — кнопки нет
         rows.append([InlineKeyboardButton(
-            text=f"🛒 {r['name']} — 💰 {int(r['price'])} НМ",
+            text=_LT("ck.shop.item_btn", name=r['name'], price=int(r['price'])),
             callback_data=f"clanh:bitem:{clan_id}:{slot_index}:{r['item_id']}")])
     rows.append([InlineKeyboardButton(
-        text="🔙 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+        text=_LT("ck.btn.inside"), callback_data=f"clanh:inside:{clan_id}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
         rows.append([InlineKeyboardButton(
-            text="🖼 Картинка (админ)",
+            text=_LT("ck.bld.admin_photo"),
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:shop")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
@@ -1314,32 +1303,29 @@ async def clan_hall_bitem_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "shop":
-        await cb.answer("❌ Лавка не установлена.", show_alert=True)
+        await cb.answer(_LT("ck.shop.not_installed"), show_alert=True)
         return
     item = await get_clan_shop_item(clan_id, item_id)
     if not item or not item.get('is_active'):
-        await cb.answer("❌ Товар скрыт или распродан.", show_alert=True)
+        await cb.answer(_LT("ck.shop.unavailable"), show_alert=True)
         return
     limit = int(getattr(config, "CLAN_SHOP_DAILY_LIMIT", 3) or 0)
     bought = await get_clan_shop_bought_today(clan_id, cb.from_user.id)
     stock = item.get("stock")
     stock = int(stock) if stock is not None else -1
-    avail_text = "∞" if stock < 0 else f"{stock} шт.\n"
-    limit_text = f"Лимит: {limit}/день.\n" if limit > 0 else \
-        "Без лимита на день."
-    text = (
-        f"🛒 {_esc(item['name'])} — 💰 {int(item['price'])} НМ\n"
-        f"Оплата НМ со склада клана: {avail_text.strip() or '∞'}\n"
-        f"{limit_text}"
-        f"Осталось за сутки: {(limit - bought) if limit > 0 else 'без лимита'}\n\n"
-        f"{_esc(item['description'] or '')}"
-    )
+    avail_text = "∞" if stock < 0 else _LT("ck.shop.pcs", n=stock)
+    limit_text = _LT("ck.shop.limit", limit=limit) if limit > 0 else \
+        _LT("ck.shop.no_limit")
+    text = _LT("ck.shop.card", name=_esc(item['name']), price=int(item['price']),
+               avail=avail_text, limit_text=limit_text,
+               left=(limit - bought) if limit > 0 else _LT("ck.shop.no_limit_word"),
+               desc=_esc(item['description'] or ''))
     rows = [[InlineKeyboardButton(
-        text="✅ Купить",
+        text=_LT("ck.shop.buy_btn"),
         callback_data=f"clanh:buy:{clan_id}:{slot_index}:{item_id}")],
-        [InlineKeyboardButton(text="🏪 В лавку",
+        [InlineKeyboardButton(text=_LT("ck.shop.back_btn"),
                               callback_data=f"clanh:use:{clan_id}:{slot_index}")],
-        [InlineKeyboardButton(text="🚪 Внутрь здания",
+        [InlineKeyboardButton(text=_LT("ck.btn.enter"),
                               callback_data=f"clanh:inside:{clan_id}")]]
     await cb.answer()
     photo = await resolve_expansion_photo(building, exp)
@@ -1362,13 +1348,13 @@ async def clan_hall_buy_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "shop":
-        await cb.answer("❌ Лавка не установлена.", show_alert=True)
+        await cb.answer(_LT("ck.shop.not_installed"), show_alert=True)
         return
     ok, msg, left = await buy_clan_shop_item(clan_id, cb.from_user.id, item_id)
     if not ok:
         await cb.answer(msg, show_alert=True)
         return
-    extra = f" Осталось покупок сегодня: {left}." if left is not None else ""
+    extra = _LT("ck.shop.left_extra", left=left) if left is not None else ""
     await cb.answer(f"✅ {msg}{extra}", show_alert=True)
     await _render_clan_shop(cb, clan, building, exp)
 
@@ -1408,13 +1394,13 @@ async def _render_clan_library(cb: CallbackQuery, clan, building, exp):
     if is_leader:
         for r in await get_donatable_recipe_items(cb.from_user.id):
             rows.append([InlineKeyboardButton(
-                text=f"📄 Сдать: {r['name']}",
+                text=_LT("ck.lib.give_btn", name=r['name']),
                 callback_data=f"clanh:libgive:{clan_id}:{slot_index}:{r['id']}")])
     rows.append([InlineKeyboardButton(
-        text="🔙 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+        text=_LT("ck.btn.inside"), callback_data=f"clanh:inside:{clan_id}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
         rows.append([InlineKeyboardButton(
-            text="🖼 Картинка (админ)",
+            text=_LT("ck.bld.admin_photo"),
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:library")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
@@ -1552,19 +1538,19 @@ async def clan_hall_libbook_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "library":
-        await cb.answer("❌ Это не библиотека.", show_alert=True)
+        await cb.answer(_LT("ck.lib.not_lib"), show_alert=True)
         return
     book = next((b for b in await clan_library_book_cards(clan_id) if b["id"] == item_id), None)
     if not book:
-        await cb.answer("❌ Этой книги в библиотеке нет.", show_alert=True)
+        await cb.answer(_LT("ck.lib.no_book"), show_alert=True)
         return
     await cb.answer()
     lines = [f"📖 <b>{_esc(book['name'][len(BOOK_ITEM_PREFIX):])}</b>", "",
-             _esc(book["description"] or ""), "", "Чему учит:"]
+             _esc(book["description"] or ""), "", _LT("ck.lib.teaches")]
     for r in book["recipes"]:
         lines.append(f"  • {_esc(r)}")
     rows = [[InlineKeyboardButton(
-        text="🔙 К библиотеке", callback_data=f"clanh:use:{clan_id}:{slot_index}")]]
+        text=_LT("ck.lib.back"), callback_data=f"clanh:use:{clan_id}:{slot_index}")]]
     await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows),
                  photo=book.get("photo_file_id"))
 
@@ -1581,11 +1567,11 @@ async def clan_hall_libgive_cb(cb: CallbackQuery):
         return
     exp = await get_clan_expansion(clan_id, slot_index)
     if not exp or exp["expansion_type"] != "library":
-        await cb.answer("❌ Библиотека не установлена.", show_alert=True)
+        await cb.answer(_LT("ck.lib.not_installed"), show_alert=True)
         return
     building = await get_clan_building(clan_id)
     if not building or building["status"] not in ("built", "upgrading"):
-        await cb.answer("❌ Здание клана недоступно.", show_alert=True)
+        await cb.answer(_LT("ck.bld.unavailable"), show_alert=True)
         return
     ok, msg, _ = await donate_recipe_to_clan_library(clan_id, cb.from_user.id, item_id)
     await cb.answer(msg, show_alert=True)
@@ -1604,13 +1590,13 @@ async def _render_clan_shower(cb: CallbackQuery, clan, building, exp):
     if can_use:
         ap_gain = int(getattr(config, "CLAN_SHOWER_AP_BY_LEVEL", {}).get(level, 25))
         rows.append([InlineKeyboardButton(
-            text=f"🚿 Принять душ (+{ap_gain} ОД)",
+            text=_LT("ck.house.shower.btn", ap=ap_gain),
             callback_data=f"clanh:shower:{clan_id}:{slot_index}")])
     rows.append([InlineKeyboardButton(
-        text="🔙 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+        text=_LT("ck.btn.inside"), callback_data=f"clanh:inside:{clan_id}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
         rows.append([InlineKeyboardButton(
-            text="🖼 Картинка (админ)",
+            text=_LT("ck.bld.admin_photo"),
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:shower")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
@@ -1651,7 +1637,7 @@ async def _render_clan_garden(cb: CallbackQuery, clan, building, exp):
         plot = garden.get(plot_idx)
         if not plot:
             rows.append([InlineKeyboardButton(
-                text=f"🌱 Грядка {plot_idx}: посадить семечко",
+                text=_LT("ck.house.garden.plant_btn", plot=plot_idx),
                 callback_data=f"clanh:plantlist:{clan_id}:{slot_index}:{plot_idx}",
             )])
             continue
@@ -1663,23 +1649,24 @@ async def _render_clan_garden(cb: CallbackQuery, clan, building, exp):
                 seed_name = plot.get("seed_name") or ""
                 plant_name = plot.get("plant_name") or PLANT_NAMES.get(seed_name, seed_name)
                 rows.append([InlineKeyboardButton(
-                    text=f"🍎 Грядка {plot_idx} ({plant_name}): собрать ×{fruits}",
+                    text=_LT("ck.house.garden.harvest_btn", plot=plot_idx,
+                             plant=plant_name, fruits=fruits),
                     callback_data=f"clanh:harvest:{clan_id}:{slot_index}:{plot_idx}",
                 )])
 
     if is_leader and total_fruits > 0:
         rows.append([InlineKeyboardButton(
-            text=f"🧺 Собрать весь урожай ({total_fruits} шт.)",
+            text=_LT("ck.house.garden.harvest_all_btn", total=total_fruits),
             callback_data=f"clanh:harvestall:{clan_id}:{slot_index}",
         )])
 
     rows.append([InlineKeyboardButton(
-        text="📦 Склад клана", callback_data=f"clanh:storage:{clan_id}")])
+        text=_LT("ck.bld.storage"), callback_data=f"clanh:storage:{clan_id}")])
     rows.append([InlineKeyboardButton(
-        text="🔙 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+        text=_LT("ck.btn.inside"), callback_data=f"clanh:inside:{clan_id}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
         rows.append([InlineKeyboardButton(
-            text="🖼 Картинка (админ)",
+            text=_LT("ck.bld.admin_photo"),
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:garden")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
@@ -2074,7 +2061,7 @@ async def clan_hall_shower_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "shower":
-        await cb.answer("❌ В этом слоте нет душевых.", show_alert=True)
+        await cb.answer(_LT("ck.house.shower.no_slot"), show_alert=True)
         return
 
     level = int(exp["expansion_level"] or 1)
@@ -2084,18 +2071,18 @@ async def clan_hall_shower_cb(cb: CallbackQuery):
         sober_by_level=getattr(config, "CLAN_SHOWER_SOBER_MINUTES", {1: 60}),
         reason="клановая душевая")
     if not outcome:
-        await cb.answer("🚿 Сегодня ты уже мылся — приходи завтра.", show_alert=True)
+        await cb.answer(_LT("ck.house.shower.today_alert"), show_alert=True)
         return
 
     ap_gain = outcome["ap_gain"]
     sober = outcome["sober"]
     changes = outcome["changes"]
-    alert = f"🚿 Освежился: +{ap_gain} ОД!"
+    alert = _LT("ck.house.shower.ok_alert", ap=ap_gain)
     if changes:
         titles = ", ".join(f"«{c['title']}»" for c in changes)
-        alert += f"\n🍺 {titles}: −{sober} мин."
+        alert += "\n" + _LT("ck.house.shower.sober_alert", titles=titles, sober=sober)
         if all(c["removed"] for c in changes):
-            alert += "\n✅ Ты совсем трезв."
+            alert += "\n" + _LT("ck.house.shower.sober_all")
     await cb.answer(alert, show_alert=True)
     await _render_clan_shower(cb, clan, building, exp)
 
@@ -2111,37 +2098,37 @@ async def clan_hall_plantlist_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "garden":
-        await cb.answer("❌ В этом слоте нет сада.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.no_slot"), show_alert=True)
         return
     level = int(exp["expansion_level"] or 1)
     max_plots = clan_garden_plots(level)
     if plot_index < 1 or plot_index > max_plots:
-        await cb.answer("❌ Такой грядки в саду нет.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.no_plot"), show_alert=True)
         return
     garden = await get_clan_garden(clan_id)
     if plot_index in garden:
-        await cb.answer("❌ Грядка уже занята.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.plot_busy"), show_alert=True)
         await _render_clan_garden(cb, clan, building, exp)
         return
 
     inv = await get_inventory(cb.from_user.id)
     seeds = [i for i in inv if i["category"] == "seeds" and int(i["quantity"] or 0) > 0]
     lines = [
-        f"🌱 <b>Посадка на грядку {plot_index}</b> — «{_esc(clan['name'])}»",
+        _LT("ck.house.garden.plant_head", plot=plot_index, clan=_esc(clan['name'])),
         "",
     ]
     rows = []
     if seeds:
-        lines.append("Выбери семечко из личного инвентаря:")
+        lines.append(_LT("ck.house.garden.pick_seed"))
         for s in seeds:
             rows.append([InlineKeyboardButton(
-                text=f"🌱 {s['name']} ({s['quantity']} шт.)",
+                text=_LT("ck.house.garden.seed_btn", name=s['name'], qty=s['quantity']),
                 callback_data=f"clanh:plant:{clan_id}:{slot_index}:{plot_index}:{s['id']}",
             )])
     else:
-        lines.append("В твоём инвентаре нет семян.")
+        lines.append(_LT("ck.house.garden.no_seeds"))
     rows.append([InlineKeyboardButton(
-        text="🔙 К саду", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+        text=_LT("ck.house.garden.back"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
 
     await cb.answer()
     photo = await resolve_expansion_photo(building, exp)
@@ -2160,7 +2147,7 @@ async def clan_hall_plant_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "garden":
-        await cb.answer("❌ В этом слоте нет сада.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.no_slot"), show_alert=True)
         return
     max_plots = clan_garden_plots(int(exp["expansion_level"] or 1))
     ok, msg = await plant_clan_seed(
@@ -2168,7 +2155,7 @@ async def clan_hall_plant_cb(cb: CallbackQuery):
     if not ok:
         await cb.answer(f"❌ {msg}", show_alert=True)
         return
-    await cb.answer(f"🌱 На грядку {plot_index} посажено: {msg}!", show_alert=True)
+    await cb.answer(_LT("ck.house.garden.planted_ok", plot=plot_index, msg=msg), show_alert=True)
     await _render_clan_garden(cb, clan, building, exp)
 
 
@@ -2183,23 +2170,21 @@ async def clan_hall_harvest_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "garden":
-        await cb.answer("❌ В этом слоте нет сада.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.no_slot"), show_alert=True)
         return
     if not await can_harvest_clan_garden(clan_id, cb.from_user.id):
-        await cb.answer(
-            "❌ Собирать урожай кланового сада может только глава клана.",
-            show_alert=True)
+        await cb.answer(_LT("ck.house.garden.leader_only"), show_alert=True)
         return
     max_plots = clan_garden_plots(int(exp["expansion_level"] or 1))
     if plot_index < 1 or plot_index > max_plots:
-        await cb.answer("❌ Такой грядки в саду нет.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.no_plot"), show_alert=True)
         return
     ok, res = await harvest_clan_plot(clan_id, plot_index)
     if not ok:
         await cb.answer(f"❌ {res}", show_alert=True)
         return
     await cb.answer(
-        f"🍎 Собрано на склад клана: {res['name']} ×{res['qty']}!",
+        _LT("ck.house.garden.harvest_ok", name=res['name'], qty=res['qty']),
         show_alert=True)
     await _render_clan_garden(cb, clan, building, exp)
 
@@ -2214,12 +2199,10 @@ async def clan_hall_harvestall_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "garden":
-        await cb.answer("❌ В этом слоте нет сада.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.no_slot"), show_alert=True)
         return
     if not await can_harvest_clan_garden(clan_id, cb.from_user.id):
-        await cb.answer(
-            "❌ Собирать урожай кланового сада может только глава клана.",
-            show_alert=True)
+        await cb.answer(_LT("ck.house.garden.leader_only"), show_alert=True)
         return
     max_plots = clan_garden_plots(int(exp["expansion_level"] or 1))
     totals = {}
@@ -2228,10 +2211,10 @@ async def clan_hall_harvestall_cb(cb: CallbackQuery):
         if ok:
             totals[res["name"]] = totals.get(res["name"], 0) + int(res["qty"])
     if not totals:
-        await cb.answer("❌ Спелых плодов для сбора пока нет.", show_alert=True)
+        await cb.answer(_LT("ck.house.garden.none_ripe"), show_alert=True)
         return
     summary = ", ".join(f"{name} ×{qty}" for name, qty in totals.items())
-    await cb.answer(f"🧺 Собрано на склад клана: {summary}!", show_alert=True)
+    await cb.answer(_LT("ck.house.garden.harvest_all_ok", summary=summary), show_alert=True)
     await _render_clan_garden(cb, clan, building, exp)
 
 
@@ -2380,7 +2363,7 @@ async def clan_hall_inside_cb(cb: CallbackQuery):
                     f"Здание клана «{_esc(clan['name'])}» — <b>{_esc(bname)}</b> — открыто!")
         await notify_clan_members(getattr(cb, "bot", None), clan_id, note)
     if not building or building["status"] not in ("built", "upgrading"):
-        await cb.answer("❌ Здание клана ещё не построено.", show_alert=True)
+        await cb.answer(_LT("ck.bld.not_built"), show_alert=True)
         return
     await cb.answer()
     photo = await resolve_clan_hall_photo(building)
@@ -2392,27 +2375,27 @@ async def clan_hall_inside_cb(cb: CallbackQuery):
             continue
         slot_index = int(exp["slot_index"])
         level = int(exp["expansion_level"] or 1)
-        action = {"kitchen": "готовить", "workbench": "крафтить",
-                  "shower": "помыться", "garden": "грядки",
-                  "library": "читать", "shop": "покупать"}.get(et, "открыть")
+        action = _LT(f"ck.bld.act_{et}") if et in (
+            "kitchen", "workbench", "shower", "garden", "library", "shop") \
+            else _LT("ck.bld.act_open")
         rows.append([InlineKeyboardButton(
-            text=f"{clan_expansion_icon(et)} {clan_expansion_name(et)} "
-                 f"(ур. {level}) — {action}",
+            text=_LT("ck.bld.exp_btn", icon=clan_expansion_icon(et),
+                     name=clan_expansion_name(et), level=level, action=action),
             callback_data=f"clanh:use:{clan_id}:{slot_index}",
         )])
     if (building["status"] == "built"
             and await can_manage_clan_hall(clan_id, cb.from_user.id)):
         rows.append([InlineKeyboardButton(
-            text="⚙️ Управление расширениями",
+            text=_LT("ck.bld.manage_exp"),
             callback_data=f"clanh:expmanage:{clan_id}",
         )])
-    rows.append([InlineKeyboardButton(text="📦 Склад клана",
+    rows.append([InlineKeyboardButton(text=_LT("ck.bld.storage"),
                                       callback_data=f"clanh:storage:{clan_id}")])
-    rows.append([InlineKeyboardButton(text="➕ Внести ресурсы",
+    rows.append([InlineKeyboardButton(text=_LT("ck.bld.donate"),
                                       callback_data=f"clanh:donate:{clan_id}")])
-    rows.append([InlineKeyboardButton(text="🔙 К фасаду здания",
+    rows.append([InlineKeyboardButton(text=_LT("ck.bld.facade_back"),
                                       callback_data=f"clanh:hall:{clan_id}")])
-    rows.append([InlineKeyboardButton(text="🔙 К клану",
+    rows.append([InlineKeyboardButton(text=_LT("ck.bld.to_clan"),
                                       callback_data=f"clans:view:{clan_id}")])
     kb = InlineKeyboardMarkup(inline_keyboard=rows)
     await _paint(cb, build_hall_inside_text(clan, building, expansions), kb, photo=photo)
