@@ -817,7 +817,7 @@ async def fish_offer_view(callback: CallbackQuery):
 
     item = await get_item(offer['item_id'])
     tier = fish_weight_tier(offer['weight'])
-    sell = fish_sell_price(item['sell_price'], offer['weight']) if item else offer['price']
+    sell = fish_sell_price(item['sell_price']) if item else offer['price']
     rem = max(0, offer['remaining_sec'])
     d, rem2 = divmod(rem, 86400)
     h = rem2 // 3600

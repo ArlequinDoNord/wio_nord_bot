@@ -245,7 +245,7 @@ def fish_weight_tier(weight: int) -> dict:
     return tiers[i]
 
 
-def fish_sell_price(base_price: int, weight: int = 1) -> int:
+def fish_sell_price(base_price: int) -> int:
     """Цена продажи рыбы за штуку: единая для всех уловов, вес не учитывается."""
     from config import FISH_UNIT_MULT, FISH_TREASURY_SALE_MULT
     return round(base_price * FISH_UNIT_MULT * FISH_TREASURY_SALE_MULT)

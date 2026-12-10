@@ -1474,7 +1474,7 @@ async def _show_fish_catch(message, user_id: int, item_id: int, weight: int):
     kind = (mine[0].get('kind') or 'fish') if mine else 'fish'
 
     tier = fish_weight_tier(weight)
-    sell = fish_sell_price(item['sell_price'], weight)
+    sell = fish_sell_price(item['sell_price'])
     sell_text = f"{sell} {plural_nordmark(sell)}"
     market_allowed = bool(item.get('market_ok')) and not await user_is_tourist(user_id)
 
@@ -1583,7 +1583,7 @@ async def fish_market_set_price(callback: CallbackQuery):
         await _show_fish_catch(callback.message, user_id, item_id, weight)
         return
 
-    base = fish_sell_price(item['sell_price'], weight)
+    base = fish_sell_price(item['sell_price'])
     await _show_price_screen(callback, item, weight, base, base)
 
 
@@ -1656,7 +1656,7 @@ async def fish_price_adjust(callback: CallbackQuery):
     if not catch:
         await callback.answer("❌ Свежего улова уже нет.", show_alert=True)
         return
-    base = fish_sell_price(item['sell_price'], weight)
+    base = fish_sell_price(item['sell_price'])
     await _show_price_screen(callback, item, weight, price, base)
 
 
@@ -1671,7 +1671,7 @@ async def fish_market_confirm(callback: CallbackQuery):
     if not item:
         return
 
-    base = fish_sell_price(item['sell_price'], weight)
+    base = fish_sell_price(item['sell_price'])
     min_p = max(1, int(base * 0.7))
     max_p = int(base * 1.3)
     price = max(min_p, min(max_p, price))
@@ -1739,7 +1739,7 @@ async def fish_sell(callback: CallbackQuery):
     if not ok:
         await callback.message.answer("❌ Такого улова уже нет.")
         return
-    sell = fish_sell_price(item['sell_price'], weight)
+    sell = fish_sell_price(item['sell_price'])
     await add_nordmarks(user_id, sell, "shop_sale", f"Продажа: {item['name']}")
     await add_fish_sale_amount(user_id, sell)
     await mark_fish_kind_sold(user_id, item_id)

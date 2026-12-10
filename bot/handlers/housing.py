@@ -474,14 +474,9 @@ async def _kitchen_recipes(cb, uid, idx, slot, ht, lvl):
     await _paint(cb, "\n".join(lines), _housing_photo(ht), kb)
 
 
-async def _cut_candidates(uid: int, kind: str) -> list:
-    """Предметы для разделки: рыба (fish) или мясо (meat), из инвентаря и свежих уловов."""
-    from utils.cutting import cut_candidates
-    return await cut_candidates(uid, kind)
-
-
 async def _render_cut_menu(cb: CallbackQuery, uid: int, idx: int, kind: str) -> None:
     from database.db import has_processing_skill
+    from utils.cutting import cut_candidates
     slot = (await get_housing_slots(uid)).get(idx)
     if not slot or slot.get("expansion_type") != "kitchen":
         return
@@ -495,7 +490,7 @@ async def _render_cut_menu(cb: CallbackQuery, uid: int, idx: int, kind: str) -> 
     else:
         lines.append("Каждый предмет даёт требуху и продукт: ломтики, филе или изысканное филе.")
         lines.append("Стоимость: *1 ОД* за предмет.")
-        candidates = await _cut_candidates(uid, kind)
+        candidates = await cut_candidates(uid, kind)
         for item in candidates:
             qty = int(item.get("quantity") or 0)
             rows.append([_inv_row(f"🔪 1 × {item['name']} ({qty} шт.)",
