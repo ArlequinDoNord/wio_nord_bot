@@ -109,6 +109,7 @@ from utils.crafting import (
     use_shower,
 )
 from utils.permissions import has_permission
+from utils.localization import t as _LT
 from keyboards.keyboards import cancel_keyboard
 
 router = Router()
@@ -1044,22 +1045,22 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
             uid = cb.from_user.id
             if await has_processing_skill(uid, "fish_cut") or await clan_has_cutting_skill(clan_id, "fish_cut"):
                 rows.append([InlineKeyboardButton(
-                    text="🔪 Разделка рыбы",
+                    text=_LT("ck.btn.cut_fish"),
                     callback_data=f"clanh:cut:{clan_id}:{slot_index}:fish")])
             if await has_processing_skill(uid, "meat_cut") or await clan_has_cutting_skill(clan_id, "meat_cut"):
                 rows.append([InlineKeyboardButton(
-                    text="🔪 Разделка мяса",
+                    text=_LT("ck.btn.cut_meat"),
                     callback_data=f"clanh:cut:{clan_id}:{slot_index}:meat")])
             if await has_processing_skill(uid, "mush_cut") or await clan_has_cutting_skill(clan_id, "mush_cut"):
                 rows.append([InlineKeyboardButton(
-                    text="🔪 Разделка грибов",
+                    text=_LT("ck.btn.cut_mush"),
                     callback_data=f"clanh:cut:{clan_id}:{slot_index}:mush")])
             base_skills = ("edible_mushroom", "toxic_mushroom", "edible_berry", "toxic_berry")
             base_learned = any([await has_processing_skill(uid, s) or
                                 await clan_has_processing_skill(clan_id, s) for s in base_skills])
             if base_learned:
                 rows.append([InlineKeyboardButton(
-                    text="🍄 Переработка грибов и ягод",
+                    text=_LT("ck.btn.mush_proc"),
                     callback_data=f"clanh:mushrooms:{clan_id}:{slot_index}")])
         for r in learned:
             if int(r["required_level"] or 1) <= level:
@@ -1073,14 +1074,14 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
                     callback_data=f"clanh:recipe:{clan_id}:{slot_index}:{r['id']}")])
         if et == "kitchen":
             rows.append([InlineKeyboardButton(
-                text="🥄 Измельчить",
+                text=_LT("ck.btn.grind"),
                 callback_data=f"clanh:grind:{clan_id}:{slot_index}")])
         if et == "kitchen" and not base_learned:
             rows.append([InlineKeyboardButton(
-                text="🍄 Переработка грибов",
+                text=_LT("ck.btn.mush_only"),
                 callback_data=f"clanh:mushrooms:{clan_id}:{slot_index}")])
         rows.append([InlineKeyboardButton(
-            text="🔙 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+            text=_LT("ck.btn.inside"), callback_data=f"clanh:inside:{clan_id}")])
         if await has_permission(cb.from_user.id, "can_manage_clans"):
             rows.append([InlineKeyboardButton(
                 text="🖼 Картинка (админ)",
@@ -1426,26 +1427,26 @@ async def _render_clan_cut(cb: CallbackQuery, clan, building, exp, kind: str):
     clan_id = int(clan["id"])
     slot_index = int(exp["slot_index"])
     skill = {"fish": "fish_cut", "meat": "meat_cut"}.get(kind, "mush_cut")
-    title = {"fish": "Разделка рыбы", "meat": "Разделка мяса"}.get(kind, "Разделка грибов")
-    lines = [f"🔪 <b>{title}</b> — клан «{_esc(clan['name'])}»", ""]
+    title = _LT({"fish": "ck.cut.fish", "meat": "ck.cut.meat"}.get(kind, "ck.cut.mush"))
+    lines = [_LT("ck.cut.header", title=title, clan=_esc(clan['name'])), ""]
     rows = []
     if not (await has_processing_skill(cb.from_user.id, skill) or await clan_has_cutting_skill(clan_id, skill)):
-        lines.append("❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи.")
+        lines.append(_LT("ck.cut.need_recipe"))
     else:
-        lines.append("Каждый предмет даёт требуху и продукт. Стоимость: 1 ОД за предмет.")
+        lines.append(_LT("ck.cut.intro"))
         for item in await cut_candidates(cb.from_user.id, kind):
             qty = int(item.get("quantity") or 0)
             if qty <= 0:
                 continue
             rows.append([InlineKeyboardButton(
-                text=f"🔪 1 × {item['name']} ({qty} шт.)",
+                text=_LT("ck.cut.one", item=item['name'], qty=qty),
                 callback_data=f"clanh:cut_do:{clan_id}:{slot_index}:{item['id']}:1")])
             if qty > 1:
                 rows.append([InlineKeyboardButton(
-                    text=f"🔪 Всё: {item['name']} ({qty} шт.)",
+                    text=_LT("ck.cut.all", item=item['name'], qty=qty),
                     callback_data=f"clanh:cut_do:{clan_id}:{slot_index}:{item['id']}:all")])
     rows.append([InlineKeyboardButton(
-        text="🔙 К кухне", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+        text=_LT("ck.btn.back_kitchen"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
 
@@ -1472,7 +1473,7 @@ async def _render_clan_grind(cb: CallbackQuery, clan, building, exp):
     if not cands:
         lines.append("\nПодходящих предметов в инвентаре нет.")
     rows.append([InlineKeyboardButton(
-        text="🔙 К кухне", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+        text=_LT("ck.btn.back_kitchen"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
 
@@ -1978,7 +1979,7 @@ async def _render_clan_mushrooms(cb: CallbackQuery, clan, building, exp,
                 rows.append([btn_one])
 
     rows.append([InlineKeyboardButton(
-        text="🔙 К кухне", callback_data=f"clanh:use:{clan_id}:{slot_index}")])
+        text=_LT("ck.btn.back_kitchen"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
         rows.append([InlineKeyboardButton(
             text="🖼 Картинка (админ)",

@@ -1,0 +1,74 @@
+"""Smoke 300: локализация клан-кухни (ключи ck.*), оба языка.
+
+Проверяет:
+1. Каждый ключ ck.* есть и в ru, и в en, и не пуст.
+2. Английский текст отличается от русского (перевод реально заведён).
+3. Форматирование с параметрами работает на обоих языках.
+4. Ключи ck.* не попадают в фильтр кнопок меню (префикс в _NOT_MENU_PREFIXES).
+
+Запуск: .venv\\Scripts\\python.exe smoke_300.py
+"""
+import os
+import sys
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+
+def run() -> int:
+    from utils import localization as L
+
+    passed = 0
+    failed = 0
+
+    def check(name, cond):
+        nonlocal passed, failed
+        if cond:
+            passed += 1
+            print(f"  ok   {name}")
+        else:
+            failed += 1
+            print(f"  FAIL {name}")
+
+    keys = [k for k in L.STRINGS if k.startswith("ck.")]
+    check(f"ключей ck.* заведено: {len(keys)}", len(keys) >= 15)
+    for k in keys:
+        entry = L.STRINGS[k]
+        check(f"{k}: есть ru и en", bool(entry.get("ru")) and bool(entry.get("en")))
+        check(f"{k}: en отличается от ru", entry.get("en") != entry.get("ru"))
+
+    tok = L._current
+    try:
+        for lang in ("en", "ru"):
+            token = tok.set(lang)
+            try:
+                check(f"{lang}: ck.cut.one форматируется",
+                      "3" in L.t("ck.cut.one", item="Щука", qty=3) and "Щука" in L.t("ck.cut.one", item="Щука", qty=3))
+                check(f"{lang}: ck.btn.cook форматируется", "5" in L.t("ck.btn.cook", time=5))
+                head = L.t("ck.cut.header", title="X", clan="Y")
+                check(f"{lang}: ck.cut.header форматируется", "X" in head and "Y" in head)
+            finally:
+                tok.reset(token)
+    except Exception as e:  # noqa: BLE001
+        check(f"форматирование не падает: {e}", False)
+
+    check("ck.* исключены из кнопок меню", all(k.startswith(L._NOT_MENU_PREFIXES) for k in keys))
+
+    print(f"\nИТОГО: {passed} ok, {failed} FAIL")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    _code = 0
+    try:
+        _code = run()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        _code = 1
+    finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(_code)

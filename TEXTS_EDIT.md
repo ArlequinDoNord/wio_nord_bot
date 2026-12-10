@@ -1256,6 +1256,158 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.btn.back_kitchen
+
+- ТЕКУЩИЙ RU: `"🔙 К кухне"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to kitchen"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.back_recipes
+
+- ТЕКУЩИЙ RU: `"🔙 К рецептам"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to recipes"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.cook
+
+- ТЕКУЩИЙ RU: `"🏭 Готовить ({time} сек)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏭 Cook ({time} sec)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.cut_fish
+
+- ТЕКУЩИЙ RU: `"🔪 Разделка рыбы"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔪 Cut fish"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.cut_meat
+
+- ТЕКУЩИЙ RU: `"🔪 Разделка мяса"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔪 Cut meat"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.cut_mush
+
+- ТЕКУЩИЙ RU: `"🔪 Разделка грибов"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔪 Cut mushrooms"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.enter
+
+- ТЕКУЩИЙ RU: `"🚪 Внутрь здания"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Enter building"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.grind
+
+- ТЕКУЩИЙ RU: `"🥄 Измельчить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🥄 Grind"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.inside
+
+- ТЕКУЩИЙ RU: `"🔙 Внутрь здания"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to building"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.mush_only
+
+- ТЕКУЩИЙ RU: `"🍄 Переработка грибов"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍄 Process mushrooms"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.btn.mush_proc
+
+- ТЕКУЩИЙ RU: `"🍄 Переработка грибов и ягод"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍄 Process mushrooms and berries"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.all
+
+- ТЕКУЩИЙ RU: `"🔪 Всё: {item} ({qty} шт.)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔪 All: {item} ({qty} pcs)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.fish
+
+- ТЕКУЩИЙ RU: `"Разделка рыбы"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Fish cutting"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.header
+
+- ТЕКУЩИЙ RU: `"🔪 <b>{title}</b> — клан «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔪 <b>{title}</b> — clan «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.intro
+
+- ТЕКУЩИЙ RU: `"Каждый предмет даёт требуху и продукт. Стоимость: 1 ОД за предмет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Each item gives guts and a product. Cost: 1 AP per item."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.meat
+
+- ТЕКУЩИЙ RU: `"Разделка мяса"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Meat cutting"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.mush
+
+- ТЕКУЩИЙ RU: `"Разделка грибов"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Mushroom cutting"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.need_recipe
+
+- ТЕКУЩИЙ RU: `"❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ You need a cutting recipe. Buy it in the shop (category «Recipes») and learn it."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.one
+
+- ТЕКУЩИЙ RU: `"🔪 1 × {item} ({qty} шт.)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔪 1 × {item} ({qty} pcs)"`
+- ✏️ НОВЫЙ EN:
+
+
 ### common.back
 
 - ТЕКУЩИЙ RU: `"Назад"`

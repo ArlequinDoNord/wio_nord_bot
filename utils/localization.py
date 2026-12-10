@@ -13,6 +13,29 @@ SUPPORTED = ("ru", "en")
 _current = contextvars.ContextVar("interface_lang", default="ru")
 
 STRINGS = {
+    # клан-холл: кухня (меню, разделка, измельчение)
+    "ck.btn.cut_fish": {"ru": "🔪 Разделка рыбы", "en": "🔪 Cut fish"},
+    "ck.btn.cut_meat": {"ru": "🔪 Разделка мяса", "en": "🔪 Cut meat"},
+    "ck.btn.cut_mush": {"ru": "🔪 Разделка грибов", "en": "🔪 Cut mushrooms"},
+    "ck.btn.mush_proc": {"ru": "🍄 Переработка грибов и ягод", "en": "🍄 Process mushrooms and berries"},
+    "ck.btn.mush_only": {"ru": "🍄 Переработка грибов", "en": "🍄 Process mushrooms"},
+    "ck.btn.grind": {"ru": "🥄 Измельчить", "en": "🥄 Grind"},
+    "ck.btn.inside": {"ru": "🔙 Внутрь здания", "en": "🔙 Back to building"},
+    "ck.btn.enter": {"ru": "🚪 Внутрь здания", "en": "🚪 Enter building"},
+    "ck.btn.back_kitchen": {"ru": "🔙 К кухне", "en": "🔙 Back to kitchen"},
+    "ck.btn.back_recipes": {"ru": "🔙 К рецептам", "en": "🔙 Back to recipes"},
+    "ck.btn.cook": {"ru": "🏭 Готовить ({time} сек)", "en": "🏭 Cook ({time} sec)"},
+    "ck.cut.fish": {"ru": "Разделка рыбы", "en": "Fish cutting"},
+    "ck.cut.meat": {"ru": "Разделка мяса", "en": "Meat cutting"},
+    "ck.cut.mush": {"ru": "Разделка грибов", "en": "Mushroom cutting"},
+    "ck.cut.header": {"ru": "🔪 <b>{title}</b> — клан «{clan}»", "en": "🔪 <b>{title}</b> — clan «{clan}»"},
+    "ck.cut.intro": {"ru": "Каждый предмет даёт требуху и продукт. Стоимость: 1 ОД за предмет.",
+                     "en": "Each item gives guts and a product. Cost: 1 AP per item."},
+    "ck.cut.need_recipe": {"ru": "❌ Нужен рецепт разделки. Купи его в магазине (категория «Рецепты») и изучи.",
+                           "en": "❌ You need a cutting recipe. Buy it in the shop (category «Recipes») and learn it."},
+    "ck.cut.one": {"ru": "🔪 1 × {item} ({qty} шт.)", "en": "🔪 1 × {item} ({qty} pcs)"},
+    "ck.cut.all": {"ru": "🔪 Всё: {item} ({qty} шт.)", "en": "🔪 All: {item} ({qty} pcs)"},
+
     # главное меню (reply-кнопки)
     "btn.profile": {"ru": "Профиль", "en": "Profile"},
     "btn.report": {"ru": "📝 Сдать отчёт", "en": "📝 Submit report"},
@@ -2489,7 +2512,7 @@ def btn_labels(key: str) -> tuple:
 
 # Надписи названий мест, категорий и разделов — не reply-кнопки, в фильтр меню не входят
 # (иначе «Банк» или «Каталог» в FSM-формах перехватывались бы как нажатие кнопки меню).
-_NOT_MENU_PREFIXES = ("loc.", "cat.", "shop.", "inv.")
+_NOT_MENU_PREFIXES = ("loc.", "cat.", "shop.", "inv.", "ck.")
 
 
 def all_button_labels() -> set:
