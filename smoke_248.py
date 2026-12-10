@@ -27,12 +27,15 @@ P = 884001
 
 
 async def run():
-    from database.db import (init_db, close_db, add_user, add_item, get_item_by_name,
-                             add_fish_sale_amount, mark_fish_kind_sold, fish_kind_sold_today)
+    from database.db import (init_db, close_db, add_user, get_item_by_name, update_item,
+                             add_fish_sale_amount, mark_fish_kind_sold, fish_kind_sold_today,
+                             ensure_dungeon_reservoir_items, ensure_water_fish)
     from bot.handlers.inventory import _fried_fish_cap
     from config import FISH_TREASURY_DAILY_LIMIT
 
     await init_db()
+    await ensure_dungeon_reservoir_items()
+    await ensure_water_fish()
     passed = failed = 0
 
     def check(name, cond):
@@ -45,14 +48,13 @@ async def run():
 
     try:
         await add_user(P, "kinds1", "Пилот", "Один")
-        await add_item(name="Жареный форель", description="тест", price=1066, sell_price=533,
-                       rarity=4, category="consumable", stock=-1, added_by=0,
-                       ap_cost=0, damage=0, heal=140)
-        await add_item(name="Жареный сом", description="тест", price=320, sell_price=160,
-                       rarity=2, category="consumable", stock=-1, added_by=0,
-                       ap_cost=0, damage=0, heal=65)
-        forel = await get_item_by_name("Жареный форель")
-        som = await get_item_by_name("Жареный сом")
+        # Живая рыба водоёма: цена за штуку = sell_price × 1.15 × 0.5 (форель 600, сом 160)
+        forel = await get_item_by_name("Светящаяся форель")
+        await update_item(forel['id'], sell_price=1044)
+        forel = await get_item_by_name("Светящаяся форель")
+        som = await get_item_by_name("Мерцающий сом")
+        await update_item(som['id'], sell_price=278)
+        som = await get_item_by_name("Мерцающий сом")
 
         # 1. Лимит исчерпан
         await add_fish_sale_amount(P, FISH_TREASURY_DAILY_LIMIT)

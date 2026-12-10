@@ -815,13 +815,6 @@ MEAT_TREASURY_DAILY_LIMIT = 300
 SUBPRODUCT_TREASURY_DAILY_LIMIT = 300
 DISH_TREASURY_DAILY_LIMIT = 400
 
-# Жареная рыба: продаётся на треть дороже сырой из каталога (×4/3, см. миграцию
-# _migrate_fried_fish_prices). Под общий лимит FISH_TREASURY_DAILY_LIMIT.
-FRIED_FISH_NAMES = (
-    "Жареный сиг", "Жареный муксун", "Жареный чир", "Жареный налим",
-    "Жареный сом", "Жареный угорь", "Жареный форель",
-)
-
 # --- Лес на окраине (v0.18.15) ---
 FOREST_AP_COST = 4                 # запасной цена поиска, если у зоны нет ap_cost в БД
 FOREST_WINTER_AP_SURCHARGE = 1     # зимой (сезон winter) каждая активность в лесу дороже на 1 ОД

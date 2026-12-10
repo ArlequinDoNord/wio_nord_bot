@@ -4,7 +4,7 @@
 Проверяет:
 1. Миграция _migrate_fried_fish_prices переводит старую цену жареного сома (260) в 160
    и идемпотентна; чужую цену (админскую) не трогает.
-2. Лимит казны на рыбу FISH_TREASURY_DAILY_LIMIT = 500, жареная рыба в FRIED_FISH_NAMES.
+2. Лимит казны на рыбу FISH_TREASURY_DAILY_LIMIT = 500; рыба водоёма — is_water_fish_name, жареные предметы — нет.
 3. Остаток лимита учитывает и сырую, и жареную рыбу (общий счётчик).
 4. _fried_fish_cap режет количество по остатку и отказывает при исчерпании.
 5. Протухшая сырая рыба (в инвентаре, через add_fish_catch kind='fish') → «Испорченная еда»
@@ -32,11 +32,15 @@ PILOT, PILOT2, PILOT3 = 882001, 882002, 882003
 
 async def run():
     from database.db import (init_db, close_db, get_db, add_user, add_item, get_item_by_name,
-                             fish_treasury_left, add_fish_sale_amount, _migrate_fried_fish_prices)
-    from config import FISH_TREASURY_DAILY_LIMIT, FRIED_FISH_NAMES
+                             fish_treasury_left, add_fish_sale_amount, _migrate_fried_fish_prices,
+                             is_water_fish_name, update_item, ensure_dungeon_reservoir_items,
+                             ensure_water_fish)
+    from config import FISH_TREASURY_DAILY_LIMIT
     from bot.handlers.inventory import _fried_fish_cap
 
     await init_db()
+    await ensure_dungeon_reservoir_items()
+    await ensure_water_fish()
     passed = failed = 0
 
     def check(name, cond):
@@ -73,8 +77,12 @@ async def run():
 
         # 2. Константы
         check("лимит казны на рыбу = 500", FISH_TREASURY_DAILY_LIMIT == 500)
-        check("жареный сом в FRIED_FISH_NAMES", "Жареный сом" in FRIED_FISH_NAMES)
-        check("сырой сом не в FRIED_FISH_NAMES", "Мерцающий сом" not in FRIED_FISH_NAMES)
+        check("сырой сом — рыба водоёма", await is_water_fish_name("Мерцающий сом"))
+        check("жареный сом не рыба водоёма", not await is_water_fish_name("Жареный сом"))
+
+        # Живой сом: цена за штуку = sell_price × FISH_UNIT_MULT × FISH_TREASURY_SALE_MULT = 160
+        await update_item((await get_item_by_name("Мерцающий сом"))['id'], sell_price=278)
+        fish = await get_item_by_name("Мерцающий сом")
 
         # 3. Общий счётчик: сырая рыба уже выручила 490 НМ
         check("новый игрок: остаток 500", await fish_treasury_left(PILOT2) == 500)
@@ -82,29 +90,27 @@ async def run():
         check("после 490 НМ остаток 10", await fish_treasury_left(PILOT) == 10)
 
         # 4. Отказ, когда остатка не хватает даже на одну штуку
-        qty, note, err = await _fried_fish_cap(PILOT, som, 3)
+        qty, note, err = await _fried_fish_cap(PILOT, fish, 3)
         check("остаток 10 НМ: сомом сегодня ещё не торговали — 1 шт. сверх лимита", qty == 1 and err == "")
 
         # 4б. Режем количество по остатку
-        qty, note, err = await _fried_fish_cap(PILOT2, som, 10)
+        qty, note, err = await _fried_fish_cap(PILOT2, fish, 10)
         check("новый игрок: 10 шт. режутся до 3 (500 // 160)", qty == 3 and note != "" and err == "")
-        qty, note, err = await _fried_fish_cap(PILOT2, som, 2)
+        qty, note, err = await _fried_fish_cap(PILOT2, fish, 2)
         check("2 шт. проходят без примечания", qty == 2 and note == "" and err == "")
 
         # 4в. Исчерпанный лимит
         await add_fish_sale_amount(PILOT2, 500)
-        qty, note, err = await _fried_fish_cap(PILOT2, som, 1)
+        qty, note, err = await _fried_fish_cap(PILOT2, fish, 1)
         check("исчерпанный лимит: сом сегодня ещё не продан — 1 шт.", qty == 1 and err == "")
         from database.db import mark_fish_kind_sold
-        await mark_fish_kind_sold(PILOT2, som['id'], 1)
-        qty, note, err = await _fried_fish_cap(PILOT2, som, 1)
+        await mark_fish_kind_sold(PILOT2, fish['id'], 1)
+        qty, note, err = await _fried_fish_cap(PILOT2, fish, 1)
         check("исчерпанный лимит и вид уже продан — ошибка", qty == 0 and "исчерпан" in err)
 
         # 4г. Первая штука за день продаётся, даже если дороже лимита (форель 600 при лимите 500)
-        await add_item(name="Жареный форель", description="тест", price=1066, sell_price=533,
-                       rarity=4, category="consumable", stock=-1, added_by=0,
-                       ap_cost=0, damage=0, heal=140)
-        forel = await get_item_by_name("Жареный форель")
+        await update_item((await get_item_by_name("Светящаяся форель"))['id'], sell_price=1044)
+        forel = await get_item_by_name("Светящаяся форель")
         await add_user(PILOT3, "fry3", "Пилот", "Три")
         qty, note, err = await _fried_fish_cap(PILOT3, forel, 2)
         check("первая форель 600 за день проходит (1 шт.)", qty == 1 and err == "")
@@ -118,9 +124,6 @@ async def run():
         import time
         from config import FIRE_SPOILED_FOOD_NAME
         from database.db import spoil_expired_catches, add_fish_catch, get_inventory_item, process_food_expiry
-        await add_item(name="Мерцающий сом", description="тест", price=240, sell_price=120,
-                       rarity=1, category="fishing", stock=-1, added_by=0,
-                       ap_cost=0, damage=0, heal=0)
         await add_item(name=FIRE_SPOILED_FOOD_NAME, description="тест", price=1, sell_price=0,
                        rarity=1, category="consumable", stock=-1, added_by=0,
                        ap_cost=0, damage=0, heal=5)

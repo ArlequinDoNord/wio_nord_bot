@@ -12,7 +12,9 @@ tools/docs_check_sync.py
 - SMOKE_INDEX.md      <- tools/export_smokes.py + smoke_*.py + tools/run_smokes.py
 - HANDLERS.md         <- tools/export_handlers.py + bot/handlers/*.py + main.py
 - CONFIG_REFERENCE.md <- tools/export_config.py + config.py
+- db_schema.md        <- tools/export_db_schema.py + database/db.py + config.py
 - TEXTS_EDIT.md       <- tools/apply_texts.py (проверка --check: правки применены, файл актуален)
+- *.md (корень)       <- check_doc_encoding: нет BOM, UTF-16 и двойной кодировки (mojibake)
 
 Запуск:
     .venv\\Scripts\\python.exe tools/docs_check_sync.py [--fix]
@@ -21,6 +23,7 @@ tools/docs_check_sync.py
 from __future__ import annotations
 import argparse
 import os
+import re
 import subprocess
 import sys
 import time
@@ -111,6 +114,15 @@ CHECKS: Dict[str, Dict[str, Any]] = {
         ],
         "cmd": r".\.venv\Scripts\python.exe tools\export_config.py",
     },
+    "db_schema.md": {
+        "gen_script": TOOLS / "export_db_schema.py",
+        "sources": [
+            TOOLS / "export_db_schema.py",
+            ROOT / "database" / "db.py",
+            ROOT / "config.py",
+        ],
+        "cmd": r".\.venv\Scripts\python.exe tools\export_db_schema.py",
+    },
 }
 
 
@@ -167,6 +179,57 @@ def check_registry() -> bool:
     return True
 
 
+def _mojibake_line(line: str) -> bool:
+    """Участок из 2+ не-ASCII символов, который cp1251→utf-8 декодируется без ошибок."""
+    for run in re.findall(r"[^\x00-\x7f]{2,}", line):
+        try:
+            run.encode("cp1251").decode("utf-8")
+        except UnicodeError:
+            continue
+        return True
+    return False
+
+
+def check_doc_encoding() -> bool:
+    """Корневые *.md: UTF-8 без BOM, не UTF-16 и без двойной кодировки (mojibake).
+
+    Эвристика двойной кодировки: участок из не-ASCII символов (2+ подряд), который
+    перекодируется cp1251 → utf-8 без ошибок. Так выглядит UTF-8, прочитанный как
+    cp1251 и сохранённый обратно (например «Р‘СѓРєР»РµС‚» вместо «Буклет»).
+    Одиночная «Р» + буква не считается: в обычном русском тексте это норма.
+    """
+    print("[*.md encoding]")
+    bad: List[str] = []
+    for path in sorted(ROOT.glob("*.md")):
+        raw = path.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf"):
+            bad.append(f"{path.name}: BOM (EF BB BF)")
+            continue
+        if raw.startswith(b"\xff\xfe") or raw.startswith(b"\xfe\xff"):
+            bad.append(f"{path.name}: UTF-16 (FF FE / FE FF)")
+            continue
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as e:
+            bad.append(f"{path.name}: не UTF-8 ({e.reason})")
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            # Содержимое обратных кавычек — примеры в документации (можно показывать «крякозябры» намеренно).
+            visible = re.sub(r"`[^`]*`", "", line)
+            if _mojibake_line(visible):
+                bad.append(f"{path.name}:{n}: возможная двойная кодировка")
+                break
+    if bad:
+        for item in bad:
+            print(f"  {item}")
+        print("  STATUS: ENCODING ISSUES")
+        print("")
+        return False
+    print("  STATUS: OK (BOM/UTF-16/mojibake не найдены)")
+    print("")
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Проверка синхронизации автодоков.")
     parser.add_argument(
@@ -216,6 +279,8 @@ def main() -> int:
     if not check_texts_edit():
         issues += 1
     if not check_registry():
+        issues += 1
+    if not check_doc_encoding():
         issues += 1
 
     if issues == 0:

@@ -63,6 +63,7 @@ async def run():
     check("сырая рыба — fish", await bucket_of("Мерцающий сом") == "fish")
     check("сырое мясо — meat", await bucket_of("Мясо кабана") == "meat")
     check("сырой гриб — mush", await bucket_of("Опёнок") == "mush")
+    check("ядовитый сырой гриб (Мухомор) — mush", await bucket_of("Мухомор") == "mush")
     check("субпродукт разделки — sub", await bucket_of("Рыбное филе") == "sub")
     check("грибной порошок — sub", await bucket_of("Грибной целебный порошок") == "sub")
     check("готовое блюдо — dish", await bucket_of("Жареные рыбные ломтики") == "dish")

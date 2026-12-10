@@ -9947,7 +9947,7 @@ async def sale_bucket(item) -> str | None:
     name = d.get("name") or ""
     if name in MEAT_SOURCE:
         return "meat"
-    if name in MUSHROOM_TIER or name in BERRY_POWDER_SPECS:
+    if name in MUSHROOM_TIER or name in FOREST_RAW_MUSHROOMS or name in BERRY_POWDER_SPECS:
         return "mush"
     conn = await get_db()
     try:

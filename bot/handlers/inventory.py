@@ -34,7 +34,7 @@ from utils.helpers import (
 )
 from keyboards.keyboards import cancel_keyboard, main_menu_kb
 from utils.permissions import log_action
-from config import TOURIST_BOOKLET_NAME, PASSPORT_CATEGORY, FRIED_FISH_NAMES
+from config import TOURIST_BOOKLET_NAME, PASSPORT_CATEGORY
 from utils.localization import t
 
 router = Router()
