@@ -1872,6 +1872,174 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.exp.all_installed
+
+- ТЕКУЩИЙ RU: `"❌ Все типы расширений уже установлены."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ All expansion types are already installed."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.back_manage_btn
+
+- ТЕКУЩИЙ RU: `"🔙 К управлению расширениями"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to expansion management"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.choose_btn
+
+- ТЕКУЩИЙ RU: `"➕ Слот {idx}: выбрать расширение"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"➕ Slot {idx}: pick an expansion"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.choose_head
+
+- ТЕКУЩИЙ RU: `"🧩 <b>Выбор расширения — слот {slot}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧩 <b>Choose an expansion — slot {slot}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.choose_sub
+
+- ТЕКУЩИЙ RU: `"Клан «{clan}», здание: <b>{bname}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Clan «{clan}», building: <b>{bname}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.choose_types
+
+- ТЕКУЩИЙ RU: `"Доступные типы (каждый — только один раз на клан):"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Available types (each one only once per clan):"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.free_install
+
+- ТЕКУЩИЙ RU: `"Установка бесплатна."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Installation is free."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.head
+
+- ТЕКУЩИЙ RU: `"⚙️ <b>Расширения</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚙️ <b>Expansions</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.install_built_only
+
+- ТЕКУЩИЙ RU: `"❌ Установка расширений доступна только в готовом здании."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Expansions can only be installed in a finished building."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.install_leader_only
+
+- ТЕКУЩИЙ RU: `"❌ Устанавливать расширения может только глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only the clan leader can install expansions."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.install_rule
+
+- ТЕКУЩИЙ RU: `"• Установка — бесплатная, тип выбирает глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• Installing is free, the clan leader picks the type."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.manage_built_only
+
+- ТЕКУЩИЙ RU: `"❌ Управление расширениями доступно только в готовом здании."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Expansions can only be managed in a finished building."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.manage_leader_only
+
+- ТЕКУЩИЙ RU: `"❌ Управлять расширениями может только глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only the clan leader can manage expansions."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.nm_part
+
+- ТЕКУЩИЙ RU: `"{nm} НМ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{nm} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.no_slots
+
+- ТЕКУЩИЙ RU: `"❌ В этом здании доступно слотов: {n}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This building has {n} slot(s)."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.slot_busy
+
+- ТЕКУЩИЙ RU: `"❌ Этот слот уже занят расширением."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This slot is already taken by an expansion."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.slots
+
+- ТЕКУЩИЙ RU: `"Доступно слотов: <b>{slots}</b> • макс. уровень: <b>{max_lvl}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Slots available: <b>{slots}</b> • max level: <b>{max_lvl}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.upg_btn
+
+- ТЕКУЩИЙ RU: `"⬆️ {name}: ур. {lvl}→{nxt}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⬆️ {name}: lvl {lvl}→{nxt}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.upg_head
+
+- ТЕКУЩИЙ RU: `"<b>Стоимость улучшений:</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"<b>Upgrade costs:</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.upg_row
+
+- ТЕКУЩИЙ RU: `"• до ур. {lvl}: {parts}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• up to lvl {lvl}: {parts}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.upg_rule
+
+- ТЕКУЩИЙ RU: `"• Улучшение — мгновенное: НМ главы + ресурсы с кланового склада."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• Upgrades are instant: the leader's NM + resources from the clan storage."`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.grind.all
 
 - ТЕКУЩИЙ RU: `"🥄 Всё: {item} ({qty} шт.)"`
@@ -1917,6 +2085,278 @@
 - ТЕКУЩИЙ RU: `"Измельчить"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Grind"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.act_build
+
+- ТЕКУЩИЙ RU: `"стройку"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"construction"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.act_build_gen
+
+- ТЕКУЩИЙ RU: `"стройки"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"construction"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.act_upg
+
+- ТЕКУЩИЙ RU: `"улучшение"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"upgrade"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.act_upg_gen
+
+- ТЕКУЩИЙ RU: `"улучшения"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"upgrade"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.all_ok
+
+- ТЕКУЩИЙ RU: `"\n✅ Все ресурсы собраны! Глава клана может запустить {action}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\n✅ All resources collected! The clan leader can start the {action}."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.build_ends
+
+- ТЕКУЩИЙ RU: `"🏁 Завершение: <b>{when} UTC</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏁 Finish: <b>{when} UTC</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.build_head
+
+- ТЕКУЩИЙ RU: `"🚧 <b>Строительство: {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚧 <b>Construction: {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.build_open
+
+- ТЕКУЩИЙ RU: `"Пока идёт строительство, склад клана остаётся открытым для взносов."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"While construction is under way, the clan storage stays open for contributions."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.build_started
+
+- ТЕКУЩИЙ RU: `"📅 Начато: <b>{when} UTC</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📅 Started: <b>{when} UTC</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.build_work
+
+- ТЕКУЩИЙ RU: `"На стройплощадке кипит работа."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Work is in full swing at the construction site."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.cancel_build_btn
+
+- ТЕКУЩИЙ RU: `"↩️ Сменить / отменить проект"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"↩️ Change / cancel project"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.cancel_upg_btn
+
+- ТЕКУЩИЙ RU: `"↩️ Отменить улучшение"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"↩️ Cancel upgrade"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.choose_btn
+
+- ТЕКУЩИЙ RU: `"🏗 Выбрать: {name} ({price} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏗 Choose: {name} ({price} NM)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.choose_head
+
+- ТЕКУЩИЙ RU: `"🏰 <b>Здание клана</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 <b>Clan building</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.choose_intro
+
+- ТЕКУЩИЙ RU: `"У клана пока нет собственного здания. Доступные проекты:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The clan has no building of its own yet. Available projects:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.choose_item
+
+- ТЕКУЩИЙ RU: `"• <b>{name}</b> — слотов: <b>{slots}</b> (макс. ур. {max_lvl}), срок: <b>{days} дн.</b>\n  💰 {price} НМ + 📦 {req}\n  💰 {nores} НМ без ресурсов (двойная цена)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• <b>{name}</b> — slots: <b>{slots}</b> (max lvl {max_lvl}), time: <b>{days} d.</b>\n  💰 {price} NM + 📦 {req}\n  💰 {nores} NM without resources (double price)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.choose_leader
+
+- ТЕКУЩИЙ RU: `"👑 Выбери проект здания, чтобы начать сбор ресурсов на складе клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👑 Pick a building project to start collecting resources in the clan storage."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.choose_wait
+
+- ТЕКУЩИЙ RU: `"⏳ Ожидаем, пока глава клана выберет проект здания."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⏳ Waiting for the clan leader to pick a building project."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_head
+
+- ТЕКУЩИЙ RU: `"🏗 <b>Проект: {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏗 <b>Project: {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_need
+
+- ТЕКУЩИЙ RU: `"\nВносите ресурсы на склад клана — или глава может оплатить двойную цену ({price} НМ) и начать {action} сразу без ресурсов."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\nContribute resources to the clan storage — or the leader can pay the double price ({price} NM) and start the {action} right away without resources."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_nm_leader
+
+- ТЕКУЩИЙ RU: `"Оплата работ главой: <b>{price} НМ</b> (у тебя: {have} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Leader's work payment: <b>{price} NM</b> (yours: {have} NM)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_nores_leader
+
+- ТЕКУЩИЙ RU: `"Без сбора ресурсов: <b>{price} НМ</b> (двойная цена, склад не тратится)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Without collecting resources: <b>{price} NM</b> (double price, storage untouched)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_nores_member
+
+- ТЕКУЩИЙ RU: `"💰 Либо без ресурсов: <b>{price} НМ</b> (двойная цена)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💰 Or without resources: <b>{price} NM</b> (double price)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_pay_member
+
+- ТЕКУЩИЙ RU: `"💰 Оплата работ главой: <b>{price} НМ</b> + ресурсы"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💰 Leader's work payment: <b>{price} NM</b> + resources"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_res_head
+
+- ТЕКУЩИЙ RU: `"<b>Ресурсы на клановом складе:</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"<b>Resources in the clan storage:</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_stage
+
+- ТЕКУЩИЙ RU: `"Этап: <b>Сбор ресурсов</b> (срок постройки: {days} дн., слотов: {slots}, макс. ур.: {max_lvl})"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Stage: <b>collecting resources</b> (build time: {days} d., slots: {slots}, max lvl: {max_lvl})"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_upg_head
+
+- ТЕКУЩИЙ RU: `"⬆️ <b>Улучшение: {cur} → {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⬆️ <b>Upgrade: {cur} → {bname}</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.fund_upg_stage
+
+- ТЕКУЩИЙ RU: `"Этап: <b>Сбор ресурсов на улучшение</b> (работы: {days} дн., слотов станет: {slots}, макс. ур.: {max_lvl})"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Stage: <b>collecting resources for the upgrade</b> (work: {days} d., slots will be: {slots}, max lvl: {max_lvl})"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.none
+
+- ТЕКУЩИЙ RU: `"нет"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"none"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.nores_build_btn
+
+- ТЕКУЩИЙ RU: `"💰 Начать без ресурсов ({price} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💰 Start without resources ({price} NM)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.nores_upg_btn
+
+- ТЕКУЩИЙ RU: `"💰 Начать улучшение без ресурсов ({price} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💰 Start upgrade without resources ({price} NM)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.refresh_btn
+
+- ТЕКУЩИЙ RU: `"🔄 Обновить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔄 Refresh"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.start_build_btn
+
+- ТЕКУЩИЙ RU: `"🚀 Начать строительство ({price} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚀 Start construction ({price} NM)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.hall.start_upg_btn
+
+- ТЕКУЩИЙ RU: `"🚀 Начать улучшение ({price} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚀 Start upgrade ({price} NM)"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -2536,6 +2976,70 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.notify.build_start
+
+- ТЕКУЩИЙ RU: `"🏗 <b>Стройка начата!</b>\nКлан «{clan}» начал возведение здания «<b>{bname}</b>».\nЗавершение: <b>{completes}</b>."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏗 <b>Construction started!</b>\nClan «{clan}» has started building «<b>{bname}</b>».\nFinish: <b>{completes}</b>."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.notify.build_start_full
+
+- ТЕКУЩИЙ RU: `"🏗 <b>Стройка начата без сбора ресурсов!</b>\nКлан «{clan}» начал возведение здания «<b>{bname}</b>».\nГлава оплатил двойную цену, склад клана не тронут.\nЗавершение: <b>{completes}</b>."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏗 <b>Construction started without collecting resources!</b>\nClan «{clan}» has started building «<b>{bname}</b>».\nThe leader paid the double price, the clan storage is untouched.\nFinish: <b>{completes}</b>."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.notify.built
+
+- ТЕКУЩИЙ RU: `"🎉 <b>Строительство завершено!</b>\nЗдание клана «{clan}» — <b>{bname}</b> — открыто!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎉 <b>Construction complete!</b>\nClan building «{clan}» — <b>{bname}</b> — is open!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.notify.built_full
+
+- ТЕКУЩИЙ RU: `"🎉 <b>Строительство завершено!</b>\nЗдание клана «{clan}» — <b>{bname}</b> — построено и открыто!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎉 <b>Construction complete!</b>\nClan building «{clan}» — <b>{bname}</b> — built and open!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.notify.upg_start
+
+- ТЕКУЩИЙ RU: `"⬆️ <b>Улучшение начато!</b>\nКлан «{clan}» улучшает «<b>{cur}</b>» до «<b>{tgt}</b>».\nЗавершение: <b>{completes}</b>."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⬆️ <b>Upgrade started!</b>\nClan «{clan}» is upgrading «<b>{cur}</b>» to «<b>{tgt}</b>».\nFinish: <b>{completes}</b>."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.notify.upg_start_full
+
+- ТЕКУЩИЙ RU: `"⬆️ <b>Улучшение начато без сбора ресурсов!</b>\nКлан «{clan}» улучшает «<b>{cur}</b>» до «<b>{tgt}</b>».\nГлава оплатил двойную цену, склад клана не тронут.\nЗавершение: <b>{completes}</b>."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⬆️ <b>Upgrade started without collecting resources!</b>\nClan «{clan}» is upgrading «<b>{cur}</b>» to «<b>{tgt}</b>».\nThe leader paid the double price, the clan storage is untouched.\nFinish: <b>{completes}</b>."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.notify.upgraded
+
+- ТЕКУЩИЙ RU: `"🎉 <b>Улучшение завершено!</b>\nЗдание клана «{clan}» улучшено до «<b>{bname}</b>»!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎉 <b>Upgrade complete!</b>\nClan building «{clan}» upgraded to «<b>{bname}</b>»!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.notify.upgraded_open
+
+- ТЕКУЩИЙ RU: `"🎉 <b>Улучшение завершено!</b>\nЗдание клана «{clan}» улучшено до «<b>{bname}</b>» и открыто!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎉 <b>Upgrade complete!</b>\nClan building «{clan}» upgraded to «<b>{bname}</b>» and open!"`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.rcp.ap
 
 - ТЕКУЩИЙ RU: `"ОД: <b>{ap}</b> • Время: ~{time} сек"`
@@ -2749,6 +3253,278 @@
 - ТЕКУЩИЙ RU: `"❌ Товар скрыт или распродан."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❌ The item is hidden or sold out."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.all_btn
+
+- ТЕКУЩИЙ RU: `"Всё ({n})"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"All ({n})"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.back_btn
+
+- ТЕКУЩИЙ RU: `"🔙 К складу"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to storage"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.back_list_btn
+
+- ТЕКУЩИЙ RU: `"🔙 К списку"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to list"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.back_pick_btn
+
+- ТЕКУЩИЙ RU: `"🔙 К выбору ресурса"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to resource pick"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.donate_fail
+
+- ТЕКУЩИЙ RU: `"❌ Не удалось внести ресурс."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Couldn't contribute the resource."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.donate_head
+
+- ТЕКУЩИЙ RU: `"➕ <b>Внести ресурсы</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"➕ <b>Contribute resources</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.donate_item
+
+- ТЕКУЩИЙ RU: `"📦 <b>{name}</b>\n\nУ тебя: <b>{have}</b>\nНа складе клана: <b>{stored}</b>\n\nСколько внести? Вклад невозвратен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📦 <b>{name}</b>\n\nYou have: <b>{have}</b>\nIn clan storage: <b>{stored}</b>\n\nHow much to contribute? Non-refundable."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.donate_none
+
+- ТЕКУЩИЙ RU: `"\nУ тебя нет ресурсов для вклада."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\nYou have no resources to contribute."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.donate_pick
+
+- ТЕКУЩИЙ RU: `"Выбери ресурс из инвентаря. Вклад невозвратен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Pick a resource from your inventory. Contributions are non-refundable."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.donated
+
+- ТЕКУЩИЙ RU: `"✅ Внесено: {name} × {qty}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Contributed: {name} × {qty}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.empty
+
+- ТЕКУЩИЙ RU: `"Склад пуст. Внеси ресурсы первым!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The storage is empty. Contribute resources first!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.hall_btn
+
+- ТЕКУЩИЙ RU: `"🏰 Здание клана"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 Clan building"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.head
+
+- ТЕКУЩИЙ RU: `"📦 <b>Клановый склад</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📦 <b>Clan storage</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.item_btn
+
+- ТЕКУЩИЙ RU: `"{name} · {qty} шт."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{name} · {qty} pcs."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.log_btn
+
+- ТЕКУЩИЙ RU: `"🧾 Вклады"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧾 Contributions"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.log_empty
+
+- ТЕКУЩИЙ RU: `"Пока никто ничего не вносил."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Nobody has contributed anything yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.log_head
+
+- ТЕКУЩИЙ RU: `"🧾 <b>Вклады</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧾 <b>Contributions</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.log_row
+
+- ТЕКУЩИЙ RU: `"• {who}: {item} × {qty}  <i>{day}</i>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• {who} — {item} × {qty}  <i>{day}</i>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.no_item
+
+- ТЕКУЩИЙ RU: `"❌ Предмет не найден."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Item not found."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.not_enough
+
+- ТЕКУЩИЙ RU: `"❌ Недостаточно ресурсов."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Not enough resources."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.not_resource
+
+- ТЕКУЩИЙ RU: `"❌ Это не ресурс."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This is not a resource."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.row
+
+- ТЕКУЩИЙ RU: `"• {name} — <b>{qty}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• {name}: <b>{qty}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.rule
+
+- ТЕКУЩИЙ RU: `"\nВклад невозвратен: ресурсы идут на нужды клана. Глава может забрать ресурсы со склада."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\nContributions are non-refundable: resources go to the clan's needs. The leader can take resources from the storage."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.to_hall_btn
+
+- ТЕКУЩИЙ RU: `"🏰 К зданию клана"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏰 Back to clan building"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.total
+
+- ТЕКУЩИЙ RU: `"\nВсего единиц: <b>{total}</b>"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\nTotal units: <b>{total}</b>"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_btn
+
+- ТЕКУЩИЙ RU: `"📤 Забрать ресурсы"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📤 Take resources"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_empty
+
+- ТЕКУЩИЙ RU: `"На складе ничего нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Nothing in the storage."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_fail
+
+- ТЕКУЩИЙ RU: `"❌ Не удалось забрать ресурс (склад изменился)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Couldn't take the resource (the storage has changed)."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_head
+
+- ТЕКУЩИЙ RU: `"📤 <b>Забрать ресурсы</b> — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📤 <b>Take resources</b> — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_item
+
+- ТЕКУЩИЙ RU: `"📤 <b>{name}</b>\n\nНа складе клана: <b>{stored}</b>\nУ тебя в инвентаре: <b>{have}</b>\n\nСколько забрать?"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📤 <b>{name}</b>\n\nIn clan storage: <b>{stored}</b>\nIn your inventory: <b>{have}</b>\n\nHow much to take?"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_leader_only
+
+- ТЕКУЩИЙ RU: `"❌ Только глава клана может забирать ресурсы со склада."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only the clan leader can take resources from the storage."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_not_enough
+
+- ТЕКУЩИЙ RU: `"❌ Недостаточно ресурсов на складе."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Not enough resources in the storage."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.wd_pick
+
+- ТЕКУЩИЙ RU: `"Выбери ресурс, который хочешь забрать в инвентарь:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Pick a resource to take into your inventory:"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.store.withdrawn
+
+- ТЕКУЩИЙ RU: `"✅ Забрано: {name} × {qty}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Taken: {name} × {qty}"`
 - ✏️ НОВЫЙ EN:
 
 

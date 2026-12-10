@@ -72,6 +72,28 @@ def run() -> int:
         "{" + f + "}" in shop_card["ru"] and "{" + f + "}" in shop_card["en"]
         for f in ("name", "price", "avail", "limit_text", "left", "desc")))
 
+    # Раздел: склад/взносы, строительство, расширения и уведомления клан-холла.
+    import re
+    new_keys = [k for k in L.STRINGS if k.startswith(("ck.store.", "ck.hall.", "ck.exp.", "ck.notify."))]
+    check(f"ключей склада/строительства/расширений/уведомлений заведено: {len(new_keys)}",
+          len(new_keys) >= 90)
+    for k in new_keys:
+        entry = L.STRINGS[k]
+        ru, en = entry.get("ru") or "", entry.get("en") or ""
+        check(f"{k}: есть ru и en", bool(ru) and bool(en))
+        check(f"{k}: en отличается от ru", en != ru)
+        check(f"{k}: плейсхолдеры ru и en совпадают",
+              sorted(re.findall(r"\{(\w+)\}", ru)) == sorted(re.findall(r"\{(\w+)\}", en)))
+    tok2 = L._current
+    token2 = tok2.set("en")
+    try:
+        check("en: ck.notify.built форматируется",
+              "Test" in L.t("ck.notify.built", clan="Test", bname="Test"))
+        check("en: ck.store.wd_item форматируется",
+              "7" in L.t("ck.store.wd_item", name="X", stored=7, have=1))
+    finally:
+        tok2.reset(token2)
+
     print(f"\nИТОГО: {passed} ok, {failed} FAIL")
     return 1 if failed else 0
 

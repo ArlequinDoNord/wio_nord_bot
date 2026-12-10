@@ -506,13 +506,8 @@ async def scheduled_jobs(bot: Bot):
                     continue
                 btype = item['building_type']
                 bname = CLAN_BUILDING_TYPES.get(btype, {}).get('name', btype)
-                if item['event'] == 'upgraded':
-                    msg = (f"🎉 <b>Улучшение завершено!</b>\n"
-                           f"Здание клана «{clan['name']}» улучшено до «<b>{bname}</b>»!")
-                else:
-                    msg = (f"🎉 <b>Строительство завершено!</b>\n"
-                           f"Здание клана «{clan['name']}» — <b>{bname}</b> — построено и открыто!")
-                await notify_clan_members(bot, cid, msg)
+                key = "ck.notify.upgraded" if item['event'] == 'upgraded' else "ck.notify.built_full"
+                await notify_clan_members(bot, cid, key, clan=clan['name'], bname=bname)
             if due_buildings:
                 logger.info(f"Клан-холл: завершено строек/апгрейдов {len(due_buildings)}")
         except Exception as e:
