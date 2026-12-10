@@ -35,6 +35,40 @@ STRINGS = {
                            "en": "❌ You need a cutting recipe. Buy it in the shop (category «Recipes») and learn it."},
     "ck.cut.one": {"ru": "🔪 1 × {item} ({qty} шт.)", "en": "🔪 1 × {item} ({qty} pcs)"},
     "ck.cut.all": {"ru": "🔪 Всё: {item} ({qty} шт.)", "en": "🔪 All: {item} ({qty} pcs)"},
+    "help.text": {
+        "ru": ("📚 СПРАВОЧНИК Н.О.Р.Д.\n"
+               "Нордхаймский Органайзер Регистрации Действий\n\n"
+               "⚙️ КОМАНДЫ:\n"
+               "/start — вход в систему и главное меню\n"
+               "/profile — твой профиль (звание, войска, валюта, экипировка)\n"
+               "/shop — магазин товаров\n"
+               "/changelog — что нового в боте\n"
+               "/help — этот справочник\n\n"
+               "🗺️ ИГРА ИДЁТ ЧЕРЕЗ ГЛАВНОЕ МЕНЮ:\n"
+               "Профиль — данные пилота, звание, статус, экипировка\n"
+               "Инвентарь — твои предметы, передача и использование\n"
+               "Магазин — покупка товаров за Нордмарки и ОД\n"
+               "Город — локации: Ратуша, Библиотека, Банк (счета, переводы, казна) и другие\n"
+               "📝 Сдать отчёт — отчёт о войсках (рекруты и пилоты)\n\n"
+               "👑 Админ-панель — управление (для администраторов)\n\n"
+               "Туристам доступен ограниченный функционал. Статус «Рекрут» выдаётся администраторами после проверки."),
+        "en": ("📚 N.O.R.D. GUIDE\n"
+               "Nordheim Organizer for Registration and Deeds\n\n"
+               "⚙️ COMMANDS:\n"
+               "/start — log in and open the main menu\n"
+               "/profile — your profile (rank, troops, currency, gear)\n"
+               "/shop — the shop\n"
+               "/changelog — what's new in the bot\n"
+               "/help — this guide\n\n"
+               "🗺️ THE GAME RUNS THROUGH THE MAIN MENU:\n"
+               "Profile — pilot data, rank, status, gear\n"
+               "Inventory — your items, transfers and use\n"
+               "Shop — buy goods for Nordmarks and AP\n"
+               "City — locations: Town Hall, Library, Bank (accounts, transfers, treasury) and more\n"
+               "📝 Submit report — troop report (recruits and pilots)\n\n"
+               "👑 Admin panel — management (for administrators)\n\n"
+               "Tourists have limited access. The «Recruit» status is granted by administrators after a check."),
+    },
     "ck.mush.only_kitchen": {"ru": "❌ Переработка грибов доступна только на кухне.",
                              "en": "❌ Mushroom processing is only available in the kitchen."},
     "ck.mush.header": {"ru": "🍄 <b>Переработка грибов</b> — Кухня (ур. {level}) — «{clan}»",

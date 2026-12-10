@@ -17740,6 +17740,7 @@ async def delete_clan(clan_id: int):
     await conn.execute("DELETE FROM clan_expansions WHERE clan_id = ?", (clan_id,))
     await conn.execute("DELETE FROM clan_garden WHERE clan_id = ?", (clan_id,))
     await conn.execute("DELETE FROM clan_recipes WHERE clan_id = ?", (clan_id,))
+    await conn.execute("DELETE FROM clan_library_books WHERE clan_id = ?", (clan_id,))
     await conn.execute("DELETE FROM clan_shop_purchases WHERE clan_id = ?", (clan_id,))
     await conn.execute("DELETE FROM clan_shop_items WHERE clan_id = ?", (clan_id,))
     await conn.execute("DELETE FROM clan_tree_medit WHERE clan_id = ?", (clan_id,))

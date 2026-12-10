@@ -7224,6 +7224,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### help.text
+
+- ТЕКУЩИЙ RU: `"📚 СПРАВОЧНИК Н.О.Р.Д.\nНордхаймский Органайзер Регистрации Действий\n\n⚙️ КОМАНДЫ:\n/start — вход в систему и главное меню\n/profile — твой профиль (звание, войска, валюта, экипировка)\n/shop — магазин товаров\n/changelog — что нового в боте\n/help — этот справочник\n\n🗺️ ИГРА ИДЁТ ЧЕРЕЗ ГЛАВНОЕ МЕНЮ:\nПрофиль — данные пилота, звание, статус, экипировка\nИнвентарь — твои предметы, передача и использование\nМагазин — покупка товаров за Нордмарки и ОД\nГород — локации: Ратуша, Библиотека, Банк (счета, переводы, казна) и другие\n📝 Сдать отчёт — отчёт о войсках (рекруты и пилоты)\n\n👑 Админ-панель — управление (для администраторов)\n\nТуристам доступен ограниченный функционал. Статус «Рекрут» выдаётся администраторами после проверки."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📚 N.O.R.D. GUIDE\nNordheim Organizer for Registration and Deeds\n\n⚙️ COMMANDS:\n/start — log in and open the main menu\n/profile — your profile (rank, troops, currency, gear)\n/shop — the shop\n/changelog — what's new in the bot\n/help — this guide\n\n🗺️ THE GAME RUNS THROUGH THE MAIN MENU:\nProfile — pilot data, rank, status, gear\nInventory — your items, transfers and use\nShop — buy goods for Nordmarks and AP\nCity — locations: Town Hall, Library, Bank (accounts, transfers, treasury) and more\n📝 Submit report — troop report (recruits and pilots)\n\n👑 Admin panel — management (for administrators)\n\nTourists have limited access. The «Recruit» status is granted by administrators after a check."`
+- ✏️ НОВЫЙ EN:
+
+
 ### hq.reserve_line
 
 - ТЕКУЩИЙ RU: `"Резерв: {total}"`
