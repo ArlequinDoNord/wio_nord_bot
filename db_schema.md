@@ -1,1706 +1,1983 @@
-# Схема базы данных WIO Nord Bot
-
-> Написано вручную и может отставать от кода. Источник правды: `database/db.py` (`init_db()`, CREATE TABLE / CREATE INDEX и `_ensure_column`). Колонки `shop_qty`, `shop_limit`, `restock_*` см. MIGRATIONS.md.
-
-Всего таблиц: **117**: 111 создаёт `init_db()` на чистой БД (проверено 2026-12-10 прогоном `init_db()` на временной базе), ещё 6 создаются лениво при первом обращении (`fines`, `forest_berry_zone`, `fire_tree_ledger`, `fire_tree_talisman`, `fire_cook_crafts`, `fire_souvenirs`) — в конце файла.
-
-> **LEGACY** — колонка или таблица остаётся в БД, но новый код её не пишет (или пишет только сброс суток).
-
-- **Миграции** — колонки, которых нет в исходном `CREATE TABLE`, но которые добавляются в существующие БД через `_ensure_column`.
-- **UNIQUE** у индекса помечает уникальный индекс.
-
-## `users`
-
-| Колонка |
-|---|
-| `user_id INTEGER PRIMARY KEY` |
-| `username TEXT` |
-| `first_name TEXT` |
-| `last_name TEXT` |
-| `photo_file_id TEXT` |
-| `troops INTEGER DEFAULT 0` |
-| `nordmarks INTEGER DEFAULT 10` |
-| `ap INTEGER DEFAULT 100` |
-| `ap_max INTEGER DEFAULT 150` |
-| `state TEXT DEFAULT 'нормально'` |
-| `state_effects TEXT DEFAULT '{}'` |
-| `promoted_rank TEXT` |
-| `status_text TEXT DEFAULT 'Боевой пилот'` |
-| `about TEXT DEFAULT ''` |
-| `notify_enabled INTEGER DEFAULT 1` |
-| `profile_public INTEGER DEFAULT 1` |
-| `equipment TEXT DEFAULT '{}'` |
-| `salary INTEGER DEFAULT 0` |
-| `salary_period_days INTEGER DEFAULT 7` |
-| `last_salary_date TIMESTAMP` |
-| `salary_debt INTEGER DEFAULT 0` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `xp_balance` | `INTEGER DEFAULT 0` |
-| `ap_restored_day` | `TEXT DEFAULT NULL` |
-| `ap_restored_today` | `INTEGER DEFAULT 0` |
-| `duel_rating` | `INTEGER DEFAULT 0` |
-| `duel_wins` | `INTEGER DEFAULT 0` |
-| `duel_losses` | `INTEGER DEFAULT 0` |
-| `last_active` | `REAL DEFAULT 0` |
-| `fishing_bait` | `TEXT DEFAULT ''` |
-| `callsign` | `TEXT` |
-| `seaweed_used_today` | `INTEGER DEFAULT 0` |
-| `seaweed_used_day` | `TEXT DEFAULT NULL` |
-| `ap_recovery_day` | `TEXT DEFAULT NULL` |
-| `beer_used_today` | `INTEGER DEFAULT 0` |
-| `beer_used_day` | `TEXT DEFAULT NULL` |
-| `alcohol_weak_used_today` | `INTEGER DEFAULT 0` |
-| `alcohol_weak_used_day` | `TEXT DEFAULT NULL` |
-| `alcohol_strong_used_today` | `INTEGER DEFAULT 0` |
-| `alcohol_strong_used_day` | `TEXT DEFAULT NULL` |
-| `special_fails_today` | `INTEGER DEFAULT 0` |
-| `special_blocked_until` | `TEXT DEFAULT NULL` |
-| `fountain_used_day` | `TEXT DEFAULT NULL` |
-| `fountain_used_today` | `INTEGER DEFAULT 0` |
-| `shower_used_day` | `TEXT DEFAULT NULL` |
-| `shower_used_today` | `INTEGER DEFAULT 0` |
-| `fish_sold_day` | `TEXT DEFAULT NULL` — **LEGACY** (с v0.48 не растёт; суточный лимит — `sale_daily`, bucket `fish`) |
-| `fish_sold_today` | `INTEGER DEFAULT 0` — **LEGACY** (см. выше; daily-сброс только обнуляет) |
-| `forest_attempts_since_boar` | `INTEGER DEFAULT 0` |
-| `forest_attempts_since_wolf` | `INTEGER DEFAULT 0` |
-| `mine_attempts_since_bat` | `INTEGER DEFAULT 0` |
-| `logging_attempts_since_snake` | `INTEGER DEFAULT 0` |
-| `logging_attempts_since_owl` | `INTEGER DEFAULT 0` |
-| `forest_sold_day` | `TEXT DEFAULT NULL` — **LEGACY** (лимит грибов/ягод — `sale_daily`, bucket `mush`) |
-| `forest_sold_today` | `INTEGER DEFAULT 0` — **LEGACY** (см. выше) |
-| `lang` | `TEXT DEFAULT 'ru'` |
-| `gender` | `TEXT` |
-| `frost_hits` | `INTEGER DEFAULT 0` |
-| `frost_day` | `TEXT` |
-| `snow_misses` | `INTEGER DEFAULT 0` |
-| `active_buff_day` | `TEXT` |
-| `lantern_medit_day` | `TEXT DEFAULT NULL` |
-| `lantern_amber_at` | `TEXT DEFAULT NULL` |
-| `dodge_buff_until` | `TEXT DEFAULT NULL` |
-| `dodge_buff_pct` | `INTEGER DEFAULT 0` |
-| `market_license_expires` | `TEXT DEFAULT NULL` |
-| `callsign_free_used` | `INTEGER DEFAULT 0` |
-| `wing` | `TEXT` |
-| `legioner` | `INTEGER DEFAULT 0` |
-
-## `items`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `name TEXT NOT NULL` |
-| `description TEXT` |
-| `photo_file_id TEXT` |
-| `price INTEGER NOT NULL` |
-| `sell_price INTEGER NOT NULL` |
-| `rarity INTEGER DEFAULT 1` |
-| `category TEXT DEFAULT 'special'` |
-| `is_available INTEGER DEFAULT 1` |
-| `stock INTEGER DEFAULT -1` |
-| `added_by INTEGER` |
-| `produced_by INTEGER` |
-| `production_time_hours INTEGER DEFAULT 0` |
-| `ap_cost INTEGER DEFAULT 0` |
-| `heal INTEGER DEFAULT 0` |
-| `armor INTEGER DEFAULT 0` |
-| `drink_effect TEXT DEFAULT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `required_status` | `TEXT` |
-| `crit_chance` | `INTEGER DEFAULT 0` |
-| `crit_mult` | `REAL DEFAULT 0` |
-| `equip_slot` | `TEXT` |
-| `damage` | `INTEGER DEFAULT 0` |
-| `cure_poison` | `INTEGER DEFAULT 0` |
-| `regen` | `INTEGER DEFAULT 0` |
-| `cure_frostbite` | `INTEGER DEFAULT 0` |
-| `market_ok` | `INTEGER DEFAULT 0` |
-| `plant_name` | `TEXT` |
-| `weapon_effect` | `TEXT` |
-| `weapon_effect_chance` | `INTEGER DEFAULT 0` |
-| `weapon_effect_dmg` | `INTEGER DEFAULT 0` |
-| `housing_type` | `TEXT` |
-| `housing_slots` | `INTEGER` |
-| `loot_only` | `INTEGER DEFAULT 0` |
-| `weapon_effect_dmg` | `INTEGER DEFAULT 0` |
-| `heal_bonus_pct` | `INTEGER DEFAULT 0` |
-| `dodge_bonus` | `INTEGER DEFAULT 0` |
-| `regen_turns` | `INTEGER DEFAULT 0` |
-| `dodge_buff_pct` | `INTEGER DEFAULT 0` |
-| `restock_enabled` | `INTEGER DEFAULT 0` |
-| `restock_target` | `INTEGER DEFAULT 0` |
-| `shop_limit` | `INTEGER DEFAULT 0` |
-
-## `inventory`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `quantity INTEGER DEFAULT 1` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `expires_at` | `TIMESTAMP` |
-| `plant_data` | `TEXT` |
-| `shop_qty` | `INTEGER DEFAULT 0` (сколько из quantity куплено в магазине; клампится триггером `trg_inventory_shop_clamp`) |
-
-**Триггеры:** `trg_inventory_move_insert/update/delete` пишут каждое изменение количества в `inventory_moves` (журнал движений).
-
-## `transactions`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `from_user INTEGER` |
-| `to_user INTEGER` |
-| `amount INTEGER NOT NULL` |
-| `tx_type TEXT NOT NULL` |
-| `description TEXT` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `trades`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `from_user INTEGER NOT NULL` |
-| `to_user INTEGER NOT NULL` |
-| `from_item_id INTEGER` |
-| `from_item_qty INTEGER DEFAULT 0` |
-| `from_nordmarks INTEGER DEFAULT 0` |
-| `to_item_id INTEGER` |
-| `to_item_qty INTEGER DEFAULT 0` |
-| `to_nordmarks INTEGER DEFAULT 0` |
-| `status TEXT DEFAULT 'pending'` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `polls`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `admin_id INTEGER NOT NULL` |
-| `question TEXT NOT NULL` |
-| `options TEXT NOT NULL` |
-| `is_active INTEGER DEFAULT 1` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `closed_by` | `INTEGER` |
-| `closed_at` | `TIMESTAMP` |
-| `closes_at` | `TIMESTAMP` |
-| `is_archived` | `INTEGER DEFAULT 0` |
-| `archived_day` | `TEXT DEFAULT ''` |
-
-## `poll_votes`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `poll_id INTEGER NOT NULL` |
-| `user_id INTEGER NOT NULL` |
-| `option_index INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `news_releases`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `title TEXT NOT NULL` |
-| `body TEXT DEFAULT ''` |
-| `photo_file_id TEXT` |
-| `author_id INTEGER NOT NULL` |
-| `author_name TEXT DEFAULT ''` |
-| `created_at TEXT NOT NULL DEFAULT ''` |
-| `edited INTEGER DEFAULT 0` |
-
-## `daily_limits`
-
-| Колонка |
-|---|
-| `admin_id INTEGER NOT NULL` |
-| `date TEXT NOT NULL` |
-| `spent INTEGER DEFAULT 0` |
-
-**Составной PRIMARY KEY:** (admin_id, date)
-
-## `treasury`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `balance INTEGER DEFAULT 0` |
-
-## `award_monthly_paid`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `award_id INTEGER NOT NULL` |
-| `month TEXT NOT NULL` |
-| `paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (user_id, award_id, month)
-
-## `role_salaries`
-
-| Колонка |
-|---|
-| `role TEXT PRIMARY KEY` |
-| `amount INTEGER NOT NULL DEFAULT 0` |
-
-## `role_salary_paid`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `month TEXT NOT NULL` |
-| `amount INTEGER DEFAULT 0` |
-| `paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (user_id, month)
-
-## `role_dismissal_paid`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `role TEXT NOT NULL` |
-| `month TEXT NOT NULL` |
-| `amount INTEGER DEFAULT 0` |
-| `paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (user_id, role, month)
-
-## `news_pub_paid`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `month TEXT NOT NULL` |
-| `count INTEGER DEFAULT 0` |
-
-**Составной PRIMARY KEY:** (user_id, month)
-
-## `settings`
-
-| Колонка |
-|---|
-| `key TEXT PRIMARY KEY` |
-| `value TEXT NOT NULL DEFAULT ''` |
-
-## `library_cards`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `card_type TEXT NOT NULL` |
-| `expires_at TEXT NOT NULL` |
-
-**Составной PRIMARY KEY:** (user_id, card_type)
-
-## `library_books`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `section TEXT NOT NULL` |
-| `title TEXT NOT NULL` |
-| `author TEXT DEFAULT ''` |
-| `description TEXT DEFAULT ''` |
-| `cover_file_id TEXT` |
-| `file_id TEXT` |
-| `file_type TEXT` |
-| `url TEXT` |
-| `added_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `interactions`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `from_user INTEGER NOT NULL` |
-| `to_user INTEGER NOT NULL` |
-| `interaction_type TEXT NOT NULL` |
-| `state_change TEXT` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `duel_runs`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `challenger_id INTEGER NOT NULL` |
-| `opponent_id INTEGER NOT NULL` |
-| `status TEXT NOT NULL DEFAULT 'invited'` |
-| `challenger_hp INTEGER NOT NULL DEFAULT 0` |
-| `opponent_hp INTEGER NOT NULL DEFAULT 0` |
-| `challenger_hp_max INTEGER NOT NULL DEFAULT 0` |
-| `opponent_hp_max INTEGER NOT NULL DEFAULT 0` |
-| `turn INTEGER NOT NULL DEFAULT 1` |
-| `challenger_atk TEXT` |
-| `challenger_def TEXT` |
-| `opponent_atk TEXT` |
-| `opponent_def TEXT` |
-| `winner_id INTEGER` |
-| `rating_delta INTEGER DEFAULT 0` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:**
-
-- `idx_duel_runs_challenger` по (challenger_id, status)
-- `idx_duel_runs_opponent` по (opponent_id, status)
-
-## `buildings`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `name TEXT NOT NULL` |
-| `description TEXT` |
-| `photo_file_id TEXT` |
-| `price INTEGER NOT NULL` |
-| `category TEXT DEFAULT 'production'` |
-| `production_type TEXT` |
-| `production_item_id INTEGER` |
-| `production_time_hours INTEGER DEFAULT 24` |
-| `requires_resources INTEGER DEFAULT 0` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `required_status` | `TEXT` |
-
-## `user_buildings`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `building_id INTEGER NOT NULL` |
-| `level INTEGER DEFAULT 1` |
-| `purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `production_queue`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `building_id INTEGER NOT NULL` |
-| `recipe_item_id INTEGER NOT NULL` |
-| `ap_cost INTEGER NOT NULL` |
-| `resources_used TEXT DEFAULT '{}'` |
-| `started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `completes_at TIMESTAMP NOT NULL` |
-| `status TEXT DEFAULT 'active'` |
-
-## `dungeon_progress`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `floor INTEGER DEFAULT 1` |
-| `enemies_defeated INTEGER DEFAULT 0` |
-| `items_found TEXT DEFAULT '[]'` |
-
-## `dungeon_rewards`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `floor INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `dungeons`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `name TEXT NOT NULL` |
-| `description TEXT` |
-| `floors_count INTEGER DEFAULT 1` |
-| `rooms_per_floor INTEGER DEFAULT 10` |
-| `is_active INTEGER DEFAULT 1` |
-| `photo_dawn TEXT` |
-| `photo_day TEXT` |
-| `photo_sunset TEXT` |
-| `photo_night TEXT` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `photo_water` | `TEXT` |
-| `photo_rope` | `TEXT` |
-| `is_training` | `INTEGER DEFAULT 0` |
-| `rooms_map` | `TEXT` |
-
-## `dungeon_enemies`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `dungeon_id INTEGER NOT NULL` |
-| `floor INTEGER NOT NULL` |
-| `name TEXT NOT NULL` |
-| `hp INTEGER NOT NULL` |
-| `attack INTEGER NOT NULL` |
-| `reward_nm INTEGER DEFAULT 5` |
-| `is_boss INTEGER DEFAULT 0` |
-| `drops TEXT DEFAULT '[]'` |
-| `dodge INTEGER DEFAULT 0` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `image` | `TEXT` |
-| `poison_chance` | `INTEGER DEFAULT 0` |
-| `poison_dmg` | `INTEGER DEFAULT 0` |
-| `description` | `TEXT` |
-| `damage_min` | `INTEGER DEFAULT 0` |
-| `damage_max` | `INTEGER DEFAULT 0` |
-| `armor` | `INTEGER DEFAULT 0` |
-| `dodge_chance` | `INTEGER DEFAULT 0` |
-| `crit_chance` | `INTEGER DEFAULT 0` |
-| `crit_mult` | `REAL DEFAULT 1.5` |
-| `abilities` | `TEXT DEFAULT '[]'` |
-| `admin_tuned` | `INTEGER DEFAULT 0` |
-| `bleed_chance` | `INTEGER DEFAULT 0` |
-| `bleed_dmg` | `INTEGER DEFAULT 0` |
-| `frostbite_chance` | `INTEGER DEFAULT 0` |
-| `on_hit_effects` | `TEXT DEFAULT NULL` (v0.38.0, JSON-массив эффектов при ударе) |
-
-## `dungeon_items`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `dungeon_id INTEGER NOT NULL` |
-| `floor INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `drop_chance REAL DEFAULT 0.1` |
-
-## `player_dungeon_run`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `dungeon_id INTEGER NOT NULL` |
-| `floor INTEGER DEFAULT 1` |
-| `room_number INTEGER DEFAULT 0` |
-| `hp INTEGER DEFAULT 100` |
-| `hp_max INTEGER DEFAULT 100` |
-| `is_active INTEGER DEFAULT 1` |
-| `started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `loot_nm` | `INTEGER DEFAULT 0` |
-
-## `player_dungeon_inventory`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `run_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `quantity INTEGER DEFAULT 1` |
-
-## `player_kvp`
-
-| Колонка |
-|---|
-| `user_id INTEGER PRIMARY KEY` |
-| `completions INTEGER DEFAULT 0` |
-| `badge_awarded INTEGER DEFAULT 0` |
-| `stick_dropped INTEGER DEFAULT 0` |
-
-## `reports`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `screenshot_file_id TEXT` |
-| `troops_reported INTEGER NOT NULL` |
-| `region TEXT` |
-| `status TEXT DEFAULT 'pending'` |
-| `reviewed_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `total_troops` | `INTEGER DEFAULT 0` |
-| `credited_troops` | `INTEGER` |
-| `paid` | `INTEGER DEFAULT 0` |
-
-**Индексы:**
-
-- `idx_reports_created` по (created_at)
-
-## `resource_sources`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `building_id INTEGER` |
-| `interval_days INTEGER DEFAULT 3` |
-| `last_harvest TIMESTAMP` |
-
-## `region_stats`
-
-| Колонка |
-|---|
-| `region TEXT PRIMARY KEY` |
-| `troops_total INTEGER DEFAULT 0` |
-| `pilots_count INTEGER DEFAULT 0` |
-| `computed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `state_log`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `old_state TEXT` |
-| `new_state TEXT` |
-| `reason TEXT` |
-| `caused_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `user_roles`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `telegram_id INTEGER NOT NULL` |
-| `role TEXT NOT NULL` |
-| `granted_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `wing_commanders`
-
-| Колонка |
-|---|
-| `wing TEXT PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `wing_deputies`
-
-| Колонка |
-|---|
-| `wing TEXT PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `wings`
-
-| Колонка |
-|---|
-| `key TEXT PRIMARY KEY` |
-| `num TEXT NOT NULL DEFAULT ''` |
-| `abbr TEXT NOT NULL DEFAULT ''` |
-| `name TEXT NOT NULL DEFAULT ''` |
-| `callsign TEXT NOT NULL DEFAULT ''` |
-| `emoji TEXT NOT NULL DEFAULT ''` |
-| `sort_order INTEGER DEFAULT 0` |
-
-Сид (в коде): `1`–`4` (крылья/спецотряд) + `reserve` («🪖 Резерв», sort_order 99) —
-пилоты без формирования (`users.wing` NULL → `reserve`, миграция `mig_reserve_wing`).
-
-## `admin_logs`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `admin_id INTEGER NOT NULL` |
-| `action TEXT NOT NULL` |
-| `target_id INTEGER` |
-| `details TEXT` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `report_notify_tiers`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `day TEXT NOT NULL` |
-| `tier INTEGER NOT NULL DEFAULT 0` |
-| `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (user_id, day)
-
-## `activity_log`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `action TEXT NOT NULL` |
-| `details TEXT` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:**
-
-- `idx_activity_user` по (user_id, id)
-
-## `ap_log`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `delta INTEGER NOT NULL` |
-| `ap_before INTEGER NOT NULL` |
-| `ap_after INTEGER NOT NULL` |
-| `reason TEXT` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:**
-
-- `idx_ap_user` по (user_id, id)
-
-## `location_visits`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `location_key TEXT NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:**
-
-- `idx_locvis_user` по (user_id, id)
-- `idx_locvis_loc` по (location_key, created_at)
-
-## `booklet_visits`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `location_key TEXT NOT NULL` |
-| `visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (user_id, location_key)
-
-## `booklet_claims`
-
-| Колонка |
-|---|
-| `user_id INTEGER PRIMARY KEY` |
-| `claimed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `nii_reports`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `text TEXT NOT NULL` |
-| `photo_file_id TEXT` |
-| `status TEXT DEFAULT 'open'` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:**
-
-- `idx_nii_user` по (user_id, id)
-- `idx_nii_created` по (created_at)
-
-## `locations`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `key TEXT NOT NULL` |
-| `name TEXT NOT NULL` |
-| `description TEXT` |
-| `access_mode TEXT NOT NULL DEFAULT 'all'` |
-| `required_status TEXT` |
-| `blocking_states TEXT DEFAULT '[]'` |
-| `preview_photo TEXT` |
-| `photo_dawn TEXT` |
-| `photo_day TEXT` |
-| `photo_sunset TEXT` |
-| `photo_night TEXT` |
-| `sort_order INTEGER DEFAULT 0` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `visits` | `INTEGER DEFAULT 0` |
-| `season_photos` | `TEXT DEFAULT NULL` |
-| `glade_photo` | `TEXT DEFAULT NULL` |
-| `clearing_photo` | `TEXT DEFAULT NULL` |
-| `mine_level_photo` | `TEXT DEFAULT NULL` |
-| `storage_photo` | `TEXT DEFAULT NULL` |
-| `logging_photo` | `TEXT DEFAULT NULL` |
-
-## `park_statues`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `name TEXT NOT NULL` |
-| `description TEXT` |
-| `image_dawn TEXT` |
-| `image_day TEXT` |
-| `image_sunset TEXT` |
-| `image_night TEXT` |
-| `created_by INTEGER` |
-| `sort_order INTEGER DEFAULT 0` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `fish_catches`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `weight INTEGER NOT NULL DEFAULT 1` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `sold_at TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `expires_at` | `TIMESTAMP` |
-| `kind` | `TEXT DEFAULT 'fish'` |
-
-Улов (свежая рыба с порчей по `expires_at`). Поле `weight` — **LEGACY**: цена за штуку от веса не зависит (`fish_sell_price`), новые уловы пишутся с `weight = 1`; старые значения 1–3 в БД остались.
-
-**Индексы:**
-
-- `idx_fish_catches_user` по (user_id, sold_at)
-
-## `market_fish`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `seller_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `weight INTEGER NOT NULL DEFAULT 1` |
-| `price INTEGER NOT NULL` |
-| `remaining_sec INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `base_price` | `INTEGER DEFAULT 0` |
-
-**Индексы:**
-
-- `idx_market_fish` по (created_at)
-
-## `market_items`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `seller_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `price INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:**
-
-- `idx_market_items` по (created_at)
-
-## `statuses`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `name TEXT NOT NULL` |
-| `access_tag TEXT` |
-| `description TEXT` |
-| `sort_order INTEGER DEFAULT 0` |
-| `created_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `user_statuses`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `status_id INTEGER NOT NULL` |
-| `granted_by INTEGER` |
-| `is_selected INTEGER DEFAULT 0` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `awards`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `name TEXT NOT NULL` |
-| `description TEXT` |
-| `emoji TEXT DEFAULT '🏅'` |
-| `created_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `image` | `TEXT` |
-| `bonus_attack` | `INTEGER DEFAULT 0` |
-| `bonus_defense` | `INTEGER DEFAULT 0` |
-| `bonus_dodge` | `INTEGER DEFAULT 0` |
-| `bonus_fishing` | `INTEGER DEFAULT 0` |
-| `bonus_hp` | `INTEGER DEFAULT 0` |
-| `bonus_crit` | `INTEGER DEFAULT 0` |
-| `bonus_shop_discount` | `INTEGER DEFAULT 0` |
-| `bonus_report_tax` | `INTEGER DEFAULT 0` |
-| `reward_nm` | `INTEGER DEFAULT 0` |
-| `monthly_nm` | `INTEGER DEFAULT 0` |
-| `achievement_key` | `TEXT DEFAULT NULL` |
-| `achievement_level` | `INTEGER DEFAULT 0` |
-| `bonus_json` | `TEXT DEFAULT '{}'` |
-
-## `user_awards`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `award_id INTEGER NOT NULL` |
-| `granted_by INTEGER` |
-| `comment TEXT` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `user_achievements`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `akey TEXT NOT NULL` |
-| `level INTEGER NOT NULL DEFAULT 0` |
-| `progress INTEGER NOT NULL DEFAULT 0` |
-| `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (user_id, akey)
-
-## `city_storage`
-
-| Колонка |
-|---|
-| `item_id INTEGER PRIMARY KEY` |
-| `qty INTEGER NOT NULL DEFAULT 0` |
-| `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**FOREIGN KEY:** item_id → items(id)
-
-## `player_housing`
-
-| Колонка |
-|---|
-| `user_id INTEGER PRIMARY KEY` |
-| `housing_type TEXT DEFAULT 'municipal'` |
-| `purchased_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `expansions_installed` | `INTEGER DEFAULT 0` |
-| `tax_last_check` | `TEXT DEFAULT NULL` |
-| `tax_unpaid_months` | `INTEGER DEFAULT 0` |
-| `housing_label` | `TEXT` |
-| `housing_slots` | `INTEGER` |
-
-## `housing_slots`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `slot_index INTEGER NOT NULL` |
-| `expansion_type TEXT` |
-| `expansion_level INTEGER DEFAULT 1` |
-| `plant_data TEXT DEFAULT '{}'` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `embedded` | `INTEGER DEFAULT 0` |
-
-## `recipes`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `name TEXT NOT NULL` |
-| `description TEXT` |
-| `result_item_name TEXT NOT NULL` |
-| `result_quantity INTEGER DEFAULT 1` |
-| `required_expansion TEXT` |
-| `required_level INTEGER DEFAULT 1` |
-| `ingredients TEXT NOT NULL DEFAULT '[]'` |
-| `ap_cost INTEGER DEFAULT 0` |
-| `production_time INTEGER DEFAULT 30` |
-| `rarity INTEGER DEFAULT 1` |
-| `is_available INTEGER DEFAULT 1` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `recipe_book_items`
-
-Связка «предмет-книга → рецепты». Книга — обычный предмет категории
-`recipes` с именем `Книга рецептов: <название>`; при использовании открывает
-все свои доступные рецепты (`learn_recipe_from_item`).
-
-| Колонка |
-|---|
-| `book_item_id INTEGER NOT NULL` |
-| `recipe_id INTEGER NOT NULL` |
-
-**Составной PRIMARY KEY:** (book_item_id, recipe_id)
-
-## `water_fish`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `water TEXT NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `day_weight INTEGER DEFAULT 0` |
-| `night_weight INTEGER DEFAULT 0` |
-| `photo_file_id TEXT` |
-| `admin_tuned INTEGER DEFAULT 0` |
-| `super_rare INTEGER DEFAULT 0` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `excluded` | `INTEGER DEFAULT 0` |
-| `kind` | `TEXT DEFAULT 'fish'` |
-
-## `water_junk`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `water TEXT NOT NULL` |
-| `name TEXT NOT NULL` |
-| `chance INTEGER DEFAULT 15` |
-| `photo_file_id TEXT` |
-| `admin_tuned INTEGER DEFAULT 0` |
-
-## `forest_mushrooms`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `item_id INTEGER NOT NULL` |
-| `chance INTEGER DEFAULT 10` |
-| `kind TEXT DEFAULT 'edible'` |
-| `photo_file_id TEXT` |
-| `admin_tuned INTEGER DEFAULT 0` |
-| `excluded INTEGER DEFAULT 0` |
-| `zone TEXT DEFAULT 'clearing'` |
-
-## `forest_enemies`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `key TEXT` |
-| `spot TEXT DEFAULT 'forest'` |
-| `name TEXT NOT NULL` |
-| `hp INTEGER DEFAULT 30` |
-| `dmg_min INTEGER DEFAULT 5` |
-| `dmg_max INTEGER DEFAULT 9` |
-| `dodge INTEGER DEFAULT 0` |
-| `loss_ap INTEGER DEFAULT 0` |
-| `bleed_chance INTEGER DEFAULT 0` |
-| `bleed_dmg INTEGER DEFAULT 0` |
-| `chance REAL DEFAULT 0` |
-| `pity_target INTEGER DEFAULT 0` |
-| `reward_nm INTEGER DEFAULT 0` |
-| `drops TEXT DEFAULT '[]'` |
-| `description TEXT` |
-| `image TEXT` |
-| `photo_key TEXT` |
-| `enabled INTEGER DEFAULT 1` |
-| `admin_tuned INTEGER DEFAULT 0` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `armor` | `INTEGER DEFAULT 0` |
-| `dodge_chance` | `INTEGER DEFAULT 0` |
-| `crit_chance` | `INTEGER DEFAULT 0` |
-| `crit_mult` | `REAL DEFAULT 1.5` |
-| `abilities` | `TEXT DEFAULT '[]'` |
-| `on_hit_effects` | `TEXT DEFAULT NULL` (v0.38.0, JSON-массив эффектов при ударе) |
-
-## `fishing_enemies`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `key TEXT` |
-| `spot TEXT DEFAULT 'reservoir'` |
-| `name TEXT NOT NULL` |
-| `hp INTEGER DEFAULT 30` |
-| `dmg_min INTEGER DEFAULT 5` |
-| `dmg_max INTEGER DEFAULT 9` |
-| `dodge INTEGER DEFAULT 0` |
-| `loss_ap INTEGER DEFAULT 0` |
-| `bleed_chance INTEGER DEFAULT 0` |
-| `bleed_dmg INTEGER DEFAULT 0` |
-| `chance REAL DEFAULT 0` |
-| `pity_target INTEGER DEFAULT 0` |
-| `reward_nm INTEGER DEFAULT 0` |
-| `drops TEXT DEFAULT '[]'` |
-| `description TEXT` |
-| `image TEXT` |
-| `photo_key TEXT` |
-| `enabled INTEGER DEFAULT 1` |
-| `admin_tuned INTEGER DEFAULT 0` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `on_hit_effects` | `TEXT DEFAULT NULL` (v0.38.0, JSON-массив эффектов при ударе) |
-
-## `mine_enemies`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `key TEXT` |
-| `spot TEXT DEFAULT 'iron'` |
-| `name TEXT NOT NULL` |
-| `hp INTEGER DEFAULT 30` |
-| `dmg_min INTEGER DEFAULT 5` |
-| `dmg_max INTEGER DEFAULT 9` |
-| `dodge INTEGER DEFAULT 0` |
-| `loss_ap INTEGER DEFAULT 0` |
-| `bleed_chance INTEGER DEFAULT 0` |
-| `bleed_dmg INTEGER DEFAULT 0` |
-| `chance REAL DEFAULT 0` |
-| `pity_target INTEGER DEFAULT 0` |
-| `reward_nm INTEGER DEFAULT 0` |
-| `drops TEXT DEFAULT '[]'` |
-| `description TEXT` |
-| `image TEXT` |
-| `photo_key TEXT` |
-| `enabled INTEGER DEFAULT 1` |
-| `admin_tuned INTEGER DEFAULT 0` |
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `armor` | `INTEGER DEFAULT 0` |
-| `dodge_chance` | `INTEGER DEFAULT 0` |
-| `crit_chance` | `INTEGER DEFAULT 0` |
-| `crit_mult` | `REAL DEFAULT 1.5` |
-| `abilities` | `TEXT DEFAULT '[]'` |
-| `on_hit_effects` | `TEXT DEFAULT NULL` (v0.38.0, JSON-массив эффектов при ударе) |
-
-## `logging_enemies`
-
-Враги Лесозаготовки (v0.37.0): Лесная змея (`snake`) и Неясыть (`owl`).
-Набор колонок повторяет `mine_enemies`; миграции добавляют те же колонки,
-что и у копи (`armor`, `dodge_chance`, `crit_chance`, `crit_mult`, `abilities`).
-v0.38.0: колонка `on_hit_effects` (у `snake` — яд, у `owl` — «ослеплён»).
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `key TEXT` |
-| `spot TEXT DEFAULT 'logging'` |
-| `name TEXT NOT NULL` |
-| `hp INTEGER DEFAULT 30` |
-| `dmg_min INTEGER DEFAULT 5` |
-| `dmg_max INTEGER DEFAULT 9` |
-| `dodge INTEGER DEFAULT 0` |
-| `loss_ap INTEGER DEFAULT 0` |
-| `bleed_chance INTEGER DEFAULT 0` |
-| `bleed_dmg INTEGER DEFAULT 0` |
-| `chance REAL DEFAULT 0` |
-| `pity_target INTEGER DEFAULT 0` |
-| `reward_nm INTEGER DEFAULT 0` |
-| `drops TEXT DEFAULT '[]'` |
-| `description TEXT` |
-| `image TEXT` |
-| `photo_key TEXT` |
-| `enabled INTEGER DEFAULT 1` |
-| `admin_tuned INTEGER DEFAULT 0` |
-
-## `wall_posts`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `user_id INTEGER NOT NULL` |
-| `text TEXT NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `created_day TEXT NOT NULL DEFAULT ''` |
-| `tier INTEGER DEFAULT 0` |
-| `cost INTEGER DEFAULT 0` |
-
-## `wall_archives`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `title TEXT NOT NULL` |
-| `period_start TEXT NOT NULL DEFAULT ''` |
-| `period_end TEXT NOT NULL DEFAULT ''` |
-| `post_count INTEGER DEFAULT 0` |
-| `archived_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `wall_archive_posts`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `archive_id INTEGER NOT NULL` |
-| `post_id INTEGER NOT NULL` |
-| `user_id INTEGER NOT NULL` |
-| `text TEXT NOT NULL` |
-| `created_at TEXT NOT NULL DEFAULT ''` |
-| `created_day TEXT NOT NULL DEFAULT ''` |
-| `cost INTEGER DEFAULT 0` |
-| `tier INTEGER DEFAULT 0` |
-
-## `clans`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY` |
-| `kind TEXT NOT NULL DEFAULT 'clan'` |
-| `name TEXT NOT NULL` |
-| `description TEXT DEFAULT ''` |
-| `photo_file_id TEXT` |
-| `leader_id INTEGER` |
-| `created_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `clan_members`
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `user_id INTEGER NOT NULL` |
-| `joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (clan_id, user_id)
-
-**Добавлено миграциями (`_ensure_column`):**
-
-| Колонка | Тип |
-|---|---|
-| `role` | `TEXT NOT NULL DEFAULT 'member'` (v0.39.x иерархия: `leader`/`seneschal`/`banner`/`elder`/`member`, `CLAN_ROLES` в config) |
-
-## `clan_requests`
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `user_id INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (clan_id, user_id)
-
-## `clan_storage`
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `qty INTEGER NOT NULL DEFAULT 0` |
-| `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (clan_id, item_id)
-
-**Индексы:**
-
-- `idx_clan_storage_clan` по (clan_id)
-
-## `clan_build_contrib`
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
-| `clan_id INTEGER NOT NULL` |
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `qty INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:**
-
-- `idx_clan_contrib_clan` по (clan_id)
-
-## `clan_buildings`
-
-| Колонка |
-|---|
-| `clan_id INTEGER PRIMARY KEY` |
-| `building_type TEXT` |
-| `target_type TEXT` |
-| `status TEXT NOT NULL DEFAULT 'choosing'` |
-| `required_json TEXT` |
-| `price_nm INTEGER DEFAULT 0` |
-| `chosen_at TIMESTAMP` |
-| `started_at TIMESTAMP` |
-| `completes_at TIMESTAMP` |
-| `updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `building_photo_file_id TEXT` |
-
-**Статусы:** `choosing` (проект не выбран), `funding` (сбор на первый дом),
-`building` (идёт стройка), `built` (готово), `upgrade_funding` (сбор на
-улучшение), `upgrading` (идёт улучшение). При апгрейде `building_type` —
-текущий уровень, `target_type` — цель.
-
-## `clan_expansions`
-
-Слоты расширений клан-холла (Фаза 3).
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `slot_index INTEGER NOT NULL` |
-| `expansion_type TEXT NOT NULL` |
-| `expansion_level INTEGER DEFAULT 1` |
-| `installed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (clan_id, slot_index)
-
-**Индексы:**
-
-- `idx_clan_expansion_type` — UNIQUE по (clan_id, expansion_type): один тип
-  расширения не может стоять в клане дважды.
-
-Лимит слотов и максимальный уровень берутся из `CLAN_BUILDING_TYPES`
-(`slots`/`max_level`), причём 7-й слот резиденции — резерв и не устанавливается.
-
-## `user_recipes`
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `recipe_id INTEGER NOT NULL` |
-| `learned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (user_id, recipe_id)
-
----
-
-## Таблицы, добавленные после первой версии схемы (v0.41–v0.48)
-
-Раньше не были описаны в этом файле. Колонки — по `CREATE TABLE` в `database/db.py`.
-
-## `sale_daily`
-
-Суточный лимит выкупа казной по корзинам (v0.48). Один счётчик на `(пилот, корзина, игровые сутки МСК)`.
-Корзины: `fish` (сырая и жареная рыба), `meat` (мясо), `mush` (грибы и ягоды), `sub` (субпродукты разделки/переработки), `dish` (готовые блюда). Лимиты: `config.FISH_TREASURY_DAILY_LIMIT` 500, `MEAT_…` 300, `SUBPRODUCT_…` 300, `DISH_…` 400; для `mush` — `forest_settings.sold_daily_limit` (по умолчанию `FOREST_SOLD_DAILY_LIMIT` 250, правится в админке). Функции: `sale_bucket`, `sale_limit`, `sale_amount`, `sale_left`, `add_sale_amount`.
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `bucket TEXT NOT NULL` |
-| `day TEXT NOT NULL` |
-| `amount INTEGER DEFAULT 0` |
-
-**Составной PRIMARY KEY:** (user_id, bucket, day)
-
-## `fish_kind_daily`
-
-Сколько штук каждого вида рыбы пилот уже продал казне за сутки (правило «одна штука сверх лимита в сутки на вид»).
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `day TEXT NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `qty INTEGER DEFAULT 0` |
-
-**Составной PRIMARY KEY:** (user_id, day, item_id)
-
-## `passports`
-
-Паспорт пилота (`series`/`number` уникальны).
-
-| Колонка |
-|---|
-| `user_id INTEGER PRIMARY KEY` |
-| `series TEXT NOT NULL` |
-| `number TEXT NOT NULL` |
-| `full_name TEXT NOT NULL` |
-| `position TEXT NOT NULL` |
-| `rank TEXT NOT NULL` |
-| `sex TEXT NOT NULL` |
-| `marital_status TEXT NOT NULL` |
-| `birth_date TEXT NOT NULL` |
-| `issue_date TEXT NOT NULL` |
-| `distinguishing_marks TEXT NOT NULL` |
-| `photo_file_id TEXT` |
-| `issued_by INTEGER` |
-| `issued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**UNIQUE:** (series, number)
-
-## `passport_history`
-
-Замененные паспорта.
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
-| `user_id INTEGER NOT NULL` |
-| `series TEXT NOT NULL` |
-| `number TEXT NOT NULL` |
-| `issue_date TEXT NOT NULL` |
-| `replaced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `replaced_by INTEGER` |
-
-## `activity_xp_daily`
-
-Дневной лимит опыта за активность (`FK user_id → users`).
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `day TEXT NOT NULL` |
-| `amount INTEGER DEFAULT 0` |
-| `limit_notified INTEGER DEFAULT 0` |
-
-**Составной PRIMARY KEY:** (user_id, day)
-
-## `city_storage_log`
-
-Журнал поступлений на городской склад (`city_storage`): сколько, откуда.
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
-| `item_id INTEGER NOT NULL` |
-| `qty INTEGER NOT NULL` |
-| `source TEXT` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-## `market_contracts`
-
-Контракты на закупку (заявки покупателя). Индекс `idx_market_contracts_status` по (status).
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
-| `buyer_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `qty INTEGER NOT NULL` |
-| `unit_price INTEGER NOT NULL` |
-| `total INTEGER NOT NULL` |
-| `tax INTEGER NOT NULL` |
-| `status TEXT NOT NULL DEFAULT 'open'` |
-| `supplier_id INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `expires_at TIMESTAMP NOT NULL` |
-| `closed_at TIMESTAMP` |
-
-## `snowballs`, `snow_defense`, `snow_focus`
-
-Зимняя снежковая активность (бой снежками).
-
-- `snowballs`: `id` (AUTOINCREMENT), `user_id`, `power INTEGER DEFAULT 1`, `created_at`.
-- `snow_defense`: `user_id` PRIMARY KEY, `snowmen`, `fort`, `fort_absorb` (INTEGER DEFAULT 0).
-- `snow_focus`: `thrower_id` PRIMARY KEY, `target_id NOT NULL`, `fort_announced`, `pilot_announced` (текущая цель метателя и что уже объявлено в чат; сбрасывается при смене цели).
-
-## `user_message_blocks`
-
-Блокировка личных сообщений между пилотами.
-
-| Колонка |
-|---|
-| `owner_id INTEGER NOT NULL` |
-| `blocked_id INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (owner_id, blocked_id)
-
-## `rep_speeches`
-
-Речи представителя (обращения к городу). Лимит — `REP_SPEECH_PER_DAY` в сутки по `created_day` (МСК).
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
-| `user_id INTEGER NOT NULL` |
-| `text TEXT NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-| `created_day TEXT NOT NULL DEFAULT ''` |
-| `edited INTEGER DEFAULT 0` |
-
-`FOREIGN KEY user_id → users(user_id)`.
-
-## `forest_zones`, `forest_zone_pool`, `forest_settings`
-
-Лес на окраине (админка леса).
-
-- `forest_zones` — настройки зон: `key` PRIMARY KEY, `title`, `ap_cost INTEGER DEFAULT 4`, `allow_tourists`, `boar_enabled`, `boar_chance DEFAULT 8`, `boar_every DEFAULT 12`, `enabled DEFAULT 1`.
-- `forest_zone_pool` — грибы по зонам и сезонам: `area DEFAULT 'clearing'`, `season DEFAULT 'all'`, `mushroom_id NOT NULL`, `chance DEFAULT 10`. **PRIMARY KEY:** (area, season, mushroom_id).
-- `forest_settings` — общие настройки леса, key/value: `key` PRIMARY KEY, `value TEXT`. Ключ `sold_daily_limit` — лимит выкупа грибов и ягод казной (см. `sale_daily`).
-
-## `forest_berry_zone` *(ленивая)*
-
-Пул ягод по зонам (создаётся при первом вызове, в чистой схеме её нет).
-
-| Колонка |
-|---|
-| `area TEXT NOT NULL` |
-| `season TEXT NOT NULL DEFAULT 'all'` |
-| `ref TEXT NOT NULL` |
-| `item_id INTEGER` |
-| `chance INTEGER NOT NULL DEFAULT 0` |
-| `admin_tuned INTEGER NOT NULL DEFAULT 0` |
-
-**PRIMARY KEY:** (area, season, ref)
-
-## `firelab_enemies`
-
-Враги Огненного Лабиринта (событие «Дни Пламенного Круговорота», `spot='firelab'`). Набор колонок — как у `logging_enemies` (см. выше), включая `on_hit_effects`.
-
-## `fire_lab_sessions`, `fire_lab_entries`, `fire_lab_tier`
-
-Огненный Лабиринт (событие).
-
-- `fire_lab_sessions` — сессии: `id` (AUTOINCREMENT), `user_id`, `status DEFAULT 'active'` (`active`/`dead`/`left`/`finished`/`expired`/`event_closed`), `hp`, `hp_max`, `steps`, `path_history TEXT DEFAULT '[]'`, `blessing`, `well_visits`, `tree_visits`, `chest_visits`, `boss_defeated`, `entered_at`, `last_active_at`, `ended_at`. Индекс `idx_fire_lab_user` по (user_id, status).
-- `fire_lab_entries` — дневной лимит входов: `user_id`, `day`, `qty DEFAULT 0`. **PRIMARY KEY:** (user_id, day).
-- `fire_lab_tier` — тир сложности у пилота: `user_id` PRIMARY KEY, `tier DEFAULT 0`, `runs DEFAULT 0`, `updated_at`.
-
-## `fire_tree_ledger`, `fire_tree_talisman`, `fire_cook_crafts`, `fire_souvenirs` *(ленивые)*
-
-Создаются при первом вызове соответствующей функции (в чистой схеме их нет).
-
-- `fire_tree_ledger` — учёт предметов Древа: `user_id`, `item_name`, `collected DEFAULT 0`, `donated DEFAULT 0`. **PRIMARY KEY:** (user_id, item_name).
-- `fire_tree_talisman` — `user_id` PRIMARY KEY.
-- `fire_cook_crafts` — рецепты «праздничной» готовки: `user_id`, `result`. **PRIMARY KEY:** (user_id, result).
-- `fire_souvenirs` — выданные праздничные сувениры: `user_id` PRIMARY KEY, `granted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`.
-
-## `fines`  *(ленивая)*
-
-Штрафы МВД (`_ensure_fines_table`). Суточное списание — 10% от исходной суммы, минимум 1.
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
-| `user_id INTEGER NOT NULL` |
-| `amount_total INTEGER NOT NULL` |
-| `amount_left INTEGER NOT NULL` |
-| `reason TEXT NOT NULL` |
-| `issued_by INTEGER` |
-| `status TEXT NOT NULL DEFAULT 'active'` |
-| `created_at TEXT DEFAULT (datetime('now'))` |
-| `last_charge_day TEXT` |
-
-## `gather_bags`
-
-Мешок добычи: остаток карточек пилота по активности (рубка, руда). `comp_key` — состав, на котором собран мешок; при изменении шансов мешок пересобирается.
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `activity TEXT NOT NULL` |
-| `cards TEXT NOT NULL` |
-| `comp_key TEXT NOT NULL` |
-
-**Составной PRIMARY KEY:** (user_id, activity)
-
-## `inventory_moves`
-
-Журнал движений инвентаря. Заполняется триггерами `trg_inventory_move_insert/update/delete` на `inventory`, поэтому ни один путь изменения количества не обходит журнал.
-
-| Колонка |
-|---|
-| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `delta INTEGER NOT NULL` |
-| `qty_after INTEGER NOT NULL` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Индексы:** `idx_inventory_moves_user` по (user_id, created_at)
-
-## `shop_buy_cooldown`
-
-Кулдаун покупки одного товара в магазине.
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `last_at REAL NOT NULL` |
-
-**Составной PRIMARY KEY:** (user_id, item_id)
-
-## `user_processing_skills`
-
-Изученные рецепты разделки и переработки (ключи навыков: `fish_cut`, `meat_cut`, `mush_cut` и др.).
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `skill TEXT NOT NULL` |
-
-**Составной PRIMARY KEY:** (user_id, skill)
-
-## `user_bookshelf`
-
-Книги, поставленные на полку в жилье.
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `book_item_id INTEGER NOT NULL` |
-| `placed_at REAL NOT NULL` |
-
-**Составной PRIMARY KEY:** (user_id, book_item_id)
-
-## `user_fire_fish`
-
-Отмеченные виды рыбы пилота для праздничной рыбалки (Колодец).
-
-| Колонка |
-|---|
-| `user_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `marked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**UNIQUE:** (user_id, item_id)
-
-## Клановые таблицы, добавленные в клан-холле (Фазы 5–7 и древо)
-
-Описаны в [CLAN_HALL.md](CLAN_HALL.md) (раздел 3 и фазы).
-
-## `clan_garden`
-
-Общий сад клана: одна строка на занятую грядку (пустых строк нет).
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `plot_index INTEGER NOT NULL` |
-| `seed_name TEXT NOT NULL` |
-| `plant_name TEXT` |
-| `planted_by INTEGER` |
-| `stage_started_at REAL` |
-| `last_harvest_at REAL` |
-| `planted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (clan_id, plot_index)
-
-## `clan_recipes`
-
-Библиотека рецептов клана (сданные рецепты, доступны всем членам).
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `recipe_id INTEGER NOT NULL` |
-| `donated_by INTEGER` |
-| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
-
-**Составной PRIMARY KEY:** (clan_id, recipe_id). Индекс `idx_clan_recipes_clan` по (clan_id).
-
-## `clan_library_books`
-
-Книги клана (предмет-книга `book_item_id`), вложены в клановую библиотеку.
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `book_item_id INTEGER NOT NULL` |
-| `added_by INTEGER` |
-| `added_at REAL NOT NULL` |
-
-**Составной PRIMARY KEY:** (clan_id, book_item_id)
-
-## `clan_shop_items`
-
-Витрина клановой лавки.
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `item_id INTEGER NOT NULL` |
-| `price INTEGER NOT NULL` |
-| `stock INTEGER DEFAULT -1` |
-| `is_active INTEGER DEFAULT 1` |
-
-**Составной PRIMARY KEY:** (clan_id, item_id). Индекс `idx_clan_shop_clan` по (clan_id).
-
-## `clan_shop_purchases`
-
-Счётчик покупок за сутки: лимит `CLAN_SHOP_DAILY_LIMIT` на пилота.
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `user_id INTEGER NOT NULL` |
-| `buy_day TEXT NOT NULL DEFAULT ''` |
-| `qty INTEGER DEFAULT 0` |
-
-**Составной PRIMARY KEY:** (clan_id, user_id, buy_day)
-
-## `clan_tree_medit`
-
-Медитация у Древа Пламенного Круговорота: один раз в сутки на члена клана (в дополнение к домашней Лампе).
-
-| Колонка |
-|---|
-| `clan_id INTEGER NOT NULL` |
-| `user_id INTEGER NOT NULL` |
-| `medit_day TEXT NOT NULL DEFAULT ''` |
-
-**Составной PRIMARY KEY:** (clan_id, user_id)
+# Схема базы данных
+
+> **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
+> `.venv\Scripts\python.exe tools/export_db_schema.py`.
+>
+> Дата генерации: 2026-12-10.
+> Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
+> `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
+> и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
+
+Таблиц в схеме (после `init_db()`): **111**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **117**; индексов (включая автоиндексы PK/UNIQUE): **77**.
+
+Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
+
+## Таблицы
+
+- [`activity_log`](#activity_log) — колонок: 5, индексов: 1
+- [`activity_xp_daily`](#activity_xp_daily) — колонок: 4, индексов: 1
+- [`admin_logs`](#admin_logs) — колонок: 6, индексов: 0
+- [`ap_log`](#ap_log) — колонок: 7, индексов: 1
+- [`award_monthly_paid`](#award_monthly_paid) — колонок: 4, индексов: 1
+- [`awards`](#awards) — колонок: 20, индексов: 1
+- [`booklet_claims`](#booklet_claims) — колонок: 2, индексов: 0
+- [`booklet_visits`](#booklet_visits) — колонок: 3, индексов: 1
+- [`buildings`](#buildings) — колонок: 12, индексов: 0
+- [`city_storage`](#city_storage) — колонок: 3, индексов: 0
+- [`city_storage_log`](#city_storage_log) — колонок: 5, индексов: 0
+- [`clan_build_contrib`](#clan_build_contrib) — колонок: 6, индексов: 1
+- [`clan_buildings`](#clan_buildings) — колонок: 15, индексов: 0
+- [`clan_expansions`](#clan_expansions) — колонок: 5, индексов: 2
+- [`clan_garden`](#clan_garden) — колонок: 8, индексов: 1
+- [`clan_library_books`](#clan_library_books) — колонок: 4, индексов: 1
+- [`clan_members`](#clan_members) — колонок: 4, индексов: 1
+- [`clan_recipes`](#clan_recipes) — колонок: 4, индексов: 2
+- [`clan_requests`](#clan_requests) — колонок: 3, индексов: 1
+- [`clan_shop_items`](#clan_shop_items) — колонок: 5, индексов: 2
+- [`clan_shop_purchases`](#clan_shop_purchases) — колонок: 4, индексов: 1
+- [`clan_storage`](#clan_storage) — колонок: 4, индексов: 2
+- [`clan_tree_medit`](#clan_tree_medit) — колонок: 3, индексов: 1
+- [`clans`](#clans) — колонок: 9, индексов: 0
+- [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
+- [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
+- [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
+- [`dungeon_items`](#dungeon_items) — колонок: 5, индексов: 0
+- [`dungeon_progress`](#dungeon_progress) — колонок: 5, индексов: 1
+- [`dungeon_rewards`](#dungeon_rewards) — колонок: 5, индексов: 0
+- [`dungeons`](#dungeons) — колонок: 14, индексов: 0
+- [`fire_lab_entries`](#fire_lab_entries) — колонок: 3, индексов: 1
+- [`fire_lab_sessions`](#fire_lab_sessions) — колонок: 21, индексов: 1
+- [`fire_lab_tier`](#fire_lab_tier) — колонок: 4, индексов: 0
+- [`firelab_enemies`](#firelab_enemies) — колонок: 22, индексов: 0
+- [`fish_catches`](#fish_catches) — колонок: 8, индексов: 1
+- [`fish_kind_daily`](#fish_kind_daily) — колонок: 4, индексов: 1
+- [`fishing_enemies`](#fishing_enemies) — колонок: 22, индексов: 0
+- [`forest_enemies`](#forest_enemies) — колонок: 26, индексов: 0
+- [`forest_mushrooms`](#forest_mushrooms) — колонок: 8, индексов: 1
+- [`forest_settings`](#forest_settings) — колонок: 2, индексов: 1
+- [`forest_zone_pool`](#forest_zone_pool) — колонок: 4, индексов: 1
+- [`forest_zones`](#forest_zones) — колонок: 8, индексов: 1
+- [`gather_bags`](#gather_bags) — колонок: 4, индексов: 1
+- [`housing_slots`](#housing_slots) — колонок: 7, индексов: 1
+- [`interactions`](#interactions) — колонок: 6, индексов: 0
+- [`inventory`](#inventory) — колонок: 7, индексов: 1
+- [`inventory_moves`](#inventory_moves) — колонок: 6, индексов: 1
+- [`items`](#items) — колонок: 41, индексов: 1
+- [`library_books`](#library_books) — колонок: 11, индексов: 0
+- [`library_cards`](#library_cards) — колонок: 3, индексов: 1
+- [`location_visits`](#location_visits) — колонок: 4, индексов: 2
+- [`locations`](#locations) — колонок: 24, индексов: 1
+- [`logging_enemies`](#logging_enemies) — колонок: 26, индексов: 0
+- [`market_contracts`](#market_contracts) — колонок: 12, индексов: 1
+- [`market_fish`](#market_fish) — колонок: 8, индексов: 1
+- [`market_items`](#market_items) — колонок: 6, индексов: 1
+- [`mine_enemies`](#mine_enemies) — колонок: 26, индексов: 0
+- [`news_pub_paid`](#news_pub_paid) — колонок: 3, индексов: 1
+- [`news_releases`](#news_releases) — колонок: 8, индексов: 0
+- [`nii_reports`](#nii_reports) — колонок: 7, индексов: 2
+- [`park_statues`](#park_statues) — колонок: 11, индексов: 0
+- [`passport_history`](#passport_history) — колонок: 7, индексов: 0
+- [`passports`](#passports) — колонок: 14, индексов: 1
+- [`player_dungeon_inventory`](#player_dungeon_inventory) — колонок: 4, индексов: 1
+- [`player_dungeon_run`](#player_dungeon_run) — колонок: 10, индексов: 1
+- [`player_housing`](#player_housing) — колонок: 8, индексов: 0
+- [`player_kvp`](#player_kvp) — колонок: 4, индексов: 0
+- [`poll_votes`](#poll_votes) — колонок: 5, индексов: 1
+- [`polls`](#polls) — колонок: 11, индексов: 0
+- [`production_queue`](#production_queue) — колонок: 9, индексов: 0
+- [`recipe_book_items`](#recipe_book_items) — колонок: 2, индексов: 1
+- [`recipes`](#recipes) — колонок: 13, индексов: 0
+- [`region_stats`](#region_stats) — колонок: 4, индексов: 1
+- [`rep_speeches`](#rep_speeches) — колонок: 6, индексов: 0
+- [`report_notify_tiers`](#report_notify_tiers) — колонок: 4, индексов: 1
+- [`reports`](#reports) — колонок: 14, индексов: 1
+- [`resource_sources`](#resource_sources) — колонок: 6, индексов: 0
+- [`role_dismissal_paid`](#role_dismissal_paid) — колонок: 5, индексов: 1
+- [`role_salaries`](#role_salaries) — колонок: 2, индексов: 1
+- [`role_salary_paid`](#role_salary_paid) — колонок: 4, индексов: 1
+- [`sale_daily`](#sale_daily) — колонок: 4, индексов: 1
+- [`settings`](#settings) — колонок: 2, индексов: 1
+- [`shop_buy_cooldown`](#shop_buy_cooldown) — колонок: 3, индексов: 1
+- [`snow_defense`](#snow_defense) — колонок: 4, индексов: 0
+- [`snow_focus`](#snow_focus) — колонок: 4, индексов: 0
+- [`snowballs`](#snowballs) — колонок: 4, индексов: 0
+- [`state_log`](#state_log) — колонок: 7, индексов: 0
+- [`statuses`](#statuses) — колонок: 7, индексов: 1
+- [`trades`](#trades) — колонок: 11, индексов: 0
+- [`transactions`](#transactions) — колонок: 7, индексов: 0
+- [`treasury`](#treasury) — колонок: 2, индексов: 0
+- [`user_achievements`](#user_achievements) — колонок: 5, индексов: 1
+- [`user_awards`](#user_awards) — колонок: 6, индексов: 0
+- [`user_bookshelf`](#user_bookshelf) — колонок: 3, индексов: 1
+- [`user_buildings`](#user_buildings) — колонок: 5, индексов: 1
+- [`user_fire_fish`](#user_fire_fish) — колонок: 3, индексов: 1
+- [`user_message_blocks`](#user_message_blocks) — колонок: 3, индексов: 1
+- [`user_processing_skills`](#user_processing_skills) — колонок: 2, индексов: 1
+- [`user_recipes`](#user_recipes) — колонок: 3, индексов: 1
+- [`user_roles`](#user_roles) — колонок: 5, индексов: 1
+- [`user_statuses`](#user_statuses) — колонок: 6, индексов: 1
+- [`users`](#users) — колонок: 69, индексов: 0
+- [`wall_archive_posts`](#wall_archive_posts) — колонок: 9, индексов: 0
+- [`wall_archives`](#wall_archives) — колонок: 6, индексов: 0
+- [`wall_posts`](#wall_posts) — колонок: 7, индексов: 0
+- [`water_fish`](#water_fish) — колонок: 10, индексов: 1
+- [`water_junk`](#water_junk) — колонок: 6, индексов: 1
+- [`wing_commanders`](#wing_commanders) — колонок: 3, индексов: 1
+- [`wing_deputies`](#wing_deputies) — колонок: 3, индексов: 1
+- [`wings`](#wings) — колонок: 7, индексов: 1
+
+## activity_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `action` | TEXT | да | — |  |
+| `details` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_activity_user` (origin: c): `user_id`, `id`
+
+## activity_xp_daily
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `day` | TEXT | да | — | 2 |
+| `amount` | INTEGER |  | 0 |  |
+| `limit_notified` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_activity_xp_daily_1` (UNIQUE, origin: pk): `user_id`, `day`
+
+## admin_logs
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `admin_id` | INTEGER | да | — |  |
+| `action` | TEXT | да | — |  |
+| `target_id` | INTEGER |  | — |  |
+| `details` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## ap_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `delta` | INTEGER | да | — |  |
+| `ap_before` | INTEGER | да | — |  |
+| `ap_after` | INTEGER | да | — |  |
+| `reason` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_ap_user` (origin: c): `user_id`, `id`
+
+## award_monthly_paid
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `award_id` | INTEGER | да | — | 2 |
+| `month` | TEXT | да | — | 3 |
+| `paid_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_award_monthly_paid_1` (UNIQUE, origin: pk): `user_id`, `award_id`, `month`
+
+## awards
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `emoji` | TEXT |  | '🏅' |  |
+| `created_by` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `image` | TEXT |  | — |  |
+| `bonus_attack` | INTEGER |  | 0 |  |
+| `bonus_defense` | INTEGER |  | 0 |  |
+| `bonus_dodge` | INTEGER |  | 0 |  |
+| `bonus_fishing` | INTEGER |  | 0 |  |
+| `bonus_hp` | INTEGER |  | 0 |  |
+| `bonus_crit` | INTEGER |  | 0 |  |
+| `bonus_shop_discount` | INTEGER |  | 0 |  |
+| `bonus_report_tax` | INTEGER |  | 0 |  |
+| `reward_nm` | INTEGER |  | 0 |  |
+| `monthly_nm` | INTEGER |  | 0 |  |
+| `achievement_key` | TEXT |  | NULL |  |
+| `achievement_level` | INTEGER |  | 0 |  |
+| `bonus_json` | TEXT |  | '{}' |  |
+
+Индексы:
+
+- `sqlite_autoindex_awards_1` (UNIQUE, origin: u): `name`
+
+## booklet_claims
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `claimed_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## booklet_visits
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `location_key` | TEXT | да | — | 2 |
+| `visited_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_booklet_visits_1` (UNIQUE, origin: pk): `user_id`, `location_key`
+
+## buildings
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `price` | INTEGER | да | — |  |
+| `category` | TEXT |  | 'production' |  |
+| `production_type` | TEXT |  | — |  |
+| `production_item_id` | INTEGER |  | — |  |
+| `production_time_hours` | INTEGER |  | 24 |  |
+| `requires_resources` | INTEGER |  | 0 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `required_status` | TEXT |  | — |  |
+
+Индексов нет.
+
+## city_storage
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `item_id` | INTEGER |  | — | 1 |
+| `qty` | INTEGER | да | 0 |  |
+| `updated_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## city_storage_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `item_id` | INTEGER | да | — |  |
+| `qty` | INTEGER | да | — |  |
+| `source` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## clan_build_contrib
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `clan_id` | INTEGER | да | — |  |
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `qty` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_clan_contrib_clan` (origin: c): `clan_id`
+
+## clan_buildings
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER |  | — | 1 |
+| `building_type` | TEXT |  | — |  |
+| `target_type` | TEXT |  | — |  |
+| `status` | TEXT | да | 'choosing' |  |
+| `required_json` | TEXT |  | — |  |
+| `price_nm` | INTEGER |  | 0 |  |
+| `chosen_at` | TIMESTAMP |  | — |  |
+| `started_at` | TIMESTAMP |  | — |  |
+| `completes_at` | TIMESTAMP |  | — |  |
+| `updated_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `building_photo_file_id` | TEXT |  | — |  |
+| `photo_dawn` | TEXT |  | — |  |
+| `photo_day` | TEXT |  | — |  |
+| `photo_sunset` | TEXT |  | — |  |
+| `photo_night` | TEXT |  | — |  |
+
+Индексов нет.
+
+## clan_expansions
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `slot_index` | INTEGER | да | — | 2 |
+| `expansion_type` | TEXT | да | — |  |
+| `expansion_level` | INTEGER |  | 1 |  |
+| `installed_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_clan_expansion_type` (UNIQUE, origin: c): `clan_id`, `expansion_type`
+- `sqlite_autoindex_clan_expansions_1` (UNIQUE, origin: pk): `clan_id`, `slot_index`
+
+## clan_garden
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `plot_index` | INTEGER | да | — | 2 |
+| `seed_name` | TEXT | да | — |  |
+| `plant_name` | TEXT |  | — |  |
+| `planted_by` | INTEGER |  | — |  |
+| `stage_started_at` | REAL |  | — |  |
+| `last_harvest_at` | REAL |  | — |  |
+| `planted_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_clan_garden_1` (UNIQUE, origin: pk): `clan_id`, `plot_index`
+
+## clan_library_books
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `book_item_id` | INTEGER | да | — | 2 |
+| `added_by` | INTEGER |  | — |  |
+| `added_at` | REAL | да | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_clan_library_books_1` (UNIQUE, origin: pk): `clan_id`, `book_item_id`
+
+## clan_members
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `user_id` | INTEGER | да | — | 2 |
+| `role` | TEXT | да | 'member' |  |
+| `joined_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_clan_members_1` (UNIQUE, origin: pk): `clan_id`, `user_id`
+
+## clan_recipes
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `recipe_id` | INTEGER | да | — | 2 |
+| `donated_by` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_clan_recipes_clan` (origin: c): `clan_id`
+- `sqlite_autoindex_clan_recipes_1` (UNIQUE, origin: pk): `clan_id`, `recipe_id`
+
+## clan_requests
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `user_id` | INTEGER | да | — | 2 |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_clan_requests_1` (UNIQUE, origin: pk): `clan_id`, `user_id`
+
+## clan_shop_items
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `item_id` | INTEGER | да | — | 2 |
+| `price` | INTEGER | да | — |  |
+| `stock` | INTEGER |  | -1 |  |
+| `is_active` | INTEGER |  | 1 |  |
+
+Индексы:
+
+- `idx_clan_shop_clan` (origin: c): `clan_id`
+- `sqlite_autoindex_clan_shop_items_1` (UNIQUE, origin: pk): `clan_id`, `item_id`
+
+## clan_shop_purchases
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `user_id` | INTEGER | да | — | 2 |
+| `buy_day` | TEXT | да | '' | 3 |
+| `qty` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_clan_shop_purchases_1` (UNIQUE, origin: pk): `clan_id`, `user_id`, `buy_day`
+
+## clan_storage
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `item_id` | INTEGER | да | — | 2 |
+| `qty` | INTEGER | да | 0 |  |
+| `updated_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_clan_storage_clan` (origin: c): `clan_id`
+- `sqlite_autoindex_clan_storage_1` (UNIQUE, origin: pk): `clan_id`, `item_id`
+
+## clan_tree_medit
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `clan_id` | INTEGER | да | — | 1 |
+| `user_id` | INTEGER | да | — | 2 |
+| `medit_day` | TEXT | да | '' |  |
+
+Индексы:
+
+- `sqlite_autoindex_clan_tree_medit_1` (UNIQUE, origin: pk): `clan_id`, `user_id`
+
+## clans
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `kind` | TEXT | да | 'clan' |  |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | '' |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `leader_id` | INTEGER |  | — |  |
+| `created_by` | INTEGER |  | — |  |
+| `tree_amber_at` | TEXT |  | NULL |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## daily_limits
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `admin_id` | INTEGER | да | — | 1 |
+| `date` | TEXT | да | — | 2 |
+| `spent` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_daily_limits_1` (UNIQUE, origin: pk): `admin_id`, `date`
+
+## duel_runs
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `challenger_id` | INTEGER | да | — |  |
+| `opponent_id` | INTEGER | да | — |  |
+| `status` | TEXT | да | 'invited' |  |
+| `challenger_hp` | INTEGER | да | 0 |  |
+| `opponent_hp` | INTEGER | да | 0 |  |
+| `challenger_hp_max` | INTEGER | да | 0 |  |
+| `opponent_hp_max` | INTEGER | да | 0 |  |
+| `turn` | INTEGER | да | 1 |  |
+| `challenger_atk` | TEXT |  | — |  |
+| `challenger_def` | TEXT |  | — |  |
+| `opponent_atk` | TEXT |  | — |  |
+| `opponent_def` | TEXT |  | — |  |
+| `winner_id` | INTEGER |  | — |  |
+| `rating_delta` | INTEGER |  | 0 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `updated_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_duel_runs_opponent` (origin: c): `opponent_id`, `status`
+- `idx_duel_runs_challenger` (origin: c): `challenger_id`, `status`
+
+## dungeon_enemies
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `dungeon_id` | INTEGER | да | — |  |
+| `floor` | INTEGER | да | — |  |
+| `name` | TEXT | да | — |  |
+| `hp` | INTEGER | да | — |  |
+| `attack` | INTEGER | да | — |  |
+| `reward_nm` | INTEGER |  | 5 |  |
+| `is_boss` | INTEGER |  | 0 |  |
+| `drops` | TEXT |  | '[]' |  |
+| `dodge` | INTEGER |  | 0 |  |
+| `image` | TEXT |  | — |  |
+| `poison_chance` | INTEGER |  | 0 |  |
+| `poison_dmg` | INTEGER |  | 0 |  |
+| `description` | TEXT |  | — |  |
+| `damage_min` | INTEGER |  | 0 |  |
+| `damage_max` | INTEGER |  | 0 |  |
+| `armor` | INTEGER |  | 0 |  |
+| `dodge_chance` | INTEGER |  | 0 |  |
+| `crit_chance` | INTEGER |  | 0 |  |
+| `crit_mult` | REAL |  | 1.5 |  |
+| `abilities` | TEXT |  | '[]' |  |
+| `on_hit_effects` | TEXT |  | NULL |  |
+| `effect_resist` | TEXT |  | NULL |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `bleed_chance` | INTEGER |  | 0 |  |
+| `bleed_dmg` | INTEGER |  | 0 |  |
+| `frostbite_chance` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## dungeon_items
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `dungeon_id` | INTEGER | да | — |  |
+| `floor` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `drop_chance` | REAL |  | 0.1 |  |
+
+Индексов нет.
+
+## dungeon_progress
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `floor` | INTEGER |  | 1 |  |
+| `enemies_defeated` | INTEGER |  | 0 |  |
+| `items_found` | TEXT |  | '[]' |  |
+
+Индексы:
+
+- `sqlite_autoindex_dungeon_progress_1` (UNIQUE, origin: u): `user_id`
+
+## dungeon_rewards
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `floor` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## dungeons
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `floors_count` | INTEGER |  | 1 |  |
+| `rooms_per_floor` | INTEGER |  | 10 |  |
+| `is_active` | INTEGER |  | 1 |  |
+| `photo_dawn` | TEXT |  | — |  |
+| `photo_day` | TEXT |  | — |  |
+| `photo_sunset` | TEXT |  | — |  |
+| `photo_night` | TEXT |  | — |  |
+| `photo_water` | TEXT |  | — |  |
+| `photo_rope` | TEXT |  | — |  |
+| `is_training` | INTEGER |  | 0 |  |
+| `rooms_map` | TEXT |  | — |  |
+
+Индексов нет.
+
+## fire_lab_entries
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `day` | TEXT | да | '' | 2 |
+| `qty` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_fire_lab_entries_1` (UNIQUE, origin: pk): `user_id`, `day`
+
+## fire_lab_sessions
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `status` | TEXT | да | 'active' |  |
+| `hp` | INTEGER | да | 0 |  |
+| `hp_max` | INTEGER | да | 0 |  |
+| `steps` | INTEGER | да | 0 |  |
+| `path_history` | TEXT | да | '[]' |  |
+| `blessing` | INTEGER | да | 0 |  |
+| `well_visits` | INTEGER | да | 0 |  |
+| `tree_visits` | INTEGER | да | 0 |  |
+| `chest_visits` | INTEGER | да | 0 |  |
+| `boss_defeated` | INTEGER | да | 0 |  |
+| `entered_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `last_active_at` | TIMESTAMP |  | — |  |
+| `ended_at` | TIMESTAMP |  | — |  |
+| `enemy_json` | TEXT |  | NULL |  |
+| `effects_json` | TEXT |  | NULL |  |
+| `boss_encounters` | INTEGER |  | 0 |  |
+| `fish_used` | INTEGER |  | 0 |  |
+| `well_open` | INTEGER |  | 0 |  |
+| `tree_open` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `idx_fire_lab_user` (origin: c): `user_id`, `status`
+
+## fire_lab_tier
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `tier` | INTEGER | да | 0 |  |
+| `runs` | INTEGER | да | 0 |  |
+| `updated_at` | TIMESTAMP |  | — |  |
+
+Индексов нет.
+
+## firelab_enemies
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `key` | TEXT |  | — |  |
+| `spot` | TEXT |  | 'firelab' |  |
+| `name` | TEXT | да | — |  |
+| `hp` | INTEGER |  | 30 |  |
+| `dmg_min` | INTEGER |  | 5 |  |
+| `dmg_max` | INTEGER |  | 9 |  |
+| `armor` | INTEGER |  | 0 |  |
+| `dodge` | INTEGER |  | 0 |  |
+| `loss_ap` | INTEGER |  | 0 |  |
+| `bleed_chance` | INTEGER |  | 0 |  |
+| `bleed_dmg` | INTEGER |  | 0 |  |
+| `chance` | REAL |  | 0 |  |
+| `pity_target` | INTEGER |  | 0 |  |
+| `reward_nm` | INTEGER |  | 0 |  |
+| `drops` | TEXT |  | '[]' |  |
+| `description` | TEXT |  | — |  |
+| `image` | TEXT |  | — |  |
+| `photo_key` | TEXT |  | — |  |
+| `enabled` | INTEGER |  | 1 |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `on_hit_effects` | TEXT |  | NULL |  |
+
+Индексов нет.
+
+## fish_catches
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `weight` | INTEGER | да | 1 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `sold_at` | TIMESTAMP |  | — |  |
+| `expires_at` | TIMESTAMP |  | — |  |
+| `kind` | TEXT |  | 'fish' |  |
+
+Индексы:
+
+- `idx_fish_catches_user` (origin: c): `user_id`, `sold_at`
+
+## fish_kind_daily
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `day` | TEXT | да | — | 2 |
+| `item_id` | INTEGER | да | — | 3 |
+| `qty` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_fish_kind_daily_1` (UNIQUE, origin: pk): `user_id`, `day`, `item_id`
+
+## fishing_enemies
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `key` | TEXT |  | — |  |
+| `spot` | TEXT |  | 'reservoir' |  |
+| `name` | TEXT | да | — |  |
+| `hp` | INTEGER |  | 30 |  |
+| `dmg_min` | INTEGER |  | 5 |  |
+| `dmg_max` | INTEGER |  | 9 |  |
+| `dodge` | INTEGER |  | 0 |  |
+| `loss_ap` | INTEGER |  | 0 |  |
+| `bleed_chance` | INTEGER |  | 0 |  |
+| `bleed_dmg` | INTEGER |  | 0 |  |
+| `chance` | REAL |  | 0 |  |
+| `pity_target` | INTEGER |  | 0 |  |
+| `reward_nm` | INTEGER |  | 0 |  |
+| `drops` | TEXT |  | '[]' |  |
+| `description` | TEXT |  | — |  |
+| `image` | TEXT |  | — |  |
+| `photo_key` | TEXT |  | — |  |
+| `enabled` | INTEGER |  | 1 |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `armor` | INTEGER |  | 0 |  |
+| `on_hit_effects` | TEXT |  | NULL |  |
+
+Индексов нет.
+
+## forest_enemies
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `key` | TEXT |  | — |  |
+| `spot` | TEXT |  | 'forest' |  |
+| `name` | TEXT | да | — |  |
+| `hp` | INTEGER |  | 30 |  |
+| `dmg_min` | INTEGER |  | 5 |  |
+| `dmg_max` | INTEGER |  | 9 |  |
+| `dodge` | INTEGER |  | 0 |  |
+| `loss_ap` | INTEGER |  | 0 |  |
+| `bleed_chance` | INTEGER |  | 0 |  |
+| `bleed_dmg` | INTEGER |  | 0 |  |
+| `chance` | REAL |  | 0 |  |
+| `pity_target` | INTEGER |  | 0 |  |
+| `reward_nm` | INTEGER |  | 0 |  |
+| `drops` | TEXT |  | '[]' |  |
+| `description` | TEXT |  | — |  |
+| `image` | TEXT |  | — |  |
+| `photo_key` | TEXT |  | — |  |
+| `enabled` | INTEGER |  | 1 |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `armor` | INTEGER |  | 0 |  |
+| `dodge_chance` | INTEGER |  | 0 |  |
+| `crit_chance` | INTEGER |  | 0 |  |
+| `crit_mult` | REAL |  | 1.5 |  |
+| `abilities` | TEXT |  | '[]' |  |
+| `on_hit_effects` | TEXT |  | NULL |  |
+
+Индексов нет.
+
+## forest_mushrooms
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `item_id` | INTEGER | да | — |  |
+| `chance` | INTEGER |  | 10 |  |
+| `kind` | TEXT |  | 'edible' |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `excluded` | INTEGER |  | 0 |  |
+| `zone` | TEXT |  | 'clearing' |  |
+
+Индексы:
+
+- `sqlite_autoindex_forest_mushrooms_1` (UNIQUE, origin: u): `item_id`
+
+## forest_settings
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `key` | TEXT |  | — | 1 |
+| `value` | TEXT |  | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_forest_settings_1` (UNIQUE, origin: pk): `key`
+
+## forest_zone_pool
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `area` | TEXT | да | 'clearing' | 1 |
+| `season` | TEXT | да | 'all' | 2 |
+| `mushroom_id` | INTEGER | да | — | 3 |
+| `chance` | INTEGER |  | 10 |  |
+
+Индексы:
+
+- `sqlite_autoindex_forest_zone_pool_1` (UNIQUE, origin: pk): `area`, `season`, `mushroom_id`
+
+## forest_zones
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `key` | TEXT |  | — | 1 |
+| `title` | TEXT |  | — |  |
+| `ap_cost` | INTEGER |  | 4 |  |
+| `allow_tourists` | INTEGER |  | 0 |  |
+| `boar_enabled` | INTEGER |  | 0 |  |
+| `boar_chance` | INTEGER |  | 8 |  |
+| `boar_every` | INTEGER |  | 12 |  |
+| `enabled` | INTEGER |  | 1 |  |
+
+Индексы:
+
+- `sqlite_autoindex_forest_zones_1` (UNIQUE, origin: pk): `key`
+
+## gather_bags
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `activity` | TEXT | да | — | 2 |
+| `cards` | TEXT | да | — |  |
+| `comp_key` | TEXT | да | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_gather_bags_1` (UNIQUE, origin: pk): `user_id`, `activity`
+
+## housing_slots
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `slot_index` | INTEGER | да | — |  |
+| `expansion_type` | TEXT |  | — |  |
+| `expansion_level` | INTEGER |  | 1 |  |
+| `plant_data` | TEXT |  | '{}' |  |
+| `embedded` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_housing_slots_1` (UNIQUE, origin: u): `user_id`, `slot_index`
+
+## interactions
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `from_user` | INTEGER | да | — |  |
+| `to_user` | INTEGER | да | — |  |
+| `interaction_type` | TEXT | да | — |  |
+| `state_change` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## inventory
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `quantity` | INTEGER |  | 1 |  |
+| `expires_at` | TIMESTAMP |  | — |  |
+| `plant_data` | TEXT |  | — |  |
+| `shop_qty` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_inventory_1` (UNIQUE, origin: u): `user_id`, `item_id`
+
+## inventory_moves
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `delta` | INTEGER | да | — |  |
+| `qty_after` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_inventory_moves_user` (origin: c): `user_id`, `created_at`
+
+## items
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `price` | INTEGER | да | — |  |
+| `sell_price` | INTEGER | да | — |  |
+| `rarity` | INTEGER |  | 1 |  |
+| `category` | TEXT |  | 'special' |  |
+| `is_available` | INTEGER |  | 1 |  |
+| `stock` | INTEGER |  | -1 |  |
+| `added_by` | INTEGER |  | — |  |
+| `produced_by` | INTEGER |  | — |  |
+| `production_time_hours` | INTEGER |  | 0 |  |
+| `ap_cost` | INTEGER |  | 0 |  |
+| `heal` | INTEGER |  | 0 |  |
+| `armor` | INTEGER |  | 0 |  |
+| `drink_effect` | TEXT |  | NULL |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `required_status` | TEXT |  | — |  |
+| `crit_chance` | INTEGER |  | 0 |  |
+| `crit_mult` | REAL |  | 0 |  |
+| `equip_slot` | TEXT |  | — |  |
+| `damage` | INTEGER |  | 0 |  |
+| `cure_poison` | INTEGER |  | 0 |  |
+| `regen` | INTEGER |  | 0 |  |
+| `cure_frostbite` | INTEGER |  | 0 |  |
+| `market_ok` | INTEGER |  | 0 |  |
+| `plant_name` | TEXT |  | — |  |
+| `weapon_effect` | TEXT |  | — |  |
+| `weapon_effect_chance` | INTEGER |  | 0 |  |
+| `weapon_effect_dmg` | INTEGER |  | 0 |  |
+| `heal_bonus_pct` | INTEGER |  | 0 |  |
+| `dodge_bonus` | INTEGER |  | 0 |  |
+| `regen_turns` | INTEGER |  | 0 |  |
+| `dodge_buff_pct` | INTEGER |  | 0 |  |
+| `restock_enabled` | INTEGER |  | 0 |  |
+| `restock_target` | INTEGER |  | 0 |  |
+| `shop_limit` | INTEGER |  | 0 |  |
+| `housing_type` | TEXT |  | — |  |
+| `housing_slots` | INTEGER |  | — |  |
+| `loot_only` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `idx_items_name` (origin: c): `name`
+
+## library_books
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `section` | TEXT | да | — |  |
+| `title` | TEXT | да | — |  |
+| `author` | TEXT |  | '' |  |
+| `description` | TEXT |  | '' |  |
+| `cover_file_id` | TEXT |  | — |  |
+| `file_id` | TEXT |  | — |  |
+| `file_type` | TEXT |  | — |  |
+| `url` | TEXT |  | — |  |
+| `added_by` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## library_cards
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `card_type` | TEXT | да | — | 2 |
+| `expires_at` | TEXT | да | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_library_cards_1` (UNIQUE, origin: pk): `user_id`, `card_type`
+
+## location_visits
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `location_key` | TEXT | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_locvis_loc` (origin: c): `location_key`, `created_at`
+- `idx_locvis_user` (origin: c): `user_id`, `id`
+
+## locations
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `key` | TEXT | да | — |  |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `access_mode` | TEXT | да | 'all' |  |
+| `required_status` | TEXT |  | — |  |
+| `blocking_states` | TEXT |  | '[]' |  |
+| `preview_photo` | TEXT |  | — |  |
+| `photo_dawn` | TEXT |  | — |  |
+| `photo_day` | TEXT |  | — |  |
+| `photo_sunset` | TEXT |  | — |  |
+| `photo_night` | TEXT |  | — |  |
+| `sort_order` | INTEGER |  | 0 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `visits` | INTEGER |  | 0 |  |
+| `season_photos` | TEXT |  | NULL |  |
+| `fire_photo` | TEXT |  | NULL |  |
+| `glade_photo` | TEXT |  | NULL |  |
+| `clearing_photo` | TEXT |  | NULL |  |
+| `mine_level_photo` | TEXT |  | NULL |  |
+| `mine_level2_photo` | TEXT |  | NULL |  |
+| `mine_level3_photo` | TEXT |  | NULL |  |
+| `storage_photo` | TEXT |  | NULL |  |
+| `logging_photo` | TEXT |  | NULL |  |
+
+Индексы:
+
+- `sqlite_autoindex_locations_1` (UNIQUE, origin: u): `key`
+
+## logging_enemies
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `key` | TEXT |  | — |  |
+| `spot` | TEXT |  | 'logging' |  |
+| `name` | TEXT | да | — |  |
+| `hp` | INTEGER |  | 30 |  |
+| `dmg_min` | INTEGER |  | 5 |  |
+| `dmg_max` | INTEGER |  | 9 |  |
+| `dodge` | INTEGER |  | 0 |  |
+| `loss_ap` | INTEGER |  | 0 |  |
+| `bleed_chance` | INTEGER |  | 0 |  |
+| `bleed_dmg` | INTEGER |  | 0 |  |
+| `chance` | REAL |  | 0 |  |
+| `pity_target` | INTEGER |  | 0 |  |
+| `reward_nm` | INTEGER |  | 0 |  |
+| `drops` | TEXT |  | '[]' |  |
+| `description` | TEXT |  | — |  |
+| `image` | TEXT |  | — |  |
+| `photo_key` | TEXT |  | — |  |
+| `enabled` | INTEGER |  | 1 |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `armor` | INTEGER |  | 0 |  |
+| `dodge_chance` | INTEGER |  | 0 |  |
+| `crit_chance` | INTEGER |  | 0 |  |
+| `crit_mult` | REAL |  | 1.5 |  |
+| `abilities` | TEXT |  | '[]' |  |
+| `on_hit_effects` | TEXT |  | NULL |  |
+
+Индексов нет.
+
+## market_contracts
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `buyer_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `qty` | INTEGER | да | — |  |
+| `unit_price` | INTEGER | да | — |  |
+| `total` | INTEGER | да | — |  |
+| `tax` | INTEGER | да | — |  |
+| `status` | TEXT | да | 'open' |  |
+| `supplier_id` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `expires_at` | TIMESTAMP | да | — |  |
+| `closed_at` | TIMESTAMP |  | — |  |
+
+Индексы:
+
+- `idx_market_contracts_status` (origin: c): `status`
+
+## market_fish
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `seller_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `weight` | INTEGER | да | 1 |  |
+| `price` | INTEGER | да | — |  |
+| `remaining_sec` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `base_price` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `idx_market_fish` (origin: c): `created_at`
+
+## market_items
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `seller_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `price` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `qty` | INTEGER |  | 1 |  |
+
+Индексы:
+
+- `idx_market_items` (origin: c): `created_at`
+
+## mine_enemies
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `key` | TEXT |  | — |  |
+| `spot` | TEXT |  | 'iron' |  |
+| `name` | TEXT | да | — |  |
+| `hp` | INTEGER |  | 30 |  |
+| `dmg_min` | INTEGER |  | 5 |  |
+| `dmg_max` | INTEGER |  | 9 |  |
+| `dodge` | INTEGER |  | 0 |  |
+| `loss_ap` | INTEGER |  | 0 |  |
+| `bleed_chance` | INTEGER |  | 0 |  |
+| `bleed_dmg` | INTEGER |  | 0 |  |
+| `chance` | REAL |  | 0 |  |
+| `pity_target` | INTEGER |  | 0 |  |
+| `reward_nm` | INTEGER |  | 0 |  |
+| `drops` | TEXT |  | '[]' |  |
+| `description` | TEXT |  | — |  |
+| `image` | TEXT |  | — |  |
+| `photo_key` | TEXT |  | — |  |
+| `enabled` | INTEGER |  | 1 |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `armor` | INTEGER |  | 0 |  |
+| `dodge_chance` | INTEGER |  | 0 |  |
+| `crit_chance` | INTEGER |  | 0 |  |
+| `crit_mult` | REAL |  | 1.5 |  |
+| `abilities` | TEXT |  | '[]' |  |
+| `on_hit_effects` | TEXT |  | NULL |  |
+
+Индексов нет.
+
+## news_pub_paid
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `month` | TEXT | да | — | 2 |
+| `count` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_news_pub_paid_1` (UNIQUE, origin: pk): `user_id`, `month`
+
+## news_releases
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `title` | TEXT | да | — |  |
+| `body` | TEXT |  | '' |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `author_id` | INTEGER | да | — |  |
+| `author_name` | TEXT |  | '' |  |
+| `created_at` | TEXT | да | '' |  |
+| `edited` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## nii_reports
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `text` | TEXT | да | — |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `photo2_file_id` | TEXT |  | — |  |
+| `status` | TEXT |  | 'open' |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_nii_created` (origin: c): `created_at`
+- `idx_nii_user` (origin: c): `user_id`, `id`
+
+## park_statues
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `image_dawn` | TEXT |  | — |  |
+| `image_day` | TEXT |  | — |  |
+| `image_sunset` | TEXT |  | — |  |
+| `image_night` | TEXT |  | — |  |
+| `created_by` | INTEGER |  | — |  |
+| `sort_order` | INTEGER |  | 0 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `season_images` | TEXT |  | — |  |
+
+Индексов нет.
+
+## passport_history
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `series` | TEXT | да | — |  |
+| `number` | TEXT | да | — |  |
+| `issue_date` | TEXT | да | — |  |
+| `replaced_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `replaced_by` | INTEGER |  | — |  |
+
+Индексов нет.
+
+## passports
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `series` | TEXT | да | — |  |
+| `number` | TEXT | да | — |  |
+| `full_name` | TEXT | да | — |  |
+| `position` | TEXT | да | — |  |
+| `rank` | TEXT | да | — |  |
+| `sex` | TEXT | да | — |  |
+| `marital_status` | TEXT | да | — |  |
+| `birth_date` | TEXT | да | — |  |
+| `issue_date` | TEXT | да | — |  |
+| `distinguishing_marks` | TEXT | да | — |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `issued_by` | INTEGER |  | — |  |
+| `issued_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_passports_1` (UNIQUE, origin: u): `series`, `number`
+
+## player_dungeon_inventory
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `run_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `quantity` | INTEGER |  | 1 |  |
+
+Индексы:
+
+- `sqlite_autoindex_player_dungeon_inventory_1` (UNIQUE, origin: u): `run_id`, `item_id`
+
+## player_dungeon_run
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `dungeon_id` | INTEGER | да | — |  |
+| `floor` | INTEGER |  | 1 |  |
+| `room_number` | INTEGER |  | 0 |  |
+| `hp` | INTEGER |  | 100 |  |
+| `hp_max` | INTEGER |  | 100 |  |
+| `is_active` | INTEGER |  | 1 |  |
+| `started_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `loot_nm` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_player_dungeon_run_1` (UNIQUE, origin: u): `user_id`
+
+## player_housing
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `housing_type` | TEXT |  | 'municipal' |  |
+| `purchased_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `expansions_installed` | INTEGER |  | 0 |  |
+| `tax_last_check` | TEXT |  | NULL |  |
+| `tax_unpaid_months` | INTEGER |  | 0 |  |
+| `housing_label` | TEXT |  | — |  |
+| `housing_slots` | INTEGER |  | — |  |
+
+Индексов нет.
+
+## player_kvp
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `completions` | INTEGER |  | 0 |  |
+| `badge_awarded` | INTEGER |  | 0 |  |
+| `stick_dropped` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## poll_votes
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `poll_id` | INTEGER | да | — |  |
+| `user_id` | INTEGER | да | — |  |
+| `option_index` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_poll_votes_1` (UNIQUE, origin: u): `poll_id`, `user_id`
+
+## polls
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `admin_id` | INTEGER | да | — |  |
+| `question` | TEXT | да | — |  |
+| `options` | TEXT | да | — |  |
+| `is_active` | INTEGER |  | 1 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `closed_by` | INTEGER |  | — |  |
+| `closed_at` | TIMESTAMP |  | — |  |
+| `closes_at` | TIMESTAMP |  | — |  |
+| `is_archived` | INTEGER |  | 0 |  |
+| `archived_day` | TEXT |  | '' |  |
+
+Индексов нет.
+
+## production_queue
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `building_id` | INTEGER | да | — |  |
+| `recipe_item_id` | INTEGER | да | — |  |
+| `ap_cost` | INTEGER | да | — |  |
+| `resources_used` | TEXT |  | '{}' |  |
+| `started_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `completes_at` | TIMESTAMP | да | — |  |
+| `status` | TEXT |  | 'active' |  |
+
+Индексов нет.
+
+## recipe_book_items
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `book_item_id` | INTEGER | да | — | 1 |
+| `recipe_id` | INTEGER | да | — | 2 |
+
+Индексы:
+
+- `sqlite_autoindex_recipe_book_items_1` (UNIQUE, origin: pk): `book_item_id`, `recipe_id`
+
+## recipes
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `name` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `result_item_name` | TEXT | да | — |  |
+| `result_quantity` | INTEGER |  | 1 |  |
+| `required_expansion` | TEXT |  | — |  |
+| `required_level` | INTEGER |  | 1 |  |
+| `ingredients` | TEXT | да | '[]' |  |
+| `ap_cost` | INTEGER |  | 0 |  |
+| `production_time` | INTEGER |  | 30 |  |
+| `rarity` | INTEGER |  | 1 |  |
+| `is_available` | INTEGER |  | 1 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## region_stats
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `region` | TEXT |  | — | 1 |
+| `troops_total` | INTEGER |  | 0 |  |
+| `pilots_count` | INTEGER |  | 0 |  |
+| `computed_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_region_stats_1` (UNIQUE, origin: pk): `region`
+
+## rep_speeches
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `text` | TEXT | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `created_day` | TEXT | да | '' |  |
+| `edited` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## report_notify_tiers
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `day` | TEXT | да | — | 2 |
+| `tier` | INTEGER | да | 0 |  |
+| `updated_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_report_notify_tiers_1` (UNIQUE, origin: pk): `user_id`, `day`
+
+## reports
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `screenshot_file_id` | TEXT |  | — |  |
+| `troops_reported` | INTEGER | да | — |  |
+| `region` | TEXT |  | — |  |
+| `status` | TEXT |  | 'pending' |  |
+| `reviewed_by` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `total_troops` | INTEGER |  | 0 |  |
+| `credited_troops` | INTEGER |  | — |  |
+| `paid` | INTEGER |  | 0 |  |
+| `reject_reason` | TEXT |  | — |  |
+| `reviewed_by_name` | TEXT |  | — |  |
+| `reviewed_at` | TEXT |  | — |  |
+
+Индексы:
+
+- `idx_reports_created` (origin: c): `created_at`
+
+## resource_sources
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `building_id` | INTEGER |  | — |  |
+| `interval_days` | INTEGER |  | 3 |  |
+| `last_harvest` | TIMESTAMP |  | — |  |
+
+Индексов нет.
+
+## role_dismissal_paid
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `role` | TEXT | да | — | 2 |
+| `month` | TEXT | да | — | 3 |
+| `amount` | INTEGER |  | 0 |  |
+| `paid_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_role_dismissal_paid_1` (UNIQUE, origin: pk): `user_id`, `role`, `month`
+
+## role_salaries
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `role` | TEXT |  | — | 1 |
+| `amount` | INTEGER | да | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_role_salaries_1` (UNIQUE, origin: pk): `role`
+
+## role_salary_paid
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `month` | TEXT | да | — | 2 |
+| `amount` | INTEGER |  | 0 |  |
+| `paid_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_role_salary_paid_1` (UNIQUE, origin: pk): `user_id`, `month`
+
+## sale_daily
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `bucket` | TEXT | да | — | 2 |
+| `day` | TEXT | да | — | 3 |
+| `amount` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_sale_daily_1` (UNIQUE, origin: pk): `user_id`, `bucket`, `day`
+
+## settings
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `key` | TEXT |  | — | 1 |
+| `value` | TEXT | да | '' |  |
+
+Индексы:
+
+- `sqlite_autoindex_settings_1` (UNIQUE, origin: pk): `key`
+
+## shop_buy_cooldown
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `item_id` | INTEGER | да | — | 2 |
+| `last_at` | REAL | да | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_shop_buy_cooldown_1` (UNIQUE, origin: pk): `user_id`, `item_id`
+
+## snow_defense
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `snowmen` | INTEGER | да | 0 |  |
+| `fort` | INTEGER | да | 0 |  |
+| `fort_absorb` | INTEGER | да | 0 |  |
+
+Индексов нет.
+
+## snow_focus
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `thrower_id` | INTEGER |  | — | 1 |
+| `target_id` | INTEGER | да | — |  |
+| `fort_announced` | INTEGER | да | 0 |  |
+| `pilot_announced` | INTEGER | да | 0 |  |
+
+Индексов нет.
+
+## snowballs
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `power` | INTEGER | да | 1 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## state_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `old_state` | TEXT |  | — |  |
+| `new_state` | TEXT |  | — |  |
+| `reason` | TEXT |  | — |  |
+| `caused_by` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## statuses
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `name` | TEXT | да | — |  |
+| `access_tag` | TEXT |  | — |  |
+| `description` | TEXT |  | — |  |
+| `sort_order` | INTEGER |  | 0 |  |
+| `created_by` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_statuses_1` (UNIQUE, origin: u): `name`
+
+## trades
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `from_user` | INTEGER | да | — |  |
+| `to_user` | INTEGER | да | — |  |
+| `from_item_id` | INTEGER |  | — |  |
+| `from_item_qty` | INTEGER |  | 0 |  |
+| `from_nordmarks` | INTEGER |  | 0 |  |
+| `to_item_id` | INTEGER |  | — |  |
+| `to_item_qty` | INTEGER |  | 0 |  |
+| `to_nordmarks` | INTEGER |  | 0 |  |
+| `status` | TEXT |  | 'pending' |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## transactions
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `from_user` | INTEGER |  | — |  |
+| `to_user` | INTEGER |  | — |  |
+| `amount` | INTEGER | да | — |  |
+| `tx_type` | TEXT | да | — |  |
+| `description` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## treasury
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `balance` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## user_achievements
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `akey` | TEXT | да | — | 2 |
+| `level` | INTEGER | да | 0 |  |
+| `progress` | INTEGER | да | 0 |  |
+| `updated_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_achievements_1` (UNIQUE, origin: pk): `user_id`, `akey`
+
+## user_awards
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `award_id` | INTEGER | да | — |  |
+| `granted_by` | INTEGER |  | — |  |
+| `comment` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## user_bookshelf
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `book_item_id` | INTEGER | да | — | 2 |
+| `placed_at` | REAL | да | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_bookshelf_1` (UNIQUE, origin: pk): `user_id`, `book_item_id`
+
+## user_buildings
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `building_id` | INTEGER | да | — |  |
+| `level` | INTEGER |  | 1 |  |
+| `purchased_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_buildings_1` (UNIQUE, origin: u): `user_id`, `building_id`
+
+## user_fire_fish
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `marked_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_fire_fish_1` (UNIQUE, origin: u): `user_id`, `item_id`
+
+## user_message_blocks
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `owner_id` | INTEGER | да | — | 1 |
+| `blocked_id` | INTEGER | да | — | 2 |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_message_blocks_1` (UNIQUE, origin: pk): `owner_id`, `blocked_id`
+
+## user_processing_skills
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `skill` | TEXT | да | — | 2 |
+
+Индексы:
+
+- `sqlite_autoindex_user_processing_skills_1` (UNIQUE, origin: pk): `user_id`, `skill`
+
+## user_recipes
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `recipe_id` | INTEGER | да | — | 2 |
+| `learned_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_recipes_1` (UNIQUE, origin: pk): `user_id`, `recipe_id`
+
+## user_roles
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `telegram_id` | INTEGER | да | — |  |
+| `role` | TEXT | да | — |  |
+| `granted_by` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_roles_1` (UNIQUE, origin: u): `telegram_id`, `role`
+
+## user_statuses
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `status_id` | INTEGER | да | — |  |
+| `granted_by` | INTEGER |  | — |  |
+| `is_selected` | INTEGER |  | 0 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_user_statuses_1` (UNIQUE, origin: u): `user_id`, `status_id`
+
+## users
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `username` | TEXT |  | — |  |
+| `first_name` | TEXT |  | — |  |
+| `last_name` | TEXT |  | — |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `troops` | INTEGER |  | 0 |  |
+| `nordmarks` | INTEGER |  | 10 |  |
+| `ap` | INTEGER |  | 100 |  |
+| `ap_max` | INTEGER |  | 150 |  |
+| `state` | TEXT |  | 'нормально' |  |
+| `state_effects` | TEXT |  | '{}' |  |
+| `promoted_rank` | TEXT |  | — |  |
+| `status_text` | TEXT |  | 'Боевой пилот' |  |
+| `about` | TEXT |  | '' |  |
+| `notify_enabled` | INTEGER |  | 1 |  |
+| `profile_public` | INTEGER |  | 1 |  |
+| `equipment` | TEXT |  | '{}' |  |
+| `salary` | INTEGER |  | 0 |  |
+| `salary_period_days` | INTEGER |  | 7 |  |
+| `last_salary_date` | TIMESTAMP |  | — |  |
+| `salary_debt` | INTEGER |  | 0 |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `lang` | TEXT |  | 'ru' |  |
+| `xp_balance` | INTEGER |  | 0 |  |
+| `ap_restored_day` | TEXT |  | NULL |  |
+| `ap_restored_today` | INTEGER |  | 0 |  |
+| `duel_rating` | INTEGER |  | 0 |  |
+| `duel_wins` | INTEGER |  | 0 |  |
+| `duel_losses` | INTEGER |  | 0 |  |
+| `last_active` | REAL |  | 0 |  |
+| `fishing_bait` | TEXT |  | '' |  |
+| `callsign` | TEXT |  | — |  |
+| `gender` | TEXT |  | — |  |
+| `frost_hits` | INTEGER |  | 0 |  |
+| `frost_day` | TEXT |  | — |  |
+| `snow_misses` | INTEGER |  | 0 |  |
+| `active_buff_day` | TEXT |  | — |  |
+| `seaweed_used_today` | INTEGER |  | 0 |  |
+| `seaweed_used_day` | TEXT |  | NULL |  |
+| `ap_recovery_day` | TEXT |  | NULL |  |
+| `beer_used_today` | INTEGER |  | 0 |  |
+| `beer_used_day` | TEXT |  | NULL |  |
+| `alcohol_weak_used_today` | INTEGER |  | 0 |  |
+| `alcohol_weak_used_day` | TEXT |  | NULL |  |
+| `alcohol_strong_used_today` | INTEGER |  | 0 |  |
+| `alcohol_strong_used_day` | TEXT |  | NULL |  |
+| `special_fails_today` | INTEGER |  | 0 |  |
+| `special_blocked_until` | TEXT |  | NULL |  |
+| `fountain_used_day` | TEXT |  | NULL |  |
+| `fountain_used_today` | INTEGER |  | 0 |  |
+| `shower_used_day` | TEXT |  | NULL |  |
+| `lantern_medit_day` | TEXT |  | NULL |  |
+| `lantern_amber_at` | TEXT |  | NULL |  |
+| `shower_used_today` | INTEGER |  | 0 |  |
+| `fish_sold_day` | TEXT |  | NULL |  |
+| `fish_sold_today` | INTEGER |  | 0 |  |
+| `forest_attempts_since_boar` | INTEGER |  | 0 |  |
+| `forest_attempts_since_wolf` | INTEGER |  | 0 |  |
+| `mine_attempts_since_bat` | INTEGER |  | 0 |  |
+| `logging_attempts_since_snake` | INTEGER |  | 0 |  |
+| `logging_attempts_since_owl` | INTEGER |  | 0 |  |
+| `forest_sold_day` | TEXT |  | NULL |  |
+| `forest_sold_today` | INTEGER |  | 0 |  |
+| `market_license_expires` | TEXT |  | NULL |  |
+| `callsign_free_used` | INTEGER |  | 0 |  |
+| `dodge_buff_until` | TEXT |  | NULL |  |
+| `dodge_buff_pct` | INTEGER |  | 0 |  |
+| `wing` | TEXT |  | — |  |
+| `legioner` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## wall_archive_posts
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `archive_id` | INTEGER | да | — |  |
+| `post_id` | INTEGER | да | — |  |
+| `user_id` | INTEGER | да | — |  |
+| `text` | TEXT | да | — |  |
+| `created_at` | TEXT | да | '' |  |
+| `created_day` | TEXT | да | '' |  |
+| `cost` | INTEGER |  | 0 |  |
+| `tier` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## wall_archives
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `title` | TEXT | да | — |  |
+| `period_start` | TEXT | да | '' |  |
+| `period_end` | TEXT | да | '' |  |
+| `post_count` | INTEGER |  | 0 |  |
+| `archived_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексов нет.
+
+## wall_posts
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `text` | TEXT | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `created_day` | TEXT | да | '' |  |
+| `tier` | INTEGER |  | 0 |  |
+| `cost` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## water_fish
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `water` | TEXT | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `day_weight` | INTEGER |  | 0 |  |
+| `night_weight` | INTEGER |  | 0 |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+| `super_rare` | INTEGER |  | 0 |  |
+| `excluded` | INTEGER |  | 0 |  |
+| `kind` | TEXT |  | 'fish' |  |
+
+Индексы:
+
+- `sqlite_autoindex_water_fish_1` (UNIQUE, origin: u): `water`, `item_id`
+
+## water_junk
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `water` | TEXT | да | — |  |
+| `name` | TEXT | да | — |  |
+| `chance` | INTEGER |  | 15 |  |
+| `photo_file_id` | TEXT |  | — |  |
+| `admin_tuned` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_water_junk_1` (UNIQUE, origin: u): `water`, `name`
+
+## wing_commanders
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `wing` | TEXT |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_wing_commanders_1` (UNIQUE, origin: pk): `wing`
+
+## wing_deputies
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `wing` | TEXT |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_wing_deputies_1` (UNIQUE, origin: pk): `wing`
+
+## wings
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `key` | TEXT |  | — | 1 |
+| `num` | TEXT | да | '' |  |
+| `abbr` | TEXT | да | '' |  |
+| `name` | TEXT | да | '' |  |
+| `callsign` | TEXT | да | '' |  |
+| `emoji` | TEXT | да | '' |  |
+| `sort_order` | INTEGER |  | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_wings_1` (UNIQUE, origin: pk): `key`
+
+## Примечания: LEGACY-колонки
+
+Учёт продаж рыбы и леса по суткам ведётся в таблице `sale_daily` (и `fish_kind_daily`).
+Колонки ниже — старый счётчик, в учёте продаж больше не пишутся. Сутки сброса
+(`daily_ap_recovery`) их ещё обнуляют. Колонки остаются в схеме, SQLite их не удаляет.
+
+- `users.fish_sold_today` — есть в схеме
+- `users.fish_sold_day` — есть в схеме
+- `users.forest_sold_today` — есть в схеме
+- `users.forest_sold_day` — есть в схеме

@@ -2,7 +2,7 @@
 
 > Статус: **ТЗ утверждено владельцем 2026-10-28; событие проведено (окно 30.10–~06.11.2026), см. PLAN.md.** Документ — историческое ТЗ, актуальность на 2026-12-10.
 > Сверка с кодом 2026-12-10 (v0.47.7), расхождения с текстом ТЗ ниже:
-> - `config.FIRE_EVENT_DURATION_DAYS = 7` (в ТЗ — 5; комментарий в config: «до ~00:00 МСК 6.11»). Пишется по коду, решение владельца не уточнялось.
+> - `config.FIRE_EVENT_DURATION_DAYS = 7` — длительность события подтверждена владельцем: 7 суток (до ~00:00 МСК 6.11).
 > - `config.FIRE_LAB_ENABLED = True` (в ТЗ и в docstring `bot/handlers/fire_event.py` — «пока False»). Комментарий в `config.py:233-235` тоже описывает закрытый режим.
 > Связанные доки: [CLAN_HALL.md](CLAN_HALL.md), [db_schema.md](db_schema.md),
 > [HANDLERS.md](HANDLERS.md), [BALANCE.md](BALANCE.md), [PLAN.md](PLAN.md),
@@ -17,7 +17,7 @@
 
 ## 2. Даты и флаг
 
-**Старт: 00:00 МСК 30.10 (ночь на пятницу), длительность 5 суток → до 00:00 МСК 4.11.**
+**Старт: 00:00 МСК 30.10 (ночь на пятницу), длительность 7 суток → до 00:00 МСК 6.11.**
 
 **Балансовый фокус (решение владельца):** рассчёт на снаряжённых пилотов
 и тех, кто столкнётся со сложностью и пойдёт копить НМ и закупаться
@@ -28,7 +28,7 @@
 ```python
 FIRE_EVENT_ENABLED = True          # общий рубильник события
 FIRE_EVENT_START = (2026, 10, 30, 0, 0)   # ночь на ПЯТНИЦУ 30.10, МСК
-FIRE_EVENT_DURATION_DAYS = 5       # до ~00:00 МСК 4.11
+FIRE_EVENT_DURATION_DAYS = 7       # до ~00:00 МСК 6.11
 FIRE_EVENT_LAB_FEE = 32            # вход в лабиринт, НМ
 FIRE_EVENT_MAX_ENTRIES_DAY = 4     # максимум заходов за сутки
 ```
@@ -301,7 +301,7 @@ FIRE_EVENT_MAX_ENTRIES_DAY = 4     # максимум заходов за сут
 ```python
 FIRE_EVENT_ENABLED = True
 FIRE_EVENT_START = (2026, 10, 30, 0, 0)   # МСК, ночь на ПЯТНИЦУ 30.10
-FIRE_EVENT_DURATION_DAYS = 5
+FIRE_EVENT_DURATION_DAYS = 7
 FIRE_LAB_SESSION_TTL_SEC = 3600
 FIRE_EVENT_LAB_FEE = 32
 FIRE_EVENT_MAX_ENTRIES_DAY = 4
