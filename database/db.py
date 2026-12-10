@@ -16839,15 +16839,37 @@ async def consume_cuttable(user_id: int, item_id: int, qty: int) -> bool:
     item = await get_item(item_id)
     if not item:
         return False
-    if await get_cuttable_qty(user_id, item_id) < qty:
-        return False
-    inv = await get_inventory_item(user_id, item_id)
+    conn = await get_db()
+    now = time.time()
+    inv = await (await conn.execute(
+        "SELECT quantity FROM inventory WHERE user_id = ? AND item_id = ?", (user_id, item_id))).fetchone()
     from_inv = min(qty, int(inv['quantity'])) if inv and inv['quantity'] else 0
     rest = qty - from_inv
-    if rest and not await remove_fish_catches_by_name(user_id, item['name'], rest):
-        return False
-    if from_inv and not await remove_inventory_item(user_id, item_id, from_inv):
-        return False
+    catch_ids = []
+    if rest:
+        cur = await conn.execute(
+            "SELECT fc.id FROM fish_catches fc JOIN items i ON i.id = fc.item_id "
+            "WHERE fc.user_id = ? AND i.name = ? AND fc.sold_at IS NULL "
+            "AND (fc.expires_at IS NULL OR CAST(fc.expires_at AS REAL) > ?) "
+            "ORDER BY fc.id LIMIT ?",
+            (user_id, item['name'], now, rest))
+        catch_ids = [r['id'] for r in await cur.fetchall()]
+        if len(catch_ids) < rest:
+            return False
+    # Одна транзакция: либо списано всё, либо ничего (коммит один, в конце).
+    if from_inv:
+        cur = await conn.execute(
+            "UPDATE inventory SET quantity = quantity - ? WHERE user_id = ? AND item_id = ? AND quantity >= ?",
+            (from_inv, user_id, item_id, from_inv))
+        if cur.rowcount != 1:
+            await conn.rollback()
+            return False
+        await conn.execute(
+            "DELETE FROM inventory WHERE user_id = ? AND item_id = ? AND quantity <= 0", (user_id, item_id))
+    if catch_ids:
+        await conn.execute(
+            f"DELETE FROM fish_catches WHERE id IN ({','.join('?' * len(catch_ids))})", catch_ids)
+    await conn.commit()
     return True
 
 

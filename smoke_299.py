@@ -71,6 +71,17 @@ async def run():
     check("точная сумма списывается", await remove_ap(uid, before) is True)
     check("баланс обнулён, не ниже нуля", int((await get_user(uid))["ap"]) == 0)
 
+    print("\nРазделка без частичного списания:")
+    from database.db import consume_cuttable
+    uid3 = 299003
+    await add_user(uid3, "c299", "Резак", "")
+    await add_inventory_item(uid3, item["id"], 2)
+    check("нехватка для разделки — отказ", await consume_cuttable(uid3, item["id"], 3) is False)
+    check("при отказе инвентарь не тронут",
+          int((await get_inventory_item(uid3, item["id"]))["quantity"]) == 2)
+    check("хватает — списание проходит", await consume_cuttable(uid3, item["id"], 2) is True)
+    check("после списания предмета нет", await get_inventory_item(uid3, item["id"]) is None)
+
     await close_db()
     print(f"\nИТОГО: {passed} ok, {failed} FAIL")
     for suffix in ("", "-wal", "-shm"):
