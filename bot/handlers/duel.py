@@ -31,7 +31,7 @@ from database.db import (
     create_duel_challenge, accept_duel, decline_duel, set_duel_zone,
     duel_round_ready, apply_duel_round, finish_duel, apply_duel_result,
     get_duel_opponents, get_duel_rating_top, get_player_duel_gear_damage,
-    remove_ap, user_has_status_tag, bump_achievement, log_activity,
+    remove_ap, add_ap, user_has_status_tag, bump_achievement, log_activity,
 )
 from utils.combat_model import pilot_combat_stats, roll_pilot_damage
 
@@ -424,10 +424,17 @@ async def duel_accept(callback: CallbackQuery):
 
     ch_max = (await _duel_stats(duel['challenger_id']))['hp_max']
     op_max = (await _duel_stats(uid))['hp_max']
-    await remove_ap(duel['challenger_id'], ch_cost, "Дуэль на арене")
-    await remove_ap(uid, op_cost, "Дуэль на арене")
+    if not await remove_ap(duel['challenger_id'], ch_cost, "Дуэль на арене"):
+        await _show(callback, _LT("duel.accept.ap_now"))
+        return
+    if not await remove_ap(uid, op_cost, "Дуэль на арене"):
+        await add_ap(duel['challenger_id'], ch_cost, "возврат: дуэль не состоялась")
+        await _show(callback, _LT("duel.accept.need_ap", ap=op_cost))
+        return
 
     if not await accept_duel(duel_id, uid, ch_max, ch_max, op_max, op_max):
+        await add_ap(duel['challenger_id'], ch_cost, "возврат: дуэль не состоялась")
+        await add_ap(uid, op_cost, "возврат: дуэль не состоялась")
         await _show(callback, _LT("duel.accept.failed"))
         return
 

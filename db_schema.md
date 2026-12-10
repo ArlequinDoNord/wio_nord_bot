@@ -1,6 +1,6 @@
 # Схема базы данных WIO Nord Bot
 
-> Сгенерировано из `database/db.py`: SQL из `init_db()` (CREATE TABLE / CREATE INDEX) исполнен в sqlite, плюс колонки, добавляемые через `_ensure_column`.
+> Написано вручную и может отставать от кода. Источник правды: `database/db.py` (`init_db()`, CREATE TABLE / CREATE INDEX и `_ensure_column`). Колонки `shop_qty`, `shop_limit`, `restock_*` см. MIGRATIONS.md.
 
 Всего таблиц: **73**.
 

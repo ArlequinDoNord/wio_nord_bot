@@ -1067,12 +1067,12 @@
 - `del_item:`: `bot/handlers/admin.py:1934`
 - `drinksel:`: `bot/handlers/admin.py:1566`
 - `duel:accept:`: `bot/handlers/duel.py:388`
-- `duel:atk:`: `bot/handlers/duel.py:518`
+- `duel:atk:`: `bot/handlers/duel.py:525`
 - `duel:cancel:`: `bot/handlers/duel.py:362`
 - `duel:decline:`: `bot/handlers/duel.py:374`
-- `duel:def:`: `bot/handlers/duel.py:533`
+- `duel:def:`: `bot/handlers/duel.py:540`
 - `duel:invite:`: `bot/handlers/duel.py:300`
-- `duel:leave:`: `bot/handlers/duel.py:440`
+- `duel:leave:`: `bot/handlers/duel.py:447`
 - `dungeon:attack:`: `bot/handlers/dungeon.py:1332`
 - `dungeon:continue:`: `bot/handlers/dungeon.py:1147`
 - `dungeon:edit:`: `bot/handlers/admin.py:6244`
@@ -1296,8 +1296,8 @@
 - `location:enter:`: `bot/handlers/locations.py:113`
 - `location:preview:`: `bot/handlers/locations.py:42`
 - `locstat:`: `bot/handlers/admin.py:5893`
-- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1060`
-- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:861`
+- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1061`
+- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:862`
 - `logsite:chop:\d+$`: `bot/handlers/logging_site.py:460`
 - `logsite:fire:(1|all):\d+$`: `bot/handlers/logging_site.py:715`
 - `logsite:menu:\d+$`: `bot/handlers/logging_site.py:445`

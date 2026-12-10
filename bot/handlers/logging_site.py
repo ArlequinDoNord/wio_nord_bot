@@ -753,12 +753,13 @@ async def logging_firewood(callback: CallbackQuery):
             show_alert=True)
         return
 
-    if not await remove_ap(user_id, n * LOGGING_FIREWOOD_AP_COST,
-                           reason="рубка дров"):
-        await callback.answer(_LT("logging.alert.no_ap"), show_alert=True)
-        return
     if not await remove_inventory_item(user_id, wood_item['id'], n):
         await callback.answer(_LT("logging.alert.wood_short"), show_alert=True)
+        return
+    if not await remove_ap(user_id, n * LOGGING_FIREWOOD_AP_COST,
+                           reason="рубка дров"):
+        await add_inventory_item(user_id, wood_item['id'], n)
+        await callback.answer(_LT("logging.alert.no_ap"), show_alert=True)
         return
     firewood = n * LOGGING_FIREWOOD_YIELD
     await add_inventory_item(user_id, fw_item['id'], firewood)

@@ -22,6 +22,8 @@ tools/release_bump.py
 
 from __future__ import annotations
 import argparse
+import ast
+import json
 import os
 import re
 import subprocess
@@ -96,40 +98,52 @@ def bump_version(v: str, t: str) -> str:
     return t.lstrip("v")
 
 
+# Значение присваивания: строка в кавычках или скобки с конкатенацией строк.
+_ASSIGN_VALUE = r'\((?:\s*"(?:[^"\\\n]|\\.)*")+\s*\)|"(?:[^"\\\n]|\\.)*"'
+
+
+def _assign_pattern(name: str) -> str:
+    return rf'^{name}\s*=\s*({_ASSIGN_VALUE})'
+
+
+def _read_assign(s: str, name: str, default: str = "") -> str:
+    m = re.search(_assign_pattern(name), s, re.M)
+    return ast.literal_eval(m.group(1)) if m else default
+
+
+def _write_assign(s: str, name: str, value: str) -> str:
+    line = f"{name} = {json.dumps(value, ensure_ascii=False)}"
+    s2, n = re.subn(_assign_pattern(name), lambda _m: line, s, count=1, flags=re.M)
+    if n != 1:
+        raise SystemExit(f"В version.py не найдено присваивание {name}.")
+    return s2
+
+
 def extract_config_vars(s: str):
-    mver = re.search(r'^VERSION\s*=\s*"([^"]+)"', s, re.M)
-    mprev = re.search(r'^PREV_VERSION\s*=\s*"([^"]+)"', s, re.M)
-    mvn = re.search(r"^VERSION_NOTES\s*=\s*\((.*?)\)\s*$", s, re.S | re.M)
-    mpvn = re.search(r"^PREV_VERSION_NOTES\s*=\s*\((.*?)\)\s*$", s, re.S | re.M)
-    ver = mver.group(1) if mver else "0.0.0"
-    prev = mprev.group(1) if mprev else "0.0.0"
-    vn = mvn.group(1) if mvn else ""
-    pvn = mpvn.group(1) if mpvn else ""
+    ver = _read_assign(s, "VERSION", "0.0.0")
+    prev = _read_assign(s, "PREV_VERSION", "0.0.0")
+    vn = _read_assign(s, "VERSION_NOTES")
+    pvn = _read_assign(s, "PREV_VERSION_NOTES")
     return ver, prev, vn, pvn
 
 
 def update_config(s: str, new_ver: str, new_vn: str, old_ver: str, old_vn: str) -> str:
-    s2 = re.sub(r'^VERSION\s*=\s*"[^"]+"', f'VERSION = "{new_ver}"', s, flags=re.M)
-    s2 = re.sub(r'^PREV_VERSION\s*=\s*"[^"]+"', f'PREV_VERSION = "{old_ver}"', s2, flags=re.M)
-    vn_block = new_vn.strip()
-    if vn_block and vn_block[0] != '"':
-        vn_block = f'"{vn_block}"'
-    s2 = re.sub(
-        r"^VERSION_NOTES\s*=\s*\(.*?\)\s*$",
-        f"VERSION_NOTES = ({vn_block})",
-        s2,
-        flags=re.S | re.M,
-    )
-    pvn_block = old_vn.strip()
-    if pvn_block and pvn_block[0] != '"':
-        pvn_block = f'"{pvn_block}"'
-    s2 = re.sub(
-        r"^PREV_VERSION_NOTES\s*=\s*\(.*?\)\s*$",
-        f"PREV_VERSION_NOTES = ({pvn_block})",
-        s2,
-        flags=re.S | re.M,
-    )
+    s2 = _write_assign(s, "VERSION", new_ver)
+    s2 = _write_assign(s2, "PREV_VERSION", old_ver)
+    s2 = _write_assign(s2, "VERSION_NOTES", new_vn.strip())
+    s2 = _write_assign(s2, "PREV_VERSION_NOTES", old_vn.strip())
     return s2
+
+
+def check_config(s: str, want_ver: str, want_vn: str) -> None:
+    """Исполняет version.py в памяти: если не компилируется или значения не те — стоп до записи."""
+    ns: dict = {}
+    try:
+        exec(compile(s, "version.py", "exec"), ns)
+    except Exception as e:  # noqa: BLE001 — любая ошибка здесь означает битый version.py
+        raise SystemExit(f"version.py после бампа не исполняется: {e}")
+    if ns.get("VERSION") != want_ver or ns.get("VERSION_NOTES") != want_vn:
+        raise SystemExit("version.py после бампа содержит не те VERSION/VERSION_NOTES — запись отменена.")
 
 
 def update_changelog(s: str, new_ver: str, notes: str, date_str: str) -> str:
@@ -252,6 +266,7 @@ def main() -> int:
             return 0
 
     new_cfg = update_config(cfg, new_ver, vn, cur_ver, cur_vn)
+    check_config(new_cfg, new_ver, vn)
     write_text(VERSION_FILE, new_cfg)
     print("version.py обновлён")
 

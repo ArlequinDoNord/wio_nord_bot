@@ -1882,7 +1882,11 @@ async def inv_transfer_message(message: Message, state: FSMContext):
         await message.answer("❌ Не удалось списать предмет.")
         await state.clear()
         return
-    await add_inventory_item(target_id, item_id, amount)
+    try:
+        await add_inventory_item(target_id, item_id, amount)
+    except Exception:
+        await add_inventory_item(from_user, item_id, amount)
+        raise
 
     muted_text = ""
     if text and await message_block_applies(target_id, from_user):

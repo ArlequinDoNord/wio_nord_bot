@@ -2660,12 +2660,15 @@ async def add_ap(user_id: int, amount: int, reason: str = None):
 
 async def remove_ap(user_id: int, amount: int, reason: str = None) -> bool:
     conn = await get_db()
-    cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (user_id,))
-    row = await cursor.fetchone()
-    if not row or row['ap'] < amount:
+    cursor = await conn.execute(
+        "UPDATE users SET ap = ap - ? WHERE user_id = ? AND ap >= ?", (amount, user_id, amount))
+    if cursor.rowcount != 1:
+        await conn.rollback()
         return False
-    await log_ap_change(user_id, -amount, reason)
-    await conn.execute("UPDATE users SET ap = ap - ? WHERE user_id = ?", (amount, user_id))
+    after = (await (await conn.execute("SELECT ap FROM users WHERE user_id = ?", (user_id,))).fetchone())['ap']
+    await conn.execute(
+        "INSERT INTO ap_log (user_id, delta, ap_before, ap_after, reason) VALUES (?, ?, ?, ?, ?)",
+        (user_id, -amount, after + amount, after, reason))
     await conn.commit()
     return True
 
@@ -3124,28 +3127,22 @@ async def add_inventory_item(user_id: int, item_id: int, quantity: int = 1, expi
     conn = await get_db()
     if expires_at is None:
         expires_at = await raw_food_expiry(item_id)
-    cursor = await conn.execute(
-        "SELECT quantity, expires_at FROM inventory WHERE user_id = ? AND item_id = ?",
-        (user_id, item_id)
-    )
-    row = await cursor.fetchone()
     shop_add = quantity if from_shop else 0
-    if row:
-        # У одной стопки — ранний срок истечения (минимальный из добавленных).
-        new_exp = row['expires_at']
-        if expires_at:
-            new_exp = min(str(row['expires_at']), str(expires_at)) if row['expires_at'] else str(expires_at)
-        await conn.execute(
-            "UPDATE inventory SET quantity = quantity + ?, shop_qty = shop_qty + ?, expires_at = ? "
-            "WHERE user_id = ? AND item_id = ?",
-            (quantity, shop_add, new_exp, user_id, item_id)
-        )
-    else:
-        await conn.execute(
-            "INSERT INTO inventory (user_id, item_id, quantity, expires_at, shop_qty) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (user_id, item_id, quantity, expires_at, shop_add)
-        )
+    # Одна атомарная операция: гонка двух добавлений не падает на UNIQUE(user_id, item_id).
+    # У одной стопки — ранний срок истечения (минимальный из добавленных).
+    await conn.execute(
+        "INSERT INTO inventory (user_id, item_id, quantity, expires_at, shop_qty) "
+        "VALUES (?, ?, ?, ?, ?) "
+        "ON CONFLICT(user_id, item_id) DO UPDATE SET "
+        "quantity = quantity + excluded.quantity, "
+        "shop_qty = shop_qty + excluded.shop_qty, "
+        "expires_at = CASE "
+        "  WHEN excluded.expires_at IS NULL THEN inventory.expires_at "
+        "  WHEN inventory.expires_at IS NULL OR inventory.expires_at = '' THEN excluded.expires_at "
+        "  WHEN CAST(excluded.expires_at AS REAL) < CAST(inventory.expires_at AS REAL) THEN excluded.expires_at "
+        "  ELSE inventory.expires_at END",
+        (user_id, item_id, quantity, expires_at, shop_add)
+    )
     await conn.commit()
     # Хук «Чтящий Предков» (Фаза 4): любой путь получения компонента проверяется.
     try:
@@ -3166,22 +3163,17 @@ async def add_inventory_item(user_id: int, item_id: int, quantity: int = 1, expi
 async def remove_inventory_item(user_id: int, item_id: int, quantity: int = 1) -> bool:
     conn = await get_db()
     cursor = await conn.execute(
-        "SELECT quantity FROM inventory WHERE user_id = ? AND item_id = ?",
+        "UPDATE inventory SET quantity = quantity - ? "
+        "WHERE user_id = ? AND item_id = ? AND quantity >= ?",
+        (quantity, user_id, item_id, quantity)
+    )
+    if cursor.rowcount != 1:
+        await conn.rollback()
+        return False
+    await conn.execute(
+        "DELETE FROM inventory WHERE user_id = ? AND item_id = ? AND quantity <= 0",
         (user_id, item_id)
     )
-    row = await cursor.fetchone()
-    if not row or row['quantity'] < quantity:
-        return False
-    if row['quantity'] == quantity:
-        await conn.execute(
-            "DELETE FROM inventory WHERE user_id = ? AND item_id = ?",
-            (user_id, item_id)
-        )
-    else:
-        await conn.execute(
-            "UPDATE inventory SET quantity = quantity - ? WHERE user_id = ? AND item_id = ?",
-            (quantity, user_id, item_id)
-        )
     await conn.commit()
     return True
 
@@ -9820,10 +9812,12 @@ async def spoil_expired_catches(user_id: int) -> int:
     if not rows:
         return 0
     spoiled = await get_item_by_name(config.FIRE_SPOILED_FOOD_NAME)
+    if not spoiled:
+        # Без целевого предмета улов не трогаем: иначе рыба пропадает без следа.
+        return 0
     for row in rows:
         await conn.execute("DELETE FROM fish_catches WHERE id = ?", (row['id'],))
-        if spoiled:
-            await add_inventory_item(user_id, spoiled['id'], 1)
+        await add_inventory_item(user_id, spoiled['id'], 1)
     await conn.commit()
     return len(rows)
 
@@ -11621,15 +11615,31 @@ async def retire_fried_fish_meat_recipes() -> None:
         return
     for name, rid in recipe_ids.items():
         await conn.execute("UPDATE recipes SET is_available = 0 WHERE id = ?", (rid,))
-        await conn.execute("DELETE FROM user_recipes WHERE recipe_id = ?", (rid,))
     for name in RETIRED_FRIED_FISH_MEAT:
         await conn.execute(
             "UPDATE items SET is_available = 0 WHERE name = ? AND category = 'recipes'",
             (RECIPE_ITEM_PREFIX + name,))
     await conn.commit()
-    for uid, amount in refund.items():
-        await transfer_from_treasury(uid, amount, "Компенсация за снятый рецепт жареной рыбы/мяса")
+    await _pay_retired_recipe_refunds(refund, recipe_ids.values(),
+                                      "Компенсация за снятый рецепт жареной рыбы/мяса")
     await set_setting("retired_fried_fish_meat_v1", "1")
+
+
+async def _pay_retired_recipe_refunds(refund: dict, recipe_ids, reason: str) -> None:
+    """Выплата компенсации по одному пилоту: деньги и удаление его рецептов идут парой.
+
+    Если выплата падает на середине, уже оплаченные пилоты свои рецепты потеряли,
+    а неоплаченные их сохранили — повторный запуск миграции доплатит только им.
+    """
+    conn = await get_db()
+    ids = list(recipe_ids)
+    for uid, amount in refund.items():
+        await transfer_from_treasury(uid, amount, reason)
+        if ids:
+            await conn.execute(
+                f"DELETE FROM user_recipes WHERE user_id = ? AND recipe_id IN ({','.join('?' * len(ids))})",
+                (uid, *ids))
+        await conn.commit()
 
 
 RETIRED_FRIED_MUSHROOMS = (
@@ -11659,14 +11669,13 @@ async def retire_fried_mushrooms() -> None:
         return
     for name, rid in recipe_ids.items():
         await conn.execute("UPDATE recipes SET is_available = 0 WHERE id = ?", (rid,))
-        await conn.execute("DELETE FROM user_recipes WHERE recipe_id = ?", (rid,))
     for name in RETIRED_FRIED_MUSHROOMS:
         await conn.execute(
             "UPDATE items SET is_available = 0 WHERE name = ? AND category = 'recipes'",
             (RECIPE_ITEM_PREFIX + name,))
     await conn.commit()
-    for uid, amount in refund.items():
-        await transfer_from_treasury(uid, amount, "Компенсация за снятый рецепт жареного гриба")
+    await _pay_retired_recipe_refunds(refund, recipe_ids.values(),
+                                      "Компенсация за снятый рецепт жареного гриба")
     await set_setting("retired_fried_mushrooms_v1", "1")
 
 
@@ -16796,9 +16805,17 @@ async def fish_inventory_to_catch(user_id: int, item_id: int) -> bool:
     inv = await get_inventory_item(user_id, item_id)
     if not inv or inv['quantity'] < 1 or not inv['expires_at']:
         return False
-    if not await remove_inventory_item(user_id, item_id, 1):
+    if float(inv['expires_at']) <= time.time():
         return False
     conn = await get_db()
+    cursor = await conn.execute(
+        "UPDATE inventory SET quantity = quantity - 1 "
+        "WHERE user_id = ? AND item_id = ? AND quantity >= 1", (user_id, item_id))
+    if cursor.rowcount != 1:
+        await conn.rollback()
+        return False
+    await conn.execute(
+        "DELETE FROM inventory WHERE user_id = ? AND item_id = ? AND quantity <= 0", (user_id, item_id))
     await conn.execute(
         "INSERT INTO fish_catches (user_id, item_id, weight, kind, expires_at) VALUES (?, ?, 1, 'fish', ?)",
         (user_id, item_id, inv['expires_at']))
@@ -16821,12 +16838,14 @@ async def consume_cuttable(user_id: int, item_id: int, qty: int) -> bool:
     item = await get_item(item_id)
     if not item:
         return False
+    if await get_cuttable_qty(user_id, item_id) < qty:
+        return False
     inv = await get_inventory_item(user_id, item_id)
     from_inv = min(qty, int(inv['quantity'])) if inv and inv['quantity'] else 0
-    if from_inv and not await remove_inventory_item(user_id, item_id, from_inv):
-        return False
     rest = qty - from_inv
     if rest and not await remove_fish_catches_by_name(user_id, item['name'], rest):
+        return False
+    if from_inv and not await remove_inventory_item(user_id, item_id, from_inv):
         return False
     return True
 
@@ -16861,11 +16880,10 @@ async def process_food_expiry(user_id: int) -> int:
             exp = float(row['expires_at'])
         except (TypeError, ValueError):
             continue
-        if exp >= now:
+        if exp >= now or not spoiled_item:
             continue
         await conn.execute("DELETE FROM inventory WHERE id = ?", (row['id'],))
-        if spoiled_item:
-            await add_inventory_item(user_id, spoiled_item['id'], row['quantity'])
+        await add_inventory_item(user_id, spoiled_item['id'], row['quantity'])
         converted += row['quantity']
     if converted:
         await conn.commit()

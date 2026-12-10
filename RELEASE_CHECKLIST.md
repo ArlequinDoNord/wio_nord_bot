@@ -4,14 +4,14 @@
 
 ## 1) Предрелиз
 - [ ] **Синхронизация доков**: `.\.venv\Scripts\python.exe tools\docs_check_sync.py --fix` — все `UP TO DATE`
-- [ ] **Смоуки**: `.\.venv\Scripts\python.exe tools\run_smokes.py` (по умолчанию в 4 потока, либо точечно `tools\run_smokes.py --last 10` / `146 158-159`) → **0 failed**
+- [ ] **Смоуки**: `.\.venv\Scripts\python.exe tools\run_smokes.py` (полный прогон, последовательно; точечно — `tools\run_smokes.py --last 10` / `146 158-159`, параллельно — `--parallel`) → **0 failed**
 - [ ] **Тексты актуальны**: `.\.venv\Scripts\python.exe tools\apply_texts.py --check` → «актуален». Если есть неприменённые правки в `TEXTS_EDIT.md` — `tools\apply_texts.py`, затем `tools\apply_texts.py --export`, закоммитить. Гейт встроен в `tools/release_bump.py` (без `--skip-texts` релиз не пройдёт). БД не нужна.
 - [ ] **Код компилируется** (быстрая проверка): `.\.venv\Scripts\python.exe -m py_compile config.py main.py database/db.py` (либо по затронутым модулям)
 - [ ] **Уточнить у владельца**: явный спойлер в анонсе или неявный намёк (см. [AGENTS.md](AGENTS.md) «Предрелизный вопрос»)
 
 ## 2) Бамп версии
 - [ ] **Обновить `version.py`** (или `tools\release_bump.py`, он правит только этот файл): `VERSION`, `VERSION_NOTES` (с учётом выбора), сдвинуть старый `VERSION_NOTES` в `PREV_VERSION`/`PREV_VERSION_NOTES`. Держим только **текущий + предыдущий**. `config.py` лишь реэкспортирует версию, его трогать не нужно.
-- [ ] **Обновить `CHANGELOG.md`**: добавить секцию `[X.Y.Z] - YYYY-MM-DD` с полным описанием изменений.
+- [ ] **Обновить `CHANGELOG.md`**: добавить секцию `## vX.Y.Z (YYYY-MM-DD)` с полным описанием изменений (формат как у предыдущих записей).
 - [ ] **Сверить HEAD**: `git log -1 --oneline` — понять на каком коммите сейчас.
 
 ## 3) Коммит и тег (ОБЯЗАТЕЛЬНО в таком порядке)
@@ -34,7 +34,7 @@
   `ssh arlequin@89.19.210.194 "docker exec -i wio_nord_bot-wio_nord_bot-1 python -u -c \"import config; print(config.VERSION)\""`
 - [ ] **Проверить зеркало**:  
   `git ls-remote https://github.com/ArlequinDoNord/wio_nord_bot.git refs/heads/main refs/tags/vX.Y.Z`
-- [ ] **Проверить в боте**: зайти в `/start` — должен появиться тизер `>> Что нового:` с `VERSION_NOTES`. Если выбран явный анонс — должен прийти в общий чат.
+- [ ] **Проверить в боте**: зайти в `/start` — должен появиться тизер `>> Что нового:` с `VERSION_NOTES`. Анонс в общий чат приходит при каждой смене версии (`utils/notify.py`); явный/неявный выбор задаёт только текст `VERSION_NOTES`.
 - [ ] **Смоуки на всякий случай** (опц.): `.\.venv\Scripts\python.exe tools/run_smokes.py` локально — ок.
 
 ## Расхождения «прод ↔ сиды» (разбор 2026-11-10)

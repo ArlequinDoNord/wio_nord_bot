@@ -33,7 +33,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, TOOLS)
 
 from run_smokes_parallel import (  # noqa: E402  (фильтр и очистка общие со старым раннером)
-    cleanup_smoke_db, collect_changed_files, find_smokes, related_to_changes,
+    cleanup_smoke_db, collect_changed_files, find_smokes, parse_targets, related_to_changes,
 )
 
 ENV_AT_START = dict(os.environ)
@@ -112,16 +112,20 @@ def select_smokes(args) -> list[tuple[int, str]]:
             smokes = [(n, p) for n, p in smokes if related_to_changes(p, changed)]
         print(f"После фильтра --related: {len(smokes)} шт.\n")
     if args.numbers:
-        wanted = {int(x) for x in args.numbers}
+        wanted = parse_targets(args.numbers)
         smokes = [(n, p) for n, p in smokes if n in wanted]
+    if args.last:
+        smokes = smokes[-args.last:]
     return smokes
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Прогон смоуков N.O.R.D. в одном процессе.")
-    parser.add_argument("numbers", nargs="*", help="номера смоуков; без них — все")
-    parser.add_argument("--related", nargs="?", const="", default=None,
-                        help="только затронутые незакоммиченными правками (или правками после коммита)")
+    parser.add_argument("numbers", nargs="*", help="номера или диапазоны (146 158-159); без них — все")
+    parser.add_argument("--last", type=int, default=0, help="только последние N смоуков")
+    parser.add_argument("--related", nargs="?", const="WORKING", default=None,
+                        help="только затронутые незакоммиченными правками (без значения) "
+                             "или правками относительно git-базы (например origin/main)")
     args = parser.parse_args()
 
     smokes = select_smokes(args)

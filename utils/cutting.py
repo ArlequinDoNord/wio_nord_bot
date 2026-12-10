@@ -8,7 +8,7 @@
 import random
 
 from database.db import (
-    get_item_by_name, get_user, add_inventory_item, remove_inventory_item, remove_ap,
+    get_item_by_name, get_user, add_inventory_item, remove_inventory_item, remove_ap, add_ap,
     log_activity, has_processing_skill, get_cuttable_qty, consume_cuttable,
 )
 from utils.crafting import CRAFTING, CraftError
@@ -111,6 +111,14 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
     """Разделка 1 или всех предметов выбранного вида: требуха + продукт на каждый предмет."""
     if user_id in CRAFTING:
         raise CraftError("⏳ Уже готовишься!")
+    CRAFTING.add(user_id)
+    try:
+        return await _process_cutting(user_id, item_id, mode, rng, clan_id)
+    finally:
+        CRAFTING.discard(user_id)
+
+
+async def _process_cutting(user_id: int, item_id: int, mode: str, rng, clan_id) -> dict:
     rng = rng or random
     item = await get_item_by_name_by_id(item_id)
     if not item:
@@ -146,11 +154,11 @@ async def process_cutting(user_id: int, item_id: int, mode: str = "1", rng=None,
         else:
             outcomes[out] += 1
 
-    if not await consume_cuttable(user_id, item_id, count):
-        raise CraftError("❌ Не удалось списать предмет.")
     if not await remove_ap(user_id, ap_cost, reason=f"разделка ({item['name']} x{count})"):
-        await add_inventory_item(user_id, item_id, count)
         raise CraftError("❌ Не хватает ОД!")
+    if not await consume_cuttable(user_id, item_id, count):
+        await add_ap(user_id, ap_cost, reason="возврат ОД: разделка не состоялась")
+        raise CraftError("❌ Не удалось списать предмет.")
 
     for key, qty in (("guts", guts_count), ("fillet", outcomes["fillet"]), ("exquisite", outcomes["exquisite"])):
         if qty > 0:
