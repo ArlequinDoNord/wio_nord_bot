@@ -1256,6 +1256,134 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.adm.bld_photo_ask
+
+- ТЕКУЩИЙ RU: `"🖼 Пришли фото готового здания (☀️ День) для клана «{clan}».\nВсе 4 времени суток (рассвет/день/закат/ночь) — в админ-панели: «Картинки клан-холла»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🖼 Send the photo of the finished building (☀️ Day) for clan «{clan}».\nAll 4 times of day (dawn/day/sunset/night) — in the admin panel: «Clan hall pictures»."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.bld_photo_cleared
+
+- ТЕКУЩИЙ RU: `"✅ Картинки здания убраны (все 4 времени суток)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Building pictures removed (all 4 times of day)."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.bld_photo_saved
+
+- ТЕКУЩИЙ RU: `"✅ Фото здания «{clan}» ({tod}) сохранено."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Building photo «{clan}» ({tod}) saved."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.constr_ask
+
+- ТЕКУЩИЙ RU: `"🏗 Пришли общую картинку-заглушку с видом на стройку (для всех строящихся зданий кланов):"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏗 Send the shared construction placeholder picture (for all clan buildings under construction):"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.constr_saved
+
+- ТЕКУЩИЙ RU: `"✅ Общая картинка-заглушка стройки кланового здания сохранена."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ The shared construction placeholder picture for clan buildings is saved."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.exp_need_photo
+
+- ТЕКУЩИЙ RU: `"❌ Нужно фото (или «-» чтобы убрать). Открой заново с экрана расширения."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ A photo is needed (or «-» to remove). Open it again from the expansion screen."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.exp_photo_ask
+
+- ТЕКУЩИЙ RU: `"🖼 Картинка «{name}».\n{hint}\nОтправь фото — оно станет фоном этого расширения во всех кланах.\n«-» — убрать картинку."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🖼 Picture «{name}».\n{hint}\nSend a photo — it becomes this expansion's background in all clans.\n«-» — remove the picture."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.exp_photo_reset
+
+- ТЕКУЩИЙ RU: `"✅ Картинка «{name}» сброшена."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Picture «{name}» reset."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.exp_photo_saved
+
+- ТЕКУЩИЙ RU: `"✅ Картинка «{name}» обновлена."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Picture «{name}» updated."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.exp_unknown
+
+- ТЕКУЩИЙ RU: `"❌ Неизвестное расширение."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Unknown expansion."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.exp_unrecognized
+
+- ТЕКУЩИЙ RU: `"❌ Расширение не распознано. Открой заново с экрана расширения."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Expansion not recognized. Open it again from the expansion screen."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.hint_has
+
+- ТЕКУЩИЙ RU: `"Картинка сейчас есть."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A picture is set now."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.adm.hint_none
+
+- ТЕКУЩИЙ RU: `"Картинки пока нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"There is no picture yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.berry.done_toast
+
+- ТЕКУЩИЙ RU: `"✅ Ягоды переработаны!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Berries processed!"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.berry.head
+
+- ТЕКУЩИЙ RU: `"🫐 <b>Переработка ягод</b> — {cost} ОД за 1 ягоду."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🫐 <b>Berry processing</b> — {cost} AP per berry."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.berry.only_kitchen
+
+- ТЕКУЩИЙ RU: `"❌ Переработка ягод доступна только на кухне."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Berry processing is only available in the kitchen."`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.bld.act_garden
 
 - ТЕКУЩИЙ RU: `"грядки"`
@@ -1752,6 +1880,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.clan.members_only
+
+- ТЕКУЩИЙ RU: `"❌ Доступно только членам клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only clan members can do this."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.clan.not_found
+
+- ТЕКУЩИЙ RU: `"❌ Клан не найден."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Clan not found."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.closed
+
+- ТЕКУЩИЙ RU: `"🏗 Клановое здание ещё дорабатывается — скоро откроем."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏗 The clan building is still being finished — we'll open it soon."`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.craft.added
 
 - ТЕКУЩИЙ RU: `"Добавлено в твой инвентарь."`
@@ -1824,6 +1976,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.cut.guts_part
+
+- ТЕКУЩИЙ RU: `"требуха {guts}, "`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"guts {guts}, "`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.cut.header
 
 - ТЕКУЩИЙ RU: `"🔪 <b>{title}</b> — клан «{clan}»"`
@@ -1869,6 +2029,14 @@
 - ТЕКУЩИЙ RU: `"🔪 1 × {item} ({qty} шт.)"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🔪 1 × {item} ({qty} pcs)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.cut.result
+
+- ТЕКУЩИЙ RU: `"🔪 «{item}» x{count}: {guts}ломтики {slices}, филе {fillet}, изысканное {exquisite}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔪 «{item}» x{count}: {guts}slices {slices}, fillet {fillet}, exquisite {exquisite}."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -1992,11 +2160,27 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.exp.not_working
+
+- ТЕКУЩИЙ RU: `"❌ Это расширение пока не работает."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ This expansion isn't working yet."`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.exp.slot_busy
 
 - ТЕКУЩИЙ RU: `"❌ Этот слот уже занят расширением."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❌ This slot is already taken by an expansion."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.exp.slot_empty
+
+- ТЕКУЩИЙ RU: `"❌ В этом слоте нет расширения."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ There is no expansion in this slot."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -2920,6 +3104,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.mush.btn_all
+
+- ТЕКУЩИЙ RU: `"Все ×{qty} ({ap} ОД)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"All ×{qty} ({ap} AP)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.btn_one
+
+- ТЕКУЩИЙ RU: `"{icon} {name}: 1 шт. ({cost} ОД)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{icon} {name}: 1 pc. ({cost} AP)"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.mush.done_toast
+
+- ТЕКУЩИЙ RU: `"✅ Грибы переработаны!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Mushrooms processed!"`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.mush.ess
 
 - ТЕКУЩИЙ RU: `", эссенция {chance}%"`
@@ -3040,6 +3248,22 @@
 - ✏️ НОВЫЙ EN:
 
 
+### ck.proc.done
+
+- ТЕКУЩИЙ RU: `"✅ Переработано: <b>{name}</b> ×{count} (−{ap} ОД)\n🎒 Получено: <b>{powder}</b> ×{qty}{ess}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Processed: <b>{name}</b> ×{count} (−{ap} AP)\n🎒 Received: <b>{powder}</b> ×{qty}{ess}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.proc.essence
+
+- ТЕКУЩИЙ RU: `"\n✨ Редкая удача! «{essence}» ×{qty}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\n✨ Lucky find! «{essence}» ×{qty}"`
+- ✏️ НОВЫЙ EN:
+
+
 ### ck.rcp.ap
 
 - ТЕКУЩИЙ RU: `"ОД: <b>{ap}</b> • Время: ~{time} сек"`
@@ -3117,6 +3341,14 @@
 - ТЕКУЩИЙ RU: `"❌ Это расширение не подходит для рецепта."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❌ This expansion doesn't suit the recipe."`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.rights.none
+
+- ТЕКУЩИЙ RU: `"❌ Недостаточно прав."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Not enough rights."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -3525,6 +3757,38 @@
 - ТЕКУЩИЙ RU: `"✅ Забрано: {name} × {qty}"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"✅ Taken: {name} × {qty}"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.tod.dawn
+
+- ТЕКУЩИЙ RU: `"🌅 Рассвет"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌅 Dawn"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.tod.day
+
+- ТЕКУЩИЙ RU: `"☀️ День"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"☀️ Day"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.tod.night
+
+- ТЕКУЩИЙ RU: `"🌙 Ночь"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌙 Night"`
+- ✏️ НОВЫЙ EN:
+
+
+### ck.tod.sunset
+
+- ТЕКУЩИЙ RU: `"🌇 Закат"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌇 Sunset"`
 - ✏️ НОВЫЙ EN:
 
 

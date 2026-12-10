@@ -94,6 +94,44 @@ def run() -> int:
     finally:
         tok2.reset(token2)
 
+    # Раздел: общие алерты клан-холла, кухня (грибы/ягоды/разделка), админ-картинки.
+    new_keys = [k for k in L.STRINGS if k.startswith(("ck.closed", "ck.clan.", "ck.rights.", "ck.berry.",
+                                                       "ck.proc.", "ck.cut.guts_part", "ck.cut.result",
+                                                       "ck.adm.", "ck.tod.", "ck.mush.btn_",
+                                                       "ck.exp.slot_empty", "ck.exp.not_working"))]
+    check(f"ключей алертов/кухни/админ-картинок заведено: {len(new_keys)}", len(new_keys) >= 32)
+    for k in new_keys:
+        entry = L.STRINGS[k]
+        ru, en = entry.get("ru") or "", entry.get("en") or ""
+        check(f"{k}: есть ru и en", bool(ru) and bool(en))
+        check(f"{k}: en отличается от ru", en != ru)
+        check(f"{k}: плейсхолдеры ru и en совпадают",
+              sorted(re.findall(r"\{(\w+)\}", ru)) == sorted(re.findall(r"\{(\w+)\}", en)))
+    tok3 = L._current
+    token3 = tok3.set("ru")
+    try:
+        check("ru: ck.closed прежний текст",
+              L.t("ck.closed") == "🏗 Клановое здание ещё дорабатывается — скоро откроем.")
+        check("ru: ck.mush.btn_all прежний текст", L.t("ck.mush.btn_all", qty=3, ap=75) == "Все ×3 (75 ОД)")
+        check("ru: ck.cut.result без требухи прежний текст",
+              L.t("ck.cut.result", item="Щука", count=2, guts="", slices=4, fillet=1, exquisite=0)
+              == "🔪 «Щука» x2: ломтики 4, филе 1, изысканное 0.")
+        check("ru: ck.adm.exp_photo_ask прежний текст",
+              L.t("ck.adm.exp_photo_ask", name="Кухня", hint="Картинки пока нет.")
+              == "🖼 Картинка «Кухня».\nКартинки пока нет.\nОтправь фото — оно станет фоном этого расширения во всех кланах.\n«-» — убрать картинку.")
+    finally:
+        tok3.reset(token3)
+    tok4 = L._current
+    token4 = tok4.set("en")
+    try:
+        check("en: ck.closed форматируется", "The clan building" in L.t("ck.closed"))
+        check("en: ck.adm.bld_photo_saved форматируется",
+              "Test" in L.t("ck.adm.bld_photo_saved", clan="Test", tod="Day"))
+        check("en: ck.proc.done форматируется",
+              "3" in L.t("ck.proc.done", name="X", count=3, ap=2, powder="P", qty=5, ess=""))
+    finally:
+        tok4.reset(token4)
+
     print(f"\nИТОГО: {passed} ok, {failed} FAIL")
     return 1 if failed else 0
 

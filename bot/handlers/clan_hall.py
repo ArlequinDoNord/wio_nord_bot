@@ -109,7 +109,7 @@ from utils.crafting import (
     use_shower,
 )
 from utils.permissions import has_permission
-from utils.localization import t as _LT, t_user
+from utils.localization import STRINGS, t as _LT, t_user
 from keyboards.keyboards import cancel_keyboard
 
 router = Router()
@@ -117,7 +117,7 @@ router = Router()
 # Пока CLAN_HALL_ENABLED=False (Фаза 2 не доделана), весь клан-холл закрыт:
 # роутерные middleware не пускают ни один `clanh:`-колбэк и ни один шаг FSM,
 # даже если у кого-то осталась старая кнопка в переписке.
-CLAN_HALL_CLOSED_TEXT = "🏗 Клановое здание ещё дорабатывается — скоро откроем."
+CLAN_HALL_CLOSED_TEXT = STRINGS["ck.closed"]["ru"]
 
 
 async def clan_hall_guard(handler, event, data):
@@ -125,9 +125,9 @@ async def clan_hall_guard(handler, event, data):
         return await handler(event, data)
     try:
         if isinstance(event, CallbackQuery):
-            await event.answer(CLAN_HALL_CLOSED_TEXT, show_alert=True)
+            await event.answer(_LT("ck.closed"), show_alert=True)
         else:
-            await event.answer(CLAN_HALL_CLOSED_TEXT)
+            await event.answer(_LT("ck.closed"))
     except Exception:
         pass
     return None
@@ -156,9 +156,6 @@ def _building_cfg(btype: str | None) -> dict:
 
 
 CLAN_BUILDING_TOD_KEYS = ("dawn", "day", "sunset", "night")
-CLAN_BUILDING_TOD_LABELS = {
-    "dawn": "🌅 Рассвет", "day": "☀️ День", "sunset": "🌇 Закат", "night": "🌙 Ночь",
-}
 
 
 async def resolve_clan_hall_photo(building_row, tod: str | None = None) -> str | None:
@@ -747,12 +744,12 @@ async def _member_clan(cb: CallbackQuery, clan_id: int):
     """Клан, если отправитель — его член (или глава). Иначе alert и None."""
     clan = await get_clan(clan_id)
     if not clan or clan["kind"] != "clan":
-        await cb.answer("❌ Клан не найден.", show_alert=True)
+        await cb.answer(_LT("ck.clan.not_found"), show_alert=True)
         return None
     uid = cb.from_user.id
     is_leader = clan["leader_id"] and int(clan["leader_id"]) == int(uid)
     if not is_leader and not await is_clan_member(clan_id, uid):
-        await cb.answer("❌ Доступно только членам клана.", show_alert=True)
+        await cb.answer(_LT("ck.clan.members_only"), show_alert=True)
         return None
     return clan
 
@@ -994,7 +991,7 @@ async def _load_usable(cb: CallbackQuery, clan_id: int, slot_index: int):
         return None, None, None
     exp = await get_clan_expansion(clan_id, slot_index)
     if not exp:
-        await cb.answer("❌ В этом слоте нет расширения.", show_alert=True)
+        await cb.answer(_LT("ck.exp.slot_empty"), show_alert=True)
         return None, None, None
     return clan, building, exp
 
@@ -1058,7 +1055,7 @@ async def _render_clan_use(cb: CallbackQuery, clan, building, exp):
             text=_LT("ck.btn.inside"), callback_data=f"clanh:inside:{clan_id}")])
         if await has_permission(cb.from_user.id, "can_manage_clans"):
             rows.append([InlineKeyboardButton(
-                text="🖼 Картинка (админ)",
+                text=_LT("ck.bld.admin_photo"),
                 callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:{et}")])
         return await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
 
@@ -1500,8 +1497,10 @@ async def clan_hall_cut_do_cb(cb: CallbackQuery):
         await cb.answer(str(e), show_alert=True)
         return
     await cb.answer(
-        f"🔪 «{out['item_name']}» x{out['count']}: " + (f"требуха {out['guts']}, " if out['guts'] else "") + f"ломтики {out['slices']}, "
-        f"филе {out['fillet']}, изысканное {out['exquisite']}.", show_alert=True)
+        _LT("ck.cut.result", item=out['item_name'], count=out['count'],
+            guts=_LT("ck.cut.guts_part", guts=out['guts']) if out['guts'] else "",
+            slices=out['slices'], fillet=out['fillet'], exquisite=out['exquisite']),
+        show_alert=True)
     kind, _ = await cut_kind(dict(await get_item(item_id) or {}))
     await _render_clan_cut(cb, clan, building, exp, kind or "fish")
 
@@ -1720,7 +1719,7 @@ async def clan_hall_use_cb(cb: CallbackQuery):
         return
     if exp["expansion_type"] not in ("kitchen", "workbench", "shower", "garden",
                                      "library", "shop", "tree"):
-        await cb.answer("❌ Это расширение пока не работает.", show_alert=True)
+        await cb.answer(_LT("ck.exp.not_working"), show_alert=True)
         return
     await cb.answer()
     await _render_clan_use(cb, clan, building, exp)
@@ -1788,7 +1787,7 @@ async def clan_hall_recipe_cb(cb: CallbackQuery):
     rows.append([InlineKeyboardButton(
         text=_LT("ck.btn.back_recipes"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     rows.append([InlineKeyboardButton(
-        text="🚪 Внутрь здания", callback_data=f"clanh:inside:{clan_id}")])
+        text=_LT("ck.btn.enter"), callback_data=f"clanh:inside:{clan_id}")])
 
     await cb.answer()
     photo = await resolve_expansion_photo(building, exp)
@@ -1901,13 +1900,13 @@ async def _render_clan_mushrooms(cb: CallbackQuery, clan, building, exp,
                              lo=spec['min'], hi=spec['max'], ess=ess))
             iid = int(m["item_id"])
             btn_one = InlineKeyboardButton(
-                text=f"{icon} {m['name']}: 1 шт. ({MUSHROOM_PROCESS_AP_COST} ОД)",
+                text=_LT("ck.mush.btn_one", icon=icon, name=m['name'], cost=MUSHROOM_PROCESS_AP_COST),
                 callback_data=f"clanh:mushproc:{clan_id}:{slot_index}:{iid}:1",
             )
             if qty > 1:
                 all_ap = qty * MUSHROOM_PROCESS_AP_COST
                 btn_all = InlineKeyboardButton(
-                    text=f"Все ×{qty} ({all_ap} ОД)",
+                    text=_LT("ck.mush.btn_all", qty=qty, ap=all_ap),
                     callback_data=f"clanh:mushproc:{clan_id}:{slot_index}:{iid}:all",
                 )
                 rows.append([btn_one, btn_all])
@@ -1917,21 +1916,22 @@ async def _render_clan_mushrooms(cb: CallbackQuery, clan, building, exp,
     berries = await get_user_raw_berries(cb.from_user.id)
     if berries:
         lines.append("")
-        lines.append(f"🫐 <b>Переработка ягод</b> — {BERRY_PROCESS_AP_COST} ОД за 1 ягоду.")
+        lines.append(_LT("ck.berry.head", cost=BERRY_PROCESS_AP_COST))
         for b in berries:
             spec = b["spec"]
-            ess = f", эссенция {spec['essence_chance']}%" if spec.get("essence_chance") else ""
+            ess = _LT("ck.mush.ess", chance=spec['essence_chance']) if spec.get("essence_chance") else ""
             icon = "☠" if b["kind"] == "toxic" else "🫐"
             qty = int(b["quantity"])
-            lines.append(f"  • {icon} {_esc(b['name'])} ×{qty} → {spec['min']}–{spec['max']} порошка{ess}")
+            lines.append(_LT("ck.mush.line", icon=icon, name=_esc(b['name']), qty=qty,
+                             lo=spec['min'], hi=spec['max'], ess=ess))
             iid = int(b["item_id"])
             btn_one = InlineKeyboardButton(
-                text=f"{icon} {b['name']}: 1 шт. ({BERRY_PROCESS_AP_COST} ОД)",
+                text=_LT("ck.mush.btn_one", icon=icon, name=b['name'], cost=BERRY_PROCESS_AP_COST),
                 callback_data=f"clanh:berproc:{clan_id}:{slot_index}:{iid}:1",
             )
             if qty > 1:
                 btn_all = InlineKeyboardButton(
-                    text=f"Все ×{qty} ({qty * BERRY_PROCESS_AP_COST} ОД)",
+                    text=_LT("ck.mush.btn_all", qty=qty, ap=qty * BERRY_PROCESS_AP_COST),
                     callback_data=f"clanh:berproc:{clan_id}:{slot_index}:{iid}:all",
                 )
                 rows.append([btn_one, btn_all])
@@ -1942,7 +1942,7 @@ async def _render_clan_mushrooms(cb: CallbackQuery, clan, building, exp,
         text=_LT("ck.btn.back_kitchen"), callback_data=f"clanh:use:{clan_id}:{slot_index}")])
     if await has_permission(cb.from_user.id, "can_manage_clans"):
         rows.append([InlineKeyboardButton(
-            text="🖼 Картинка (админ)",
+            text=_LT("ck.bld.admin_photo"),
             callback_data=f"clanh:admexphoto:{clan_id}:{slot_index}:kitchen")])
     photo = await resolve_expansion_photo(building, exp)
     await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows), photo=photo)
@@ -1985,16 +1985,13 @@ async def clan_hall_mushproc_cb(cb: CallbackQuery):
         return
 
     ess_line = (
-        f"\n✨ Редкая удача! «{_esc(out['essence_name'])}» ×{out['essence_qty']}"
+        _LT("ck.proc.essence", essence=_esc(out['essence_name']), qty=out['essence_qty'])
         if out.get("essence_qty")
         else ""
     )
-    notice = (
-        f"✅ Переработано: <b>{_esc(out['mushroom_name'])}</b> ×{out['processed_count']} "
-        f"(−{out['ap_spent']} ОД)\n"
-        f"🎒 Получено: <b>{_esc(out['powder_name'])}</b> ×{out['powder_qty']}{ess_line}"
-    )
-    await cb.answer("✅ Грибы переработаны!")
+    notice = _LT("ck.proc.done", name=_esc(out['mushroom_name']), count=out['processed_count'],
+                 ap=out['ap_spent'], powder=_esc(out['powder_name']), qty=out['powder_qty'], ess=ess_line)
+    await cb.answer(_LT("ck.mush.done_toast"))
     await _render_clan_mushrooms(cb, clan, building, exp, notice=notice)
 
 
@@ -2009,7 +2006,7 @@ async def clan_hall_berproc_cb(cb: CallbackQuery):
     if not clan:
         return
     if exp["expansion_type"] != "kitchen":
-        await cb.answer("❌ Переработка ягод доступна только на кухне.", show_alert=True)
+        await cb.answer(_LT("ck.berry.only_kitchen"), show_alert=True)
         return
     try:
         out = await process_berries(cb.from_user.id, item_id, mode=mode, clan_id=clan_id)
@@ -2017,16 +2014,13 @@ async def clan_hall_berproc_cb(cb: CallbackQuery):
         await cb.answer(str(e), show_alert=True)
         return
     ess_line = (
-        f"\n✨ Редкая удача! «{_esc(out['essence_name'])}» ×{out['essence_qty']}"
+        _LT("ck.proc.essence", essence=_esc(out['essence_name']), qty=out['essence_qty'])
         if out.get("essence_qty")
         else ""
     )
-    notice = (
-        f"✅ Переработано: <b>{_esc(out['berry_name'])}</b> ×{out['processed_count']} "
-        f"(−{out['ap_spent']} ОД)\n"
-        f"🎒 Получено: <b>{_esc(out['powder_name'])}</b> ×{out['powder_qty']}{ess_line}"
-    )
-    await cb.answer("✅ Ягоды переработаны!")
+    notice = _LT("ck.proc.done", name=_esc(out['berry_name']), count=out['processed_count'],
+                 ap=out['ap_spent'], powder=_esc(out['powder_name']), qty=out['powder_qty'], ess=ess_line)
+    await cb.answer(_LT("ck.berry.done_toast"))
     await _render_clan_mushrooms(cb, clan, building, exp, notice=notice)
 
 
@@ -2370,7 +2364,7 @@ async def clan_hall_inside_cb(cb: CallbackQuery):
 @router.callback_query(F.data.startswith("clanh:admphoto:"))
 async def clan_hall_admphoto_cb(cb: CallbackQuery, state: FSMContext):
     if not await has_permission(cb.from_user.id, "can_manage_clans"):
-        await cb.answer("❌ Недостаточно прав.", show_alert=True)
+        await cb.answer(_LT("ck.rights.none"), show_alert=True)
         return
     await cb.answer()
     clan_id = int(cb.data.split(":")[2])
@@ -2380,8 +2374,7 @@ async def clan_hall_admphoto_cb(cb: CallbackQuery, state: FSMContext):
     await state.update_data(clanh_photo_clan_id=clan_id, clanh_photo_tod="day")
     await state.set_state(ClanHallAdminPhoto.wait_building_photo)
     await cb.message.answer(
-        f"🖼 Пришли фото готового здания (☀️ День) для клана «{_esc(clan['name'])}».\n"
-        f"Все 4 времени суток (рассвет/день/закат/ночь) — в админ-панели: «Картинки клан-холла».",
+        _LT("ck.adm.bld_photo_ask", clan=_esc(clan['name'])),
         parse_mode="HTML",
     )
 
@@ -2389,12 +2382,12 @@ async def clan_hall_admphoto_cb(cb: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data.startswith("clanh:admnophoto:"))
 async def clan_hall_admnophoto_cb(cb: CallbackQuery):
     if not await has_permission(cb.from_user.id, "can_manage_clans"):
-        await cb.answer("❌ Недостаточно прав.", show_alert=True)
+        await cb.answer(_LT("ck.rights.none"), show_alert=True)
         return
     clan_id = int(cb.data.split(":")[2])
     await update_clan_building_photos(clan_id, {k: None for k in CLAN_BUILDING_TOD_KEYS})
     await set_clan_building_photo(clan_id, None)
-    await cb.answer("✅ Картинки здания убраны (все 4 времени суток).", show_alert=True)
+    await cb.answer(_LT("ck.adm.bld_photo_cleared"), show_alert=True)
     clan = await get_clan(clan_id)
     if clan and await is_clan_member(clan_id, cb.from_user.id):
         building = await ensure_clan_building(clan_id)
@@ -2404,14 +2397,14 @@ async def clan_hall_admnophoto_cb(cb: CallbackQuery):
 @router.callback_query(F.data.startswith("clanh:admconstphoto:"))
 async def clan_hall_admconstphoto_cb(cb: CallbackQuery, state: FSMContext):
     if not await has_permission(cb.from_user.id, "can_manage_clans"):
-        await cb.answer("❌ Недостаточно прав.", show_alert=True)
+        await cb.answer(_LT("ck.rights.none"), show_alert=True)
         return
     await cb.answer()
     clan_id = int(cb.data.split(":")[2])
     await state.update_data(clanh_photo_clan_id=clan_id)
     await state.set_state(ClanHallAdminPhoto.wait_construction_photo)
     await cb.message.answer(
-        "🏗 Пришли общую картинку-заглушку с видом на стройку (для всех строящихся зданий кланов):"
+        _LT("ck.adm.constr_ask")
     )
 
 
@@ -2428,13 +2421,13 @@ async def clan_hall_admphoto_save(message: Message, state: FSMContext):
     clan = await get_clan(clan_id)
     if not clan:
         await state.clear()
-        await message.answer("❌ Клан не найден.")
+        await message.answer(_LT("ck.clan.not_found"))
         return
     file_id = message.photo[-1].file_id
     await update_clan_building_photos(clan_id, {tod: file_id})
     await state.clear()
     await message.answer(
-        f"✅ Фото здания «{clan['name']}» ({CLAN_BUILDING_TOD_LABELS[tod]}) сохранено.")
+        _LT("ck.adm.bld_photo_saved", clan=clan['name'], tod=_LT(f"ck.tod.{tod}")))
 
 
 @router.message(ClanHallAdminPhoto.wait_construction_photo, F.photo)
@@ -2445,7 +2438,7 @@ async def clan_hall_admconstphoto_save(message: Message, state: FSMContext):
     file_id = message.photo[-1].file_id
     await set_clan_construction_photo(file_id)
     await state.clear()
-    await message.answer("✅ Общая картинка-заглушка стройки кланового здания сохранена.")
+    await message.answer(_LT("ck.adm.constr_saved"))
 
 
 @router.callback_query(F.data.startswith("clanh:admexphoto:"))
@@ -2459,17 +2452,14 @@ async def clan_hall_admexphoto_cb(cb: CallbackQuery, state: FSMContext):
         return
     et = parts[4]
     if et not in getattr(config, "CLAN_EXPANSION_TYPES", ()):
-        await cb.message.answer("❌ Неизвестное расширение.")
+        await cb.message.answer(_LT("ck.adm.exp_unknown"))
         return
     await state.update_data(clanh_exp_photo_type=et)
     await state.set_state(ClanHallAdminPhoto.wait_expansion_photo)
     cur_photo = await get_clan_expansion_photo(et)
-    hint = "Картинка сейчас есть." if cur_photo else "Картинки пока нет."
+    hint = _LT("ck.adm.hint_has") if cur_photo else _LT("ck.adm.hint_none")
     await cb.message.answer(
-        f"🖼 Картинка «{clan_expansion_name(et)}».\n"
-        f"{hint}\n"
-        f"Отправь фото — оно станет фоном этого расширения во всех кланах.\n"
-        f"«-» — убрать картинку.",
+        _LT("ck.adm.exp_photo_ask", name=clan_expansion_name(et), hint=hint),
         reply_markup=cancel_keyboard())
 
 
@@ -2482,21 +2472,21 @@ async def clan_hall_admexphoto_save(message: Message, state: FSMContext):
     et = data.get("clanh_exp_photo_type")
     if not et:
         await state.clear()
-        await message.answer("❌ Расширение не распознано. Открой заново с экрана расширения.")
+        await message.answer(_LT("ck.adm.exp_unrecognized"))
         return
     if message.photo:
         await set_clan_expansion_photo(et, message.photo[-1].file_id)
         await state.clear()
-        await message.answer(f"✅ Картинка «{clan_expansion_name(et)}» обновлена.")
+        await message.answer(_LT("ck.adm.exp_photo_saved", name=clan_expansion_name(et)))
         return
     text_in = (message.text or "").strip()
     if text_in == "-":
         await set_clan_expansion_photo(et, None)
         await state.clear()
-        await message.answer(f"✅ Картинка «{clan_expansion_name(et)}» сброшена.")
+        await message.answer(_LT("ck.adm.exp_photo_reset", name=clan_expansion_name(et)))
         return
     await state.clear()
-    await message.answer("❌ Нужно фото (или «-» чтобы убрать). Открой заново с экрана расширения.")
+    await message.answer(_LT("ck.adm.exp_need_photo"))
 
 
 # ── Экраны кланового склада ───────────────────────────────────────────────────
