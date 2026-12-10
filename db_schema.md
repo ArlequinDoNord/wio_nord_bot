@@ -2,7 +2,9 @@
 
 > Написано вручную и может отставать от кода. Источник правды: `database/db.py` (`init_db()`, CREATE TABLE / CREATE INDEX и `_ensure_column`). Колонки `shop_qty`, `shop_limit`, `restock_*` см. MIGRATIONS.md.
 
-Всего таблиц: **73**.
+Всего таблиц: **117**: 111 создаёт `init_db()` на чистой БД (проверено 2026-12-10 прогоном `init_db()` на временной базе), ещё 6 создаются лениво при первом обращении (`fines`, `forest_berry_zone`, `fire_tree_ledger`, `fire_tree_talisman`, `fire_cook_crafts`, `fire_souvenirs`) — в конце файла.
+
+> **LEGACY** — колонка или таблица остаётся в БД, но новый код её не пишет (или пишет только сброс суток).
 
 - **Миграции** — колонки, которых нет в исходном `CREATE TABLE`, но которые добавляются в существующие БД через `_ensure_column`.
 - **UNIQUE** у индекса помечает уникальный индекс.
@@ -62,15 +64,25 @@
 | `fountain_used_today` | `INTEGER DEFAULT 0` |
 | `shower_used_day` | `TEXT DEFAULT NULL` |
 | `shower_used_today` | `INTEGER DEFAULT 0` |
-| `fish_sold_day` | `TEXT DEFAULT NULL` |
-| `fish_sold_today` | `INTEGER DEFAULT 0` |
+| `fish_sold_day` | `TEXT DEFAULT NULL` — **LEGACY** (с v0.48 не растёт; суточный лимит — `sale_daily`, bucket `fish`) |
+| `fish_sold_today` | `INTEGER DEFAULT 0` — **LEGACY** (см. выше; daily-сброс только обнуляет) |
 | `forest_attempts_since_boar` | `INTEGER DEFAULT 0` |
 | `forest_attempts_since_wolf` | `INTEGER DEFAULT 0` |
 | `mine_attempts_since_bat` | `INTEGER DEFAULT 0` |
 | `logging_attempts_since_snake` | `INTEGER DEFAULT 0` |
 | `logging_attempts_since_owl` | `INTEGER DEFAULT 0` |
-| `forest_sold_day` | `TEXT DEFAULT NULL` |
-| `forest_sold_today` | `INTEGER DEFAULT 0` |
+| `forest_sold_day` | `TEXT DEFAULT NULL` — **LEGACY** (лимит грибов/ягод — `sale_daily`, bucket `mush`) |
+| `forest_sold_today` | `INTEGER DEFAULT 0` — **LEGACY** (см. выше) |
+| `lang` | `TEXT DEFAULT 'ru'` |
+| `gender` | `TEXT` |
+| `frost_hits` | `INTEGER DEFAULT 0` |
+| `frost_day` | `TEXT` |
+| `snow_misses` | `INTEGER DEFAULT 0` |
+| `active_buff_day` | `TEXT` |
+| `lantern_medit_day` | `TEXT DEFAULT NULL` |
+| `lantern_amber_at` | `TEXT DEFAULT NULL` |
+| `dodge_buff_until` | `TEXT DEFAULT NULL` |
+| `dodge_buff_pct` | `INTEGER DEFAULT 0` |
 | `market_license_expires` | `TEXT DEFAULT NULL` |
 | `callsign_free_used` | `INTEGER DEFAULT 0` |
 | `wing` | `TEXT` |
@@ -119,6 +131,14 @@
 | `housing_type` | `TEXT` |
 | `housing_slots` | `INTEGER` |
 | `loot_only` | `INTEGER DEFAULT 0` |
+| `weapon_effect_dmg` | `INTEGER DEFAULT 0` |
+| `heal_bonus_pct` | `INTEGER DEFAULT 0` |
+| `dodge_bonus` | `INTEGER DEFAULT 0` |
+| `regen_turns` | `INTEGER DEFAULT 0` |
+| `dodge_buff_pct` | `INTEGER DEFAULT 0` |
+| `restock_enabled` | `INTEGER DEFAULT 0` |
+| `restock_target` | `INTEGER DEFAULT 0` |
+| `shop_limit` | `INTEGER DEFAULT 0` |
 
 ## `inventory`
 
@@ -135,6 +155,9 @@
 |---|---|
 | `expires_at` | `TIMESTAMP` |
 | `plant_data` | `TEXT` |
+| `shop_qty` | `INTEGER DEFAULT 0` (сколько из quantity куплено в магазине; клампится триггером `trg_inventory_shop_clamp`) |
+
+**Триггеры:** `trg_inventory_move_insert/update/delete` пишут каждое изменение количества в `inventory_moves` (журнал движений).
 
 ## `transactions`
 
@@ -782,6 +805,8 @@
 | `expires_at` | `TIMESTAMP` |
 | `kind` | `TEXT DEFAULT 'fish'` |
 
+Улов (свежая рыба с порчей по `expires_at`). Поле `weight` — **LEGACY**: цена за штуку от веса не зависит (`fish_sell_price`), новые уловы пишутся с `weight = 1`; старые значения 1–3 в БД остались.
+
 **Индексы:**
 
 - `idx_fish_catches_user` по (user_id, sold_at)
@@ -1211,6 +1236,12 @@ v0.38.0: колонка `on_hit_effects` (у `snake` — яд, у `owl` — «о
 
 **Составной PRIMARY KEY:** (clan_id, user_id)
 
+**Добавлено миграциями (`_ensure_column`):**
+
+| Колонка | Тип |
+|---|---|
+| `role` | `TEXT NOT NULL DEFAULT 'member'` (v0.39.x иерархия: `leader`/`seneschal`/`banner`/`elder`/`member`, `CLAN_ROLES` в config) |
+
 ## `clan_requests`
 
 | Колонка |
@@ -1303,3 +1334,373 @@ v0.38.0: колонка `on_hit_effects` (у `snake` — яд, у `owl` — «о
 | `learned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
 
 **Составной PRIMARY KEY:** (user_id, recipe_id)
+
+---
+
+## Таблицы, добавленные после первой версии схемы (v0.41–v0.48)
+
+Раньше не были описаны в этом файле. Колонки — по `CREATE TABLE` в `database/db.py`.
+
+## `sale_daily`
+
+Суточный лимит выкупа казной по корзинам (v0.48). Один счётчик на `(пилот, корзина, игровые сутки МСК)`.
+Корзины: `fish` (сырая и жареная рыба), `meat` (мясо), `mush` (грибы и ягоды), `sub` (субпродукты разделки/переработки), `dish` (готовые блюда). Лимиты: `config.FISH_TREASURY_DAILY_LIMIT` 500, `MEAT_…` 300, `SUBPRODUCT_…` 300, `DISH_…` 400; для `mush` — `forest_settings.sold_daily_limit` (по умолчанию `FOREST_SOLD_DAILY_LIMIT` 250, правится в админке). Функции: `sale_bucket`, `sale_limit`, `sale_amount`, `sale_left`, `add_sale_amount`.
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `bucket TEXT NOT NULL` |
+| `day TEXT NOT NULL` |
+| `amount INTEGER DEFAULT 0` |
+
+**Составной PRIMARY KEY:** (user_id, bucket, day)
+
+## `fish_kind_daily`
+
+Сколько штук каждого вида рыбы пилот уже продал казне за сутки (правило «одна штука сверх лимита в сутки на вид»).
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `day TEXT NOT NULL` |
+| `item_id INTEGER NOT NULL` |
+| `qty INTEGER DEFAULT 0` |
+
+**Составной PRIMARY KEY:** (user_id, day, item_id)
+
+## `passports`
+
+Паспорт пилота (`series`/`number` уникальны).
+
+| Колонка |
+|---|
+| `user_id INTEGER PRIMARY KEY` |
+| `series TEXT NOT NULL` |
+| `number TEXT NOT NULL` |
+| `full_name TEXT NOT NULL` |
+| `position TEXT NOT NULL` |
+| `rank TEXT NOT NULL` |
+| `sex TEXT NOT NULL` |
+| `marital_status TEXT NOT NULL` |
+| `birth_date TEXT NOT NULL` |
+| `issue_date TEXT NOT NULL` |
+| `distinguishing_marks TEXT NOT NULL` |
+| `photo_file_id TEXT` |
+| `issued_by INTEGER` |
+| `issued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+
+**UNIQUE:** (series, number)
+
+## `passport_history`
+
+Замененные паспорта.
+
+| Колонка |
+|---|
+| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
+| `user_id INTEGER NOT NULL` |
+| `series TEXT NOT NULL` |
+| `number TEXT NOT NULL` |
+| `issue_date TEXT NOT NULL` |
+| `replaced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+| `replaced_by INTEGER` |
+
+## `activity_xp_daily`
+
+Дневной лимит опыта за активность (`FK user_id → users`).
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `day TEXT NOT NULL` |
+| `amount INTEGER DEFAULT 0` |
+| `limit_notified INTEGER DEFAULT 0` |
+
+**Составной PRIMARY KEY:** (user_id, day)
+
+## `city_storage_log`
+
+Журнал поступлений на городской склад (`city_storage`): сколько, откуда.
+
+| Колонка |
+|---|
+| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
+| `item_id INTEGER NOT NULL` |
+| `qty INTEGER NOT NULL` |
+| `source TEXT` |
+| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+
+## `market_contracts`
+
+Контракты на закупку (заявки покупателя). Индекс `idx_market_contracts_status` по (status).
+
+| Колонка |
+|---|
+| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
+| `buyer_id INTEGER NOT NULL` |
+| `item_id INTEGER NOT NULL` |
+| `qty INTEGER NOT NULL` |
+| `unit_price INTEGER NOT NULL` |
+| `total INTEGER NOT NULL` |
+| `tax INTEGER NOT NULL` |
+| `status TEXT NOT NULL DEFAULT 'open'` |
+| `supplier_id INTEGER` |
+| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+| `expires_at TIMESTAMP NOT NULL` |
+| `closed_at TIMESTAMP` |
+
+## `snowballs`, `snow_defense`, `snow_focus`
+
+Зимняя снежковая активность (бой снежками).
+
+- `snowballs`: `id` (AUTOINCREMENT), `user_id`, `power INTEGER DEFAULT 1`, `created_at`.
+- `snow_defense`: `user_id` PRIMARY KEY, `snowmen`, `fort`, `fort_absorb` (INTEGER DEFAULT 0).
+- `snow_focus`: `thrower_id` PRIMARY KEY, `target_id NOT NULL`, `fort_announced`, `pilot_announced` (текущая цель метателя и что уже объявлено в чат; сбрасывается при смене цели).
+
+## `user_message_blocks`
+
+Блокировка личных сообщений между пилотами.
+
+| Колонка |
+|---|
+| `owner_id INTEGER NOT NULL` |
+| `blocked_id INTEGER NOT NULL` |
+| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+
+**Составной PRIMARY KEY:** (owner_id, blocked_id)
+
+## `rep_speeches`
+
+Речи представителя (обращения к городу). Лимит — `REP_SPEECH_PER_DAY` в сутки по `created_day` (МСК).
+
+| Колонка |
+|---|
+| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
+| `user_id INTEGER NOT NULL` |
+| `text TEXT NOT NULL` |
+| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+| `created_day TEXT NOT NULL DEFAULT ''` |
+| `edited INTEGER DEFAULT 0` |
+
+`FOREIGN KEY user_id → users(user_id)`.
+
+## `forest_zones`, `forest_zone_pool`, `forest_settings`
+
+Лес на окраине (админка леса).
+
+- `forest_zones` — настройки зон: `key` PRIMARY KEY, `title`, `ap_cost INTEGER DEFAULT 4`, `allow_tourists`, `boar_enabled`, `boar_chance DEFAULT 8`, `boar_every DEFAULT 12`, `enabled DEFAULT 1`.
+- `forest_zone_pool` — грибы по зонам и сезонам: `area DEFAULT 'clearing'`, `season DEFAULT 'all'`, `mushroom_id NOT NULL`, `chance DEFAULT 10`. **PRIMARY KEY:** (area, season, mushroom_id).
+- `forest_settings` — общие настройки леса, key/value: `key` PRIMARY KEY, `value TEXT`. Ключ `sold_daily_limit` — лимит выкупа грибов и ягод казной (см. `sale_daily`).
+
+## `forest_berry_zone` *(ленивая)*
+
+Пул ягод по зонам (создаётся при первом вызове, в чистой схеме её нет).
+
+| Колонка |
+|---|
+| `area TEXT NOT NULL` |
+| `season TEXT NOT NULL DEFAULT 'all'` |
+| `ref TEXT NOT NULL` |
+| `item_id INTEGER` |
+| `chance INTEGER NOT NULL DEFAULT 0` |
+| `admin_tuned INTEGER NOT NULL DEFAULT 0` |
+
+**PRIMARY KEY:** (area, season, ref)
+
+## `firelab_enemies`
+
+Враги Огненного Лабиринта (событие «Дни Пламенного Круговорота», `spot='firelab'`). Набор колонок — как у `logging_enemies` (см. выше), включая `on_hit_effects`.
+
+## `fire_lab_sessions`, `fire_lab_entries`, `fire_lab_tier`
+
+Огненный Лабиринт (событие).
+
+- `fire_lab_sessions` — сессии: `id` (AUTOINCREMENT), `user_id`, `status DEFAULT 'active'` (`active`/`dead`/`left`/`finished`/`expired`/`event_closed`), `hp`, `hp_max`, `steps`, `path_history TEXT DEFAULT '[]'`, `blessing`, `well_visits`, `tree_visits`, `chest_visits`, `boss_defeated`, `entered_at`, `last_active_at`, `ended_at`. Индекс `idx_fire_lab_user` по (user_id, status).
+- `fire_lab_entries` — дневной лимит входов: `user_id`, `day`, `qty DEFAULT 0`. **PRIMARY KEY:** (user_id, day).
+- `fire_lab_tier` — тир сложности у пилота: `user_id` PRIMARY KEY, `tier DEFAULT 0`, `runs DEFAULT 0`, `updated_at`.
+
+## `fire_tree_ledger`, `fire_tree_talisman`, `fire_cook_crafts`, `fire_souvenirs` *(ленивые)*
+
+Создаются при первом вызове соответствующей функции (в чистой схеме их нет).
+
+- `fire_tree_ledger` — учёт предметов Древа: `user_id`, `item_name`, `collected DEFAULT 0`, `donated DEFAULT 0`. **PRIMARY KEY:** (user_id, item_name).
+- `fire_tree_talisman` — `user_id` PRIMARY KEY.
+- `fire_cook_crafts` — рецепты «праздничной» готовки: `user_id`, `result`. **PRIMARY KEY:** (user_id, result).
+- `fire_souvenirs` — выданные праздничные сувениры: `user_id` PRIMARY KEY, `granted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`.
+
+## `fines`  *(ленивая)*
+
+Штрафы МВД (`_ensure_fines_table`). Суточное списание — 10% от исходной суммы, минимум 1.
+
+| Колонка |
+|---|
+| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
+| `user_id INTEGER NOT NULL` |
+| `amount_total INTEGER NOT NULL` |
+| `amount_left INTEGER NOT NULL` |
+| `reason TEXT NOT NULL` |
+| `issued_by INTEGER` |
+| `status TEXT NOT NULL DEFAULT 'active'` |
+| `created_at TEXT DEFAULT (datetime('now'))` |
+| `last_charge_day TEXT` |
+
+## `gather_bags`
+
+Мешок добычи: остаток карточек пилота по активности (рубка, руда). `comp_key` — состав, на котором собран мешок; при изменении шансов мешок пересобирается.
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `activity TEXT NOT NULL` |
+| `cards TEXT NOT NULL` |
+| `comp_key TEXT NOT NULL` |
+
+**Составной PRIMARY KEY:** (user_id, activity)
+
+## `inventory_moves`
+
+Журнал движений инвентаря. Заполняется триггерами `trg_inventory_move_insert/update/delete` на `inventory`, поэтому ни один путь изменения количества не обходит журнал.
+
+| Колонка |
+|---|
+| `id INTEGER PRIMARY KEY AUTOINCREMENT` |
+| `user_id INTEGER NOT NULL` |
+| `item_id INTEGER NOT NULL` |
+| `delta INTEGER NOT NULL` |
+| `qty_after INTEGER NOT NULL` |
+| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+
+**Индексы:** `idx_inventory_moves_user` по (user_id, created_at)
+
+## `shop_buy_cooldown`
+
+Кулдаун покупки одного товара в магазине.
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `item_id INTEGER NOT NULL` |
+| `last_at REAL NOT NULL` |
+
+**Составной PRIMARY KEY:** (user_id, item_id)
+
+## `user_processing_skills`
+
+Изученные рецепты разделки и переработки (ключи навыков: `fish_cut`, `meat_cut`, `mush_cut` и др.).
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `skill TEXT NOT NULL` |
+
+**Составной PRIMARY KEY:** (user_id, skill)
+
+## `user_bookshelf`
+
+Книги, поставленные на полку в жилье.
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `book_item_id INTEGER NOT NULL` |
+| `placed_at REAL NOT NULL` |
+
+**Составной PRIMARY KEY:** (user_id, book_item_id)
+
+## `user_fire_fish`
+
+Отмеченные виды рыбы пилота для праздничной рыбалки (Колодец).
+
+| Колонка |
+|---|
+| `user_id INTEGER NOT NULL` |
+| `item_id INTEGER NOT NULL` |
+| `marked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+
+**UNIQUE:** (user_id, item_id)
+
+## Клановые таблицы, добавленные в клан-холле (Фазы 5–7 и древо)
+
+Описаны в [CLAN_HALL.md](CLAN_HALL.md) (раздел 3 и фазы).
+
+## `clan_garden`
+
+Общий сад клана: одна строка на занятую грядку (пустых строк нет).
+
+| Колонка |
+|---|
+| `clan_id INTEGER NOT NULL` |
+| `plot_index INTEGER NOT NULL` |
+| `seed_name TEXT NOT NULL` |
+| `plant_name TEXT` |
+| `planted_by INTEGER` |
+| `stage_started_at REAL` |
+| `last_harvest_at REAL` |
+| `planted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+
+**Составной PRIMARY KEY:** (clan_id, plot_index)
+
+## `clan_recipes`
+
+Библиотека рецептов клана (сданные рецепты, доступны всем членам).
+
+| Колонка |
+|---|
+| `clan_id INTEGER NOT NULL` |
+| `recipe_id INTEGER NOT NULL` |
+| `donated_by INTEGER` |
+| `created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` |
+
+**Составной PRIMARY KEY:** (clan_id, recipe_id). Индекс `idx_clan_recipes_clan` по (clan_id).
+
+## `clan_library_books`
+
+Книги клана (предмет-книга `book_item_id`), вложены в клановую библиотеку.
+
+| Колонка |
+|---|
+| `clan_id INTEGER NOT NULL` |
+| `book_item_id INTEGER NOT NULL` |
+| `added_by INTEGER` |
+| `added_at REAL NOT NULL` |
+
+**Составной PRIMARY KEY:** (clan_id, book_item_id)
+
+## `clan_shop_items`
+
+Витрина клановой лавки.
+
+| Колонка |
+|---|
+| `clan_id INTEGER NOT NULL` |
+| `item_id INTEGER NOT NULL` |
+| `price INTEGER NOT NULL` |
+| `stock INTEGER DEFAULT -1` |
+| `is_active INTEGER DEFAULT 1` |
+
+**Составной PRIMARY KEY:** (clan_id, item_id). Индекс `idx_clan_shop_clan` по (clan_id).
+
+## `clan_shop_purchases`
+
+Счётчик покупок за сутки: лимит `CLAN_SHOP_DAILY_LIMIT` на пилота.
+
+| Колонка |
+|---|
+| `clan_id INTEGER NOT NULL` |
+| `user_id INTEGER NOT NULL` |
+| `buy_day TEXT NOT NULL DEFAULT ''` |
+| `qty INTEGER DEFAULT 0` |
+
+**Составной PRIMARY KEY:** (clan_id, user_id, buy_day)
+
+## `clan_tree_medit`
+
+Медитация у Древа Пламенного Круговорота: один раз в сутки на члена клана (в дополнение к домашней Лампе).
+
+| Колонка |
+|---|
+| `clan_id INTEGER NOT NULL` |
+| `user_id INTEGER NOT NULL` |
+| `medit_day TEXT NOT NULL DEFAULT ''` |
+
+**Составной PRIMARY KEY:** (clan_id, user_id)

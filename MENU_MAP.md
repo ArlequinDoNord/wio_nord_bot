@@ -3,6 +3,8 @@
 > Навигационная карта бота: reply-меню, команды, inline-панели и неймспейсы
 > `callback_data`. Клавиатуры собираются в `keyboards/keyboards.py`; хендлеры —
 > в `bot/handlers/`. Полный реестр колбэков — в [FSM_STATES.md](FSM_STATES.md).
+> Сверено с кодом 2026-12-10 (v0.47.7): тексты кнопок — ключи `btn.*` в
+> `utils/localization.py` (ru), хендлеры — `F.text.in_(btn_labels("btn.*"))`.
 
 ## Reply-клавиатура главного меню
 
@@ -10,35 +12,39 @@
 `keyboards.main_menu_kb(user_id)` (пересчитывает флаги каждый раз — важно, иначе
 у админа пропадает кнопка «👑 Админ-панель» после навигации).
 
-| Кнопка | Обработчик | Примечание |
-|---|---|---|
-| `Профиль` | `profile.py:233` | |
-| `Инвентарь` | `inventory.py:553` | |
-| `Магазин` | `shop.py` | |
-| `Город` | `start.py:119` | открывает Аркхольм |
-| `📰 Новости Нордхайма` | `news.py` | |
-| `🧱 Стена изречений` | `wall.py` | |
-| `📝 Сдать отчёт` | `reports.py` | только пилот (не турист) |
-| `👑 Админ-панель` | `admin.py` | только админ |
+| Ключ `btn.*` | Кнопка (ru) | Обработчик | Примечание |
+|---|---|---|---|
+| `btn.profile` | `Профиль` | `profile.py:269` | |
+| `btn.report` | `📝 Сдать отчёт` | `reports.py:38` | видна всем; турист получает отказ в хендлере (`reports.py:40`) |
+| `btn.inventory` | `Инвентарь` | `inventory.py:592` | |
+| `btn.shop` | `Магазин` | `shop.py:204` | |
+| `btn.housing` | `🏠 Жильё` | `housing.py:317` | |
+| `btn.city` | `Город` | `start.py:137` | открывает Аркхольм |
+| `btn.news` | `📰 Новости Нордхайма` | `news.py:107` | |
+| `btn.wall` | `🧱 Стена изречений` | `wall.py:146` | |
+| `btn.lang` | `🌐 English` | `start.py:153` | переключение языка (ru ↔ en) |
+| `btn.admin` | `👑 Админ-панель` | `admin.py:777` | только админ |
 
 Множество текстов, считающихся главным меню, — `utils/helpers.MAIN_MENU_TEXTS`
 (используется в `MainMenuFSMReset` и FSM-хендлерах как `~F.text.func(is_main_menu_text)`).
 
 > Ранее `MAIN_MENU_TEXTS` содержал рудимент `"Банк"` (кнопки «Банк» в reply-меню
-> нет — банк доступен через «Город»). Убран в v0.23.9.
+> нет — банк доступен через «Город»). Убран в v0.23.9. Остаток: `bot/handlers/bank.py:46`
+> ловит текст `F.text == "Банк"` напрямую (не через `btn_labels`) — кнопки такой нет,
+> хендлер мёртвый; кандидат на удаление (не трогаем, это код).
 
 ## Команды
 
-Регистрируются в `main.py:515` (`set_my_commands`).
+Регистрируются в `main.py:739` (`set_my_commands`; `/chatinfo` в список не входит).
 
 | Команда | Хендлер |
 |---|---|
 | `/start` | `start.py` (вход, тизер версии) |
-| `/profile` | `profile.py:228` |
-| `/shop` | `shop.py:192` |
-| `/help` | `start.py:85` |
+| `/profile` | `profile.py:261` |
+| `/shop` | `shop.py:196` |
+| `/help` | `start.py:88` |
 | `/changelog` | `changelog.py:20` |
-| `/chatinfo` | `admin.py:2799` (админ) |
+| `/chatinfo` | `admin.py:3419` (админ) |
 
 ## Inline-меню по разделам
 
@@ -118,12 +124,14 @@
 (`hq:farms:{wing}:{page}`). «📊 Статистика регионов» перенесена сюда из
 админ-панели — теперь её видят командиры авиаформирований и представитель.
 
-## Порядок регистрации роутеров (`main.py:523`)
+## Порядок регистрации роутеров (`main.py:747`)
 
-Первый совпавший хендлер выигрывает, поэтому порядок критичен:
-`start → changelog → profile → bank → admin → admin_recipes → shop → inventory →
-reports → dungeon → pilots → polls → poll_archive → representative → library →
-locations → park → fishing → forest → housing → news → kvp → wall → hq → clans →
-nii → tourist_booklet → duel`.
+Первый совпавший хендлер выигрывает, поэтому порядок критичен (актуально на 2026-12-10):
+`start → changelog → profile → bank → admin → admin_recipes → shop → market_contracts →
+inventory → reports → dungeon → pilots → polls → poll_archive → representative → snow →
+library → locations → park → fishing → forest → mine → logging_site → storage → housing →
+news → kvp → wall → hq → clans → clan_hall → admin_shop_clan → admin_clanphotos →
+admin_firephotos → admin_berries → create_skip → fire_event → nii → tourist_booklet →
+duel → mvd → kgb`.
 
 Подробнее о хендлерах и неймспейсах — [HANDLERS.md](HANDLERS.md).

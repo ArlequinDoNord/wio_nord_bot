@@ -27,11 +27,11 @@ Telegram-бот игрового сообщества (симулятор пил
 main.py                 точка входа: инициализация, роутеры, middleware, планировщик
 config.py               все константы и env (см. CONFIG_REFERENCE.md)
 database/
-    db.py               ВСЯ работа с БД (~12.6k строк): схема, миграции, засевы, CRUD
+    db.py               ВСЯ работа с БД (~19.8k строк на 2026-12-10): схема, миграции, засевы, CRUD
     nordmark.db         рабочая база (в контейнере — /app/data)
 bot/
     fsm_store.py        JsonFileStorage — FSM-состояния переживают рестарт
-    handlers/           по одному модулю на раздел (28 файлов, см. HANDLERS.md)
+    handlers/           по одному модулю на раздел (41 файл, см. HANDLERS.md)
 keyboards/
     keyboards.py        все клавиатуры: reply-меню, inline-панели, city, пагинация
 utils/
@@ -43,12 +43,24 @@ utils/
     combat.py           общая боевая логика
     combat_model.py     модель боя (урон/защита/уклонение)
     crafting.py         общее ядро крафта и душевой (жильё + клан-холл)
+    cutting.py          разделка рыбы, мяса и грибов, измельчение (CONVERT_DOWN)
+    gather_bag.py       помощники мешка добычи: доли → целые карточки (хранение — db.draw_gather_card)
+    market_contracts.py контракты на поставку на рынке игроков (только граждане)
+    localization.py     тексты ru/en: t(), t_user(), STRINGS; язык в ContextVar (LangMiddleware)
+    passports.py        проверки ввода и текст паспорта (хранение — db.issue_passport)
+    onhit.py            эффекты при ударе врага (on_hit_effects)
+    effects.py          правила DoT на цели: яд и кровотечение (словарь эффектов боя)
+    activity_xp.py      текст про опыт за активность (начисление — db.grant_activity_xp)
+    mine_progress.py    общий счётчик руды первого уровня шахты и открытие второго
     wings.py            авиакрылья
     formatters.py       форматирование карточек/сообщений
 assets/                 изображения (сцены по времени суток, дропы)
 tools/
-    export_*.py         генераторы доков (states, handlers, smokes, config, migrations)
+    export_*.py         генераторы доков (states, handlers, smokes, config, migrations, balance)
+    docs_check_sync.py  проверка и перегенерация автодоков (--fix)
+    apply_texts.py      применение правок TEXTS_EDIT.md (--check — гейт)
     run_smokes.py       прогон смоуков
+    release_bump.py     бамп версии, коммит и тег (без пуша)
 smoke_NNN.py            автономные тесты (см. SMOKE_INDEX.md)
 ```
 
@@ -88,21 +100,23 @@ config.py  <-  все слои (константы)
 
 ## Middleware (`main.py`)
 
-Навешиваются на `message` и `callback_query` каждого роутера в цикле
-`main.py:552`.
+Общий (глобальный) middleware — `dp.update.outer_middleware(LangMiddleware())`: на каждом
+апдейте кладёт язык пилота в ContextVar (см. `utils/localization.py`).
 
-| Middleware | Что делает |
-|---|---|
-| `ChatGuard` | фильтрует допустимые чаты |
-| `FishingActiveLock` | пока идёт заброс рыбалки/поиск грибов/бой с моллюском — блокирует уход в другие меню, чтобы не сжечь окно |
-| `MainMenuFSMReset` | нажатие reply-кнопки главного меню сбрасывает активное FSM (кроме активного забега в подземелье) |
-| `ActivityTracker` | обновляет `users.last_active` не чаще раза в минуту (троттлинг in-memory) |
+Роутерные middleware навешиваются в цикле по роутерам в функции `main()` (`main.py`):
 
-> Все подключённые роутеры (включая `tourist_booklet_router`) входят в кортеж
-> middleware-цикла (`main.py:552`). Раньше буклет был исключён — исправлено в
-> v0.23.9 (регресс-тест `smoke_140.py` проверяет, что `include_router` ⊆ цикл).
+| Middleware | Где класс | Навешан на | Что делает |
+|---|---|---|---|
+| `ChatGuard` | `utils/chat_guard.py` | message, callback_query | фильтрует допустимые чаты |
+| `FishingActiveLock` | `main.py` | message, callback_query | пока идёт заброс рыбалки/поиск грибов/бой с моллюском — блокирует уход в другие меню, чтобы не сжечь окно |
+| `MainMenuFSMReset` | `main.py` | **только message** | нажатие reply-кнопки главного меню сбрасывает активное FSM (кроме активного забега в подземелье) |
+| `ActivityTracker` | `main.py` | message, callback_query | обновляет `users.last_active` не чаще раза в минуту (троттлинг in-memory) |
 
-## Планировщик `scheduled_jobs` (`main.py:219`)
+> Все подключённые роутеры (включая `tourist_booklet_router`) входят в цикл middleware
+> (проверяется `smoke_140.py`: `include_router` ⊆ цикл). Раньше буклет был исключён —
+> исправлено в v0.23.9.
+
+## Планировщик `scheduled_jobs` (`main.py`, функция `scheduled_jobs`)
 
 Раз в сутки в **10:00 МСК** (`REPORT_DAY_START_HOUR/MINUTE`): восстановление AP,
 налог на жильё (`run_housing_tax`), зарплаты (`pay_salaries`), 1-го числа —
@@ -113,14 +127,16 @@ config.py  <-  все слои (константы)
 
 ## FSM
 
-- Хранилище — `bot/fsm_store.py::JsonFileStorage`, файл `fsm_state.json` рядом
-  с БД (`FSM_STORAGE_PATH`). Состояния незаконченных форм переживают рестарт.
+- Хранилище — `bot/fsm_store.py::JsonFileStorage`. Каталог — `config.FSM_STORAGE_PATH`:
+  если переменная окружения не задана, это `fsm` рядом с БД (`<каталог DATABASE_PATH>/fsm`,
+  в контейнере `/app/data/fsm`). Внутри — файл `fsm_state.json`. Состояния незаконченных
+  форм переживают рестарт.
 - Все `StatesGroup` и их состояния с привязкой к хендлерам — в
   [FSM_STATES.md](FSM_STATES.md). Реестр `callback_data` — там же.
 
 ## Обработка ошибок
 
-- Глобальный `@dp.errors()` (`main.py:477`): пишет `handle_error` в
+- Глобальный `@dp.errors()` (в `main.py`): пишет `handle_error` в
   `activity_log` (можно найти по игроку), в `bot.log` с трейсбеком, и отправляет
   игроку понятный текст (кроме `TelegramBadRequest`).
 - Смоук-тесты автономны (свой temp-DB), см. [SMOKE_INDEX.md](SMOKE_INDEX.md).
@@ -129,6 +145,7 @@ config.py  <-  все слои (константы)
 
 - Секреты (`BOT_TOKEN`, `ADMIN_IDS`, `DATABASE_PATH`, `NEWS_CHAT_ID`) — в `.env`
   (шаблон `.env.example`). В контейнере БД лежит в volume `/app/data`.
+  Путь FSM — `FSM_STORAGE_PATH` (см. выше и [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md)).
 - `VERSION`/`PREV_VERSION`/`VERSION_NOTES` — правило релиза описано в
   [AGENTS.md](AGENTS.md): бампать версию при каждом деплое.
 
