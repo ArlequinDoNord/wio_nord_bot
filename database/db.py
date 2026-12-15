@@ -18185,6 +18185,7 @@ PROCESSING_RECIPE_SKILLS = {
 CUT_RECIPE_SKILLS = {
     "Рецепт: Разделка рыбы": ("fish_cut", 100),
     "Рецепт: Разделка мяса": ("meat_cut", 100),
+    "Рецепт: Разделка грибов": ("mush_cut", 100),
 }
 
 
