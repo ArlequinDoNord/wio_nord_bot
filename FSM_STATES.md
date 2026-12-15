@@ -471,9 +471,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/inventory.py:1791` `inv_transfer_start` | `bot/handlers/inventory.py:1800` `inv_transfer_target` |
-| `amount` | `bot/handlers/inventory.py:1807` `inv_transfer_target` | `bot/handlers/inventory.py:1815` `inv_transfer_amount` |
-| `message` | `bot/handlers/inventory.py:1847` `inv_transfer_amount` | `bot/handlers/inventory.py:1856` `inv_transfer_message` |
+| `target` | `bot/handlers/inventory.py:1793` `inv_transfer_start` | `bot/handlers/inventory.py:1802` `inv_transfer_target` |
+| `amount` | `bot/handlers/inventory.py:1809` `inv_transfer_target` | `bot/handlers/inventory.py:1817` `inv_transfer_amount` |
+| `message` | `bot/handlers/inventory.py:1849` `inv_transfer_amount` | `bot/handlers/inventory.py:1858` `inv_transfer_message` |
 
 ### `KgbPassport` — `bot/handlers/kgb.py`
 
@@ -1247,7 +1247,7 @@
 - `inv_sellall:`: `bot/handlers/inventory.py:988`
 - `inv_sellmore:`: `bot/handlers/inventory.py:1250`
 - `inv_slot:`: `bot/handlers/inventory.py:897`
-- `inv_transfer:`: `bot/handlers/inventory.py:1763`
+- `inv_transfer:`: `bot/handlers/inventory.py:1765`
 - `inv_unequip:`: `bot/handlers/inventory.py:873`
 - `inv_unslot:`: `bot/handlers/inventory.py:932`
 - `inv_use:`: `bot/handlers/inventory.py:954`

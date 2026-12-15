@@ -10,7 +10,7 @@ from aiogram.fsm.state import State, StatesGroup
 from database.db import (
     get_inventory, get_item, process_item_use, remove_inventory_item,
     pay_player_from_treasury, get_treasury_balance, get_user, get_inventory_item,
-    get_inventory_expiry, get_all_users,
+    get_inventory_expiry, get_all_users, add_treasury, remove_nordmarks,
     add_inventory_item, update_item, get_db,
     get_equipment, set_equipment_slot, clear_equipment_slot, log_activity,
     get_fish_catches, take_fish_catch, sell_one_fish_catch, get_active_run,
@@ -1743,12 +1743,14 @@ async def fish_sell(callback: CallbackQuery):
     if await get_treasury_balance() < sell:
         await callback.message.answer(_TREASURY_EMPTY_TEXT)
         return
-    ok = await sell_one_fish_catch(user_id, item_id, weight)
-    if not ok:
-        await callback.message.answer("❌ Такого улова уже нет.")
-        return
     if not await pay_player_from_treasury(user_id, sell, "shop_sale", f"Продажа: {item['name']}"):
         await callback.message.answer(_TREASURY_EMPTY_TEXT)
+        return
+    ok = await sell_one_fish_catch(user_id, item_id, weight)
+    if not ok:
+        await remove_nordmarks(user_id, sell, "shop_sale_refund", f"Возврат: {item['name']}")
+        await add_treasury(sell, f"Возврат выкупа: {item['name']}")
+        await callback.message.answer("❌ Такого улова уже нет.")
         return
     await add_fish_sale_amount(user_id, sell)
     await mark_fish_kind_sold(user_id, item_id)
