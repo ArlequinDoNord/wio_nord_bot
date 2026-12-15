@@ -9,7 +9,8 @@ from aiogram.fsm.state import State, StatesGroup
 
 from database.db import (
     get_inventory, get_item, process_item_use, remove_inventory_item,
-    add_nordmarks, get_user, get_inventory_item, get_inventory_expiry, get_all_users,
+    pay_player_from_treasury, get_treasury_balance, get_user, get_inventory_item,
+    get_inventory_expiry, get_all_users,
     add_inventory_item, update_item, get_db,
     get_equipment, set_equipment_slot, clear_equipment_slot, log_activity,
     get_fish_catches, take_fish_catch, sell_one_fish_catch, get_active_run,
@@ -1043,6 +1044,24 @@ async def _fried_fish_cap(user_id: int, item, qty: int) -> tuple:
     return await _bucket_cap(user_id, item, qty, "fish")
 
 
+_TREASURY_EMPTY_TEXT = "🏦 Казна сейчас пуста — выкупить нечем. Попробуй позже или продай на рынке."
+
+
+async def _treasury_cap(qty: int, unit: int) -> tuple:
+    """Ужимает продажу по балансу казны: (qty, текст примечания, текст ошибки)."""
+    if unit <= 0:
+        return qty, "", ""
+    balance = await get_treasury_balance()
+    max_by_treasury = balance // unit
+    if max_by_treasury <= 0:
+        return 0, "", _TREASURY_EMPTY_TEXT
+    if qty > max_by_treasury:
+        note = (f"\n\n🏦 В казне сейчас {balance} НМ — выкуп ограничен {max_by_treasury} шт. "
+                f"Остальное — позже или на рынок.")
+        return max_by_treasury, note, ""
+    return qty, "", ""
+
+
 async def _sell_confirm(callback: CallbackQuery, item_id: int, qty: int):
     """Подтверждение продажи: сколько и за сколько, перед списанием."""
     user_id = callback.from_user.id
@@ -1156,6 +1175,17 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
         if cap_err:
             await callback.answer(cap_err, show_alert=True)
             return
+    # Казна платит из своего баланса: продажа ужимается по балансу, пустая казна — отказ.
+    unit = await recipe_unit_sell_value(user_id, item)
+    qty, treasury_note, treasury_err = await _treasury_cap(qty, unit)
+    if treasury_err:
+        await callback.answer(treasury_err, show_alert=True)
+        return
+    cap_note += treasury_note
+    total = unit * qty
+    if not await pay_player_from_treasury(user_id, total, "shop_sale", f"Продажа: {item['name']} x{qty}"):
+        await callback.answer(_TREASURY_EMPTY_TEXT, show_alert=True)
+        return
     # Отвечаем ровно один раз: с текстом, если продажа ужалась по лимиту.
     if cap_note:
         await callback.answer(cap_note.strip(), show_alert=True)
@@ -1163,8 +1193,6 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
         await callback.answer()
 
     await remove_inventory_item(user_id, item_id, qty)
-    total = await recipe_unit_sell_value(user_id, item) * qty
-    await add_nordmarks(user_id, total, "shop_sale", f"Продажа: {item['name']} x{qty}")
     await log_activity(user_id, "shop_sale", f"Продал «{item['name']}» x{qty} за {total} НМ")
     if bucket:
         await add_sale_amount(user_id, bucket, total)
@@ -1711,12 +1739,17 @@ async def fish_sell(callback: CallbackQuery):
             "использовать в рецептах."
         )
         return
+    sell = fish_sell_price(item['sell_price'])
+    if await get_treasury_balance() < sell:
+        await callback.message.answer(_TREASURY_EMPTY_TEXT)
+        return
     ok = await sell_one_fish_catch(user_id, item_id, weight)
     if not ok:
         await callback.message.answer("❌ Такого улова уже нет.")
         return
-    sell = fish_sell_price(item['sell_price'])
-    await add_nordmarks(user_id, sell, "shop_sale", f"Продажа: {item['name']}")
+    if not await pay_player_from_treasury(user_id, sell, "shop_sale", f"Продажа: {item['name']}"):
+        await callback.message.answer(_TREASURY_EMPTY_TEXT)
+        return
     await add_fish_sale_amount(user_id, sell)
     await mark_fish_kind_sold(user_id, item_id)
     await log_activity(user_id, "shop_sale", f"Продал «{item['name']}» за {sell} НМ")

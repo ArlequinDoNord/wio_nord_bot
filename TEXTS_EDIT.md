@@ -7464,6 +7464,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### kgb.btn_back_list
+
+- ТЕКУЩИЙ RU: `"🔙 К списку пилотов"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 To pilot list"`
+- ✏️ НОВЫЙ EN:
+
+
 ### kgb.btn_cancel
 
 - ТЕКУЩИЙ RU: `"❌ Отмена"`
@@ -7477,6 +7485,22 @@
 - ТЕКУЩИЙ RU: `"✅ Выдать паспорт"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"✅ Issue passport"`
+- ✏️ НОВЫЙ EN:
+
+
+### kgb.btn_fill
+
+- ТЕКУЩИЙ RU: `"📝 Заполнить паспорт"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📝 Fill in passport"`
+- ✏️ НОВЫЙ EN:
+
+
+### kgb.btn_fill_short
+
+- ТЕКУЩИЙ RU: `"📝 Паспорт"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📝 Passport"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -7546,9 +7570,9 @@
 
 ### kgb.card
 
-- ТЕКУЩИЙ RU: `"🪪 Карточка пилота\n\nФИО: {name}\nПозывной: {callsign}\nЗвание: {rank}\nДолжность: {position}\nВойска: {troops}\n\nВыдать паспорт по этой карточке?"`
+- ТЕКУЩИЙ RU: `"🪪 Карточка пилота\n\nФИО: {name}\nПозывной: {callsign}\nЗвание: {rank}\nДолжность: {position}\nВойска: {troops}"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🪪 Pilot card\n\nName: {name}\nCallsign: {callsign}\nRank: {rank}\nPosition: {position}\nTroops: {troops}\n\nIssue a passport from this card?"`
+- ТЕКУЩИЙ EN: `"🪪 Pilot card\n\nName: {name}\nCallsign: {callsign}\nRank: {rank}\nPosition: {position}\nTroops: {troops}"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -7749,6 +7773,14 @@
 - ТЕКУЩИЙ RU: `"🛂 Кому выдать паспорт? Выбери пилота:"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🛂 Who gets the passport? Pick a pilot:"`
+- ✏️ НОВЫЙ EN:
+
+
+### kgb.prefilled
+
+- ТЕКУЩИЙ RU: `"📋 Поля из карточки пилота уже подставлены — проверь и выдай. Пустые спроси."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"📋 Fields from the pilot card are already filled in — check and issue. Ask for the empty ones."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -8869,6 +8901,22 @@
 - ТЕКУЩИЙ RU: `"Из породы второго уровня медленно выползает кольчатое тело в броне — Червь!\n\n"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"A segmented armored body slowly crawls out of the second-level rock — a Worm!\n\n"`
+- ✏️ НОВЫЙ EN:
+
+
+### mkt.buyer_line
+
+- ТЕКУЩИЙ RU: `"👤 Заказчик: {buyer}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👤 Buyer: {buyer}"`
+- ✏️ НОВЫЙ EN:
+
+
+### mkt.buyer_state
+
+- ТЕКУЩИЙ RU: `"Государство"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"State"`
 - ✏️ НОВЫЙ EN:
 
 

@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **65**; полей-состояний: **265**; уникальных `callback_data`: **313**.
+Всего классов состояний: **65**; полей-состояний: **265**; уникальных `callback_data`: **312**.
 
 ## 1. Классы состояний по модулям
 
@@ -471,26 +471,26 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/inventory.py:1758` `inv_transfer_start` | `bot/handlers/inventory.py:1767` `inv_transfer_target` |
-| `amount` | `bot/handlers/inventory.py:1774` `inv_transfer_target` | `bot/handlers/inventory.py:1782` `inv_transfer_amount` |
-| `message` | `bot/handlers/inventory.py:1814` `inv_transfer_amount` | `bot/handlers/inventory.py:1823` `inv_transfer_message` |
+| `target` | `bot/handlers/inventory.py:1791` `inv_transfer_start` | `bot/handlers/inventory.py:1800` `inv_transfer_target` |
+| `amount` | `bot/handlers/inventory.py:1807` `inv_transfer_target` | `bot/handlers/inventory.py:1815` `inv_transfer_amount` |
+| `message` | `bot/handlers/inventory.py:1847` `inv_transfer_amount` | `bot/handlers/inventory.py:1856` `inv_transfer_message` |
 
 ### `KgbPassport` — `bot/handlers/kgb.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `photo` | `bot/handlers/kgb.py:392` `kgb_issue_go` | `bot/handlers/kgb.py:419` `kgb_photo_step`<br>`bot/handlers/kgb.py:429` `kgb_photo_wrong`<br>`bot/handlers/kgb.py:434` `kgb_photo_skip` |
-| `series` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `number` | `bot/handlers/kgb.py:505` `kgb_confirm` | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `full_name` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `position` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `rank` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `sex` | — | `bot/handlers/kgb.py:445` `kgb_sex_wrong`<br>`bot/handlers/kgb.py:480` `kgb_sex_step` |
-| `marital` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `birth` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `issue` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `marks` | — | `bot/handlers/kgb.py:458` `kgb_text_step` |
-| `confirm` | `bot/handlers/kgb.py:189` `_preview` | `bot/handlers/kgb.py:493` `kgb_confirm` |
+| `photo` | `bot/handlers/kgb.py:396` `kgb_issue_go` | `bot/handlers/kgb.py:423` `kgb_photo_step`<br>`bot/handlers/kgb.py:432` `kgb_photo_wrong`<br>`bot/handlers/kgb.py:437` `kgb_photo_skip` |
+| `series` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `number` | `bot/handlers/kgb.py:507` `kgb_confirm` | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `full_name` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `position` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `rank` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `sex` | — | `bot/handlers/kgb.py:447` `kgb_sex_wrong`<br>`bot/handlers/kgb.py:482` `kgb_sex_step` |
+| `marital` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `birth` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `issue` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `marks` | — | `bot/handlers/kgb.py:460` `kgb_text_step` |
+| `confirm` | `bot/handlers/kgb.py:186` `_preview` | `bot/handlers/kgb.py:495` `kgb_confirm` |
 
 ### `KvpFSM` — `bot/handlers/kvp.py`
 
@@ -513,9 +513,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `qty` | `bot/handlers/market_contracts.py:212` `contract_pick` | `bot/handlers/market_contracts.py:219` `contract_qty` |
-| `price` | `bot/handlers/market_contracts.py:229` `contract_qty` | `bot/handlers/market_contracts.py:237` `contract_price` |
-| `confirm` | `bot/handlers/market_contracts.py:246` `contract_price` | `bot/handlers/market_contracts.py:260` `contract_confirm` |
+| `qty` | `bot/handlers/market_contracts.py:215` `contract_pick` | `bot/handlers/market_contracts.py:222` `contract_qty` |
+| `price` | `bot/handlers/market_contracts.py:232` `contract_qty` | `bot/handlers/market_contracts.py:240` `contract_price` |
+| `confirm` | `bot/handlers/market_contracts.py:249` `contract_price` | `bot/handlers/market_contracts.py:263` `contract_confirm` |
 
 ### `NewsWrite` — `bot/handlers/news.py`
 
@@ -643,7 +643,7 @@
 | `forest_field:` | 3 | `forest_field:chance`, `forest_field:photo`, `forest_field:sell_price` |
 | `hq:` | 19 | `hq:farms`, `hq:menu`, `hq:noop`, `hq:order:all`, `hq:region_stats`, `hq:region_stats_refresh`, `hq:roster:0`, `hq:send`, `hq:wing`, `hq:wingadd`, `hq:wingcmd`, `hq:wingcmd_send`, `hq:wingdrop:0`, `hq:wingedit:callsign`, `hq:wingedit:emoji`, `hq:wingedit:name`, `hq:wingfarm:0`, `hq:wings`, `hq:wingtake:0` |
 | `inventory:` | 3 | `inventory:cat:documents`, `inventory:eq`, `inventory:list` |
-| `kgb:` | 9 | `kgb:archive`, `kgb:cancel`, `kgb:confirm`, `kgb:issue`, `kgb:keep`, `kgb:menu`, `kgb:nophoto`, `kgb:sex:f`, `kgb:sex:m` |
+| `kgb:` | 8 | `kgb:archive`, `kgb:cancel`, `kgb:confirm`, `kgb:issue`, `kgb:menu`, `kgb:nophoto`, `kgb:sex:f`, `kgb:sex:m` |
 | `kvp:` | 3 | `kvp:exit`, `kvp:resume`, `kvp:start` |
 | `lib:` | 2 | `lib:menu`, `lib:no_access` |
 | `libadmin:` | 3 | `libadmin:add`, `libadmin:list`, `libadmin:menu` |
@@ -802,15 +802,15 @@
 - `hq:wingcmd`: `bot/handlers/hq.py:583`
 - `hq:wingcmd_send`: `bot/handlers/hq.py:719`
 - `hq:wings`: `bot/handlers/hq.py:1047`
-- `inventory:eq`: `bot/handlers/inventory.py:518`
-- `inventory:list`: `bot/handlers/inventory.py:612`
-- `kgb:archive`: `bot/handlers/kgb.py:284`
-- `kgb:cancel`: `bot/handlers/kgb.py:517`
-- `kgb:confirm`: `bot/handlers/kgb.py:492`
-- `kgb:issue`: `bot/handlers/kgb.py:252`
-- `kgb:keep`: `bot/handlers/kgb.py:396`
-- `kgb:menu`: `bot/handlers/kgb.py:243`
-- `kgb:nophoto`: `bot/handlers/kgb.py:433`
+- `inventory:eq`: `bot/handlers/inventory.py:519`
+- `inventory:list`: `bot/handlers/inventory.py:613`
+- `kgb:archive`: `bot/handlers/kgb.py:287`
+- `kgb:cancel`: `bot/handlers/kgb.py:519`
+- `kgb:confirm`: `bot/handlers/kgb.py:494`
+- `kgb:issue`: `bot/handlers/kgb.py:255`
+- `kgb:keep`: `bot/handlers/kgb.py:400`
+- `kgb:menu`: `bot/handlers/kgb.py:246`
+- `kgb:nophoto`: `bot/handlers/kgb.py:436`
 - `kvp:exit`: `bot/handlers/kvp.py:754`
 - `kvp:resume`: `bot/handlers/kvp.py:304`
 - `kvp:start`: `bot/handlers/kvp.py:264`
@@ -846,10 +846,10 @@
 - `loc:storage_set`: `bot/handlers/admin.py:10596`
 - `logsite:back`: `bot/handlers/logging_site.py:452`
 - `logsite:enter`: `bot/handlers/logging_site.py:403`
-- `mkt:confirm`: `bot/handlers/market_contracts.py:259`
-- `mkt:contracts`: `bot/handlers/market_contracts.py:56`
-- `mkt:mine`: `bot/handlers/market_contracts.py:80`
-- `mkt:new`: `bot/handlers/market_contracts.py:160`
+- `mkt:confirm`: `bot/handlers/market_contracts.py:262`
+- `mkt:contracts`: `bot/handlers/market_contracts.py:57`
+- `mkt:mine`: `bot/handlers/market_contracts.py:81`
+- `mkt:new`: `bot/handlers/market_contracts.py:163`
 - `mvd:menu`: `bot/handlers/mvd.py:29`
 - `news:archive`: `bot/handlers/news.py:135`
 - `news:no_photo`: `bot/handlers/news.py:353`
@@ -950,8 +950,8 @@
 ### По префиксу (`F.data.startswith("...")`)
 
 - `\d+$`: `bot/handlers/admin.py:1618`; `bot/handlers/admin.py:6060`; `bot/handlers/admin.py:8820`; `bot/handlers/reports.py:200`
-- `\d{1,4}$`: `bot/handlers/market_contracts.py:218`
-- `\d{1,7}$`: `bot/handlers/market_contracts.py:236`; `bot/handlers/reports.py:135`; `bot/handlers/reports.py:164`
+- `\d{1,4}$`: `bot/handlers/market_contracts.py:221`
+- `\d{1,7}$`: `bot/handlers/market_contracts.py:239`; `bot/handlers/reports.py:135`; `bot/handlers/reports.py:164`
 - `act:`: `bot/handlers/admin.py:5854`
 - `addreq:`: `bot/handlers/admin.py:1817`
 - `aw_del:`: `bot/handlers/admin.py:4321`
@@ -1121,11 +1121,11 @@
 - `enemy:tog:`: `bot/handlers/admin.py:11234`
 - `enemy_drops:`: `bot/handlers/admin.py:7178`
 - `enemy_field:`: `bot/handlers/admin.py:6611`
-- `eqequip:[a-z0-9_]+:\d+$`: `bot/handlers/inventory.py:536`
-- `eqlock:[a-z0-9_]+$`: `bot/handlers/inventory.py:524`
+- `eqequip:[a-z0-9_]+:\d+$`: `bot/handlers/inventory.py:537`
+- `eqlock:[a-z0-9_]+$`: `bot/handlers/inventory.py:525`
 - `eqpart:`: `bot/handlers/admin.py:1650`
-- `eqslot:[a-z0-9_]+$`: `bot/handlers/inventory.py:529`
-- `equnequip:[a-z0-9_]+$`: `bot/handlers/inventory.py:568`
+- `eqslot:[a-z0-9_]+$`: `bot/handlers/inventory.py:530`
+- `equnequip:[a-z0-9_]+$`: `bot/handlers/inventory.py:569`
 - `f:`: `bot/handlers/dungeon.py:2232`; `bot/handlers/fishing.py:741`
 - `field:`: `bot/handlers/admin.py:2383`
 - `field:required_status`: `bot/handlers/admin.py:2097`
@@ -1158,8 +1158,8 @@
 - `fish:cast:\d+$`: `bot/handlers/fishing.py:656`
 - `fish:lake:\d+$`: `bot/handlers/fishing.py:583`
 - `fishbuy:`: `bot/handlers/shop.py:945`
-- `fishcatch:`: `bot/handlers/inventory.py:1388`
-- `fishgo:`: `bot/handlers/inventory.py:1639`
+- `fishcatch:`: `bot/handlers/inventory.py:1416`
+- `fishgo:`: `bot/handlers/inventory.py:1667`
 - `fishing:addfish:`: `bot/handlers/admin.py:8195`
 - `fishing:addlist:`: `bot/handlers/admin.py:8165`
 - `fishing:del:`: `bot/handlers/admin.py:8218`
@@ -1177,11 +1177,11 @@
 - `fishing_jx:new:`: `bot/handlers/admin.py:7948`
 - `fishing_jx:pick:`: `bot/handlers/admin.py:7900`
 - `fishing_jx:pool:`: `bot/handlers/admin.py:7871`
-- `fishmarket:`: `bot/handlers/inventory.py:1541`
+- `fishmarket:`: `bot/handlers/inventory.py:1569`
 - `fishoffer:`: `bot/handlers/shop.py:870`
-- `fishprice:`: `bot/handlers/inventory.py:1621`
-- `fishsell:`: `bot/handlers/inventory.py:1697`
-- `fishuse:`: `bot/handlers/inventory.py:1396`
+- `fishprice:`: `bot/handlers/inventory.py:1649`
+- `fishsell:`: `bot/handlers/inventory.py:1725`
+- `fishuse:`: `bot/handlers/inventory.py:1424`
 - `forest:add:`: `bot/handlers/admin.py:8992`
 - `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:504`
 - `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1270`
@@ -1239,32 +1239,32 @@
 - `hq:wingfarm:`: `bot/handlers/hq.py:463`
 - `hq:wingtake:`: `bot/handlers/hq.py:765`
 - `http`: `bot/handlers/library.py:362`
-- `inv_equip:`: `bot/handlers/inventory.py:842`
-- `inv_sell:`: `bot/handlers/inventory.py:977`
-- `inv_sell_ask:`: `bot/handlers/inventory.py:1098`
-- `inv_sell_keep1:`: `bot/handlers/inventory.py:997`
-- `inv_sell_ok:`: `bot/handlers/inventory.py:1120`
-- `inv_sellall:`: `bot/handlers/inventory.py:987`
-- `inv_sellmore:`: `bot/handlers/inventory.py:1222`
-- `inv_slot:`: `bot/handlers/inventory.py:896`
-- `inv_transfer:`: `bot/handlers/inventory.py:1730`
-- `inv_unequip:`: `bot/handlers/inventory.py:872`
-- `inv_unslot:`: `bot/handlers/inventory.py:931`
-- `inv_use:`: `bot/handlers/inventory.py:953`
-- `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:631`
-- `invitem:`: `bot/handlers/inventory.py:835`
+- `inv_equip:`: `bot/handlers/inventory.py:843`
+- `inv_sell:`: `bot/handlers/inventory.py:978`
+- `inv_sell_ask:`: `bot/handlers/inventory.py:1117`
+- `inv_sell_keep1:`: `bot/handlers/inventory.py:998`
+- `inv_sell_ok:`: `bot/handlers/inventory.py:1139`
+- `inv_sellall:`: `bot/handlers/inventory.py:988`
+- `inv_sellmore:`: `bot/handlers/inventory.py:1250`
+- `inv_slot:`: `bot/handlers/inventory.py:897`
+- `inv_transfer:`: `bot/handlers/inventory.py:1763`
+- `inv_unequip:`: `bot/handlers/inventory.py:873`
+- `inv_unslot:`: `bot/handlers/inventory.py:932`
+- `inv_use:`: `bot/handlers/inventory.py:954`
+- `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:632`
+- `invitem:`: `bot/handlers/inventory.py:836`
 - `itembuy:`: `bot/handlers/shop.py:1074`
-- `itemgo:`: `bot/handlers/inventory.py:1326`
-- `itemmarket:`: `bot/handlers/inventory.py:1230`
+- `itemgo:`: `bot/handlers/inventory.py:1354`
+- `itemmarket:`: `bot/handlers/inventory.py:1258`
 - `itemoffer:`: `bot/handlers/shop.py:1006`
-- `itemprice:`: `bot/handlers/inventory.py:1315`
+- `itemprice:`: `bot/handlers/inventory.py:1343`
 - `j:`: `bot/handlers/dungeon.py:2296`; `bot/handlers/fishing.py:809`
-- `kgb:arch:`: `bot/handlers/kgb.py:293`
-- `kgb:archcard:`: `bot/handlers/kgb.py:322`
-- `kgb:go:`: `bot/handlers/kgb.py:373`
-- `kgb:pick:`: `bot/handlers/kgb.py:268`
-- `kgb:sex:`: `bot/handlers/kgb.py:479`
-- `kgb:user:`: `bot/handlers/kgb.py:351`
+- `kgb:arch:`: `bot/handlers/kgb.py:296`
+- `kgb:archcard:`: `bot/handlers/kgb.py:325`
+- `kgb:go:`: `bot/handlers/kgb.py:376`
+- `kgb:pick:`: `bot/handlers/kgb.py:271`
+- `kgb:sex:`: `bot/handlers/kgb.py:481`
+- `kgb:user:`: `bot/handlers/kgb.py:354`
 - `kvp:attack:`: `bot/handlers/kvp.py:532`
 - `kvp:attempt:`: `bot/handlers/kvp.py:457`
 - `kvp:continue:`: `bot/handlers/kvp.py:426`
@@ -1313,11 +1313,11 @@
 - `mine:l3:\d+$`: `bot/handlers/mine.py:480`
 - `mine:level:\d+$`: `bot/handlers/mine.py:395`
 - `mine:menu:\d+$`: `bot/handlers/mine.py:388`
-- `mkt:cancel:\d+$`: `bot/handlers/market_contracts.py:145`
-- `mkt:close:\d+$`: `bot/handlers/market_contracts.py:134`
-- `mkt:newcat:[^:]+:\d+$`: `bot/handlers/market_contracts.py:175`
-- `mkt:pick:\d+$`: `bot/handlers/market_contracts.py:203`
-- `mkt:view:\d+$`: `bot/handlers/market_contracts.py:102`
+- `mkt:cancel:\d+$`: `bot/handlers/market_contracts.py:148`
+- `mkt:close:\d+$`: `bot/handlers/market_contracts.py:137`
+- `mkt:newcat:[^:]+:\d+$`: `bot/handlers/market_contracts.py:178`
+- `mkt:pick:\d+$`: `bot/handlers/market_contracts.py:206`
+- `mkt:view:\d+$`: `bot/handlers/market_contracts.py:103`
 - `mollusk:flee:\d+$`: `bot/handlers/dungeon.py:510`
 - `mollusk:hit:\d+$`: `bot/handlers/dungeon.py:392`
 - `mvd:arch:`: `bot/handlers/mvd.py:95`

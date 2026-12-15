@@ -93,10 +93,11 @@ async def main():
         init_db, close_db, add_user, add_inventory_item, get_inventory_item,
         get_user, ensure_forest_items, ensure_forest_mushrooms,
         get_forest_zone, update_forest_zone, load_wings_cache,
-        set_equipment_slot, get_equipment,
+        set_equipment_slot, get_equipment, add_treasury,
     )
 
     await init_db()
+    await add_treasury(100000, "тест: казна для выкупа")
 
     async def balance(uid):
         row = await get_user(uid)

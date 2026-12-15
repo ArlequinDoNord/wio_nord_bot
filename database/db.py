@@ -790,7 +790,6 @@ async def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             expires_at TIMESTAMP NOT NULL,
             closed_at TIMESTAMP,
-            FOREIGN KEY (buyer_id) REFERENCES users(user_id),
             FOREIGN KEY (item_id) REFERENCES items(id)
         );
         CREATE INDEX IF NOT EXISTS idx_market_contracts_status ON market_contracts(status);
@@ -1983,6 +1982,8 @@ async def init_db():
     await _migrate_sugar_visible()
     await _migrate_forel_prices()
     await _migrate_mine_ore_prices()
+    # Госзаказ казны: buyer_id = 0 не пользователь — снять FK на users (идемпотентно).
+    await _migrate_market_contract_buyer_fk()
     # Клан-холл: фото готового здания (добавляет клан, админ проставляет)
     await _ensure_column(conn, "clan_buildings", "building_photo_file_id", "TEXT")
     for _col in ("photo_dawn", "photo_day", "photo_sunset", "photo_night"):
@@ -2074,6 +2075,47 @@ async def _migrate_forel_prices():
         "UPDATE items SET price = 1066, sell_price = 533 "
         "WHERE name = 'Жареный форель' AND sell_price = 600")
     await conn.commit()
+
+
+async def _migrate_market_contract_buyer_fk():
+    """Госзаказ казны: buyer_id = TREASURY_ID (0) — не строка users, FK на users снимаем.
+
+    Пересборка market_contracts без FK на buyer_id; на свежей базе FK уже не создаётся.
+    Идемпотентно: если FK на buyer_id нет, ничего не делает.
+    """
+    conn = await get_db()
+    cur = await conn.execute("PRAGMA foreign_key_list(market_contracts)")
+    if not [r for r in await cur.fetchall() if r['from'] == 'buyer_id']:
+        return
+    await conn.commit()
+    await conn.execute("PRAGMA foreign_keys=OFF")
+    await conn.executescript("""
+        BEGIN;
+        CREATE TABLE market_contracts_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            buyer_id INTEGER NOT NULL,
+            item_id INTEGER NOT NULL,
+            qty INTEGER NOT NULL,
+            unit_price INTEGER NOT NULL,
+            total INTEGER NOT NULL,
+            tax INTEGER NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open',
+            supplier_id INTEGER,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            expires_at TIMESTAMP NOT NULL,
+            closed_at TIMESTAMP,
+            FOREIGN KEY (item_id) REFERENCES items(id)
+        );
+        INSERT INTO market_contracts_new (id, buyer_id, item_id, qty, unit_price, total, tax, status,
+            supplier_id, created_at, expires_at, closed_at)
+            SELECT id, buyer_id, item_id, qty, unit_price, total, tax, status,
+            supplier_id, created_at, expires_at, closed_at FROM market_contracts;
+        DROP TABLE market_contracts;
+        ALTER TABLE market_contracts_new RENAME TO market_contracts;
+        CREATE INDEX IF NOT EXISTS idx_market_contracts_status ON market_contracts(status);
+        COMMIT;
+    """)
+    await conn.execute("PRAGMA foreign_keys=ON")
 
 
 async def _migrate_mine_ore_prices():
@@ -2881,6 +2923,41 @@ def _restock_week_key(now_msk=None) -> str:
     return f"{year}-W{week:02d}"
 
 
+async def _restock_salt(salt) -> dict:
+    """Соль к выкладке: склад соли → переработка солевой руды (1 кусок → SALT_PACKS_PER_ORE) →
+    госзаказ на руду, если руды не хватает. Лишние пачки от куска уходят на склад как «Соль».
+    """
+    from config import MINE_SALT_ORE_NAME, SALT_PACKS_PER_ORE
+    from utils.market_contracts import place_state_orders
+    conn = await get_db()
+    sid, was = salt['id'], int(salt['stock'])
+    need = int(salt['restock_target']) - was
+    from_storage = await take_city_storage(sid, need)
+    left = need - from_storage
+    ore_used = from_ore = surplus = contracts = 0
+    cur = await conn.execute("SELECT id FROM items WHERE name = ?", (MINE_SALT_ORE_NAME,))
+    ore = await cur.fetchone()
+    ore_id = ore['id'] if ore else None
+    if left > 0 and ore_id:
+        ore_used = await take_city_storage(ore_id, -(-left // SALT_PACKS_PER_ORE))
+        from_ore = ore_used * SALT_PACKS_PER_ORE
+        useful = min(from_ore, left)
+        surplus = from_ore - useful
+        left -= useful
+        if surplus > 0:
+            await add_city_storage(sid, surplus, "restock_surplus")
+    if left > 0 and ore_id:
+        contracts = await place_state_orders(ore_id, -(-left // SALT_PACKS_PER_ORE))
+    produced = from_storage + from_ore - surplus
+    now = was + produced
+    if produced > 0:
+        await conn.execute(
+            "UPDATE items SET stock = ?, is_available = 1 WHERE id = ?", (now, sid))
+        await conn.commit()
+    return {"was": was, "now": now, "produced": produced, "from_storage": from_storage,
+            "ore_used": ore_used, "from_ore": from_ore, "surplus": surplus, "contracts": contracts}
+
+
 async def run_weekly_restock(now_msk=None) -> list:
     """Авто-выкладка товаров «как госпоставка».
 
@@ -2891,6 +2968,7 @@ async def run_weekly_restock(now_msk=None) -> list:
     остаток выше цели не трогаем. Безлимит (stock = -1) не пополняем.
     Возвращает список (название, было, стало) по выложенным товарам.
     """
+    from config import SALT_ITEM_NAME
     week = _restock_week_key(now_msk)
     if await get_setting(RESTOCK_SETTING_KEY) == week:
         return []
@@ -2898,7 +2976,7 @@ async def run_weekly_restock(now_msk=None) -> list:
     cursor = await conn.execute(
         "SELECT id, name, stock, restock_target FROM items "
         "WHERE IFNULL(restock_enabled, 0) = 1 AND IFNULL(restock_target, 0) > 0 "
-        "AND stock >= 0 AND stock < restock_target")
+        "AND stock >= 0 AND stock < restock_target AND name != ?", (SALT_ITEM_NAME,))
     rows = await cursor.fetchall()
     done = []
     for r in rows:
@@ -2909,6 +2987,21 @@ async def run_weekly_restock(now_msk=None) -> list:
         await conn.execute(
             "INSERT INTO admin_logs (admin_id, action, target_id, details) VALUES (0, 'restock', ?, ?)",
             (r['id'], f"{week}: {r['name']} было {r['stock']}, стало {r['restock_target']}"))
+    cursor = await conn.execute(
+        "SELECT id, name, stock, restock_target FROM items "
+        "WHERE name = ? AND IFNULL(restock_enabled, 0) = 1 AND IFNULL(restock_target, 0) > 0 "
+        "AND stock >= 0 AND stock < restock_target", (SALT_ITEM_NAME,))
+    salt = await cursor.fetchone()
+    if salt:
+        res = await _restock_salt(salt)
+        if res["produced"] > 0:
+            done.append((salt['name'], res["was"], res["now"]))
+        await conn.execute(
+            "INSERT INTO admin_logs (admin_id, action, target_id, details) VALUES (0, 'restock', ?, ?)",
+            (salt['id'], f"{week}: {salt['name']} было {res['was']}, стало {res['now']}; "
+                         f"со склада соли {res['from_storage']}, руды переработано {res['ore_used']} "
+                         f"→ {res['from_ore']} пачек, излишек на склад {res['surplus']}, "
+                         f"контрактов госзаказа {res['contracts']}"))
     await conn.execute(
         "INSERT INTO admin_logs (admin_id, action, target_id, details) VALUES (0, 'restock_week', NULL, ?)",
         (f"{week}: пополнено {len(done)} товаров" if done else f"{week}: пополнять нечего",))
@@ -4121,6 +4214,59 @@ async def transfer_from_treasury(to_user: int, amount: int, description: str = "
         (TREASURY_ID, to_user, amount, "treasury", description)
     )
     await conn.commit()
+
+
+async def pay_player_from_treasury(to_user: int, amount: int, tx_type: str = "shop_sale",
+                                   description: str = "") -> bool:
+    """Выкуп казной у пилота: платит игроку только если в казне есть amount НМ.
+
+    Списание и зачисление одной транзакцией; условие balance >= amount в самом UPDATE,
+    поэтому при нехватке баланс не меняется и возвращается False.
+    """
+    amount = int(amount)
+    if amount <= 0:
+        return True
+    conn = await get_db()
+    cur = await conn.execute(
+        "UPDATE treasury SET balance = balance - ? WHERE id = 1 AND balance >= ?",
+        (amount, amount))
+    if cur.rowcount != 1:
+        return False
+    await conn.execute("UPDATE users SET nordmarks = nordmarks + ? WHERE user_id = ?", (amount, to_user))
+    await conn.execute(
+        "INSERT INTO transactions (from_user, to_user, amount, tx_type, description) VALUES (?, ?, ?, ?, ?)",
+        (TREASURY_ID, to_user, amount, tx_type, description)
+    )
+    await conn.commit()
+    await _maybe_money_achievement(to_user)
+    return True
+
+
+async def take_city_storage(item_id: int, qty: int, source: str = "restock_take") -> int:
+    """Снимает с городского склада до qty единиц; возвращает фактически снятое (не меньше 0).
+
+    Каждое снятие пишется в city_storage_log отрицательным qty (источник — куда ушло).
+    """
+    qty = int(qty or 0)
+    if not item_id or qty <= 0:
+        return 0
+    conn = await get_db()
+    cur = await conn.execute("SELECT qty FROM city_storage WHERE item_id = ?", (item_id,))
+    row = await cur.fetchone()
+    have = int(row["qty"] or 0) if row else 0
+    take = min(qty, have)
+    if take <= 0:
+        return 0
+    cur = await conn.execute(
+        "UPDATE city_storage SET qty = qty - ?, updated_at = CURRENT_TIMESTAMP "
+        "WHERE item_id = ? AND qty >= ?", (take, item_id, take))
+    if cur.rowcount != 1:
+        return 0
+    await conn.execute(
+        "INSERT INTO city_storage_log (item_id, qty, source) VALUES (?, ?, ?)",
+        (item_id, -take, source))
+    await conn.commit()
+    return take
 
 
 async def get_treasury_stats() -> dict:

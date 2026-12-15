@@ -90,7 +90,9 @@ async def run():
     from bot.handlers import housing as hh
     import utils.crafting as crafting
 
+    from database.db import add_treasury
     await init_db()
+    await add_treasury(100000, "тест: казна для выкупа")
     await seed_default_items()
     await ensure_dungeon_shop_items()
     await ensure_life_items()

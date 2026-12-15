@@ -8,9 +8,10 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from database.db import get_db, get_item, get_user, user_is_tourist
+from database.db import TREASURY_ID, get_db, get_item, get_user, user_is_tourist
 from utils import market_contracts as MC
 from utils.helpers import plural_nordmark
+from utils.localization import t
 
 router = Router()
 
@@ -119,6 +120,8 @@ async def contract_view(callback: CallbackQuery):
         f"💰 {c['unit_price']} НМ за шт. · сумма {_money(c['total'])}\n"
         f"📌 Статус: {status.get(c['status'], c['status'])}\n"
     )
+    if c["buyer_id"] == TREASURY_ID:
+        text += t("mkt.buyer_line", buyer=t("mkt.buyer_state")) + "\n"
     buttons = []
     if c["status"] == "open":
         if c["buyer_id"] == uid:

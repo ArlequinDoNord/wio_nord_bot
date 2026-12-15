@@ -13,11 +13,15 @@
   * с SWITCH_AFTER_SUCCESSES успешных — возвращается всё, кроме CANCEL_TAX_SHARE от налога (вариант Б);
     часть налога из казны возвращается заказчику.
 - Срок — месяц (DURATION_DAYS). Истёкший контракт: эскроу возвращается полностью, налог остаётся (вариант А).
+- Госзаказ казны (buyer_id = TREASURY_ID, create_state_contract): без гражданства и без эскроу;
+  поставщик получает НМ из казны, руда уходит на городской склад, +опыт звания за поставку.
 """
 
+from config import STATE_CONTRACT_XP_REWARD
 from database.db import (
-    add_inventory_item, add_nordmarks, add_treasury, get_db, get_inventory_item,
-    get_item, get_user, remove_inventory_item, remove_nordmarks,
+    TREASURY_ID, add_city_storage, add_inventory_item, add_nordmarks, add_treasury, get_db,
+    get_inventory_item, get_item, get_treasury_balance, get_user, grant_activity_xp,
+    pay_player_from_treasury, remove_inventory_item, remove_nordmarks,
 )
 
 MIN_QTY = 20
@@ -28,6 +32,8 @@ TAX_PERCENT = 12
 SWITCH_AFTER_SUCCESSES = 5
 CANCEL_TAX_SHARE = 0.25
 DURATION_DAYS = 30
+STATE_ORDERS_MIN = 2
+STATE_ORDERS_MAX = 3
 
 
 def quote(item_sell_price: int, qty: int, unit_price: int) -> dict:
@@ -101,6 +107,51 @@ async def create_contract(buyer_id: int, item_id: int, qty: int, unit_price: int
     return True, cur.lastrowid
 
 
+async def create_state_contract(item_id: int, qty: int, unit_price: int) -> tuple:
+    """Госзаказ казны (заказчик — TREASURY_ID): без гражданства и без списания НМ при выставлении.
+
+    Казна платит поставщику при закрытии, поэтому здесь проверяется, что на сумму
+    контракта в казне хватает НМ. Возвращает (ok, id или текст ошибки).
+    """
+    item = await get_item(item_id)
+    if not item:
+        return False, "Предмет не найден."
+    if qty < MIN_QTY:
+        return False, f"Минимум в контракте {MIN_QTY} шт."
+    total = int(qty) * int(unit_price)
+    if await get_treasury_balance() < total:
+        return False, "В казне не хватает НМ на госзаказ."
+    conn = await get_db()
+    cur = await conn.execute(
+        "INSERT INTO market_contracts (buyer_id, item_id, qty, unit_price, total, tax, status, expires_at) "
+        "VALUES (?, ?, ?, ?, ?, 0, 'open', datetime('now', ?))",
+        (TREASURY_ID, item_id, qty, unit_price, total, f"+{DURATION_DAYS} days"))
+    await conn.commit()
+    return True, cur.lastrowid
+
+
+async def place_state_orders(item_id: int, shortfall_ore: int) -> int:
+    """Госзаказ на недостающую руду: 2–3 контракта по MIN_QTY с запасом.
+
+    Число = min(3, max(2, ceil(дефицит/MIN_QTY))). Уже открытые госзаказы на этот
+    предмет засчитываются. Возвращает число выставленных контрактов.
+    """
+    item = await get_item(item_id)
+    if not item or shortfall_ore <= 0:
+        return 0
+    want = min(STATE_ORDERS_MAX, max(STATE_ORDERS_MIN, -(-int(shortfall_ore) // MIN_QTY)))
+    open_now = await _count(
+        "SELECT COUNT(*) AS n FROM market_contracts WHERE buyer_id = ? AND item_id = ? "
+        "AND status = 'open' AND expires_at >= datetime('now')", (TREASURY_ID, item_id))
+    made = 0
+    for _ in range(max(0, want - open_now)):
+        ok, _res = await create_state_contract(item_id, MIN_QTY, int(item["sell_price"] or 0))
+        if not ok:
+            break
+        made += 1
+    return made
+
+
 async def _get(contract_id: int):
     conn = await get_db()
     cur = await conn.execute(
@@ -122,6 +173,9 @@ async def close_contract(supplier_id: int, contract_id: int) -> tuple:
     if not inv or int(inv["quantity"] or 0) < c["qty"]:
         return False, f"Нужно {c['qty']} шт. «{c['item_name']}» в инвентаре."
 
+    if c["buyer_id"] == TREASURY_ID:
+        return await _settle_state_contract(supplier_id, contract_id, c)
+
     await remove_inventory_item(supplier_id, c["item_id"], c["qty"])
     await add_nordmarks(supplier_id, c["total"], "market_contract_payout",
                         f"Контракт #{contract_id}: {c['item_name']} ×{c['qty']}")
@@ -132,6 +186,26 @@ async def close_contract(supplier_id: int, contract_id: int) -> tuple:
         "WHERE id = ?", (supplier_id, contract_id))
     await conn.commit()
     return True, f"Поставлено {c['qty']} шт. «{c['item_name']}», получено {c['total']} НМ."
+
+
+async def _settle_state_contract(supplier_id: int, contract_id: int, c) -> tuple:
+    """Госзаказ: казна платит из своего баланса, руда уходит на городской склад.
+
+    Опыт звания — раз за поставку (статус становится closed до начисления).
+    """
+    label = f"Госзаказ #{contract_id}: {c['item_name']} ×{c['qty']}"
+    if not await pay_player_from_treasury(supplier_id, c["total"], "market_contract_payout", label):
+        return False, "В казне сейчас не хватает НМ на госзаказ. Попробуй позже."
+    await remove_inventory_item(supplier_id, c["item_id"], c["qty"])
+    await add_city_storage(c["item_id"], c["qty"], f"state_contract #{contract_id}")
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE market_contracts SET status = 'closed', supplier_id = ?, closed_at = datetime('now') "
+        "WHERE id = ?", (supplier_id, contract_id))
+    await conn.commit()
+    xp = await grant_activity_xp(supplier_id, STATE_CONTRACT_XP_REWARD)
+    return True, (f"Поставлено {c['qty']} шт. «{c['item_name']}» на городской склад, "
+                  f"получено {c['total']} НМ, опыт звания +{xp['granted']}.")
 
 
 async def cancel_contract(buyer_id: int, contract_id: int) -> tuple:
@@ -164,8 +238,9 @@ async def expire_contracts() -> int:
         "WHERE status = 'open' AND expires_at < datetime('now')")
     rows = await cur.fetchall()
     for r in rows:
-        await add_nordmarks(r["buyer_id"], r["total"], "market_contract_refund",
-                            f"Истёк контракт #{r['id']}")
+        if r["buyer_id"] != TREASURY_ID:
+            await add_nordmarks(r["buyer_id"], r["total"], "market_contract_refund",
+                                f"Истёк контракт #{r['id']}")
         await conn.execute("UPDATE market_contracts SET status = 'expired' WHERE id = ?", (r["id"],))
     await conn.commit()
     return len(rows)

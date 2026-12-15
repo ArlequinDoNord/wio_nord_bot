@@ -168,6 +168,15 @@ async def run():
         cb_target = FakeCallback(HEAD, f"kgb:user:{TARGET}", message=FakeMessage(HEAD))
         await K.kgb_issue_target(cb_target, st)
         check("после выбора — карточка, без шага фото", await st.get_state() is None)
+        card_cbs = [cb for _, cb in buttons(cb_target.message)]
+        check("карточка: «Заполнить паспорт» и назад к списку",
+              f"kgb:go:{TARGET}" in card_cbs and "kgb:issue" in card_cbs)
+        check("в строке списка есть кнопка «Паспорт»",
+              any(cb == f"kgb:go:{TARGET}" for _, cb in buttons(cb_pick.message)))
+        cd = await K._card_defaults(TARGET)
+        check("подстановка: ФИО из карточки", cd.get("full_name") == "Цель")
+        check("подстановка: звание из карточки", bool(cd.get("rank")))
+        check("подстановка: пол не в карточке — не подставлен", "sex" not in cd)
         await K.kgb_issue_go(FakeCallback(HEAD, f"kgb:go:{TARGET}", message=FakeMessage(HEAD)), st)
         check("после «Выдать паспорт» — шаг фото", await st.get_state() == K.KgbPassport.photo.state)
 
@@ -193,12 +202,11 @@ async def run():
         await K.kgb_text_step(FakeMessage(HEAD, text="999999"), st)
         check("занятый номер отклонён", await st.get_state() == K.KgbPassport.number.state)
         await K.kgb_text_step(FakeMessage(HEAD, text="654321"), st)
-        check("свободный номер принят", await st.get_state() == K.KgbPassport.full_name.state)
-
-        await K.kgb_text_step(FakeMessage(HEAD, text="Иван Петров"), st)
+        pre = await st.get_data()
+        check("ФИО, звание из карточки подставлены сами", pre.get("full_name") == "Цель" and bool(pre.get("rank")))
+        check("должности в карточке нет — её спрашиваем", await st.get_state() == K.KgbPassport.position.state)
         await K.kgb_text_step(FakeMessage(HEAD, text="Пилот авиакрыла"), st)
-        await K.kgb_text_step(FakeMessage(HEAD, text="Сержант"), st)
-        check("дойдён до пола", await st.get_state() == K.KgbPassport.sex.state)
+        check("звание не спрашиваем, дойдён до пола", await st.get_state() == K.KgbPassport.sex.state)
         wrong_sex = FakeMessage(HEAD, text="мужчина")
         await K.kgb_sex_wrong(wrong_sex)
         check("текст вместо кнопки пола — повтор вопроса с кнопками",
@@ -237,7 +245,7 @@ async def run():
         await K.kgb_issue_go(FakeCallback(HEAD, f"kgb:go:{TARGET}", message=FakeMessage(HEAD)), st2)
         cb_warn = FakeCallback(HEAD, "kgb:nophoto", message=FakeMessage(HEAD))
         await K.kgb_photo_skip(cb_warn, st2)
-        for value in ("1234", "777777", "Иван", "Пилот", "Сержант"):
+        for value in ("1234", "777777", "Пилот авиакрыла"):
             await K.kgb_text_step(FakeMessage(HEAD, text=value), st2)
         await K.kgb_sex_step(FakeCallback(HEAD, "kgb:sex:f", message=FakeMessage(HEAD)), st2)
         for value in ("Замужем", "01.01.1995", "01.01.2026", "шрам"):

@@ -85,6 +85,9 @@ TEXT_STEPS = {
 
 STATE_BY_NAME = {s.state: s for s in ORDER + [KgbPassport.photo, KgbPassport.confirm]}
 
+# Поля, которые берутся из карточки пилота автоматически (см. _card_defaults).
+PREFILL_FIELDS = ("full_name", "position", "rank", "sex")
+
 
 def _cancel_row():
     return [InlineKeyboardButton(text=t("kgb.btn_cancel"), callback_data="kgb:cancel")]
@@ -116,41 +119,35 @@ def _confirm_kb():
     ])
 
 
-async def _ask(message: Message, state_obj: State, default: str = None):
+async def _ask(message: Message, state_obj: State):
     if state_obj == KgbPassport.sex:
-        if default in ("m", "f"):
-            label = t("kgb.btn_sex_m") if default == "m" else t("kgb.btn_sex_f")
-            rows = [[InlineKeyboardButton(text=t("kgb.btn_keep", value=label), callback_data="kgb:keep")],
-                    [InlineKeyboardButton(text=t("kgb.btn_sex_m"), callback_data="kgb:sex:m"),
-                     InlineKeyboardButton(text=t("kgb.btn_sex_f"), callback_data="kgb:sex:f")],
-                    _cancel_row()]
-            await message.answer(t(PROMPTS[state_obj.state]) + "\n\n" + t("kgb.from_card", value=label),
-                                 reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
-            return
         await message.answer(t(PROMPTS[state_obj.state]), reply_markup=_sex_kb())
-        return
-    if default and state_obj.state in TEXT_STEPS:
-        text = t(PROMPTS[state_obj.state]) + "\n\n" + t("kgb.from_card", value=default)
-        rows = [[InlineKeyboardButton(text=t("kgb.btn_keep", value=default), callback_data="kgb:keep")],
-                _cancel_row()]
-        await message.answer(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
         return
     await message.answer(t(PROMPTS[state_obj.state]), reply_markup=_cancel_kb())
 
 
-async def _advance(message: Message, state: FSMContext, current: State):
-    idx = ORDER.index(current)
-    if idx + 1 < len(ORDER):
-        nxt = ORDER[idx + 1]
+def _step_field(state_obj: State) -> str:
+    return TEXT_STEPS[state_obj.state][0] if state_obj.state in TEXT_STEPS else "sex"
+
+
+async def _next_step(message: Message, state: FSMContext, start: int):
+    """Следующий вопрос с позиции start. Поля, уже подставленные из карточки, пропускаются:
+    админ видит их на экране проверки и только подтверждает."""
+    data = await state.get_data()
+    if start == 0 and data.get("defaults"):
+        await message.answer(t("kgb.prefilled"))
+    for idx in range(start, len(ORDER)):
+        nxt = ORDER[idx]
+        if data.get(_step_field(nxt)):
+            continue
         await state.set_state(nxt)
-        default = None
-        if nxt.state in TEXT_STEPS or nxt == KgbPassport.sex:
-            data = await state.get_data()
-            field = TEXT_STEPS[nxt.state][0] if nxt.state in TEXT_STEPS else "sex"
-            default = (data.get("defaults") or {}).get(field)
-        await _ask(message, nxt, default)
+        await _ask(message, nxt)
         return
     await _preview(message, state)
+
+
+async def _advance(message: Message, state: FSMContext, current: State):
+    await _next_step(message, state, ORDER.index(current) + 1)
 
 
 async def _card_defaults(uid: int) -> dict:
@@ -197,10 +194,12 @@ async def _preview(message: Message, state: FSMContext):
 
 
 def _people_markup(page: int, users: list, item_cb: str, page_cb: str, back_cb: str,
-                   passports: dict = None) -> InlineKeyboardMarkup:
+                   passports: dict = None, extra_cb: str = None,
+                   extra_text: str = None) -> InlineKeyboardMarkup:
     """Список пилотов по страницам. passports: {user_id: ...} — у кого уже есть паспорт.
 
     В подписи таких пилотов стоит серия паспорта, чтобы не выдать второй по ошибке.
+    extra_cb/extra_text — необязательная вторая кнопка в той же строке пилота.
     """
     pages = max(1, (len(users) + PICK_PAGE_SIZE - 1) // PICK_PAGE_SIZE)
     page = max(0, min(page, pages - 1))
@@ -213,7 +212,10 @@ def _people_markup(page: int, users: list, item_cb: str, page_cb: str, back_cb: 
             label += f" (@{u['username']})"
         if uid in passports:
             label = t("kgb.has_passport_mark", series=passports[uid]['series']) + " " + label
-        rows.append([InlineKeyboardButton(text=label, callback_data=f"{item_cb}{uid}")])
+        row = [InlineKeyboardButton(text=label, callback_data=f"{item_cb}{uid}")]
+        if extra_cb:
+            row.append(InlineKeyboardButton(text=extra_text, callback_data=f"{extra_cb}{uid}"))
+        rows.append(row)
     nav = []
     if page > 0:
         nav.append(InlineKeyboardButton(text="◀️", callback_data=f"{page_cb}{page - 1}"))
@@ -226,7 +228,8 @@ def _people_markup(page: int, users: list, item_cb: str, page_cb: str, back_cb: 
 
 
 def _pick_markup(page: int, users: list, passports: dict = None) -> InlineKeyboardMarkup:
-    return _people_markup(page, users, "kgb:user:", "kgb:pick:", "kgb:menu", passports)
+    return _people_markup(page, users, "kgb:user:", "kgb:pick:", "kgb:menu", passports,
+                          extra_cb="kgb:go:", extra_text=t("kgb.btn_fill_short"))
 
 
 async def kgb_menu(callback: CallbackQuery):
@@ -362,9 +365,9 @@ async def kgb_issue_target(callback: CallbackQuery, state: FSMContext):
         return
     await state.clear()
     rows = [
-        [InlineKeyboardButton(text=t("kgb.btn_issue_go"), callback_data=f"kgb:go:{target_id}")],
+        [InlineKeyboardButton(text=t("kgb.btn_fill"), callback_data=f"kgb:go:{target_id}")],
         [InlineKeyboardButton(text=t("kgb.btn_profile"), callback_data=f"rathaus:{target_id}")],
-        [InlineKeyboardButton(text=t("kgb.btn_back"), callback_data="kgb:issue")],
+        [InlineKeyboardButton(text=t("kgb.btn_back_list"), callback_data="kgb:issue")],
     ]
     await callback.message.answer(await _card_text(target_id),
                                   reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
@@ -384,7 +387,8 @@ async def kgb_issue_go(callback: CallbackQuery, state: FSMContext):
         return
     await state.clear()
     defaults = await _card_defaults(target_id)
-    await state.update_data(target_id=target_id, defaults=defaults)
+    prefill = {k: v for k, v in defaults.items() if k in PREFILL_FIELDS}
+    await state.update_data(target_id=target_id, defaults=defaults, **prefill)
     warn = ""
     old = await get_passport(target_id)
     if old:
@@ -421,8 +425,7 @@ async def kgb_photo_step(message: Message, state: FSMContext):
         await state.clear()
         return
     await state.update_data(photo_file_id=message.photo[-1].file_id)
-    await state.set_state(ORDER[0])
-    await _ask(message, ORDER[0])
+    await _next_step(message, state, 0)
 
 
 @router.message(KgbPassport.photo)
@@ -437,8 +440,7 @@ async def kgb_photo_skip(callback: CallbackQuery, state: FSMContext):
         await state.clear()
         return
     await state.update_data(photo_file_id=None)
-    await state.set_state(ORDER[0])
-    await _ask(callback.message, ORDER[0])
+    await _next_step(callback.message, state, 0)
 
 
 @router.message(KgbPassport.sex)

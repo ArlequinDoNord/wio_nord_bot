@@ -1045,6 +1045,11 @@ MINE_LEVEL2_ORE_TARGET = 1000
 # карточки руды = шанс успеха по рангу, остаток до 100 — «пусто». Ранг выше 4 — как 4.
 MINE_COAL_NAME = "Уголь"
 MINE_SALT_ORE_NAME = "Солевая руда"
+# Соль (товар магазина): еженедельная выкладка идёт со склада и из солевой руды (1 кусок → 3 пачки).
+SALT_ITEM_NAME = "Соль"
+SALT_PACKS_PER_ORE = 3
+# Опыт звания за закрытый государственный контракт на солевую руду (раз за поставку).
+STATE_CONTRACT_XP_REWARD = 10
 MINE_DOLOMITE_NAME = "Доломит"
 MINE_PYRITE_NAME = "Пирит"
 MINE_ORE_WEIGHTS_BY_RANK = {

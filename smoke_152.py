@@ -96,6 +96,8 @@ async def run():
             failed += 1
             print(f"  FAIL: {name}")
 
+    from database.db import add_treasury
+    await add_treasury(100000, "тест: казна для выкупа")
     uid = 999152
     await add_user(uid, "tester152", "Тест", "")
 

@@ -20,10 +20,11 @@ async def run():
         ensure_recipes, ensure_water_fish, add_item, get_item_by_name,
         get_inventory_item, add_inventory_item, remove_inventory_item,
         get_inventory, get_ingredient_map, consume_ingredient,
-        remove_fish_catches_by_name, add_fish_catch, get_fish_catches,
+        remove_fish_catches_by_name, add_fish_catch, get_fish_catches, add_treasury,
     )
 
     await init_db()
+    await add_treasury(100000, "тест: казна для выкупа")
     await seed_default_items()
     await seed_dungeon()
     await ensure_dungeon_shop_items()
