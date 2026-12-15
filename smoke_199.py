@@ -5,7 +5,7 @@
 2. Дроп врага (шкура медведя) → источник «враг … — лес».
 3. Ягода убрана из зоны → источников не осталось (строка не показывается).
 4. Несуществующий предмет → пустой список.
-5. Строка есть только в карточке хранилища (storage_item), а не в редакторе.
+5. Строка есть только в карточке хранилища (render_item_card → _item_card_text_markup), а не в редакторе.
 """
 import os
 import sys
@@ -65,7 +65,7 @@ async def main():
     print("\n5. Карточка хранилища содержит строку")
     import inspect
     from bot.handlers import admin
-    src = inspect.getsource(admin.storage_item)
+    src = inspect.getsource(admin._item_card_text_markup)
     check("storage_item вызывает get_item_sources", "get_item_sources(item_id)" in src)
     check("строка выводится с подписью", "📍 Откуда получить" in src)
     edit_src = inspect.getsource(admin.edit_item_photo)

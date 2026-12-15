@@ -1073,20 +1073,30 @@ async def storage_category(callback: CallbackQuery):
     )
 
 
-@router.callback_query(F.data.startswith("storage:page:"))
-async def storage_page(callback: CallbackQuery):
-    await callback.answer()
-    if not await has_permission(callback.from_user.id, "can_manage_storage"):
-        return
-    page = int(callback.data.split(":")[2])
-    items = await get_all_items()
-    await callback.message.edit_text(
-        "📦 ХРАНИЛИЩЕ НОРДХАЙМА\n\n"
-        "🟢 — в продаже, 🟡 — почти распродан, 🔴 — скрыт, 🖼❌ — нет картинки. "
-        "Нажми на предмет для редактирования.",
-        reply_markup=storage_markup(items, page, cat_key="all",
-                                    no_photo=await items_without_photo_ids())
-    )
+def _item_gone_markup() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📦 Хранилище", callback_data="admin:storage")]
+    ])
+
+
+async def render_item_card(message: Message, item_id: int, *, edit: bool,
+                           notice: str | None = None) -> None:
+    """Карточка предмета «Хранилища»: товар перечитывается из БД.
+
+    edit=True правит экран (message — сообщение с кнопкой), иначе шлёт новое сообщение.
+    notice — строка сверху (итог сохранения), если нужна.
+    """
+    item = await get_item(item_id) if item_id else None
+    if not item:
+        text, kb = "❌ Предмет не найден.", _item_gone_markup()
+    else:
+        text, kb = await _item_card_text_markup(item)
+    if notice:
+        text = f"{notice}\n\n{text}"
+    if edit:
+        await message.edit_text(text, reply_markup=kb)
+    else:
+        await message.answer(text, reply_markup=kb)
 
 
 @router.callback_query(F.data.startswith("storage:item:"))
@@ -1095,11 +1105,11 @@ async def storage_item(callback: CallbackQuery, state: FSMContext):
     if not await has_permission(callback.from_user.id, "can_manage_storage"):
         return
     item_id = int(callback.data.split(":")[2])
-    item = await get_item(item_id)
-    if not item:
-        await callback.message.edit_text("❌ Предмет не найден.", reply_markup=storage_markup([]))
-        return
+    await render_item_card(callback.message, item_id, edit=True)
 
+
+async def _item_card_text_markup(item):
+    item_id = item['id']
     cat = ITEM_CATEGORIES.get(item['category'], item['category'])
     stock_text = "безлимит" if item['stock'] == -1 else str(item['stock'])
     if item.get('loot_only'):
@@ -1153,8 +1163,7 @@ async def storage_item(callback: CallbackQuery, state: FSMContext):
                                       callback_data=f"storage:purge:{item_id}")])
     rows.append([InlineKeyboardButton(text="⬅️ К категориям", callback_data="storage:cats")])
     rows.append([InlineKeyboardButton(text="📦 Хранилище", callback_data="admin:storage")])
-    kb = InlineKeyboardMarkup(inline_keyboard=rows)
-    await callback.message.edit_text(text, reply_markup=kb)
+    return text, InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def _restock_auto_markup(item_id: int, on: bool) -> InlineKeyboardMarkup:
@@ -1373,14 +1382,11 @@ async def storage_restock_amount(message: Message, state: FSMContext):
     await update_item(item_id, stock=stock, is_available=1)
     await log_action(message.from_user.id, 'storage_restock', None,
                      f"item={item['name']} id={item_id} stock={stock}")
+    await render_item_card(
+        message, item_id, edit=False,
+        notice=(f"✅ «{item['name']}» возвращён в магазин!\n"
+                f"Остаток: {'безлимит' if stock == -1 else stock}"))
     await state.clear()
-    await message.answer(
-        f"✅ «{item['name']}» возвращён в магазин!\n"
-        f"Остаток: {'безлимит' if stock == -1 else stock}",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="📦 В Хранилище", callback_data="admin:storage")]
-        ])
-    )
 
 
 @router.callback_query(F.data.startswith("storage:purge:"))
@@ -2083,7 +2089,7 @@ async def edit_item_pick(callback: CallbackQuery, state: FSMContext):
             [InlineKeyboardButton(text="🔆 Редкость", callback_data="field:rarity")],
             [InlineKeyboardButton(text="🏠 Тип жилья (дом)", callback_data="field:housing_type")],
             [InlineKeyboardButton(text="🏠 Слотов жилья", callback_data="field:housing_slots")],
-            [InlineKeyboardButton(text="🔙 Назад", callback_data="shop_admin:edit")],
+            [InlineKeyboardButton(text="🔙 Назад", callback_data=f"storage:item:{item_id}")],
         ])
     )
 
@@ -2125,7 +2131,11 @@ async def edit_item_field_status(callback: CallbackQuery, state: FSMContext):
 async def edit_item_field_req(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     data = await state.get_data()
-    item_id = data['item_id']
+    item_id = data.get('item_id')
+    if not item_id:
+        await state.clear()
+        await callback.message.edit_text("❌ Товар не найден.", reply_markup=_item_gone_markup())
+        return
     val = callback.data.split(":")[1]
     if val == "none":
         tag = None
@@ -2134,8 +2144,9 @@ async def edit_item_field_req(callback: CallbackQuery, state: FSMContext):
         tag = s['access_tag'] if s else None
     await update_item(item_id, required_status=tag)
     await log_action(callback.from_user.id, 'edit_item', None, f"item_id={item_id} required_status={tag}")
+    await render_item_card(callback.message, item_id, edit=True,
+                           notice="✅ Требуемый статус обновлён.")
     await state.clear()
-    await callback.message.answer("✅ Требуемый статус обновлён.")
 
 
 @router.callback_query(F.data == "field:photo")
@@ -2178,7 +2189,11 @@ async def edit_item_field_weapon_effect(callback: CallbackQuery, state: FSMConte
 async def edit_item_set_weapon_effect(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     data = await state.get_data()
-    item_id = data['item_id']
+    item_id = data.get('item_id')
+    if not item_id:
+        await state.clear()
+        await callback.message.edit_text("❌ Товар не найден.", reply_markup=_item_gone_markup())
+        return
     eff = callback.data.split(":", 2)[2]
     if eff in WEAPON_EFFECT_LABELS:
         await update_item(item_id, weapon_effect=eff)
@@ -2188,19 +2203,21 @@ async def edit_item_set_weapon_effect(callback: CallbackQuery, state: FSMContext
         label = "🚫 Без эффекта"
     await log_action(callback.from_user.id, 'edit_item', None,
                      f"item_id={item_id} weapon_effect={eff}")
+    await render_item_card(callback.message, item_id, edit=True,
+                           notice=f"✅ Эффект оружия обновлён: {label}")
     await state.clear()
-    await callback.message.answer(f"✅ Эффект оружия обновлён: {label}")
 
 
 def _after_photo_markup(item_id: int, category: str):
-    """Куда вернуться после картинки: к товарам категории, к товару или к категориям."""
+    """Куда вернуться после картинки: к товарам категории, к карточке, к категориям, в Хранилище."""
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     label = ITEM_CATEGORIES.get(category, category or "товары")
     rows = [
         [InlineKeyboardButton(text=f"📦 К товарам: {label}",
                               callback_data=f"storage:cat:{category}:page:0")],
-        [InlineKeyboardButton(text="🛒 К товару", callback_data=f"storage:item:{item_id}")],
+        [InlineKeyboardButton(text="🛒 К карточке", callback_data=f"storage:item:{item_id}")],
         [InlineKeyboardButton(text="⬅️ К категориям", callback_data="storage:cats")],
+        [InlineKeyboardButton(text="📦 Хранилище", callback_data="admin:storage")],
     ]
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -2212,7 +2229,7 @@ async def edit_item_photo(message: Message, state: FSMContext):
     item = await get_item(item_id)
     if not item:
         await state.clear()
-        await message.answer("❌ Товар не найден.")
+        await message.answer("❌ Товар не найден.", reply_markup=_item_gone_markup())
         return
     if message.text and message.text.strip() == "-":
         await update_item(item_id, photo_file_id=None)
@@ -2262,18 +2279,19 @@ async def edit_item_set_drink(callback: CallbackQuery, state: FSMContext):
     effect = callback.data.split(":")[2]
     data = await state.get_data()
     item_id = data.get('item_id')
-    item = await get_item(item_id)
+    item = await get_item(item_id) if item_id else None
     if not item:
         await state.clear()
-        await callback.message.answer("❌ Товар не найден.")
+        await callback.message.edit_text("❌ Товар не найден.", reply_markup=_item_gone_markup())
         return
     new_effect = None if effect in ("none", "") else effect
     await update_item(item_id, drink_effect=new_effect)
     label = DRINK_EFFECT_LABELS.get(new_effect) if new_effect in DRINK_EFFECT_LABELS else "не напиток"
     await log_action(callback.from_user.id, 'edit_item', None,
                      f"item_id={item_id} drink_effect={new_effect}")
+    await render_item_card(callback.message, item_id, edit=True,
+                           notice=f"✅ Тип напитка «{item['name']}» установлен: {label}.")
     await state.clear()
-    await callback.message.answer(f"✅ Тип напитка «{item['name']}» установлен: {label}.")
 
 
 @router.callback_query(F.data == "field:market_ok")
@@ -2285,14 +2303,15 @@ async def edit_item_field_market_toggle(callback: CallbackQuery, state: FSMConte
     item = await get_item(item_id) if item_id else None
     if not item:
         await state.clear()
-        await callback.message.answer("❌ Товар не найден.")
+        await callback.message.edit_text("❌ Товар не найден.", reply_markup=_item_gone_markup())
         return
     new_val = 0 if item.get('market_ok') else 1
     await update_item(item_id, market_ok=new_val)
     await log_action(callback.from_user.id, 'edit_item', None,
                      f"item_id={item_id} market_ok={new_val}")
     label = "можно продавать" if new_val else "только скупщик"
-    await callback.message.answer(f"✅ «{item['name']}»: 🏪 Рынок → {label}.")
+    await render_item_card(callback.message, item_id, edit=True,
+                           notice=f"✅ «{item['name']}»: 🏪 Рынок → {label}.")
     await state.clear()
 
 
@@ -2305,14 +2324,15 @@ async def edit_item_field_loot_toggle(callback: CallbackQuery, state: FSMContext
     item = await get_item(item_id) if item_id else None
     if not item:
         await state.clear()
-        await callback.message.answer("❌ Товар не найден.")
+        await callback.message.edit_text("❌ Товар не найден.", reply_markup=_item_gone_markup())
         return
     new_val = 0 if item.get('loot_only') else 1
     await update_item(item_id, loot_only=new_val)
     await log_action(callback.from_user.id, 'edit_item', None,
                      f"item_id={item_id} loot_only={new_val}")
     label = "только лут (в магазине нет)" if new_val else "продаётся в магазине"
-    await callback.message.answer(f"✅ «{item['name']}»: 🎯 Только лут → {label}.")
+    await render_item_card(callback.message, item_id, edit=True,
+                           notice=f"✅ «{item['name']}»: 🎯 Только лут → {label}.")
     await state.clear()
 
 
@@ -2368,7 +2388,7 @@ async def edit_item_field(callback: CallbackQuery, state: FSMContext):
     item = await get_item(data.get('item_id')) if data.get('item_id') else None
     if not item:
         await state.clear()
-        await callback.message.answer("❌ Товар не найден.")
+        await callback.message.answer("❌ Товар не найден.", reply_markup=_item_gone_markup())
         return
     label = EDIT_ITEM_FIELD_LABELS.get(field)
     current = _item_field_current_value(item, field)
@@ -2435,8 +2455,8 @@ async def edit_item_value(message: Message, state: FSMContext):
 
     await update_item(item_id, **{field: value})
     await log_action(message.from_user.id, 'edit_item', None, f"item_id={item_id} {field}={value}")
+    await render_item_card(message, item_id, edit=False, notice="✅ Изменения сохранены.")
     await state.clear()
-    await message.answer("✅ Изменения сохранены.")
 
 
 # ============ ФИНАНСЫ ============
