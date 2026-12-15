@@ -27,7 +27,7 @@ from database.db import (
     get_fish_offers, get_fish_offer, remove_fish_offer,
     get_item_offers, get_item_offer, remove_item_offer,
     add_fish_catch,
-    shop_price_for, get_award_bonus, bump_achievement,
+    shop_price_for, get_award_bonus, bump_achievement, shop_recipe_group,
 )
 from config import AWARD_MAX_SHOP_DISCOUNT
 from keyboards.keyboards import (
@@ -56,6 +56,24 @@ CATEGORIES = [
     "duel_gear", "duel_card",
 ]
 PER_PAGE = 6
+
+# Раздел «Рецепты»: подменю и виртуальные списки. В БД все товары — категория recipes,
+# разделение по имени (shop_recipe_group), без миграции.
+RECIPE_SUBMENUS = {
+    "recipes": ("recipes_scrolls", "recipes_books"),
+    "recipes_scrolls": ("recipes_craft", "recipes_cook"),
+}
+RECIPE_SUB_GROUPS = {
+    "recipes_scrolls": ("craft", "cook", "scroll_other"),
+    "recipes_books": ("book",),
+    "recipes_craft": ("craft",),
+    "recipes_cook": ("cook", "scroll_other"),
+}
+RECIPE_BACK = {
+    "recipes_books": "recipes",
+    "recipes_craft": "recipes_scrolls",
+    "recipes_cook": "recipes_scrolls",
+}
 
 
 class SpecialDeptBuy(StatesGroup):
@@ -142,6 +160,29 @@ async def visible_items(user_id: int, items) -> list:
     return result
 
 
+def recipe_item_group(item) -> str:
+    """Раздел рецепта; «Рецепт: …» без известного набора относится к готовке."""
+    return shop_recipe_group(item['name']) or "scroll_other"
+
+
+async def recipe_category_items(user_id: int, key: str) -> list:
+    """Товары виртуального раздела рецептов (recipes_scrolls/books/craft/cook)."""
+    items = await visible_items(user_id, await get_available_items(category="recipes"))
+    groups = RECIPE_SUB_GROUPS[key]
+    return [it for it in items if recipe_item_group(it) in groups]
+
+
+async def recipe_submenu_counts(user_id: int, key: str) -> dict:
+    """Счётчики кнопок подменю «Рецепты» / «Свитки рецептов» (по тому же классификатору)."""
+    items = await visible_items(user_id, await get_available_items(category="recipes"))
+    counts = {}
+    for sub in RECIPE_SUBMENUS[key]:
+        n = sum(1 for it in items if recipe_item_group(it) in RECIPE_SUB_GROUPS[sub])
+        if n:
+            counts[sub] = n
+    return counts
+
+
 def fish_offer_items(offers) -> list:
     """Псевдо-товары рыбного рынка для ленты каталога «Рынок»."""
     out = []
@@ -198,7 +239,7 @@ async def shop_cmd(message: Message):
     await shop_menu(message)
 
 
-from utils.localization import btn_labels
+from utils.localization import btn_labels, t
 
 
 @router.message(F.text.in_(btn_labels("btn.shop")))
@@ -261,6 +302,21 @@ async def shop_category(callback: CallbackQuery):
             await callback.message.answer("⛔ Рынок — только для пилотов.")
             return
         items = await market_offer_items()
+    elif category in RECIPE_SUBMENUS:
+        counts = await recipe_submenu_counts(callback.from_user.id, category)
+        if not counts:
+            await edit_or_replace(
+                callback.message,
+                "В этой категории пока нет доступных товаров.", None)
+            return
+        back_cb = "shop:catalog" if category == "recipes" else "shopcat:recipes"
+        await edit_or_replace(
+            callback.message,
+            f"{category_label(category)}\n{t('shop.rec.pick')}",
+            shop_catalog_keyboard(counts, back_cb=back_cb))
+        return
+    elif category in RECIPE_SUB_GROUPS:
+        items = await recipe_category_items(callback.from_user.id, category)
     else:
         items = await visible_items(callback.from_user.id, await get_available_items(category=category))
     if not items:
@@ -323,7 +379,10 @@ async def items_page_markup(items, category, page: int, user_id: int = None):
 
     if category == "market":
         buttons.append([InlineKeyboardButton(text="📜 Контракты на поставку", callback_data="mkt:contracts")])
-    buttons.append([InlineKeyboardButton(text="🔙 В каталог", callback_data="shop:catalog")])
+    if category in RECIPE_BACK:
+        buttons.append([InlineKeyboardButton(text="🔙 Назад", callback_data=f"shopcat:{RECIPE_BACK[category]}")])
+    else:
+        buttons.append([InlineKeyboardButton(text="🔙 В каталог", callback_data="shop:catalog")])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
@@ -351,6 +410,8 @@ async def shop_category_page(callback: CallbackQuery):
     category, page = callback.data.split(":")[1], int(callback.data.split(":")[2])
     if category == "market":
         items = await market_offer_items()
+    elif category in RECIPE_SUB_GROUPS:
+        items = await recipe_category_items(callback.from_user.id, category)
     else:
         items = await visible_items(callback.from_user.id, await get_available_items(category=category))
     await show_items_page(callback, category, items, page)

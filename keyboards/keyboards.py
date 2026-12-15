@@ -128,14 +128,14 @@ def shop_keyboard():
     ])
 
 
-def shop_catalog_keyboard(available: dict):
+def shop_catalog_keyboard(available: dict, back_cb: str = "back:main"):
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     from utils.helpers import category_label
     rows = []
     for key, count in available.items():
         label = category_label(key)
         rows.append([InlineKeyboardButton(text=f"{label} ({count})", callback_data=f"shopcat:{key}")])
-    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data="back:main")])
+    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data=back_cb)])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 

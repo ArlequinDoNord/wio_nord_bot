@@ -2752,6 +2752,11 @@ STRINGS = {
     "cat.market": {"ru": "🎪 Рынок", "en": "🎪 Market"},
     "cat.duel_gear": {"ru": "🥊 Дуэльное снаряжение", "en": "🥊 Duel gear"},
     "cat.duel_card": {"ru": "🎫 Клубные карты", "en": "🎫 Club cards"},
+    "shop.rec.scrolls": {"ru": "📜 Свитки рецептов", "en": "📜 Recipe scrolls"},
+    "shop.rec.books": {"ru": "📚 Книги рецептов", "en": "📚 Recipe books"},
+    "shop.rec.craft": {"ru": "🛠 Крафт", "en": "🛠 Crafting"},
+    "shop.rec.cook": {"ru": "🍳 Готовка", "en": "🍳 Cooking"},
+    "shop.rec.pick": {"ru": "Выбери раздел:", "en": "Pick a section:"},
     # Разделы магазина и инвентаря.
     "shop.catalog": {"ru": "Каталог", "en": "Catalog"},
     "shop.my_purchases": {"ru": "Мои покупки", "en": "My purchases"},

@@ -117,6 +117,8 @@ def category_label(category: str) -> str:
     from utils.localization import STRINGS, t
     if f"cat.{category}" in STRINGS:
         return t(f"cat.{category}")
+    if category.startswith("recipes_") and f"shop.rec.{category[8:]}" in STRINGS:
+        return t(f"shop.rec.{category[8:]}")
     return ITEM_CATEGORIES.get(category, category)
 
 

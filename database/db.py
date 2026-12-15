@@ -18047,6 +18047,14 @@ RECIPE_ITEM_PRICES = {
 }
 
 
+def recipe_scroll_sell_price(price: int) -> int:
+    """Цена продажи свитка рецепта: половина цены, но не ниже RECIPE_SCRAP_PRICE.
+
+    Здесь же место для отдельных цен редких свитков с врагов (решение владельца, позже).
+    """
+    return max(config.RECIPE_SCRAP_PRICE, price // 2)
+
+
 async def _merge_inventory(conn, from_item_id: int, to_item_id: int):
     """Переносит строки инвентаря с одного товара на другой, складывая количество.
 
@@ -18133,10 +18141,10 @@ async def ensure_recipe_shop_items():
             await conn.execute(
                 "UPDATE items SET description = ?, price = ?, sell_price = ?, rarity = ?, "
                 "category = 'recipes', is_available = 1 WHERE id = ?",
-                (desc, price, price // 2, r.get('rarity', 1), item['id']))
+                (desc, price, recipe_scroll_sell_price(price), r.get('rarity', 1), item['id']))
             changed = True
         else:
-            await add_item(item_name, desc, price, price // 2, r.get('rarity', 1),
+            await add_item(item_name, desc, price, recipe_scroll_sell_price(price), r.get('rarity', 1),
                            'recipes', -1, 0)
             changed = True
     # Гасим товары-рецепты, для которых рецепта в базе нет: продавать их бессмысленно,
@@ -18188,16 +18196,65 @@ CUT_RECIPE_SKILLS = {
     "Рецепт: Разделка грибов": ("mush_cut", 100),
 }
 
+# Разделы магазина «Рецепты» (товары категории recipes; разделение только по имени, без миграции).
+RECIPE_CRAFT_SCROLL_NAMES = (
+    RECIPE_ITEM_PREFIX + "Сварить яд",
+    RECIPE_ITEM_PREFIX + "Пара сапог",
+    RECIPE_ITEM_PREFIX + "Комбинированная наживка",
+    RECIPE_ITEM_PREFIX + "Энергетик",
+)
+RECIPE_COOK_SCROLL_NAMES = (
+    RECIPE_ITEM_PREFIX + "Рыбный пирог",
+    RECIPE_ITEM_PREFIX + "Жареные рыбные ломтики",
+    RECIPE_ITEM_PREFIX + "Рыбный стейк",
+    RECIPE_ITEM_PREFIX + "Изысканный рыбный стейк",
+    RECIPE_ITEM_PREFIX + "Жареные мясные ломтики",
+    RECIPE_ITEM_PREFIX + "Мясной стейк",
+    RECIPE_ITEM_PREFIX + "Изысканный мясной стейк",
+    RECIPE_ITEM_PREFIX + "Обычное рагу из грибов",
+    RECIPE_ITEM_PREFIX + "Грибное жаркое",
+    RECIPE_ITEM_PREFIX + "Грибное карпачо",
+    RECIPE_ITEM_PREFIX + "Малая настойка здоровья",
+    RECIPE_ITEM_PREFIX + "Улучшенная настойка здоровья",
+)
+
+
+def shop_recipe_group(item_name: str):
+    """Раздел товара категории recipes по имени: 'craft' | 'cook' | 'scroll_other' | 'book' | None.
+
+    'scroll_other' — «Рецепт: …», которого нет в известных наборах; витрина относит его к готовке.
+    """
+    name = item_name or ""
+    if name.startswith(BOOK_ITEM_PREFIX):
+        return "book"
+    if not name.startswith(RECIPE_ITEM_PREFIX):
+        return None
+    if name in PROCESSING_RECIPE_SKILLS or name in CUT_RECIPE_SKILLS or name in RECIPE_CRAFT_SCROLL_NAMES:
+        return "craft"
+    if name in RECIPE_COOK_SCROLL_NAMES:
+        return "cook"
+    return "scroll_other"
+
+
+async def _sync_recipe_sell_price(name: str, sell: int) -> None:
+    """Выставляет цену продажи свитку-навыку (UPDATE на каждом старте, идемпотентно)."""
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE items SET sell_price = ? WHERE name = ? AND category = 'recipes' AND sell_price != ?",
+        (sell, name, sell))
+    await conn.commit()
+
 
 async def ensure_cutting_recipes() -> None:
     """Создаёт рецепты разделки как товары магазина (идемпотентно)."""
     for name, (skill, price) in CUT_RECIPE_SKILLS.items():
         if await get_item_by_name(name):
+            await _sync_recipe_sell_price(name, config.RECIPE_SCRAP_PRICE)
             continue
         item_id = await add_item(
             name=name,
             description="Открывает разделку рыбы или мяса на кухне: требуха, ломтики, филе. Изучается использованием.",
-            price=price, sell_price=0, rarity=1, category="recipes", stock=-1, added_by=0,
+            price=price, sell_price=config.RECIPE_SCRAP_PRICE, rarity=1, category="recipes", stock=-1, added_by=0,
             ap_cost=0, damage=0, heal=0, market_ok=0)
         await update_item(item_id, is_available=1)
 
@@ -18239,11 +18296,12 @@ async def ensure_processing_recipes() -> None:
     """Создаёт четыре рецепта переработки как товары магазина (идемпотентно)."""
     for name, (skill, price) in PROCESSING_RECIPE_SKILLS.items():
         if await get_item_by_name(name):
+            await _sync_recipe_sell_price(name, config.RECIPE_SCRAP_PRICE)
             continue
         item_id = await add_item(
             name=name,
             description="Открывает переработку грибов или ягод этого вида на кухне. Изучается использованием.",
-            price=price, sell_price=0, rarity=1, category="recipes", stock=-1, added_by=0,
+            price=price, sell_price=config.RECIPE_SCRAP_PRICE, rarity=1, category="recipes", stock=-1, added_by=0,
             ap_cost=0, damage=0, heal=0, market_ok=0)
         await update_item(item_id, is_available=1)
 
