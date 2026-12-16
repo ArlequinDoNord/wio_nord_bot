@@ -34,7 +34,7 @@ from database.db import (
     get_sale_tax_percent, set_sale_tax_percent,
     get_special_dept_code, set_special_dept_code,
     get_salaried_users, get_user_salary, set_user_salary, pay_salaries,
-    get_role_salary_recipients, get_transactions_history,
+    get_role_salary_recipients, get_transactions_history, list_role_holders,
     get_treasury_debts,
     get_all_locations, get_location, create_location, update_location_access,
     update_location_content, update_location_photos, location_access_label,
@@ -3319,6 +3319,32 @@ async def _delegable_roles(admin_id: int) -> list:
     return out
 
 
+async def _roles_overview(admin_id: int) -> tuple:
+    """Экран ролей: таблица занятых ролей и кнопка снятия на каждую, которую admin может снять."""
+    from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+    from keyboards.keyboards import back_to_main
+    full = await has_permission(admin_id, "can_manage_admins")
+    allowed = set(ROLES.keys()) - {"super_admin"} if full else set(await _delegable_roles(admin_id))
+    order = list(ROLES.keys())
+    holders = sorted(await list_role_holders(),
+                     key=lambda h: order.index(h['role']) if h['role'] in order else len(order))
+    lines = ["👑 УПРАВЛЕНИЕ РОЛЯМИ", "", "Занятые роли (нажми на строку, чтобы снять):"]
+    rows = []
+    if not holders:
+        lines.append("Ни одной роли не присвоено.")
+    for h in holders:
+        name = h['first_name'] or (f"@{h['username']}" if h['username'] else str(h['telegram_id']))
+        label = role_label(h['role'])
+        lines.append(f"• {label} — {name}")
+        if h['role'] in allowed:
+            rows.append([InlineKeyboardButton(
+                text=f"🔻 {label} — {name}",
+                callback_data=f"rolrev:{h['telegram_id']}:{h['role']}")])
+    rows.append([InlineKeyboardButton(text="➕ Выдать роль пилоту", callback_data="rolrev:pick")])
+    rows.append(back_to_main().inline_keyboard[0])
+    return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows)
+
+
 @router.callback_query(F.data == "admin:roles")
 async def admin_roles(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
@@ -3330,11 +3356,58 @@ async def admin_roles(callback: CallbackQuery, state: FSMContext):
         await callback.message.answer("❌ Нет прав для управления ролями.")
         return
     await state.set_state(AdminRoles.target)
-    markup = await pilot_picker_markup("roles_action")
-    await callback.message.answer(
-        "👑 УПРАВЛЕНИЕ РОЛЯМИ\n\nВыбери пилота:",
-        reply_markup=markup
-    )
+    text, markup = await _roles_overview(callback.from_user.id)
+    await callback.message.answer(text, reply_markup=markup)
+
+
+@router.callback_query(F.data.startswith("rolrev:"))
+async def roles_revoke_ask(callback: CallbackQuery, state: FSMContext):
+    from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+    parts = callback.data.split(":")
+    admin = callback.from_user.id
+    if parts[1] == "pick":
+        await callback.answer()
+        await state.set_state(AdminRoles.target)
+        markup = await pilot_picker_markup("roles_action")
+        await callback.message.answer("Выбери пилота:", reply_markup=markup)
+        return
+    if parts[1] == "list":
+        await callback.answer()
+        text, markup = await _roles_overview(admin)
+        await callback.message.edit_text(text, reply_markup=markup)
+        return
+    target_id, role = int(parts[1]), parts[2]
+    if role == "super_admin":
+        await callback.answer("❌ Роль «Хранитель» снимается только командой.", show_alert=True)
+        return
+    await callback.answer()
+    target = await get_user(target_id)
+    name = (target['first_name'] if target else None) or str(target_id)
+    markup = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="✅ Да, снять", callback_data=f"roldo:{target_id}:{role}")],
+        [InlineKeyboardButton(text="⬅️ Отмена", callback_data="rolrev:list")],
+    ])
+    await callback.message.edit_text(
+        f"Снять роль «{role_label(role)}» у {name}?", reply_markup=markup)
+
+
+@router.callback_query(F.data.startswith("roldo:"))
+async def roles_revoke_confirmed(callback: CallbackQuery, state: FSMContext):
+    _, uid_s, role = callback.data.split(":")
+    target_id = int(uid_s)
+    admin = callback.from_user.id
+    if role == "super_admin":
+        await callback.answer("❌ Роль «Хранитель» снимается только командой.", show_alert=True)
+        return
+    ok, msg = await remove_role(admin, target_id, role)
+    if ok:
+        await notify_user_t(callback.bot, target_id, "pers.duty.remove", label=role_label(role))
+    await callback.answer(("✅ " if ok else "❌ ") + msg, show_alert=not ok)
+    text, markup = await _roles_overview(admin)
+    try:
+        await callback.message.edit_text(text, reply_markup=markup)
+    except Exception:
+        await callback.message.answer(text, reply_markup=markup)
 
 
 @router.message(AdminRoles.target)

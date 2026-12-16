@@ -4954,6 +4954,21 @@ async def pay_role_salaries() -> dict:
     return {"paid": paid, "debt": debt, "reserves": reserves, "skipped": skipped}
 
 
+async def list_role_holders() -> list:
+    """Все занятые роли: [{telegram_id, role, first_name, username}], по алфавиту игроков."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT ur.telegram_id, ur.role, u.first_name, u.username "
+        "FROM user_roles ur LEFT JOIN users u ON u.user_id = ur.telegram_id "
+        "ORDER BY u.first_name, ur.telegram_id, ur.role"
+    )
+    return [
+        {'telegram_id': r['telegram_id'], 'role': r['role'],
+         'first_name': r['first_name'], 'username': r['username']}
+        for r in await cursor.fetchall()
+    ]
+
+
 async def get_role_salary_recipients() -> list:
     """Список получателей окладов за должности (для раздела «Зарплаты»).
 
