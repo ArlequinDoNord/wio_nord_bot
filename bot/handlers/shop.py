@@ -24,7 +24,7 @@ from database.db import (
     get_item_by_name, HOUSING_TYPES, HOUSING_ORDER,
     get_special_dept_code, get_special_fails, register_special_fail,
     is_special_blocked, special_dept_block_left_minutes, clear_special_blocked,
-    get_fish_offers, get_fish_offer, remove_fish_offer,
+    get_fish_offers, get_fish_offer,
     get_item_offers, get_item_offer,
     add_fish_catch,
     shop_price_for, get_award_bonus, bump_achievement, shop_recipe_group,
@@ -979,24 +979,39 @@ async def fish_buy(callback: CallbackQuery):
                               "«🔕 Снять с продажи».", show_alert=True)
         return
 
-    user = await get_user(user_id)
+    from database.db import inventory_limit_lock, claim_fish_offer, restore_fish_offer
     price = offer['price']
-    if user['nordmarks'] < price:
-        await callback.message.answer(
-            f"❌ Недостаточно. Нужно {price} {plural_nordmark(price)}")
-        return
-
     now = int(time.time())
-    await remove_nordmarks(user_id, price, "shop_purchase",
-                           f"Покупка улова: {offer['name']}")
     # Покупка улова попадает в «Улов», а не в инвентарь. Рыба продолжает портиться
     # у покупателя (в магазине срок был заморожен), находки-ресурсы не портятся.
     bought_item = await get_item(offer['item_id'])
     kind = "fish" if (bought_item and bought_item.get('category') == 'fishing') else "resource"
     remaining = offer.get('remaining_sec')
     expires_at = str(now + max(1, int(remaining))) if kind == "fish" and remaining else None
-    await add_fish_catch(user_id, offer['item_id'], offer['weight'] or 1, kind=kind,
-                         expires_at=expires_at)
+    # Лот забираем атомарно до списания денег: второй покупатель и продавец, снимающий
+    # объявление, получают «уже продан» и деньги не двигаются. Всё под общим локом с покупками.
+    async with inventory_limit_lock():
+        if not await get_fish_offer(offer_id):
+            await edit_or_replace(callback.message, "❌ Этот улов уже продан.", None)
+            return
+        user = await get_user(user_id)
+        if user['nordmarks'] < price:
+            await callback.message.answer(
+                f"❌ Недостаточно. Нужно {price} {plural_nordmark(price)}")
+            return
+        if not await claim_fish_offer(offer_id):
+            await edit_or_replace(callback.message, "❌ Этот улов уже продан.", None)
+            return
+        await remove_nordmarks(user_id, price, "shop_purchase",
+                               f"Покупка улова: {offer['name']}")
+        try:
+            await add_fish_catch(user_id, offer['item_id'], offer['weight'] or 1, kind=kind,
+                                 expires_at=expires_at)
+        except Exception:
+            await add_nordmarks(user_id, price, "shop_refund",
+                                f"Возврат: улов не выдан ({offer['name']})")
+            await restore_fish_offer(offer)
+            raise
 
     sale_tax = await get_sale_tax_percent()
     tax_amount = int(price * sale_tax / 100)
@@ -1006,7 +1021,6 @@ async def fish_buy(callback: CallbackQuery):
     await add_treasury(tax_amount, f"Налог: {offer['name']}")
     await bump_achievement(offer['seller_id'], "trader", 1)
 
-    await remove_fish_offer(offer_id)
     await log_activity(user_id, "shop_purchase",
                        f"Купил улов «{offer['name']}» за {price} НМ")
     await log_activity(offer['seller_id'], "shop_sale",
@@ -1188,8 +1202,8 @@ async def _cancel_offer(callback: CallbackQuery, kind: str, offer_id: int):
     name = item['name'] if item else f"предмет #{offer['item_id']}"
     rows = []
 
+    from database.db import claim_item_offer, claim_fish_offer
     if kind == "item":
-        from database.db import claim_item_offer
         if not await claim_item_offer(offer_id):
             await callback.answer("❌ Объявления уже нет — его купили или сняли.",
                                   show_alert=True)
@@ -1200,7 +1214,10 @@ async def _cancel_offer(callback: CallbackQuery, kind: str, offer_id: int):
         rows.append([InlineKeyboardButton(
             text="🎒 Посмотреть предмет", callback_data=f"invitem:{offer['item_id']}")])
     else:
-        await remove_fish_offer(offer_id)
+        if not await claim_fish_offer(offer_id):
+            await callback.answer("❌ Объявления уже нет — его купили или сняли.",
+                                  show_alert=True)
+            return
         rem = max(1, int(offer['remaining_sec'] or 1))
         is_fish = bool(item) and item.get('category') == 'fishing'
         expires_at = str(int(time.time()) + rem) if is_fish else None

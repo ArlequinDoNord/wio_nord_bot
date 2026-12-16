@@ -471,9 +471,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/inventory.py:1802` `inv_transfer_start` | `bot/handlers/inventory.py:1811` `inv_transfer_target` |
-| `amount` | `bot/handlers/inventory.py:1818` `inv_transfer_target` | `bot/handlers/inventory.py:1826` `inv_transfer_amount` |
-| `message` | `bot/handlers/inventory.py:1858` `inv_transfer_amount` | `bot/handlers/inventory.py:1867` `inv_transfer_message` |
+| `target` | `bot/handlers/inventory.py:1797` `inv_transfer_start` | `bot/handlers/inventory.py:1806` `inv_transfer_target` |
+| `amount` | `bot/handlers/inventory.py:1813` `inv_transfer_target` | `bot/handlers/inventory.py:1821` `inv_transfer_amount` |
+| `message` | `bot/handlers/inventory.py:1853` `inv_transfer_amount` | `bot/handlers/inventory.py:1862` `inv_transfer_message` |
 
 ### `KgbPassport` — `bot/handlers/kgb.py`
 
@@ -975,8 +975,8 @@
 - `berry:row:(glade|clearing):.+$`: `bot/handlers/admin_berries.py:96`
 - `berry:zone:(glade|clearing)$`: `bot/handlers/admin_berries.py:76`
 - `buy5_nord:`: `bot/handlers/shop.py:564`
-- `buy_housing:`: `bot/handlers/shop.py:1286`
-- `buy_housing_cancel:`: `bot/handlers/shop.py:1277`
+- `buy_housing:`: `bot/handlers/shop.py:1303`
+- `buy_housing_cancel:`: `bot/handlers/shop.py:1294`
 - `buy_nord:`: `bot/handlers/shop.py:554`
 - `cat:`: `bot/handlers/admin.py:1539`
 - `city/`: `bot/handlers/locations.py:100`
@@ -1160,8 +1160,8 @@
 - `fish:cast:\d+$`: `bot/handlers/fishing.py:656`
 - `fish:lake:\d+$`: `bot/handlers/fishing.py:583`
 - `fishbuy:`: `bot/handlers/shop.py:963`
-- `fishcatch:`: `bot/handlers/inventory.py:1425`
-- `fishgo:`: `bot/handlers/inventory.py:1676`
+- `fishcatch:`: `bot/handlers/inventory.py:1420`
+- `fishgo:`: `bot/handlers/inventory.py:1671`
 - `fishing:addfish:`: `bot/handlers/admin.py:8268`
 - `fishing:addlist:`: `bot/handlers/admin.py:8238`
 - `fishing:del:`: `bot/handlers/admin.py:8291`
@@ -1179,11 +1179,11 @@
 - `fishing_jx:new:`: `bot/handlers/admin.py:8021`
 - `fishing_jx:pick:`: `bot/handlers/admin.py:7973`
 - `fishing_jx:pool:`: `bot/handlers/admin.py:7944`
-- `fishmarket:`: `bot/handlers/inventory.py:1578`
+- `fishmarket:`: `bot/handlers/inventory.py:1573`
 - `fishoffer:`: `bot/handlers/shop.py:888`
-- `fishprice:`: `bot/handlers/inventory.py:1658`
-- `fishsell:`: `bot/handlers/inventory.py:1734`
-- `fishuse:`: `bot/handlers/inventory.py:1433`
+- `fishprice:`: `bot/handlers/inventory.py:1653`
+- `fishsell:`: `bot/handlers/inventory.py:1729`
+- `fishuse:`: `bot/handlers/inventory.py:1428`
 - `forest:add:`: `bot/handlers/admin.py:9065`
 - `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:504`
 - `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1270`
@@ -1249,16 +1249,16 @@
 - `inv_sellall:`: `bot/handlers/inventory.py:988`
 - `inv_sellmore:`: `bot/handlers/inventory.py:1250`
 - `inv_slot:`: `bot/handlers/inventory.py:897`
-- `inv_transfer:`: `bot/handlers/inventory.py:1774`
+- `inv_transfer:`: `bot/handlers/inventory.py:1769`
 - `inv_unequip:`: `bot/handlers/inventory.py:873`
 - `inv_unslot:`: `bot/handlers/inventory.py:932`
 - `inv_use:`: `bot/handlers/inventory.py:954`
 - `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:632`
 - `invitem:`: `bot/handlers/inventory.py:836`
-- `itembuy:`: `bot/handlers/shop.py:1092`
+- `itembuy:`: `bot/handlers/shop.py:1106`
 - `itemgo:`: `bot/handlers/inventory.py:1354`
 - `itemmarket:`: `bot/handlers/inventory.py:1258`
-- `itemoffer:`: `bot/handlers/shop.py:1024`
+- `itemoffer:`: `bot/handlers/shop.py:1038`
 - `itemprice:`: `bot/handlers/inventory.py:1343`
 - `j:`: `bot/handlers/dungeon.py:2296`; `bot/handlers/fishing.py:809`
 - `kgb:arch:`: `bot/handlers/kgb.py:296`
@@ -1332,8 +1332,8 @@
 - `news:view:`: `bot/handlers/news.py:199`
 - `nii:set:`: `bot/handlers/nii.py:319`
 - `nii:view:`: `bot/handlers/nii.py:284`
-- `offercancel:fish:`: `bot/handlers/shop.py:1159`
-- `offercancel:item:`: `bot/handlers/shop.py:1164`
+- `offercancel:fish:`: `bot/handlers/shop.py:1173`
+- `offercancel:item:`: `bot/handlers/shop.py:1178`
 - `page`: `bot/handlers/admin.py:475`
 - `park:admin:del:`: `bot/handlers/park.py:411`
 - `park:admin:delyes:`: `bot/handlers/park.py:431`

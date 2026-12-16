@@ -10452,6 +10452,21 @@ async def claim_item_offer(offer_id: int) -> bool:
     return cursor.rowcount == 1
 
 
+async def place_item_lot(user_id: int, item_id: int, pack: int, total: int) -> bool:
+    """Выкладка лота на рынок: списание пака из инвентаря и объявление — одним куском под локом.
+
+    False — в инвентаре не хватает штук пака (ничего не списано).
+    """
+    async with inventory_limit_lock():
+        inv = await get_inventory_item(user_id, item_id)
+        if not inv or inv['quantity'] < pack:
+            return False
+        purchased = shop_units_leaving(inv['quantity'], inv['shop_qty'], pack)
+        await remove_inventory_item(user_id, item_id, pack)
+        await place_item_offer(user_id, item_id, total, qty=pack, shop_qty=purchased)
+        return True
+
+
 async def get_fish_offer(offer_id: int):
     conn = await get_db()
     cursor = await conn.execute("""
@@ -10469,6 +10484,26 @@ async def remove_fish_offer(offer_id: int) -> bool:
     cursor = await conn.execute("DELETE FROM market_fish WHERE id = ?", (offer_id,))
     await conn.commit()
     return cursor.rowcount > 0
+
+
+async def claim_fish_offer(offer_id: int) -> bool:
+    """Забирает объявление рыбы: True только тому, кто удалил строку первым."""
+    conn = await get_db()
+    cursor = await conn.execute("DELETE FROM market_fish WHERE id = ?", (offer_id,))
+    await conn.commit()
+    return cursor.rowcount == 1
+
+
+async def restore_fish_offer(offer) -> None:
+    """Возвращает на витрину объявление, забранное при неудачной покупке (тот же id)."""
+    conn = await get_db()
+    await conn.execute(
+        "INSERT OR IGNORE INTO market_fish (id, seller_id, item_id, weight, price, remaining_sec, "
+        "base_price, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (offer['id'], offer['seller_id'], offer['item_id'], offer['weight'], offer['price'],
+         offer['remaining_sec'], offer['base_price'] or 0, offer['created_at'])
+    )
+    await conn.commit()
 
 
 # ---------- Пулы рыбалки по водоёмам (water_fish) ----------
