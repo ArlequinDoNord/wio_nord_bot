@@ -1398,10 +1398,17 @@ async def item_market_confirm(callback: CallbackQuery):
         return
 
     total = price * pack
-    from database.db import shop_units_leaving
-    purchased = shop_units_leaving(inv['quantity'], inv['shop_qty'], pack)
-    await remove_inventory_item(user_id, item_id, pack)
-    await place_item_offer(user_id, item_id, total, qty=pack, shop_qty=purchased)
+    from database.db import shop_units_leaving, inventory_limit_lock
+    async with inventory_limit_lock():
+        inv = await get_inventory_item(user_id, item_id)
+        if not inv or inv['quantity'] < pack:
+            await callback.message.answer(
+                f"❌ Для пака нужно {pack} шт. «{item['name']}» в инвентаре."
+                if pack > 1 else "❌ Предмета уже нет в инвентаре.")
+            return
+        purchased = shop_units_leaving(inv['quantity'], inv['shop_qty'], pack)
+        await remove_inventory_item(user_id, item_id, pack)
+        await place_item_offer(user_id, item_id, total, qty=pack, shop_qty=purchased)
     await bump_achievement(user_id, "trader", 1)
     await log_activity(user_id, "shop_sale",
                        f"Выставил «{item['name']}» ×{pack} на рынок за {total} НМ (база {base})")

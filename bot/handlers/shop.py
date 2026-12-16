@@ -25,7 +25,7 @@ from database.db import (
     get_special_dept_code, get_special_fails, register_special_fail,
     is_special_blocked, special_dept_block_left_minutes, clear_special_blocked,
     get_fish_offers, get_fish_offer, remove_fish_offer,
-    get_item_offers, get_item_offer, remove_item_offer,
+    get_item_offers, get_item_offer,
     add_fish_catch,
     shop_price_for, get_award_bonus, bump_achievement, shop_recipe_group,
 )
@@ -778,26 +778,44 @@ async def _buy_item_impl_unlocked(callback: CallbackQuery, item_id: int, qty: in
 
     await callback.answer()
 
-    # Остаток резервируем атомарно (условие в SQL): два покупателя на последнюю
-    # единицу не пройдут оба. Если деньги не спишутся — резерв возвращаем.
-    if item['stock'] != -1:
-        db = await get_db()
-        cur = await db.execute(
-            "UPDATE items SET stock = stock - ? WHERE id = ? AND stock >= ?",
-            (qty, item_id, qty))
-        await db.commit()
-        if cur.rowcount == 0:
-            await callback.message.answer("❌ Товар только что раскупили — осталось меньше, чем ты хочешь.")
-            return
-    try:
-        await remove_nordmarks(user_id, total, "shop_purchase", f"Покупка: {item['name']} x{qty}")
-    except Exception:
+    async def _refund_stock():
         if item['stock'] != -1:
             db = await get_db()
             await db.execute("UPDATE items SET stock = stock + ? WHERE id = ?", (qty, item_id))
             await db.commit()
-        raise
-    await add_inventory_item(user_id, item_id, qty, from_shop=True)
+
+    # Лимит, остаток, деньги и запись в инвентарь — под общим локом с передачей и рынком,
+    # иначе параллельная покупка с рынка пройдёт проверку лимита раньше этой записи.
+    from database.db import inventory_limit_lock
+    async with inventory_limit_lock():
+        # Остаток резервируем атомарно (условие в SQL): два покупателя на последнюю
+        # единицу не пройдут оба. Если деньги не спишутся — резерв возвращаем.
+        if item['stock'] != -1:
+            db = await get_db()
+            cur = await db.execute(
+                "UPDATE items SET stock = stock - ? WHERE id = ? AND stock >= ?",
+                (qty, item_id, qty))
+            await db.commit()
+            if cur.rowcount == 0:
+                await callback.message.answer("❌ Товар только что раскупили — осталось меньше, чем ты хочешь.")
+                return
+        if limit:
+            held_now, _ = await shop_limit_status(user_id, item_id)
+            if held_now + qty > limit:
+                await _refund_stock()
+                await callback.message.answer(t("shop.limit_reached", held=held_now, limit=limit))
+                return
+        if (await get_user(user_id))['nordmarks'] < total:
+            await _refund_stock()
+            await callback.message.answer(
+                f"❌ Недостаточно. Нужно {total} {plural_nordmark(total)}")
+            return
+        try:
+            await remove_nordmarks(user_id, total, "shop_purchase", f"Покупка: {item['name']} x{qty}")
+        except Exception:
+            await _refund_stock()
+            raise
+        await add_inventory_item(user_id, item_id, qty, from_shop=True)
     if limit:
         from database.db import mark_shop_cooldown
         await mark_shop_cooldown(user_id, item_id)
@@ -1090,23 +1108,33 @@ async def item_buy(callback: CallbackQuery):
                               "«🔕 Снять с продажи».", show_alert=True)
         return
 
-    user = await get_user(user_id)
+    from database.db import shop_limit_refusal, inventory_limit_lock, claim_item_offer
     price = offer['price']
-    if user['nordmarks'] < price:
-        await callback.message.answer(
-            f"❌ Недостаточно. Нужно {price} {plural_nordmark(price)}")
-        return
-    from database.db import shop_limit_refusal
     lot_shop = int(offer['shop_qty'] or 0)
-    refusal = await shop_limit_refusal(user_id, offer['item_id'], lot_shop, key="shop.market.shop_limit")
-    if refusal:
-        await callback.message.answer(refusal)
-        return
-
-    await remove_nordmarks(user_id, price, "shop_purchase",
-                           f"Покупка с рынка: {offer['name']}")
     lot_qty = int(offer['qty'] or 1)
-    await add_inventory_item(user_id, offer['item_id'], lot_qty, shop_units=lot_shop)
+    # Проверка объявления, лимита и денег, снятие денег, забор лота и выдача предмета — одним
+    # куском под локом: два покупателя не смогут оба забрать один лот.
+    async with inventory_limit_lock():
+        if not await get_item_offer(offer_id):
+            await edit_or_replace(callback.message, "❌ Этот предмет уже продан.", None)
+            return
+        user = await get_user(user_id)
+        if user['nordmarks'] < price:
+            await callback.message.answer(
+                f"❌ Недостаточно. Нужно {price} {plural_nordmark(price)}")
+            return
+        refusal = await shop_limit_refusal(user_id, offer['item_id'], lot_shop, key="shop.market.shop_limit")
+        if refusal:
+            await callback.message.answer(refusal)
+            return
+        await remove_nordmarks(user_id, price, "shop_purchase",
+                               f"Покупка с рынка: {offer['name']}")
+        if not await claim_item_offer(offer_id):
+            await add_nordmarks(user_id, price, "shop_refund",
+                                f"Возврат: лот с рынка уже забрали ({offer['name']})")
+            await edit_or_replace(callback.message, "❌ Этот предмет уже продан.", None)
+            return
+        await add_inventory_item(user_id, offer['item_id'], lot_qty, shop_units=lot_shop)
 
     sale_tax = await get_sale_tax_percent()
     tax_amount = int(price * sale_tax / 100)
@@ -1116,7 +1144,6 @@ async def item_buy(callback: CallbackQuery):
     await add_treasury(tax_amount, f"Налог: {offer['name']}")
     await bump_achievement(offer['seller_id'], "trader", 1)
 
-    await remove_item_offer(offer_id)
     await log_activity(user_id, "shop_purchase",
                        f"Купил с рынка «{offer['name']}» за {price} НМ")
     await log_activity(offer['seller_id'], "shop_sale",
@@ -1162,7 +1189,11 @@ async def _cancel_offer(callback: CallbackQuery, kind: str, offer_id: int):
     rows = []
 
     if kind == "item":
-        await remove_item_offer(offer_id)
+        from database.db import claim_item_offer
+        if not await claim_item_offer(offer_id):
+            await callback.answer("❌ Объявления уже нет — его купили или сняли.",
+                                  show_alert=True)
+            return
         await add_inventory_item(user_id, offer['item_id'], int(offer['qty'] or 1),
                                  shop_units=int(offer['shop_qty'] or 0))
         back_line = "🎒 Предмет вернулся в инвентарь."

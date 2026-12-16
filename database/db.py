@@ -3318,6 +3318,15 @@ async def shop_limit_refusal(user_id: int, item_id: int, incoming_shop: int,
 _inventory_move_lock = asyncio.Lock()
 
 
+def inventory_limit_lock() -> asyncio.Lock:
+    """Общий лок проверки лимита магазина и записи в инвентарь/деньги.
+
+    Не реентерабельный: внутри захвата нельзя вызывать функции, которые берут его сами
+    (transfer_inventory_units). Остальные функции блокировку не берут.
+    """
+    return _inventory_move_lock
+
+
 async def transfer_inventory_units(from_user: int, to_user: int, item_id: int, qty: int) -> tuple[bool, str]:
     """Передача qty штук другому игроку с сохранением флага «куплено в магазине».
 
@@ -10433,6 +10442,14 @@ async def remove_item_offer(offer_id: int) -> bool:
     cursor = await conn.execute("DELETE FROM market_items WHERE id = ?", (offer_id,))
     await conn.commit()
     return cursor.rowcount > 0
+
+
+async def claim_item_offer(offer_id: int) -> bool:
+    """Забирает объявление обычного предмета: True только тому, кто удалил строку первым."""
+    conn = await get_db()
+    cursor = await conn.execute("DELETE FROM market_items WHERE id = ?", (offer_id,))
+    await conn.commit()
+    return cursor.rowcount == 1
 
 
 async def get_fish_offer(offer_id: int):
