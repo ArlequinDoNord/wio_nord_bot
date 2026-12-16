@@ -5192,6 +5192,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### encounter.continue
+
+- ТЕКУЩИЙ RU: `"🔙 Продолжить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Continue"`
+- ✏️ НОВЫЙ EN:
+
+
 ### fine.blocked
 
 - ТЕКУЩИЙ RU: `"⚖️ У тебя есть неоплаченный штраф: покупки, переводы и передача предметов недоступны, пока он не закрыт. Оплатить можно в банке, раздел «Штрафы»."`
@@ -7269,6 +7277,14 @@
 - ТЕКУЩИЙ RU: `"Снаряжение"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Gear"`
+- ✏️ НОВЫЙ EN:
+
+
+### inv.transfer.shop_limit
+
+- ТЕКУЩИЙ RU: `"❌ У получателя превышен лимит магазинного товара: {cur} из {limit}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ The recipient is over the shop item limit: {cur} of {limit}"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -10589,6 +10605,14 @@
 - ТЕКУЩИЙ RU: `"❌ Лимит на руках: у тебя уже {held} шт. купленных в магазине, максимум {limit}. Потрать хотя бы одну, чтобы докупить."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❌ Hand limit reached: you already hold {held} shop-bought, the maximum is {limit}. Use some to buy more."`
+- ✏️ НОВЫЙ EN:
+
+
+### shop.market.shop_limit
+
+- ТЕКУЩИЙ RU: `"❌ У тебя превышен лимит магазинного товара: {cur} из {limit}. Покупка отменена, деньги не списаны."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ You are over the shop item limit: {cur} of {limit}. Purchase cancelled, no money taken."`
 - ✏️ НОВЫЙ EN:
 
 

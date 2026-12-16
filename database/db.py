@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import random
@@ -673,6 +674,17 @@ async def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_locvis_user ON location_visits(user_id, id);
         CREATE INDEX IF NOT EXISTS idx_locvis_loc ON location_visits(location_key, created_at);
+
+        CREATE TABLE IF NOT EXISTS encounters_log (
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            location_key TEXT,
+            encounter_key TEXT,
+            outcome TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(user_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_enc_user ON encounters_log(user_id, created_at);
 
         CREATE TABLE IF NOT EXISTS booklet_visits (
             user_id INTEGER NOT NULL,
@@ -1721,6 +1733,8 @@ async def init_db():
     await _ensure_column(conn, "player_housing", "tax_last_check", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "player_housing", "tax_unpaid_months", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "market_items", "qty", "INTEGER DEFAULT 1")
+    # Купленные в магазине единицы внутри лота: при покупке с рынка уходят к покупателю с флагом.
+    await _ensure_column(conn, "market_items", "shop_qty", "INTEGER DEFAULT 0")
     # v0.12.0: расширение Крысиного Подвала — 2 этажа, кровотечение и обморожение.
     # Кровотечение (bleed): урон каждый ход, спадает через N ходов. Обморожение:
     # снижает лечение, снимается напитками (cure_frostbite) или само через N ходов.
@@ -3225,11 +3239,11 @@ async def raw_food_expiry(item_id: int):
 
 
 async def add_inventory_item(user_id: int, item_id: int, quantity: int = 1, expires_at: str = None,
-                             from_shop: bool = False):
+                             from_shop: bool = False, shop_units: int = 0):
     conn = await get_db()
     if expires_at is None:
         expires_at = await raw_food_expiry(item_id)
-    shop_add = quantity if from_shop else 0
+    shop_add = quantity if from_shop else max(0, min(int(shop_units or 0), quantity))
     # Одна атомарная операция: гонка двух добавлений не падает на UNIQUE(user_id, item_id).
     # У одной стопки — ранний срок истечения (минимальный из добавленных).
     await conn.execute(
@@ -3278,6 +3292,56 @@ async def remove_inventory_item(user_id: int, item_id: int, quantity: int = 1) -
     )
     await conn.commit()
     return True
+
+
+def shop_units_leaving(quantity: int, shop_qty: int, qty: int) -> int:
+    """Сколько купленных в магазине единиц уйдёт вместе с qty штуками.
+
+    Расход идёт «сначала добытое»: купленные уходят, только когда остаток стал меньше их числа
+    (см. trg_inventory_shop_clamp).
+    """
+    return max(0, min(int(shop_qty or 0), int(quantity)) - (int(quantity) - int(qty)))
+
+
+async def shop_limit_refusal(user_id: int, item_id: int, incoming_shop: int,
+                              key: str = "inv.transfer.shop_limit") -> str:
+    """Текст отказа, если получатель не вместит купленные единицы в свой лимит; иначе ''."""
+    if incoming_shop <= 0:
+        return ""
+    cur, limit = await shop_limit_status(user_id, item_id)
+    if limit > 0 and cur + incoming_shop > limit:
+        from utils.localization import t
+        return t(key, cur=cur + incoming_shop, limit=limit)
+    return ""
+
+
+_inventory_move_lock = asyncio.Lock()
+
+
+async def transfer_inventory_units(from_user: int, to_user: int, item_id: int, qty: int) -> tuple[bool, str]:
+    """Передача qty штук другому игроку с сохранением флага «куплено в магазине».
+
+    Возвращает (ok, текст_отказа). При ok=False и пустом тексте предмет не удалось списать.
+    Если у получателя не хватает места в лимите магазинного товара, ничего не списывается.
+    """
+    async with _inventory_move_lock:
+        sender = await get_inventory_item(from_user, item_id)
+        if not sender or sender['quantity'] < qty:
+            return False, ""
+        if from_user == to_user:
+            return True, ""
+        purchased = shop_units_leaving(sender['quantity'], sender['shop_qty'], qty)
+        refusal = await shop_limit_refusal(to_user, item_id, purchased)
+        if refusal:
+            return False, refusal
+        if not await remove_inventory_item(from_user, item_id, qty):
+            return False, ""
+        try:
+            await add_inventory_item(to_user, item_id, qty, shop_units=purchased)
+        except Exception:
+            await add_inventory_item(from_user, item_id, qty, shop_units=purchased)
+            raise
+        return True, ""
 
 
 async def get_inventory(user_id: int):
@@ -10322,15 +10386,17 @@ async def get_fish_offers():
 
 # ──────────────── Рынок: обычные предметы (market_items) ────────────────
 
-async def place_item_offer(seller_id: int, item_id: int, price: int, qty: int = 1) -> int:
+async def place_item_offer(seller_id: int, item_id: int, price: int, qty: int = 1, shop_qty: int = 0) -> int:
     """Выставляет обычный предмет на рыночную витрину. Возвращает id объявления.
 
     qty — сколько единиц в одном лоте (пак руды = 5). price — цена за весь лот.
+    shop_qty — сколько единиц лота куплено в магазине (флаг переходит к покупателю).
     """
     conn = await get_db()
+    lot = max(1, int(qty))
     cursor = await conn.execute(
-        "INSERT INTO market_items (seller_id, item_id, price, qty) VALUES (?, ?, ?, ?)",
-        (seller_id, item_id, price, max(1, int(qty)))
+        "INSERT INTO market_items (seller_id, item_id, price, qty, shop_qty) VALUES (?, ?, ?, ?, ?)",
+        (seller_id, item_id, price, lot, max(0, min(int(shop_qty or 0), lot)))
     )
     await conn.commit()
     return cursor.lastrowid
@@ -17756,6 +17822,42 @@ async def log_location_visit(user_id: int, location_key: str):
         await conn.commit()
     except Exception:
         pass
+
+
+# ============ СЛУЧАЙНЫЕ ВСТРЕЧИ (скелет, см. utils/encounters.py) ============
+
+async def count_encounters_today(user_id: int) -> int:
+    """Сколько встреч игрок получил за текущие отчётные сутки (10:00 МСК)."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        f"SELECT COUNT(*) AS c FROM encounters_log WHERE user_id = ? "
+        f"AND {_report_day('created_at')} = ?",
+        (user_id, _today_msk())
+    )
+    row = await cursor.fetchone()
+    return row['c'] if row else 0
+
+
+async def last_encounter_at(user_id: int):
+    """Время последней встречи игрока (created_at, UTC строкой) или None."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT MAX(created_at) AS last FROM encounters_log WHERE user_id = ?",
+        (user_id,)
+    )
+    row = await cursor.fetchone()
+    return row['last'] if row else None
+
+
+async def log_encounter(user_id: int, location_key: str, encounter_key: str, outcome: str):
+    """Записать встречу игрока (для дневного лимита и кулдауна)."""
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO encounters_log (user_id, location_key, encounter_key, outcome) "
+        "VALUES (?, ?, ?, ?)",
+        (user_id, location_key, encounter_key, outcome)
+    )
+    await conn.commit()
 
 
 async def get_location_visit_stats(days: int = None):

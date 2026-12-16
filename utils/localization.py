@@ -1027,6 +1027,7 @@ STRINGS = {
     },
     "forest.zone.beasts": {"ru": "Здесь водятся звери: {parts}.", "en": "Beasts live here: {parts}."},
     "forest.zone.boar_chance": {"ru": "шанс встречи {chance}%", "en": "encounter chance {chance}%"},
+    "encounter.continue": {"ru": "🔙 Продолжить", "en": "🔙 Continue"},
     "forest.zone.boar_every": {
         "ru": "не чаще одного раза на {every} попыток",
         "en": "at most once every {every} searches",
@@ -2763,6 +2764,14 @@ STRINGS = {
     "shop.sell": {"ru": "Продать товар", "en": "Sell an item"},
     "inv.gear": {"ru": "Снаряжение", "en": "Gear"},
     "inv.catch": {"ru": "Улов", "en": "Catch"},
+    "inv.transfer.shop_limit": {
+        "ru": "❌ У получателя превышен лимит магазинного товара: {cur} из {limit}",
+        "en": "❌ The recipient is over the shop item limit: {cur} of {limit}",
+    },
+    "shop.market.shop_limit": {
+        "ru": "❌ У тебя превышен лимит магазинного товара: {cur} из {limit}. Покупка отменена, деньги не списаны.",
+        "en": "❌ You are over the shop item limit: {cur} of {limit}. Purchase cancelled, no money taken.",
+    },
     # Резерв ВВС: метка пилотов, давно не заходивших в бота.
     "hq.reserve_line": {"ru": "Резерв: {total}", "en": "Reserve: {total}"},
     "hq.reserve_stale_tail": {

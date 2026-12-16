@@ -75,7 +75,7 @@
 | `representative.py` | Голос Представителя — ежедневное обращение к городу. | `router` | 1 | 3 | `rep:` | `RepSpeech` |
 | `snow.py` | Снежки (зима): лепка за ОД, бросок по пилоту из последних заходивших в бота. | `router` | 0 | 7 | `snow:` | — |
 | `library.py` | Библиотека Нордхайма: разделы, чтение книг, управление книгами, архив опросов. | `router` | 5 | 11 | `city:`, `lib:`, `libadmin:`, `libadmin_del:`, `libadmin_sec:`, `libbook:`, `libdl:`, `libsec:` | `AdminAddBook` |
-| `locations.py` | Универсальные локации города: превью (всем) + вход (по доступу). | `router` | 0 | 5 | `city:`, `location:` | — |
+| `locations.py` | Универсальные локации города: превью (всем) + вход (по доступу). | `router` | 0 | 6 | `city:`, `encounter:`, `location:` | — |
 | `park.py` | Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй. | `router` | 7 | 15 | `park:` | `AdminStatue`, `AdminStatueEdit` |
 | `fishing.py` | Рыбалка на Озере в парке. | `router` | 0 | 5 | `fish:` | — |
 | `forest.py` | Лес на окраине: опушка и лесная поляна, сбор грибов и кабан. | `router` | 0 | 5 | `forest:` | — |
@@ -233,8 +233,8 @@
 ### `locations.py` — Универсальные локации города: превью (всем) + вход (по доступу).
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=5
-- `F.data.startswith`: `location:enter:`, `location:preview:`
+- Хендлеры: message=0, callback_query=6
+- `F.data.startswith`: `encounter:continue:`, `location:enter:`, `location:preview:`
 - `F.data ==`: `city:business`, `city:countryside`, `city:quarter`
 
 ### `park.py` — Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй.

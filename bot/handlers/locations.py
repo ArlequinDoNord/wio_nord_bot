@@ -19,6 +19,7 @@ from database.db import (
 )
 from utils.helpers import resolve_image, resolve_image_seasonal, time_of_day_key, season_key
 from utils.permissions import has_permission, is_admin, can_enter_mvd, can_enter_kgb
+from utils.encounters import maybe_start_encounter
 from utils.localization import t
 from keyboards.keyboards import (
     admin_quarter_keyboard, business_quarter_keyboard, countryside_keyboard,
@@ -40,13 +41,19 @@ LOCATION_ACCESS_LINES = {
 
 
 @router.callback_query(F.data.startswith("location:preview:"))
-async def location_preview(callback: CallbackQuery):
+async def location_preview(callback: CallbackQuery, encounter_checked: bool = False):
     await callback.answer()
     key = callback.data.split(":", 2)[2]
     loc = await get_location_by_key(key)
     if not loc:
         await callback.message.answer("❌ Локация не найдена.")
         return
+
+    # Случайная встреча при переходе на карточку локации (до показа кнопки «Войти»).
+    from database.db import location_denial_reason
+    if not encounter_checked and not await location_denial_reason(callback.from_user.id, key):
+        if await maybe_start_encounter(callback, key):
+            return
 
     if key in LOCATION_ACCESS_LINES:
         access_line = LOCATION_ACCESS_LINES[key]
@@ -191,7 +198,11 @@ async def location_enter(callback: CallbackQuery, state: FSMContext):
     # Логируем успешный вход в локацию (для анализа популярности аспектов игры)
     await log_location_visit(callback.from_user.id, key)
 
-    # Передаём управление специфическому функционалу локации
+    await open_location(callback, key, state)
+
+
+async def open_location(callback: CallbackQuery, key: str, state: FSMContext):
+    """Передаёт управление специфическому функционалу локации (после проверок входа)."""
     if key == "townhall":
         from bot.handlers.pilots import town_hall_menu
         await town_hall_menu(callback)
@@ -237,6 +248,12 @@ async def location_enter(callback: CallbackQuery, state: FSMContext):
     elif key == "duel_house":
         from bot.handlers.duel import duel_house_menu
         await duel_house_menu(callback)
+
+
+@router.callback_query(F.data.startswith("encounter:continue:"))
+async def encounter_continue(callback: CallbackQuery, state: FSMContext):
+    """Кнопка «Продолжить» на экране встречи: возвращает на карточку локации без повторного ролла."""
+    await location_preview(callback, encounter_checked=True)
 
 
 @router.callback_query(F.data == "city:quarter")

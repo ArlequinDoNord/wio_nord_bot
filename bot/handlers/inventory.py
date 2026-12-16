@@ -1398,8 +1398,10 @@ async def item_market_confirm(callback: CallbackQuery):
         return
 
     total = price * pack
+    from database.db import shop_units_leaving
+    purchased = shop_units_leaving(inv['quantity'], inv['shop_qty'], pack)
     await remove_inventory_item(user_id, item_id, pack)
-    await place_item_offer(user_id, item_id, total, qty=pack)
+    await place_item_offer(user_id, item_id, total, qty=pack, shop_qty=purchased)
     await bump_achievement(user_id, "trader", 1)
     await log_activity(user_id, "shop_sale",
                        f"Выставил «{item['name']}» ×{pack} на рынок за {total} НМ (база {base})")
@@ -1888,16 +1890,12 @@ async def inv_transfer_message(message: Message, state: FSMContext):
         await state.clear()
         return
 
-    ok = await remove_inventory_item(from_user, item_id, amount)
+    from database.db import transfer_inventory_units
+    ok, refusal = await transfer_inventory_units(from_user, target_id, item_id, amount)
     if not ok:
-        await message.answer("❌ Не удалось списать предмет.")
+        await message.answer(refusal or "❌ Не удалось списать предмет.")
         await state.clear()
         return
-    try:
-        await add_inventory_item(target_id, item_id, amount)
-    except Exception:
-        await add_inventory_item(from_user, item_id, amount)
-        raise
 
     muted_text = ""
     if text and await message_block_applies(target_id, from_user):

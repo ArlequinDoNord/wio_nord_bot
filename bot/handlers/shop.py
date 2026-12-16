@@ -1096,11 +1096,17 @@ async def item_buy(callback: CallbackQuery):
         await callback.message.answer(
             f"❌ Недостаточно. Нужно {price} {plural_nordmark(price)}")
         return
+    from database.db import shop_limit_refusal
+    lot_shop = int(offer['shop_qty'] or 0)
+    refusal = await shop_limit_refusal(user_id, offer['item_id'], lot_shop, key="shop.market.shop_limit")
+    if refusal:
+        await callback.message.answer(refusal)
+        return
 
     await remove_nordmarks(user_id, price, "shop_purchase",
                            f"Покупка с рынка: {offer['name']}")
     lot_qty = int(offer['qty'] or 1)
-    await add_inventory_item(user_id, offer['item_id'], lot_qty)
+    await add_inventory_item(user_id, offer['item_id'], lot_qty, shop_units=lot_shop)
 
     sale_tax = await get_sale_tax_percent()
     tax_amount = int(price * sale_tax / 100)
@@ -1157,7 +1163,8 @@ async def _cancel_offer(callback: CallbackQuery, kind: str, offer_id: int):
 
     if kind == "item":
         await remove_item_offer(offer_id)
-        await add_inventory_item(user_id, offer['item_id'], int(offer['qty'] or 1))
+        await add_inventory_item(user_id, offer['item_id'], int(offer['qty'] or 1),
+                                 shop_units=int(offer['shop_qty'] or 0))
         back_line = "🎒 Предмет вернулся в инвентарь."
         rows.append([InlineKeyboardButton(
             text="🎒 Посмотреть предмет", callback_data=f"invitem:{offer['item_id']}")])

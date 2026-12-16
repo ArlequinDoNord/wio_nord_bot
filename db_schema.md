@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **111**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **117**; индексов (включая автоиндексы PK/UNIQUE): **77**.
+Таблиц в схеме (после `init_db()`): **112**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **118**; индексов (включая автоиндексы PK/UNIQUE): **78**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -45,6 +45,7 @@
 - [`dungeon_progress`](#dungeon_progress) — колонок: 5, индексов: 1
 - [`dungeon_rewards`](#dungeon_rewards) — колонок: 5, индексов: 0
 - [`dungeons`](#dungeons) — колонок: 14, индексов: 0
+- [`encounters_log`](#encounters_log) — колонок: 6, индексов: 1
 - [`fire_lab_entries`](#fire_lab_entries) — колонок: 3, индексов: 1
 - [`fire_lab_sessions`](#fire_lab_sessions) — колонок: 21, индексов: 1
 - [`fire_lab_tier`](#fire_lab_tier) — колонок: 4, индексов: 0
@@ -70,7 +71,7 @@
 - [`logging_enemies`](#logging_enemies) — колонок: 26, индексов: 0
 - [`market_contracts`](#market_contracts) — колонок: 12, индексов: 1
 - [`market_fish`](#market_fish) — колонок: 8, индексов: 1
-- [`market_items`](#market_items) — колонок: 6, индексов: 1
+- [`market_items`](#market_items) — колонок: 7, индексов: 1
 - [`mine_enemies`](#mine_enemies) — колонок: 26, индексов: 0
 - [`news_pub_paid`](#news_pub_paid) — колонок: 3, индексов: 1
 - [`news_releases`](#news_releases) — колонок: 8, индексов: 0
@@ -609,6 +610,21 @@
 
 Индексов нет.
 
+## encounters_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `location_key` | TEXT |  | — |  |
+| `encounter_key` | TEXT |  | — |  |
+| `outcome` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_enc_user` (origin: c): `user_id`, `created_at`
+
 ## fire_lab_entries
 
 | Колонка | Тип | NOT NULL | Default | PK |
@@ -1122,6 +1138,7 @@
 | `price` | INTEGER | да | — |  |
 | `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
 | `qty` | INTEGER |  | 1 |  |
+| `shop_qty` | INTEGER |  | 0 |  |
 
 Индексы:
 

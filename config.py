@@ -29,6 +29,13 @@ TOURIST_BOOKLET_LOCATIONS = (
 # Открыт с v0.39.8 (Фазы 1–8 готовы, смоки 158–171 зелёные; подробности — CLAN_HALL.md).
 CLAN_HALL_ENABLED = True
 
+# Случайные встречи при входе в городскую локацию (скелет, utils/encounters.py).
+# Выключено: пока ENCOUNTERS_ENABLED = False, вход в локацию не меняется (ни ролла, ни записи в БД).
+ENCOUNTERS_ENABLED = False
+ENCOUNTER_CHANCE = 0.10
+ENCOUNTER_DAILY_CAP = 3
+ENCOUNTER_COOLDOWN_MIN = 30
+
 # Резерв ВВС: метка пилотов, которые давно не заходили в бота (v0.43.25).
 # Отсчитывается от users.last_active (epoch, сек); 0/NULL — никогда не входил,
 # такой пилот тоже считается неактивным. Показывается в пуле резерва (штаб и админка).
