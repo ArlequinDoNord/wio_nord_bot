@@ -1012,6 +1012,9 @@ async def fish_buy(callback: CallbackQuery):
                                 f"Возврат: улов не выдан ({offer['name']})")
             await restore_fish_offer(offer)
             raise
+        from database.db import log_item_transfer
+        await log_item_transfer(offer['seller_id'], user_id, offer['item_id'], 1, 0,
+                                "fish_market_buy")
 
     sale_tax = await get_sale_tax_percent()
     tax_amount = int(price * sale_tax / 100)
@@ -1149,6 +1152,9 @@ async def item_buy(callback: CallbackQuery):
             await edit_or_replace(callback.message, "❌ Этот предмет уже продан.", None)
             return
         await add_inventory_item(user_id, offer['item_id'], lot_qty, shop_units=lot_shop)
+        from database.db import log_item_transfer
+        await log_item_transfer(offer['seller_id'], user_id, offer['item_id'], lot_qty,
+                                lot_shop, "market_buy")
 
     sale_tax = await get_sale_tax_percent()
     tax_amount = int(price * sale_tax / 100)
@@ -1210,6 +1216,9 @@ async def _cancel_offer(callback: CallbackQuery, kind: str, offer_id: int):
             return
         await add_inventory_item(user_id, offer['item_id'], int(offer['qty'] or 1),
                                  shop_units=int(offer['shop_qty'] or 0))
+        from database.db import log_item_transfer
+        await log_item_transfer(user_id, user_id, offer['item_id'], int(offer['qty'] or 1),
+                                int(offer['shop_qty'] or 0), "market_cancel")
         back_line = "🎒 Предмет вернулся в инвентарь."
         rows.append([InlineKeyboardButton(
             text="🎒 Посмотреть предмет", callback_data=f"invitem:{offer['item_id']}")])
@@ -1224,6 +1233,8 @@ async def _cancel_offer(callback: CallbackQuery, kind: str, offer_id: int):
         await add_fish_catch(user_id, offer['item_id'], offer['weight'] or 1,
                              kind="fish" if is_fish else "resource",
                              expires_at=expires_at)
+        from database.db import log_item_transfer
+        await log_item_transfer(user_id, user_id, offer['item_id'], 1, 0, "market_cancel")
         if is_fish:
             back_line = "🎒 Рыба вернулась в инвентарь — свежесть продолжается."
             rows.append([InlineKeyboardButton(

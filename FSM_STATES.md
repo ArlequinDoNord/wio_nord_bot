@@ -975,8 +975,8 @@
 - `berry:row:(glade|clearing):.+$`: `bot/handlers/admin_berries.py:96`
 - `berry:zone:(glade|clearing)$`: `bot/handlers/admin_berries.py:76`
 - `buy5_nord:`: `bot/handlers/shop.py:564`
-- `buy_housing:`: `bot/handlers/shop.py:1303`
-- `buy_housing_cancel:`: `bot/handlers/shop.py:1294`
+- `buy_housing:`: `bot/handlers/shop.py:1314`
+- `buy_housing_cancel:`: `bot/handlers/shop.py:1305`
 - `buy_nord:`: `bot/handlers/shop.py:554`
 - `cat:`: `bot/handlers/admin.py:1539`
 - `city/`: `bot/handlers/locations.py:100`
@@ -1255,10 +1255,10 @@
 - `inv_use:`: `bot/handlers/inventory.py:954`
 - `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:632`
 - `invitem:`: `bot/handlers/inventory.py:836`
-- `itembuy:`: `bot/handlers/shop.py:1106`
+- `itembuy:`: `bot/handlers/shop.py:1109`
 - `itemgo:`: `bot/handlers/inventory.py:1354`
 - `itemmarket:`: `bot/handlers/inventory.py:1258`
-- `itemoffer:`: `bot/handlers/shop.py:1038`
+- `itemoffer:`: `bot/handlers/shop.py:1041`
 - `itemprice:`: `bot/handlers/inventory.py:1343`
 - `j:`: `bot/handlers/dungeon.py:2296`; `bot/handlers/fishing.py:809`
 - `kgb:arch:`: `bot/handlers/kgb.py:296`
@@ -1332,8 +1332,8 @@
 - `news:view:`: `bot/handlers/news.py:199`
 - `nii:set:`: `bot/handlers/nii.py:319`
 - `nii:view:`: `bot/handlers/nii.py:284`
-- `offercancel:fish:`: `bot/handlers/shop.py:1173`
-- `offercancel:item:`: `bot/handlers/shop.py:1178`
+- `offercancel:fish:`: `bot/handlers/shop.py:1179`
+- `offercancel:item:`: `bot/handlers/shop.py:1184`
 - `page`: `bot/handlers/admin.py:475`
 - `park:admin:del:`: `bot/handlers/park.py:411`
 - `park:admin:delyes:`: `bot/handlers/park.py:431`

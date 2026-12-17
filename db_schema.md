@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **112**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **118**; индексов (включая автоиндексы PK/UNIQUE): **78**.
+Таблиц в схеме (после `init_db()`): **113**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **119**; индексов (включая автоиндексы PK/UNIQUE): **80**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -63,6 +63,7 @@
 - [`interactions`](#interactions) — колонок: 6, индексов: 0
 - [`inventory`](#inventory) — колонок: 7, индексов: 1
 - [`inventory_moves`](#inventory_moves) — колонок: 6, индексов: 1
+- [`item_transfers`](#item_transfers) — колонок: 8, индексов: 2
 - [`items`](#items) — колонок: 41, индексов: 1
 - [`library_books`](#library_books) — колонок: 11, индексов: 0
 - [`library_cards`](#library_cards) — колонок: 3, индексов: 1
@@ -929,6 +930,24 @@
 Индексы:
 
 - `idx_inventory_moves_user` (origin: c): `user_id`, `created_at`
+
+## item_transfers
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `from_user` | INTEGER | да | — |  |
+| `to_user` | INTEGER | да | — |  |
+| `item_id` | INTEGER | да | — |  |
+| `qty` | INTEGER | да | — |  |
+| `shop_units` | INTEGER | да | 0 |  |
+| `source` | TEXT | да | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_item_transfers_to` (origin: c): `to_user`, `id`
+- `idx_item_transfers_from` (origin: c): `from_user`, `id`
 
 ## items
 

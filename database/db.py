@@ -1827,6 +1827,17 @@ async def init_db():
         "CREATE TABLE IF NOT EXISTS shop_buy_cooldown ("
         "user_id INTEGER NOT NULL, item_id INTEGER NOT NULL, last_at REAL NOT NULL, "
         "PRIMARY KEY (user_id, item_id))")
+    # Журнал передач предметов: кто, кому, что, сколько и сколько из них «магазинных».
+    # Рыночные сделки пишутся с source='market_buy'/'market_cancel'/'fish_market_buy'.
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS item_transfers ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, from_user INTEGER NOT NULL, to_user INTEGER NOT NULL, "
+        "item_id INTEGER NOT NULL, qty INTEGER NOT NULL, shop_units INTEGER NOT NULL DEFAULT 0, "
+        "source TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_item_transfers_from ON item_transfers (from_user, id)")
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_item_transfers_to ON item_transfers (to_user, id)")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS user_processing_skills ("
         "user_id INTEGER NOT NULL, skill TEXT NOT NULL, PRIMARY KEY (user_id, skill))")
@@ -3350,7 +3361,42 @@ async def transfer_inventory_units(from_user: int, to_user: int, item_id: int, q
         except Exception:
             await add_inventory_item(from_user, item_id, qty, shop_units=purchased)
             raise
+        await log_item_transfer(from_user, to_user, item_id, qty, purchased, "transfer")
         return True, ""
+
+
+async def log_item_transfer(from_user: int, to_user: int, item_id: int, qty: int,
+                            shop_units: int, source: str) -> None:
+    """Пишет строку в item_transfers. Вызывать только ПОСЛЕ успешного перемещения.
+
+    Сбой записи не ломает операцию: ошибка уходит в лог, исключение не пробрасывается.
+    Для рыночной отмены from_user и to_user — один и тот же продавец (лот вернулся ему).
+    """
+    try:
+        conn = await get_db()
+        await conn.execute(
+            "INSERT INTO item_transfers (from_user, to_user, item_id, qty, shop_units, source) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (from_user, to_user, item_id, qty, shop_units, source))
+        await conn.commit()
+    except Exception:
+        logger.exception("item_transfers: не удалось записать %s %s->%s item=%s qty=%s",
+                         source, from_user, to_user, item_id, qty)
+
+
+async def list_item_transfers(user_id: int = None, limit: int = 100) -> list:
+    """Журнал передач для админа: свежие первыми. user_id — отправитель ИЛИ получатель."""
+    conn = await get_db()
+    sql = ("SELECT t.*, i.name AS item_name FROM item_transfers t "
+           "LEFT JOIN items i ON i.id = t.item_id ")
+    params = []
+    if user_id is not None:
+        sql += "WHERE t.from_user = ? OR t.to_user = ? "
+        params += [user_id, user_id]
+    sql += "ORDER BY t.id DESC LIMIT ?"
+    params.append(int(limit))
+    cur = await conn.execute(sql, params)
+    return [dict(r) for r in await cur.fetchall()]
 
 
 async def get_inventory(user_id: int):
