@@ -4706,9 +4706,9 @@
 
 ### dungeon.exit.nm
 
-- ТЕКУЩИЙ RU: `"💰 {nm} Нордмарок"`
+- ТЕКУЩИЙ RU: `"💰 {nm} {unit}"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"💰 {nm} Nordmarks"`
+- ТЕКУЩИЙ EN: `"💰 {nm} {unit}"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4746,9 +4746,9 @@
 
 ### dungeon.fight.death_line
 
-- ТЕКУЩИЙ RU: `"💀 Ты погиб! −{nm} Нордмарок штраф.\nСобранный лут потерян."`
+- ТЕКУЩИЙ RU: `"💀 Ты погиб! −{nm} {unit} штраф.\nСобранный лут потерян."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"💀 You died! −{nm} Nordmarks penalty.\nThe loot you carried is lost."`
+- ТЕКУЩИЙ EN: `"💀 You died! −{nm} {unit} penalty.\nThe loot you carried is lost."`
 - ✏️ НОВЫЙ EN:
 
 
