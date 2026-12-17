@@ -15,6 +15,7 @@ on_hit_effects врага, считаются в ходах боя). Пораж�
 """
 
 import asyncio
+import json
 import os
 import random
 
@@ -31,7 +32,7 @@ from database.db import (
     enemy_encounter_hit,
     get_logging_snake_attempts, set_logging_snake_attempts, reset_logging_snake_counter,
     get_logging_owl_attempts, set_logging_owl_attempts, reset_logging_owl_counter,
-    remove_ap_or_floor, user_is_tourist, log_activity,
+    remove_ap_or_floor, user_is_tourist, log_activity, log_combat_fight,
     get_location_by_key, location_logging_photo,
     bump_achievement, get_achievement_bonus,
 )
@@ -800,6 +801,10 @@ async def _start_battle(callback: CallbackQuery, user_id: int, enemy: dict, kind
         "player_hp_max": player_hp,
         "enemy_hp": enemy_hp,
         "enemy_hp_max": enemy_hp,
+        "player_hp_start": player_hp,
+        "enemy_hp_start": enemy_hp,
+        "dealt": 0,
+        "taken": 0,
         "enemy_name": enemy.get('name') or ("Неясыть" if kind == "owl" else "Лесная змея"),
         "emoji": _enemy_emoji(kind),
         "dodge": float(enemy.get('dodge') or 0),
@@ -883,7 +888,9 @@ async def logging_battle_hit(callback: CallbackQuery):
     dot_dmg, dot_lines = onhit.tick_dots(battle)
     dot_note = "".join(f"{line}\n\n" for line in dot_lines)
     if dot_dmg:
+        hp_before_dot = battle['player_hp']
         battle['player_hp'] = max(0, battle['player_hp'] - dot_dmg)
+        battle['taken'] = battle.get('taken', 0) + hp_before_dot - battle['player_hp']
         if battle['player_hp'] <= 0:
             await _battle_defeat(callback, user_id, battle, prefix=dot_note)
             return
@@ -904,6 +911,7 @@ async def logging_battle_hit(callback: CallbackQuery):
             prev_hp, player_hit, LOGGING_OWL_FLEE_HP)
     else:
         battle['enemy_hp'] = prev_hp - player_hit
+    battle['dealt'] = battle.get('dealt', 0) + max(0, prev_hp - max(0, battle['enemy_hp']))
     if res['dodged']:
         hit_line = _tb("logging.bat.miss." + kind)
     else:
@@ -928,6 +936,7 @@ async def logging_battle_hit(callback: CallbackQuery):
             await add_inventory_item(user_id, item['id'], int(entry.get('qty') or 1))
             await log_activity(user_id, "logging", f"Добыча: {item['name']}")
             got.append(item['name'])
+        await _log_logging_fight(user_id, battle, "win", loot=json.dumps(got, ensure_ascii=False))
         if got:
             loot_list = "\n".join(f"• «{name}»" for name in got)
             result_line = _tb("logging.bat.owl_loot", loot=loot_list)
@@ -959,6 +968,7 @@ async def logging_battle_hit(callback: CallbackQuery):
             await add_inventory_item(user_id, item['id'], int(entry.get('qty') or 1))
             await log_activity(user_id, "logging", f"Добыча: {item['name']}")
             got.append(item['name'])
+        await _log_logging_fight(user_id, battle, "win", loot=json.dumps(got, ensure_ascii=False))
         if got:
             loot_list = "\n".join(f"• «{name}»" for name in got)
             result_line = _tb("logging.bat.snake_loot", loot=loot_list)
@@ -993,7 +1003,9 @@ async def logging_battle_hit(callback: CallbackQuery):
         if eres['crit']:
             extra += _tb("battle.crit_short")
         counter_line = _tb("logging.bat.counter." + kind, dmg=enemy_hit, extra=extra)
+    hp_before_counter = battle['player_hp']
     battle['player_hp'] -= enemy_hit
+    battle['taken'] = battle.get('taken', 0) + hp_before_counter - max(0, battle['player_hp'])
     lifesteal_line = ""
     if not eres['dodged'] and enemy_hit > 0 and battle.get('enemy_hp', 0) > 0:
         ls_eff = onhit.roll_lifesteal(battle.get('on_hit_effects') or [])
@@ -1030,6 +1042,19 @@ async def logging_battle_hit(callback: CallbackQuery):
     await _show_battle(callback, prefix=f"{dot_note}{hit_line}{counter_line}{lifesteal_line}{proc_line}{round_note}")
 
 
+async def _log_logging_fight(user_id, battle: dict, outcome: str, loot: str | None = None):
+    await log_combat_fight(
+        user_id=user_id, source="logging", outcome=outcome,
+        enemy_key=battle.get('kind') or "snake", enemy_name=battle.get('enemy_name'),
+        rounds=int(battle.get('round') or 0),
+        pilot_hp_start=battle.get('player_hp_start'),
+        pilot_hp_end=max(0, int(battle.get('player_hp') or 0)),
+        enemy_hp_start=battle.get('enemy_hp_start'),
+        enemy_hp_end=max(0, int(battle.get('enemy_hp') or 0)),
+        dmg_dealt=battle.get('dealt', 0), dmg_taken=battle.get('taken', 0),
+        loot=loot)
+
+
 async def _battle_defeat(callback: CallbackQuery, user_id: int, battle: dict,
                          prefix: str = ""):
     """Поражение в бою: пилот теряет ОД и приходит в себя у сторожки."""
@@ -1037,6 +1062,7 @@ async def _battle_defeat(callback: CallbackQuery, user_id: int, battle: dict,
     emoji = battle.get('emoji') or SNAKE_EMOJI
     LOGGING_BATTLE.pop(user_id, None)
     onhit.unregister(user_id)
+    await _log_logging_fight(user_id, battle, "death")
     removed = await remove_ap_or_floor(user_id, int(battle.get('loss_ap')
                                                      or LOGGING_SNAKE_SEED['loss_ap']))
     from utils.localization import t as _tdf
@@ -1069,6 +1095,7 @@ async def logging_battle_flee(callback: CallbackQuery):
     kind = (battle or {}).get('kind') or "snake"
     if battle:
         await log_activity(user_id, "logging", "Сбежал из боя на лесозаготовке")
+        await _log_logging_fight(user_id, battle, "flee")
     from utils.localization import t as _tfl
     await _logging_paint(
         callback,

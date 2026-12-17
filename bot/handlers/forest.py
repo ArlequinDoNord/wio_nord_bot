@@ -17,6 +17,7 @@
 """
 
 import asyncio
+import json
 import os
 import random
 
@@ -34,7 +35,7 @@ from database.db import (
     get_forest_setting,
     get_forest_boar_attempts, set_forest_boar_attempts, reset_forest_boar_counter,
     get_forest_wolf_attempts, set_forest_wolf_attempts, reset_forest_wolf_counter,
-    remove_ap_or_floor, user_is_tourist, log_activity,
+    remove_ap_or_floor, user_is_tourist, log_activity, log_combat_fight,
     get_source_enemy_by_key, get_source_enemies, get_source_enemy_drops, roll_enemy_drops,
     enemy_encounter_hit,
     get_location_by_key, location_glade_photo, location_clearing_photo, location_photo_for_tod,
@@ -749,6 +750,10 @@ async def _forest_beast_fight(callback, user_id: int, area: str, beast: dict) ->
         "player_hp_max": player_hp,
         "boar_hp": int(beast.get('hp') or FOREST_BOAR_HP),
         "boar_hp_max": int(beast.get('hp') or FOREST_BOAR_HP),
+        "player_hp_start": player_hp,
+        "boar_hp_start": int(beast.get('hp') or FOREST_BOAR_HP),
+        "dealt": 0,
+        "taken": 0,
         "boar_name": beast.get('name') or "Дикий кабан",
         "beast_key": beast.get('key') or "boar",
         "is_white_wolf": beast.get('key') == 'white_wolf',
@@ -1026,6 +1031,19 @@ async def _show_battle(callback: CallbackQuery, prefix: str = ""):
                  kb=_battle_markup(battle['token']))
 
 
+async def _log_forest_fight(user_id, battle: dict, outcome: str, loot: str | None = None):
+    await log_combat_fight(
+        user_id=user_id, source="forest", outcome=outcome,
+        enemy_key=battle.get('beast_key') or "boar", enemy_name=battle.get('boar_name'),
+        rounds=int(battle.get('round') or 0),
+        pilot_hp_start=battle.get('player_hp_start'),
+        pilot_hp_end=max(0, int(battle.get('player_hp') or 0)),
+        enemy_hp_start=battle.get('boar_hp_start'),
+        enemy_hp_end=max(0, int(battle.get('boar_hp') or 0)),
+        dmg_dealt=battle.get('dealt', 0), dmg_taken=battle.get('taken', 0),
+        loot=loot)
+
+
 async def _white_wolf_defeat(callback, user_id, battle, *, big: bool, prefix: str = ""):
     """Поражение от Белого Волка Севера: пилот теряет ОД и получает благословение.
 
@@ -1037,6 +1055,7 @@ async def _white_wolf_defeat(callback, user_id, battle, *, big: bool, prefix: st
     battle_area = battle.get('area') or FOREST_HOME_AREA
     FOREST_BATTLE.pop(user_id, None)
     onhit.unregister(user_id)
+    await _log_forest_fight(user_id, battle, "loss" if big else "death")
     removed = await remove_ap_or_floor(
         user_id, int(battle.get('loss_ap') or FOREST_WHITE_WOLF_LOSS_AP))
     emoji = battle.get('emoji') or "🐺"
@@ -1082,7 +1101,9 @@ async def forest_battle_hit(callback: CallbackQuery):
     dot_dmg, dot_lines = onhit.tick_dots(battle)
     dot_note = "".join(f"{line}\n\n" for line in dot_lines)
     if dot_dmg:
+        hp_before_dot = battle['player_hp']
         battle['player_hp'] = max(0, battle['player_hp'] - dot_dmg)
+        battle['taken'] = battle.get('taken', 0) + hp_before_dot - battle['player_hp']
         if battle['player_hp'] <= 0:
             if is_white_wolf:
                 await _white_wolf_defeat(callback, user_id, battle, big=False,
@@ -1091,6 +1112,7 @@ async def forest_battle_hit(callback: CallbackQuery):
             battle_area = battle.get('area') or FOREST_HOME_AREA
             FOREST_BATTLE.pop(user_id, None)
             onhit.unregister(user_id)
+            await _log_forest_fight(user_id, battle, "death")
             removed = await remove_ap_or_floor(
                 user_id, int(battle.get('loss_ap') or FOREST_BOAR_LOSS_AP))
             await log_activity(user_id, "forest", f"Проиграл зверю в лесу (−{removed} ОД)")
@@ -1137,6 +1159,7 @@ async def forest_battle_hit(callback: CallbackQuery):
         # остаток HP означает, что волк ярится и добьёт пилота следующим ударом.
         battle['boar_hp'], ww_autowin = white_wolf_after_hit(
             prev_boar_hp, player_hit, FOREST_WHITE_WOLF_AUTOWIN_HP)
+    battle['dealt'] = battle.get('dealt', 0) + max(0, prev_boar_hp - max(0, battle['boar_hp']))
     if res['dodged']:
         hit_line = _LT("forest.hit.dodged")
     else:
@@ -1170,6 +1193,7 @@ async def forest_battle_hit(callback: CallbackQuery):
             await add_inventory_item(user_id, loot_item['id'], 1)
             await log_activity(user_id, "forest", f"Добыча: {loot}")
             got.append(loot)
+        await _log_forest_fight(user_id, battle, "win", loot=json.dumps(got, ensure_ascii=False))
         await bump_achievement(user_id, "hunter", 1)
         if got:
             loot_list = "\n".join(f"• «{name}»" for name in got)
@@ -1211,7 +1235,9 @@ async def forest_battle_hit(callback: CallbackQuery):
         if eres['crit']:
             extra += _LT("forest.hit.crit")
         counter_line = _LT("forest.counter.hit", dmg=boar_hit, extra=extra)
+    hp_before_counter = battle['player_hp']
     battle['player_hp'] -= boar_hit
+    battle['taken'] = battle.get('taken', 0) + hp_before_counter - max(0, battle['player_hp'])
     lifesteal_line = ""
     if not eres['dodged'] and boar_hit > 0 and battle['boar_hp'] > 0:
         ls_eff = onhit.roll_lifesteal(battle.get('on_hit_effects') or [])
@@ -1233,6 +1259,7 @@ async def forest_battle_hit(callback: CallbackQuery):
         battle_area = battle.get('area') or FOREST_HOME_AREA
         FOREST_BATTLE.pop(user_id, None)
         onhit.unregister(user_id)
+        await _log_forest_fight(user_id, battle, "death")
         removed = await remove_ap_or_floor(user_id, int(battle.get('loss_ap') or FOREST_BOAR_LOSS_AP))
         await log_activity(user_id, "forest", f"Проиграл зверю в лесу (−{removed} ОД)")
         text = (
@@ -1280,6 +1307,7 @@ async def forest_battle_flee(callback: CallbackQuery):
     flee_area = stale.get('area') or FOREST_HOME_AREA
     await callback.answer()
     await log_activity(user_id, "forest", "Сбежал от зверя в лесу")
+    await _log_forest_fight(user_id, stale, "flee")
     await _show_area(
         callback, flee_area,
         prefix=_LT("forest.battle.fled"))

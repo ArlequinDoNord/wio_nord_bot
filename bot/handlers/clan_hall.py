@@ -46,6 +46,7 @@ from database.db import (
     clan_plot_info,
     donate_to_clan_storage,
     donate_recipe_to_clan_library,
+    log_clan_donate,
     ensure_clan_building,
     get_clan,
     get_clan_building,
@@ -1555,6 +1556,7 @@ async def clan_hall_libgive_cb(cb: CallbackQuery):
     await cb.answer(msg, show_alert=True)
     if not ok:
         return
+    await log_clan_donate(cb.from_user.id, clan_id, clan["name"], item_id, 1)
     await _render_clan_library(cb, clan, building, exp)
 
 
@@ -2584,6 +2586,7 @@ async def clan_donate_give_cb(cb: CallbackQuery):
     if not await donate_to_clan_storage(clan_id, cb.from_user.id, item_id, qty):
         await cb.answer(_LT("ck.store.donate_fail"), show_alert=True)
         return
+    await log_clan_donate(cb.from_user.id, clan_id, clan["name"], item_id, qty)
     await cb.answer(_LT("ck.store.donated", name=item['name'], qty=qty), show_alert=True)
 
     inv = await get_inventory_item(cb.from_user.id, item_id)

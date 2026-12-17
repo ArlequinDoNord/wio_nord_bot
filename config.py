@@ -82,6 +82,15 @@ SNOW_HIT_MIN = 5           # пол шанса, %
 SNOW_HIT_MAX = 95          # потолок шанса, %
 SNOW_ACC_PER_LEVEL = 3     # +точность за каждый уровень достижения «Снежки», п.п.
 
+# ── Журналы ──
+ACTIVITY_LOG_RETENTION_DAYS = 60  # activity_log: записи старше N суток удаляются раз в сутки (main.py)
+# Страховка роста журналов (чистка раз в сутки, main.py). Сроки предварительные:
+# пересмотреть после анализа реального роста таблиц (PLAN.md, «Логирование»).
+COMBAT_LOG_RETENTION_DAYS = 60
+SALE_LOG_RETENTION_DAYS = 90
+ITEM_TRANSFERS_RETENTION_DAYS = 180
+ENCOUNTERS_LOG_RETENTION_DAYS = 90
+
 # ── Баф «Активный пилот» ──
 WINTER_ROD_NAME = "Удочка для зимней рыбалки"  # зимой озеро во льду: заброс только через лунку этой удочкой
 ACTIVE_PILOT_MIN_TROOPS = 50   # очков за игровые сутки (как «за сутки» в отчёте), чтобы получить баф

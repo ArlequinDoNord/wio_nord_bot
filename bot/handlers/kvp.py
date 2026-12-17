@@ -23,7 +23,7 @@ from database.db import (
     get_player_armor, get_player_dodge, get_award_bonus, get_player_armor_with_bonus,
     get_item_by_name, add_inventory_item, get_kvp_progress,
     increment_kvp_completions, mark_kvp_badge, mark_kvp_stick, grant_award,
-    log_activity, user_has_status_tag, KVP_BADGE_NAME, KVP_MAX_COMPLETIONS,
+    log_activity, log_combat_fight, user_has_status_tag, KVP_BADGE_NAME, KVP_MAX_COMPLETIONS,
     KVP_CANE_NAME,
 )
 from utils.combat import (
@@ -578,6 +578,12 @@ async def kvp_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     if current_enemy_hp is None:
         current_enemy_hp = enemy['hp']
     player_hp = run['hp']
+    cf = data.get('cfight')
+    if not cf or cf.get('eid') != int(enemy['id']):
+        cf = {"eid": int(enemy['id']), "p0": int(player_hp), "e0": int(enemy['hp']),
+              "rounds": 0, "dealt": 0, "taken": 0}
+    cf = dict(cf)
+    cf['rounds'] += 1
 
     # Урон игрока: своё оружие + награды + состояния, броня врага поглощает часть.
     from utils.combat_model import pilot_combat_stats, roll_pilot_damage
@@ -589,11 +595,15 @@ async def kvp_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     damage_to_enemy = res['damage']
     enemy_dodged = res['dodged']
 
+    hp_before_hit = current_enemy_hp
     current_enemy_hp = max(0, current_enemy_hp - damage_to_enemy)
-    await state.update_data(current_enemy_hp=current_enemy_hp)
+    cf['dealt'] += hp_before_hit - current_enemy_hp
+    await state.update_data(current_enemy_hp=current_enemy_hp, cfight=cf)
 
     # Враг повержен
     if current_enemy_hp <= 0:
+        await _log_kvp_fight(user_id, enemy, cf, "win", player_hp, 0)
+        await state.update_data(cfight=None)
         if enemy['is_boss']:
             await kvp_win(callback, run, user_id, state, bot, enemy)
             return
@@ -623,7 +633,9 @@ async def kvp_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
         if eres['crit']:
             blocked_line += " " + _tk("battle.crit")
         dodge_line = ""
+    hp_before_counter = player_hp
     player_hp = max(0, player_hp - reduced)
+    cf['taken'] += hp_before_counter - player_hp
     await update_run_hp(run['id'], player_hp)
     lifesteal_line = ""
     if reduced > 0 and current_enemy_hp > 0:
@@ -667,6 +679,7 @@ async def kvp_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     text += lifesteal_line
 
     if player_hp <= 0:
+        await _log_kvp_fight(user_id, enemy, cf, "death", 0, current_enemy_hp)
         await end_run(run['id'], 0)
         await state.clear()
         await log_activity(user_id, "kvp_death", f"Погиб на курсе от «{enemy['name']}»")
@@ -678,9 +691,22 @@ async def kvp_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
                                            reply_markup=kvp_menu_keyboard())
         return
 
+    await state.update_data(cfight=cf)
     new_step = await dungeon_new_step(state)
     await answer_enemy_or_course_photo(callback.message, enemy, text,
                                        reply_markup=kvp_combat_keyboard(enemy['id'], new_step))
+
+
+async def _log_kvp_fight(user_id, enemy, cf: dict, outcome: str, pilot_hp_end, enemy_hp_end):
+    if not cf:
+        return
+    await log_combat_fight(
+        user_id=user_id, source="kvp", outcome=outcome,
+        enemy_key=str(enemy['id']), enemy_name=enemy['name'],
+        rounds=cf.get('rounds', 0),
+        pilot_hp_start=cf.get('p0'), pilot_hp_end=pilot_hp_end,
+        enemy_hp_start=cf.get('e0'), enemy_hp_end=enemy_hp_end,
+        dmg_dealt=cf.get('dealt', 0), dmg_taken=cf.get('taken', 0))
 
 
 async def kvp_win(callback: CallbackQuery, run, user_id, state: FSMContext, bot: Bot, boss):

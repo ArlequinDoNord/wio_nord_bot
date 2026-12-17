@@ -1838,6 +1838,28 @@ async def init_db():
         "CREATE INDEX IF NOT EXISTS idx_item_transfers_from ON item_transfers (from_user, id)")
     await conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_item_transfers_to ON item_transfers (to_user, id)")
+    # Журнал продаж казне: скупщик (source='scalper') и рыбный скупщик ('fish_scalper').
+    # total — сумма, которую получил пилот; tax — налог (0, пока у скупщика налога нет).
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS sale_log ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, item_id INTEGER, "
+        "qty INTEGER, unit_price INTEGER, total INTEGER, tax INTEGER DEFAULT 0, bucket TEXT, "
+        "source TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_sale_log_user ON sale_log (user_id, created_at)")
+    # Журнал боёв: одна строка на завершённый бой (см. log_combat_fight).
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS combat_log ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, source TEXT NOT NULL, "
+        "enemy_key TEXT, enemy_name TEXT, outcome TEXT NOT NULL, rounds INTEGER DEFAULT 0, "
+        "pilot_hp_start INTEGER, pilot_hp_end INTEGER, enemy_hp_start INTEGER, enemy_hp_end INTEGER, "
+        "dmg_dealt INTEGER DEFAULT 0, dmg_taken INTEGER DEFAULT 0, ap_spent INTEGER DEFAULT 0, "
+        "nm_delta INTEGER DEFAULT 0, loot TEXT, onhit_json TEXT, "
+        "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_combat_log_user ON combat_log (user_id, id)")
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_combat_log_enemy ON combat_log (enemy_key, created_at)")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS user_processing_skills ("
         "user_id INTEGER NOT NULL, skill TEXT NOT NULL, PRIMARY KEY (user_id, skill))")
@@ -3397,6 +3419,75 @@ async def list_item_transfers(user_id: int = None, limit: int = 100) -> list:
     params.append(int(limit))
     cur = await conn.execute(sql, params)
     return [dict(r) for r in await cur.fetchall()]
+
+
+async def log_clan_donate(user_id: int, clan_id: int, clan_name: str,
+                          item_id: int, qty: int) -> None:
+    """Пишет вклад пилота в клан в transactions (tx_type='clan_donate', amount=0).
+
+    Вызывать только ПОСЛЕ успешного пожертвования. Как clan_build: to_user пустой.
+    Сбой записи не ломает операцию.
+    """
+    try:
+        item = await get_item(item_id)
+        item_name = item['name'] if item else f"#{item_id}"
+        conn = await get_db()
+        await conn.execute(
+            "INSERT INTO transactions (from_user, to_user, amount, tx_type, description) "
+            "VALUES (?, NULL, 0, 'clan_donate', ?)",
+            (user_id, f"{clan_name} (клан #{clan_id}): {item_name} x{qty}"))
+        await conn.commit()
+    except Exception:
+        logger.exception("transactions: не удалось записать clan_donate user=%s clan=%s item=%s",
+                         user_id, clan_id, item_id)
+
+
+async def log_sale(user_id: int, item_id: int, qty: int, unit_price: int, total: int,
+                   bucket: str | None, source: str, tax: int = 0) -> None:
+    """Пишет продажу казне в sale_log. Вызывать только ПОСЛЕ успешной выплаты.
+
+    source: 'scalper' (скупщик) или 'fish_scalper' (рыбный скупщик).
+    Сбой записи не ломает продажу: ошибка уходит в лог.
+    """
+    try:
+        conn = await get_db()
+        await conn.execute(
+            "INSERT INTO sale_log (user_id, item_id, qty, unit_price, total, tax, bucket, source) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (user_id, item_id, qty, unit_price, total, tax, bucket, source))
+        await conn.commit()
+    except Exception:
+        logger.exception("sale_log: не удалось записать %s user=%s item=%s qty=%s",
+                         source, user_id, item_id, qty)
+
+
+async def log_combat_fight(*, user_id: int, source: str, outcome: str,
+                           enemy_key: str | None = None, enemy_name: str | None = None,
+                           rounds: int = 0,
+                           pilot_hp_start: int | None = None, pilot_hp_end: int | None = None,
+                           enemy_hp_start: int | None = None, enemy_hp_end: int | None = None,
+                           dmg_dealt: int = 0, dmg_taken: int = 0, ap_spent: int = 0,
+                           nm_delta: int = 0, loot: str | None = None,
+                           onhit_json: str | None = None) -> None:
+    """Пишет один завершённый бой в combat_log. loot и onhit_json — JSON-строки.
+
+    Вызывать ПОСЛЕ того, как исход боя уже применён. Сбой записи не пробрасывается
+    в вызывающий код: ошибка уходит в лог.
+    """
+    try:
+        conn = await get_db()
+        await conn.execute(
+            "INSERT INTO combat_log (user_id, source, enemy_key, enemy_name, outcome, rounds, "
+            "pilot_hp_start, pilot_hp_end, enemy_hp_start, enemy_hp_end, dmg_dealt, dmg_taken, "
+            "ap_spent, nm_delta, loot, onhit_json) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (user_id, source, enemy_key, enemy_name, outcome, int(rounds),
+             pilot_hp_start, pilot_hp_end, enemy_hp_start, enemy_hp_end,
+             int(dmg_dealt), int(dmg_taken), int(ap_spent), int(nm_delta), loot, onhit_json))
+        await conn.commit()
+    except Exception:
+        logger.exception("combat_log: не удалось записать source=%s user=%s enemy=%s",
+                         source, user_id, enemy_key)
 
 
 async def get_inventory(user_id: int):
@@ -10544,8 +10635,12 @@ async def place_item_lot(user_id: int, item_id: int, pack: int, total: int) -> b
             return False
         purchased = shop_units_leaving(inv['quantity'], inv['shop_qty'], pack)
         await remove_inventory_item(user_id, item_id, pack)
-        await place_item_offer(user_id, item_id, total, qty=pack, shop_qty=purchased)
-        return True
+        lot_id = await place_item_offer(user_id, item_id, total, qty=pack, shop_qty=purchased)
+    item = await get_item(item_id)
+    name = item['name'] if item else f"#{item_id}"
+    await log_activity(user_id, "market_list",
+                       f"«{name}» ×{pack} за {total} НМ (лот #{lot_id})")
+    return True
 
 
 async def get_fish_offer(offer_id: int):
@@ -17935,7 +18030,7 @@ async def log_ap_change(user_id: int, delta: int, reason: str = None):
         )
         await conn.commit()
     except Exception:
-        pass
+        logger.exception("ap_log: не удалось записать user=%s delta=%s", user_id, delta)
 
 
 async def log_activity(user_id: int, action: str, details: str = None):
@@ -17948,7 +18043,7 @@ async def log_activity(user_id: int, action: str, details: str = None):
         )
         await conn.commit()
     except Exception:
-        pass
+        logger.exception("activity_log: не удалось записать user=%s action=%s", user_id, action)
 
 
 async def get_user_activity(user_id: int, limit: int = 50):
@@ -18004,11 +18099,27 @@ async def get_activity_like(pattern: str, limit: int = 30):
     return await cursor.fetchall()
 
 
-async def prune_activity_log(days: int = 30):
+async def prune_activity_log(days: int = config.ACTIVITY_LOG_RETENTION_DAYS):
     """Удалить из activity_log записи старше заданного числа дней (защита от роста таблицы)."""
     conn = await get_db()
     deleted = await conn.execute(
         "DELETE FROM activity_log WHERE created_at < datetime('now', ?)",
+        (f"-{days} days",)
+    )
+    await conn.commit()
+    return deleted.rowcount
+
+
+PRUNABLE_LOG_TABLES = ("combat_log", "sale_log", "item_transfers", "encounters_log")
+
+
+async def prune_log_table(table: str, days: int) -> int:
+    """Удалить записи журнала старше days суток. Только таблицы из PRUNABLE_LOG_TABLES."""
+    if table not in PRUNABLE_LOG_TABLES:
+        raise ValueError(f"таблица {table} не входит в журналы с ограничением роста")
+    conn = await get_db()
+    deleted = await conn.execute(
+        f"DELETE FROM {table} WHERE created_at < datetime('now', ?)",
         (f"-{days} days",)
     )
     await conn.commit()
@@ -18035,7 +18146,7 @@ async def log_location_visit(user_id: int, location_key: str):
         )
         await conn.commit()
     except Exception:
-        pass
+        logger.exception("location_visits: не удалось записать user=%s loc=%s", user_id, location_key)
 
 
 # ============ СЛУЧАЙНЫЕ ВСТРЕЧИ (скелет, см. utils/encounters.py) ============

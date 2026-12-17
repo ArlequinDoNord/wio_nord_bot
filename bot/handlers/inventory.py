@@ -12,7 +12,7 @@ from database.db import (
     pay_player_from_treasury, get_treasury_balance, get_user, get_inventory_item,
     get_inventory_expiry, get_all_users, add_treasury, remove_nordmarks,
     add_inventory_item, update_item, get_db,
-    get_equipment, set_equipment_slot, clear_equipment_slot, log_activity,
+    get_equipment, set_equipment_slot, clear_equipment_slot, log_activity, log_sale,
     get_fish_catches, take_fish_catch, sell_one_fish_catch, get_active_run,
     process_food_expiry, add_fish_offer, add_fish_catch, RAW_FISH_SHELF_SEC,
     place_item_offer,
@@ -1194,6 +1194,7 @@ async def _sell_item(callback: CallbackQuery, item_id: int, qty: int):
 
     await remove_inventory_item(user_id, item_id, qty)
     await log_activity(user_id, "shop_sale", f"Продал «{item['name']}» x{qty} за {total} НМ")
+    await log_sale(user_id, item_id, qty, unit, total, bucket, "scalper")
     if bucket:
         await add_sale_amount(user_id, bucket, total)
     if bucket == "fish":
@@ -1405,8 +1406,6 @@ async def item_market_confirm(callback: CallbackQuery):
             if pack > 1 else "❌ Предмета уже нет в инвентаре.")
         return
     await bump_achievement(user_id, "trader", 1)
-    await log_activity(user_id, "shop_sale",
-                       f"Выставил «{item['name']}» ×{pack} на рынок за {total} НМ (база {base})")
     pack_line = f" ×{pack}" if pack > 1 else ""
     await callback.message.answer(
         f"🏪 «{item['name']}»{pack_line} выставлен на продажу за "
@@ -1712,10 +1711,10 @@ async def fish_market_confirm(callback: CallbackQuery):
         expi = None
     remaining = max(1, (expi or (now + RAW_FISH_SHELF_SEC)) - now)
 
-    await add_fish_offer(user_id, item_id, weight, price, remaining, base_price=base)
+    lot_id = await add_fish_offer(user_id, item_id, weight, price, remaining, base_price=base)
+    await log_activity(user_id, "market_list_fish",
+                       f"«{item['name']}» {weight} г за {price} НМ (лот #{lot_id})")
     await bump_achievement(user_id, "trader", 1)
-    await log_activity(user_id, "shop_sale",
-                       f"Выставил «{item['name']}» на рынок за {price} НМ (база {base})")
     await callback.message.answer(
         f"🏪 «{item['name']}» выставлен на продажу за "
         f"{price} {plural_nordmark(price)}!\n\n"
@@ -1759,6 +1758,7 @@ async def fish_sell(callback: CallbackQuery):
     await add_fish_sale_amount(user_id, sell)
     await mark_fish_kind_sold(user_id, item_id)
     await log_activity(user_id, "shop_sale", f"Продал «{item['name']}» за {sell} НМ")
+    await log_sale(user_id, item_id, 1, sell, sell, "fish", "fish_scalper")
     await callback.message.answer(
         f"💵 Ты продал {item['name']} за {sell} {plural_nordmark(sell)}!"
     )

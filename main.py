@@ -15,7 +15,8 @@ from config import (BOT_TOKEN,
                     FSM_STORAGE_PATH,
                     REPORT_DAY_START_HOUR as PAYOUT_HOUR_MSK,
                     REPORT_DAY_START_MINUTE as PAYOUT_MINUTE_MSK,
-                    ROLE_SALARY_PAY_DAY)
+                    ROLE_SALARY_PAY_DAY,
+                    ACTIVITY_LOG_RETENTION_DAYS)
 from database.db import (
     init_db, close_db, daily_ap_recovery, seed_default_items, seed_dungeon,
     ensure_dungeon_shop_items, ensure_dungeon_enemy_drops, ensure_life_items, ensure_recipes,
@@ -38,7 +39,7 @@ from database.db import (
     ensure_firelab_items,
     ensure_logging_items, ensure_logging_enemies,
     ensure_recipe_shop_items, ensure_user_recipes_backfill,
-    log_activity, prune_activity_log, prune_location_visits, recompute_region_stats,
+    log_activity, prune_activity_log, prune_location_visits, prune_log_table, recompute_region_stats,
     maybe_archive_wall_weekly, maintain_polls, touch_user_active, sync_user_identity,
     resolve_due_clan_buildings, get_clan,
     get_setting, set_setting, today_report_day,
@@ -452,7 +453,7 @@ async def scheduled_jobs(bot: Bot):
         except Exception as e:
             logger.error(f"Ошибка пересчёта статистики регионов: {e}", exc_info=True)
         try:
-            pruned = await prune_activity_log(days=30)
+            pruned = await prune_activity_log(days=ACTIVITY_LOG_RETENTION_DAYS)
             if pruned:
                 logger.info(f"Очистка activity_log: удалено записей {pruned}")
         except Exception as e:
@@ -463,6 +464,18 @@ async def scheduled_jobs(bot: Bot):
                 logger.info(f"Очистка location_visits: удалено записей {pruned}")
         except Exception as e:
             logger.error(f"Ошибка очистки location_visits: {e}", exc_info=True)
+        from config import (COMBAT_LOG_RETENTION_DAYS, SALE_LOG_RETENTION_DAYS,
+                            ITEM_TRANSFERS_RETENTION_DAYS, ENCOUNTERS_LOG_RETENTION_DAYS)
+        for _table, _days in (("combat_log", COMBAT_LOG_RETENTION_DAYS),
+                              ("sale_log", SALE_LOG_RETENTION_DAYS),
+                              ("item_transfers", ITEM_TRANSFERS_RETENTION_DAYS),
+                              ("encounters_log", ENCOUNTERS_LOG_RETENTION_DAYS)):
+            try:
+                pruned = await prune_log_table(_table, _days)
+                if pruned:
+                    logger.info(f"Очистка {_table}: удалено записей {pruned}")
+            except Exception as e:
+                logger.error(f"Ошибка очистки {_table}: {e}", exc_info=True)
         # Стена изречений: раз в неделю (пн) архивируем накопившееся, если его
         # больше одной страницы; иначе стена копится дальше, и архив покроет
         # несколько недель одним периодом.

@@ -20,7 +20,7 @@ from database.db import (
     get_equipped_weapon,
     get_user_contract_count, get_player_dodge, add_inventory_item,
     get_inventory_item, clear_equipment_slot,
-    transfer_run_items_to_inventory, get_equipment_slot_items, log_activity,
+    transfer_run_items_to_inventory, get_equipment_slot_items, log_activity, log_combat_fight,
     get_award_bonus, get_player_armor_with_bonus,
     get_inventory, get_equipment, set_equipment_slot, get_item,
     item_fits_slot, EQUIPMENT_SLOT_LABELS, SMOKE_ITEM_NAME,
@@ -338,6 +338,10 @@ async def _mollusk_start(callback, state: FSMContext, user_id: int, extra: str =
         "enemy_hp_max": enemy_hp,
         "player_hp": player_hp,
         "player_hp_max": player_hp,
+        "player_hp_start": player_hp,
+        "enemy_hp_start": enemy_hp,
+        "dealt": 0,
+        "taken": 0,
         "on_hit_effects": onhit.parse_on_hit_effects(enemy.get('on_hit_effects')),
         "round": 1,
     }
@@ -345,6 +349,20 @@ async def _mollusk_start(callback, state: FSMContext, user_id: int, extra: str =
     await log_activity(user_id, "dungeon_reservoir", f"Встреча: {enemy.get('name')}")
     await _show_mollusk_battle(callback, prefix=extra)
     return True
+
+
+async def _log_mollusk_fight(user_id, battle: dict, outcome: str, nm_delta: int = 0):
+    enemy = battle.get('enemy') or {}
+    await log_combat_fight(
+        user_id=user_id, source="reservoir", outcome=outcome,
+        enemy_key=str(enemy.get('id')), enemy_name=enemy.get('name'),
+        rounds=int(battle.get('round') or 0),
+        pilot_hp_start=battle.get('player_hp_start'),
+        pilot_hp_end=max(0, int(battle.get('player_hp') or 0)),
+        enemy_hp_start=battle.get('enemy_hp_start'),
+        enemy_hp_end=max(0, int(battle.get('enemy_hp') or 0)),
+        dmg_dealt=battle.get('dealt', 0), dmg_taken=battle.get('taken', 0),
+        nm_delta=nm_delta)
 
 
 async def _mollusk_loot(user_id: int, enemy: dict) -> str:
@@ -409,13 +427,16 @@ async def mollusk_hit(callback: CallbackQuery, state: FSMContext):
     dot_dmg, dot_lines = onhit.tick_dots(battle)
     dot_note = "".join(f"{line}\n\n" for line in dot_lines)
     if dot_dmg:
+        hp_before_dot = battle['player_hp']
         battle['player_hp'] = max(0, battle['player_hp'] - dot_dmg)
+        battle['taken'] = battle.get('taken', 0) + hp_before_dot - battle['player_hp']
         if battle['player_hp'] <= 0:
             MOLLUSK_BATTLE.pop(user_id, None)
             onhit.unregister(user_id)
             loss_ap = int(enemy.get('loss_ap') or 12)
             removed = await remove_ap_or_floor(user_id, loss_ap)
             await log_activity(user_id, "dungeon_reservoir", f"Проиграл моллюску (−{removed} ОД)")
+            await _log_mollusk_fight(user_id, battle, "death")
             text = _LT("mollusk.defeat.dot", dot=dot_note, removed=removed)
             step = await dungeon_new_step(state)
             await _reservoir_answer_result(callback, text, _reservoir_result_markup(step))
@@ -439,7 +460,9 @@ async def mollusk_hit(callback: CallbackQuery, state: FSMContext):
     dungeon_dmg_pct = await get_achievement_bonus(user_id, "monsters", "dmg_dungeon")
     if dungeon_dmg_pct and player_hit > 0:
         player_hit = max(1, round(player_hit * (100 + dungeon_dmg_pct) / 100))
+    hp_before_m = battle['enemy_hp']
     battle['enemy_hp'] -= player_hit
+    battle['dealt'] = battle.get('dealt', 0) + hp_before_m - max(0, battle['enemy_hp'])
     if res['dodged']:
         hit_line = _LT("mollusk.hit.miss")
     else:
@@ -456,6 +479,7 @@ async def mollusk_hit(callback: CallbackQuery, state: FSMContext):
         name = enemy.get('name') or _LT("mollusk.default_name")
         loot_line = await _mollusk_loot(user_id, enemy)
         await log_activity(user_id, "dungeon_reservoir", f"Победил: {name}")
+        await _log_mollusk_fight(user_id, battle, "win")
         await bump_achievement(user_id, "monsters", 1)
         text = _LT("mollusk.win", pre=dot_note + regen_note + hit_line, loot=loot_line)
         from utils.activity_xp import beast_xp_line
@@ -468,7 +492,9 @@ async def mollusk_hit(callback: CallbackQuery, state: FSMContext):
     from utils.combat_model import roll_enemy_damage
     eres = roll_enemy_damage(stats, enemy)
     dmg = eres['damage']
+    hp_before_counter = battle['player_hp']
     battle['player_hp'] -= dmg
+    battle['taken'] = battle.get('taken', 0) + hp_before_counter - max(0, battle['player_hp'])
     if eres['dodged']:
         counter_line = _LT("mollusk.counter.dodged")
     else:
@@ -484,6 +510,7 @@ async def mollusk_hit(callback: CallbackQuery, state: FSMContext):
         loss_ap = int(enemy.get('loss_ap') or 12)
         removed = await remove_ap_or_floor(user_id, loss_ap)
         await log_activity(user_id, "dungeon_reservoir", f"Проиграл моллюску (−{removed} ОД)")
+        await _log_mollusk_fight(user_id, battle, "death")
         text = _LT("mollusk.defeat.counter", pre=dot_note + regen_note + hit_line,
                    counter=counter_line, removed=removed)
         step = await dungeon_new_step(state)
@@ -519,6 +546,7 @@ async def mollusk_flee(callback: CallbackQuery, state: FSMContext):
     onhit.unregister(user_id)
     await callback.answer()
     await log_activity(user_id, "dungeon_reservoir", "Сбежал от моллюска")
+    await _log_mollusk_fight(user_id, battle, "flee")
     step = await dungeon_new_step(state)
     await _reservoir_answer_result(
         callback,
@@ -1220,7 +1248,7 @@ async def show_room(message, run, user_id, state: FSMContext):
         if rolled:
             enemy = random.choice(non_boss) if non_boss else random.choice(enemies)
             await state.update_data(current_enemy_id=enemy['id'], current_enemy_hp=enemy['hp'],
-                                    enemy_dots={})
+                                    enemy_dots={}, cfight=_cfight_new(run, enemy))
         else:
             prev_id = sdata.get('current_enemy_id')
             enemy = next((e for e in enemies if e['id'] == prev_id), None)
@@ -1252,6 +1280,33 @@ async def show_room(message, run, user_id, state: FSMContext):
         await message.answer(text, reply_markup=dungeon_main_keyboard(step))
 
 
+def _cfight_new(run, enemy) -> dict:
+    """Состояние боя для combat_log: стартовое HP пилота и врага, счётчики."""
+    return {"eid": int(enemy['id']), "p0": int(run['hp']), "e0": int(enemy['hp']),
+            "rounds": 0, "dealt": 0, "taken": 0}
+
+
+def _cfight_for(data: dict, run, enemy) -> dict:
+    cf = data.get('cfight')
+    if not cf or cf.get('eid') != int(enemy['id']):
+        cf = _cfight_new(run, enemy)
+    return dict(cf)
+
+
+async def _log_dungeon_fight(user_id, enemy, cf, outcome, pilot_hp_end, enemy_hp_end,
+                             nm_delta=0, loot=None):
+    if not cf:
+        return
+    await log_combat_fight(
+        user_id=user_id, source="dungeon", outcome=outcome,
+        enemy_key=str(enemy['id']), enemy_name=enemy['name'],
+        rounds=cf.get('rounds', 0),
+        pilot_hp_start=cf.get('p0'), pilot_hp_end=pilot_hp_end,
+        enemy_hp_start=cf.get('e0'), enemy_hp_end=enemy_hp_end,
+        dmg_dealt=cf.get('dealt', 0), dmg_taken=cf.get('taken', 0),
+        nm_delta=nm_delta, loot=loot)
+
+
 async def _enemy_defeated(callback, state, bot, run, enemy, player_hp):
     """Победа над врагом (обычный или босс): награды, лут, переходы.
 
@@ -1259,6 +1314,7 @@ async def _enemy_defeated(callback, state, bot, run, enemy, player_hp):
     (тики DoT в начале хода игрока). Вызывается с гарантией, что HP врага == 0.
     """
     user_id = callback.from_user.id
+    cf = (await state.get_data()).get('cfight')
     # Достижения: каждое поверженное чудовище данжа (обычный, капитан или босс).
     await bump_achievement(user_id, "monsters", 1)
     if enemy['is_boss']:
@@ -1269,7 +1325,8 @@ async def _enemy_defeated(callback, state, bot, run, enemy, player_hp):
         if run['floor'] == 1:
             # Промежуточный босс «Крысиный капитан»: награда копится в луте,
             # после победы — выбор: водохранилище или этаж 2.
-            await state.update_data(captain_defeated=1)
+            await _log_dungeon_fight(user_id, enemy, cf, "win", player_hp, 0, nm_delta=reward)
+            await state.update_data(captain_defeated=1, cfight=None)
             await clear_dungeon_regen(state)
             await log_activity(user_id, "dungeon_boss",
                                f"Победил промежуточного босса «{enemy['name']}» на 1 этаже")
@@ -1299,6 +1356,9 @@ async def _enemy_defeated(callback, state, bot, run, enemy, player_hp):
             if loot_nm <= 0 and not transferred:
                 text += _LT("dungeon.boss.empty")
 
+            await _log_dungeon_fight(user_id, enemy, cf, "win", player_hp, 0,
+                                     nm_delta=reward + loot_nm,
+                                     loot=json.dumps([[name, qty] for name, qty in transferred]))
             await end_run(run['id'], 0)
             await state.clear()
             onhit.unregister(user_id)
@@ -1324,6 +1384,9 @@ async def _enemy_defeated(callback, state, bot, run, enemy, player_hp):
 
         text += f"❤️ {hp_text}\n"
         text += _LT("dungeon.room.next_hint")
+        await _log_dungeon_fight(user_id, enemy, cf, "win", player_hp, 0,
+                                 loot=json.dumps([[name, qty] for name, qty in dropped]))
+        await state.update_data(cfight=None)
         await clear_dungeon_regen(state)
         next_step = await dungeon_new_step(state)
         await answer_enemy_photo(callback.message, enemy, text, reply_markup=dungeon_main_keyboard(next_step))
@@ -1363,6 +1426,8 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
 
     current_enemy_hp = data.get('current_enemy_hp', enemy['hp'])
     player_hp = run['hp']
+    cf = _cfight_for(data, run, enemy)
+    cf['rounds'] += 1
 
     # ── Тик регенерации (расходник) в начале хода игрока: первый тик самый большой ──
     regen_healed = 0
@@ -1392,6 +1457,7 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
         nm_penalty = max(5, enemy['reward_nm'] * 2)
         await remove_nordmarks(user_id, nm_penalty, "dungeon_death", "Штраф за смерть в подземелье")
         text = f"{line}\n" + _LT("dungeon.fight.death_line", nm=nm_penalty, unit=nm_word(nm_penalty))
+        await _log_dungeon_fight(user_id, enemy, cf, "death", 0, current_enemy_hp)
         await end_run(run['id'], 0)
         await state.clear()
         await answer_enemy_photo(callback.message, enemy, text, reply_markup=dungeon_start_keyboard())
@@ -1409,7 +1475,9 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
                 if poison_raw:
                     poison_cut = max(1, round(poison_raw * (100 - res_pct) / 100))
                     dot_dmg = dot_dmg - poison_raw + poison_cut
+        hp_before_dot = player_hp
         player_hp = max(0, player_hp - dot_dmg)
+        cf['taken'] += hp_before_dot - player_hp
         await update_run_hp(run['id'], player_hp)
         if player_hp <= 0:
             await dot_death("\n".join(dot_lines) + f"\n(−{dot_dmg} HP за ход)")
@@ -1423,8 +1491,11 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     if enemy_dots:
         edmg, eparts = effects.tick_dots(enemy_dots)
         if edmg > 0:
+            hp_before_edot = current_enemy_hp
             current_enemy_hp = max(0, current_enemy_hp - edmg)
-        await state.update_data(enemy_dots=enemy_dots, current_enemy_hp=current_enemy_hp)
+            cf['dealt'] += hp_before_edot - current_enemy_hp
+        await state.update_data(enemy_dots=enemy_dots, current_enemy_hp=current_enemy_hp,
+                                cfight=cf)
         if current_enemy_hp <= 0:
             label = " и ".join(_weapon_label(k) for k, _ in eparts)
             await callback.message.answer(
@@ -1450,8 +1521,10 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     enemy_armor_line = (_LT("dungeon.fight.enemy_armor", n=res['armor_blocked'])
                         if res['armor_blocked'] else "")
 
+    hp_before_hit = current_enemy_hp
     current_enemy_hp = max(0, current_enemy_hp - damage_to_enemy)
-    await state.update_data(current_enemy_hp=current_enemy_hp)
+    cf['dealt'] += hp_before_hit - current_enemy_hp
+    await state.update_data(current_enemy_hp=current_enemy_hp, cfight=cf)
 
     enemy_eff_just = False
     if current_enemy_hp <= 0:
@@ -1536,7 +1609,9 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
             blocked_line += " " + _tr("battle.crit")
         stun_line = ""
         dodge_line = ""
+    hp_before_hit_pilot = player_hp
     player_hp = max(0, player_hp - reduced)
+    cf['taken'] += hp_before_hit_pilot - player_hp
     await update_run_hp(run['id'], player_hp)
     lifesteal_line = ""
     if reduced > 0 and current_enemy_hp > 0:
@@ -1621,8 +1696,10 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
         await state.clear()
         onhit.unregister(user_id)
         await log_activity(user_id, "dungeon_death", f"Погиб в подземелье от «{enemy['name']}»")
+        await _log_dungeon_fight(user_id, enemy, cf, "death", 0, current_enemy_hp)
         await answer_enemy_photo(callback.message, enemy, text, reply_markup=dungeon_start_keyboard())
     else:
+        await state.update_data(cfight=cf)
         slot_items = await _combat_slot_items(user_id, is_boss=bool(enemy['is_boss']))
         next_step = await dungeon_new_step(state)
         if enemy['is_boss']:
@@ -1903,7 +1980,12 @@ async def _do_dungeon_escape(where, state, user_id: int, run, enemy,
     hp_percent = run['hp'] / run['hp_max'] if run['hp_max'] > 0 else 1.0
     escaped = escape_chance(hp_percent, smoke_used=smoke_used, percent_mult=percent_mult)
 
+    sdata = await state.get_data()
+    cf = dict(sdata.get('cfight') or {})
+    cur_ehp = sdata.get('current_enemy_hp', enemy['hp'])
     if escaped:
+        await _log_dungeon_fight(user_id, enemy, cf, "flee", run['hp'], cur_ehp)
+        await state.update_data(cfight=None)
         await clear_dungeon_regen(state)
         next_step = await dungeon_new_step(state)
         if smoke_used:
@@ -1918,6 +2000,8 @@ async def _do_dungeon_escape(where, state, user_id: int, run, enemy,
     penalty = calculate_escape_damage()
     player_hp = max(0, run['hp'] - penalty)
     await update_run_hp(run['id'], player_hp)
+    if cf:
+        cf['taken'] += run['hp'] - player_hp
 
     text = _LT("dungeon.escape.fail", penalty=penalty, bar=_hp_bar(player_hp, run['hp_max']),
                enemy=enemy['name'])
@@ -1934,8 +2018,10 @@ async def _do_dungeon_escape(where, state, user_id: int, run, enemy,
         await state.clear()
         onhit.unregister(user_id)
         await log_activity(user_id, "dungeon_death", "Погиб при попытке побега в подземелье")
+        await _log_dungeon_fight(user_id, enemy, cf, "death", 0, cur_ehp)
         await answer_enemy_photo(where, enemy, text, reply_markup=dungeon_start_keyboard())
     else:
+        await state.update_data(cfight=cf)
         slot_items = await _combat_slot_items(user_id)
         next_step = await dungeon_new_step(state)
         await answer_enemy_photo(where, enemy, text,
@@ -1999,7 +2085,7 @@ async def show_boss(message, run, user_id, state: FSMContext):
     step = await dungeon_new_step(state)
 
     await state.update_data(current_enemy_id=boss['id'], current_enemy_hp=boss['hp'],
-                            enemy_dots={})
+                            enemy_dots={}, cfight=_cfight_new(run, boss))
 
     boss_status = status_lines(sdata)
     boss_heal_uses = int(sdata.get('dungeon_heal_uses', 0) or 0)

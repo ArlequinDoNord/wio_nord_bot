@@ -13,6 +13,7 @@
 """
 
 import asyncio
+import json
 import os
 import random
 
@@ -26,7 +27,7 @@ from database.db import (
     get_source_enemy_by_key, get_source_enemy_drops, roll_enemy_drops,
     enemy_encounter_hit,
     get_mine_bat_attempts, set_mine_bat_attempts, reset_mine_bat_counter,
-    remove_ap_or_floor, user_is_tourist, log_activity,
+    remove_ap_or_floor, user_is_tourist, log_activity, log_combat_fight,
     get_location_by_key, location_photo_for_tod, location_mine_level_photo,
     bump_achievement, get_achievement_bonus,
 )
@@ -710,6 +711,10 @@ async def _start_battle(callback: CallbackQuery, user_id: int, bat: dict,
         "player_hp_max": player_hp,
         "bat_hp": bat_hp,
         "bat_hp_max": bat_hp,
+        "player_hp_start": player_hp,
+        "bat_hp_start": bat_hp,
+        "dealt": 0,
+        "taken": 0,
         "bat_name": bat.get('name') or seed['name'],
         "emoji": MINE_WORM_EMOJI if kind == "worm" else MINE_BAT_EMOJI,
         "dodge": float(bat.get('dodge') or 0),
@@ -723,6 +728,19 @@ async def _start_battle(callback: CallbackQuery, user_id: int, bat: dict,
     }
     onhit.register(user_id, MINE_BATTLE[user_id])
     await _show_battle(callback)
+
+
+async def _log_mine_fight(user_id, battle: dict, outcome: str, loot: str | None = None):
+    await log_combat_fight(
+        user_id=user_id, source="mine", outcome=outcome,
+        enemy_key=battle.get('kind') or "bat", enemy_name=battle.get('bat_name'),
+        rounds=int(battle.get('round') or 0),
+        pilot_hp_start=battle.get('player_hp_start'),
+        pilot_hp_end=max(0, int(battle.get('player_hp') or 0)),
+        enemy_hp_start=battle.get('bat_hp_start'),
+        enemy_hp_end=max(0, int(battle.get('bat_hp') or 0)),
+        dmg_dealt=battle.get('dealt', 0), dmg_taken=battle.get('taken', 0),
+        loot=loot)
 
 
 async def _show_battle(callback: CallbackQuery, prefix: str = ""):
@@ -785,12 +803,15 @@ async def mine_battle_hit(callback: CallbackQuery):
     dot_dmg, dot_lines = onhit.tick_dots(battle)
     dot_note = "".join(f"{line}\n\n" for line in dot_lines)
     if dot_dmg:
+        hp_before_dot = battle['player_hp']
         battle['player_hp'] = max(0, battle['player_hp'] - dot_dmg)
+        battle['taken'] = battle.get('taken', 0) + hp_before_dot - battle['player_hp']
         if battle['player_hp'] <= 0:
             MINE_BATTLE.pop(user_id, None)
             onhit.unregister(user_id)
             removed = await remove_ap_or_floor(user_id, int(battle.get('loss_ap') or MINE_BAT_SEED['loss_ap']))
             await log_activity(user_id, "mine", f"Проиграл: {battle.get('bat_name') or 'враг'} (−{removed} ОД)")
+            await _log_mine_fight(user_id, battle, "death")
             from utils.localization import t as _td
             text = (
                 _td(_bkey(battle, "title"), emoji=emoji) + "\n\n"
@@ -810,7 +831,9 @@ async def mine_battle_hit(callback: CallbackQuery):
         'armor': battle.get('armor') or 0,
     })
     player_hit = res['damage']
+    hp_before_hit = battle['bat_hp']
     battle['bat_hp'] -= player_hit
+    battle['dealt'] = battle.get('dealt', 0) + hp_before_hit - max(0, battle['bat_hp'])
     from utils.localization import t as _tm
     if res['dodged']:
         hit_line = _tm(_bkey(battle, "miss"))
@@ -836,6 +859,7 @@ async def mine_battle_hit(callback: CallbackQuery):
             await add_inventory_item(user_id, item['id'], int(entry.get('qty') or 1))
             await log_activity(user_id, "mine", f"Добыча: {item['name']}")
             got.append(item['name'])
+        await _log_mine_fight(user_id, battle, "win", loot=json.dumps(got, ensure_ascii=False))
         if got:
             loot_list = "\n".join(f"• «{name}»" for name in got)
             result_line = _tm(_bkey(battle, "loot"), loot=loot_list)
@@ -871,7 +895,9 @@ async def mine_battle_hit(callback: CallbackQuery):
         if eres['crit']:
             extra += _tm("battle.crit_short")
         counter_line = _tm(_bkey(battle, "counter"), dmg=bat_hit, extra=extra)
+    hp_before_counter = battle['player_hp']
     battle['player_hp'] -= bat_hit
+    battle['taken'] = battle.get('taken', 0) + hp_before_counter - max(0, battle['player_hp'])
     lifesteal_line = ""
     if not eres['dodged'] and bat_hit > 0 and battle.get('bat_hp', 0) > 0:
         ls_eff = onhit.roll_lifesteal(battle.get('on_hit_effects') or [])
@@ -890,6 +916,7 @@ async def mine_battle_hit(callback: CallbackQuery):
         onhit.unregister(user_id)
         removed = await remove_ap_or_floor(user_id, int(battle.get('loss_ap') or MINE_BAT_SEED['loss_ap']))
         await log_activity(user_id, "mine", f"Проиграл: {battle.get('bat_name') or 'враг'} (−{removed} ОД)")
+        await _log_mine_fight(user_id, battle, "death")
         text = (
             _tm(_bkey(battle, "title"), emoji=emoji) + "\n\n"
             f"{dot_note}{hit_line}{counter_line}"
@@ -926,6 +953,7 @@ async def mine_battle_flee(callback: CallbackQuery):
     await callback.answer()
     if battle:
         await log_activity(user_id, "mine", f"Сбежал из боя: {battle.get('bat_name') or 'враг'}")
+        await _log_mine_fight(user_id, battle, "flee")
     from utils.localization import t as _tf
     await _level_paint(
         callback,

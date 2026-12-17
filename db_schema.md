@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **113**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **119**; индексов (включая автоиндексы PK/UNIQUE): **80**.
+Таблиц в схеме (после `init_db()`): **115**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **121**; индексов (включая автоиндексы PK/UNIQUE): **83**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -38,6 +38,7 @@
 - [`clan_storage`](#clan_storage) — колонок: 4, индексов: 2
 - [`clan_tree_medit`](#clan_tree_medit) — колонок: 3, индексов: 1
 - [`clans`](#clans) — колонок: 9, индексов: 0
+- [`combat_log`](#combat_log) — колонок: 18, индексов: 2
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -98,6 +99,7 @@
 - [`role_salaries`](#role_salaries) — колонок: 2, индексов: 1
 - [`role_salary_paid`](#role_salary_paid) — колонок: 4, индексов: 1
 - [`sale_daily`](#sale_daily) — колонок: 4, индексов: 1
+- [`sale_log`](#sale_log) — колонок: 10, индексов: 1
 - [`settings`](#settings) — колонок: 2, индексов: 1
 - [`shop_buy_cooldown`](#shop_buy_cooldown) — колонок: 3, индексов: 1
 - [`snow_defense`](#snow_defense) — колонок: 4, индексов: 0
@@ -478,6 +480,34 @@
 | `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
 
 Индексов нет.
+
+## combat_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `source` | TEXT | да | — |  |
+| `enemy_key` | TEXT |  | — |  |
+| `enemy_name` | TEXT |  | — |  |
+| `outcome` | TEXT | да | — |  |
+| `rounds` | INTEGER |  | 0 |  |
+| `pilot_hp_start` | INTEGER |  | — |  |
+| `pilot_hp_end` | INTEGER |  | — |  |
+| `enemy_hp_start` | INTEGER |  | — |  |
+| `enemy_hp_end` | INTEGER |  | — |  |
+| `dmg_dealt` | INTEGER |  | 0 |  |
+| `dmg_taken` | INTEGER |  | 0 |  |
+| `ap_spent` | INTEGER |  | 0 |  |
+| `nm_delta` | INTEGER |  | 0 |  |
+| `loot` | TEXT |  | — |  |
+| `onhit_json` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_combat_log_enemy` (origin: c): `enemy_key`, `created_at`
+- `idx_combat_log_user` (origin: c): `user_id`, `id`
 
 ## daily_limits
 
@@ -1557,6 +1587,25 @@
 Индексы:
 
 - `sqlite_autoindex_sale_daily_1` (UNIQUE, origin: pk): `user_id`, `bucket`, `day`
+
+## sale_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `item_id` | INTEGER |  | — |  |
+| `qty` | INTEGER |  | — |  |
+| `unit_price` | INTEGER |  | — |  |
+| `total` | INTEGER |  | — |  |
+| `tax` | INTEGER |  | 0 |  |
+| `bucket` | TEXT |  | — |  |
+| `source` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_sale_log_user` (origin: c): `user_id`, `created_at`
 
 ## settings
 
