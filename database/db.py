@@ -3502,6 +3502,34 @@ async def get_inventory_expiry(user_id: int, item_id: int):
     return row['expires_at'] if row else None
 
 
+_ITEM_EFFECT_INT_COLS = ("ap_cost", "heal", "armor", "damage", "regen", "regen_turns",
+                         "dodge_buff_pct", "dodge_bonus", "heal_bonus_pct", "cure_poison",
+                         "cure_frostbite", "crit_chance", "weapon_effect_dmg")
+_ITEM_EFFECT_TEXT_COLS = ("drink_effect", "weapon_effect", "housing_type")
+
+
+def item_has_effect(item) -> bool:
+    """Есть ли у предмета хоть какой-то эффект (урон, лечение, ОД, напиток, лечение статуса и т.д.)."""
+    from utils.helpers import row_get
+    for col in _ITEM_EFFECT_INT_COLS:
+        if int(row_get(item, col) or 0) > 0:
+            return True
+    return any(row_get(item, col) for col in _ITEM_EFFECT_TEXT_COLS)
+
+
+async def item_is_recipe_ingredient(name: str) -> bool:
+    conn = await get_db()
+    cursor = await conn.execute("SELECT ingredients FROM recipes")
+    for row in await cursor.fetchall():
+        try:
+            entries = json.loads(row['ingredients'] or '[]')
+        except (TypeError, ValueError):
+            continue
+        if any(isinstance(e, (list, tuple)) and e and e[0] == name for e in entries):
+            return True
+    return False
+
+
 async def process_item_use(user_id: int, item_id: int) -> tuple:
     item = await get_item(item_id)
     if not item:
@@ -3514,6 +3542,13 @@ async def process_item_use(user_id: int, item_id: int) -> tuple:
     if item['category'] == 'consumable':
         from utils.states import consumables_blocked
         from utils.helpers import row_get
+        from utils.localization import t
+
+        # Расходник без эффекта (Мука, Соль и т.п.) не даёт ничего — не списываем, а отказываем.
+        if not item_has_effect(item):
+            if await item_is_recipe_ingredient(item['name']):
+                return False, t("inv.use.ingredient_refused", name=item['name'])
+            return False, t("inv.use.inert_refused", name=item['name'])
 
         user = await get_user(user_id)
         if not user:
@@ -14191,6 +14226,87 @@ async def ensure_tourist_booklet():
         (config.TOURIST_BOOKLET_REWARD_NM, config.TOURIST_BOOKLET_AWARD)
     )
     await conn.commit()
+
+
+SEAWEED_ITEM_NAME = "Кусочек водорослей"
+
+
+async def sync_seaweed_item_photo() -> bool:
+    """Главное фото предмета «Кусочек водорослей» = фото озёрного мусора (water_junk).
+
+    Админ грузит картинку в озёрный мусор; предмет (карточка, инвентарь, магазин) берёт
+    её же. Водохранилищный мусор без своего фото падает на фото предмета — картинка та же.
+    Идемпотентно: пишет только при отличии. Возвращает True, если значение обновлено.
+    """
+    conn = await get_db()
+    lake = await (await conn.execute(
+        "SELECT photo_file_id FROM water_junk WHERE water = 'lake' AND name = ?",
+        (SEAWEED_ITEM_NAME,))).fetchone()
+    photo = lake['photo_file_id'] if lake and lake['photo_file_id'] else None
+    if not photo:
+        return False
+    cursor = await conn.execute(
+        "UPDATE items SET photo_file_id = ? WHERE name = ? AND COALESCE(photo_file_id, '') != ?",
+        (photo, SEAWEED_ITEM_NAME, photo))
+    await conn.commit()
+    return cursor.rowcount > 0
+
+
+# ── Награда «Теперь Я Гендальф Белый!» (редкая, 🧙) ───────────────────────────
+# Выдаётся всем, кто использовал «Мука» кнопкой «Использовать» (до запрета — ретро
+# по activity_log). Скидка 1% в магазине (bonus_shop_discount — в процентах).
+GANDALF_AWARD_NAME = "Теперь Я Гендальф Белый!"
+GANDALF_AWARD_EMOJI = "🧙"
+GANDALF_AWARD_DESCRIPTION = (
+    "Мука с парковской мельницы — и пирог удался. Постоянная скидка −1% в магазине."
+)
+GANDALF_AWARD_DISCOUNT_PCT = 1
+GANDALF_FLOUR_NAME = "Мука"
+# Id награды хранится в settings: переименование админом не создаст дубль.
+# Имя нужно только для первичного поиска и создания.
+GANDALF_AWARD_SETTING = "gandalf_award_id"
+GANDALF_RETRO_SETTING = "gandalf_retro_granted"
+
+
+async def ensure_gandalf_award() -> int | None:
+    """Создаёт награду «Гендальф» (если её нет) и один раз выдаёт её по старым использованиям «Мука».
+
+    Возвращает id награды. Повторный вызов ничего не меняет: id берётся из settings, ретро-выдача
+    помечена в settings (отозванную админом награду при рестарте не возвращаем).
+    """
+    conn = await get_db()
+    award_id = None
+    saved = await get_setting(GANDALF_AWARD_SETTING)
+    if saved and str(saved).isdigit():
+        row = await (await conn.execute("SELECT id FROM awards WHERE id = ?", (int(saved),))).fetchone()
+        award_id = row['id'] if row else None
+    if award_id is None:
+        row = await (await conn.execute(
+            "SELECT id FROM awards WHERE name = ?", (GANDALF_AWARD_NAME,))).fetchone()
+        award_id = row['id'] if row else None
+    if award_id is None:
+        ok, created = await create_award(
+            name=GANDALF_AWARD_NAME, description=GANDALF_AWARD_DESCRIPTION,
+            emoji=GANDALF_AWARD_EMOJI, created_by=None,
+            bonus_shop_discount=GANDALF_AWARD_DISCOUNT_PCT,
+        )
+        if not ok:
+            return None
+        award_id = created
+    await set_setting(GANDALF_AWARD_SETTING, str(award_id))
+
+    if not await get_setting(GANDALF_RETRO_SETTING):
+        await conn.execute(
+            "INSERT INTO user_awards (user_id, award_id, granted_by, comment) "
+            "SELECT DISTINCT al.user_id, ?, NULL, 'Ретро: использовал «Мука»' "
+            "FROM activity_log al JOIN users u ON u.user_id = al.user_id "
+            "WHERE al.action = 'item_use' AND al.details LIKE ? "
+            "AND NOT EXISTS (SELECT 1 FROM user_awards ua "
+            "WHERE ua.user_id = al.user_id AND ua.award_id = ?)",
+            (award_id, f"%Использовал «{GANDALF_FLOUR_NAME}»%", award_id))
+        await conn.commit()
+        await set_setting(GANDALF_RETRO_SETTING, "1")
+    return award_id
 
 
 async def ensure_passport_item():

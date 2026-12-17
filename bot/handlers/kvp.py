@@ -31,6 +31,7 @@ from utils.combat import (
     get_enemy_bar, get_enemy_attack_text,
 )
 from utils import onhit
+from utils.localization import t
 from utils.states import get_state_info, combat_multipliers
 from utils.notify import notify, player_display, notify_award
 from bot.handlers.dungeon import (
@@ -774,7 +775,7 @@ async def kvp_exit(callback: CallbackQuery, state: FSMContext):
         parts = []
         if loot_nm > 0:
             parts.append(f"💰 {loot_nm} Нордмарок")
-        parts.extend(f"🎁 {n} x{q}" for n, q in items)
+        parts.extend(t("dungeon.loot.line", name=n, qty=q) for n, q in items)
 
         if parts:
             text = "📦 Ты выносишь с курса:\n" + "\n".join(parts) + "\n\nТы покидаешь полигон."

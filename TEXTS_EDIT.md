@@ -4800,6 +4800,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### dungeon.left.none
+
+- ТЕКУЩИЙ RU: `"⚙️ Ты вышел из подземелья — забег завершён."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚙️ You left the dungeon — the run is over."`
+- ✏️ НОВЫЙ EN:
+
+
+### dungeon.left.note
+
+- ТЕКУЩИЙ RU: `"⚙️ Ты вышел из подземелья — забег завершён. Вынесено:\n{loot}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚙️ You left the dungeon — the run is over. Taken out:\n{loot}"`
+- ✏️ НОВЫЙ EN:
+
+
+### dungeon.loot.line
+
+- ТЕКУЩИЙ RU: `"🎁 {name} ×{qty}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎁 {name} ×{qty}"`
+- ✏️ НОВЫЙ EN:
+
+
 ### dungeon.msg.ap_fail
 
 - ТЕКУЩИЙ RU: `"❌ Не удалось списать очки действий."`
@@ -7285,6 +7309,22 @@
 - ТЕКУЩИЙ RU: `"❌ У получателя превышен лимит магазинного товара: {cur} из {limit}"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❌ The recipient is over the shop item limit: {cur} of {limit}"`
+- ✏️ НОВЫЙ EN:
+
+
+### inv.use.inert_refused
+
+- ТЕКУЩИЙ RU: `"«{name}» не даёт никакого эффекта, использовать его нельзя."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"«{name}» has no effect, so it can't be used."`
+- ✏️ НОВЫЙ EN:
+
+
+### inv.use.ingredient_refused
+
+- ТЕКУЩИЙ RU: `"«{name}» — ингредиент, применять напрямую нельзя. Добавь его в рецепт на кухне."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"«{name}» is an ingredient and can't be used on its own. Add it to a recipe in the kitchen."`
 - ✏️ НОВЫЙ EN:
 
 

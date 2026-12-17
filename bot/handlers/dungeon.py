@@ -3,7 +3,7 @@ import random
 import json
 import time
 import asyncio
-from utils.localization import t as _LT, t_user
+from utils.localization import t as _LT, t_user, nm_word
 from aiogram import Router, F, Bot
 from aiogram.types import Message, CallbackQuery, FSInputFile, InputMediaPhoto
 from aiogram.fsm.context import FSMContext
@@ -1293,7 +1293,7 @@ async def _enemy_defeated(callback, state, bot, run, enemy, player_hp):
             text += await activity_xp_line(user_id, ACTIVITY_XP_DUNGEON_BOSS)
             text += "\n"
             if loot_nm > 0:
-                text += _LT("dungeon.exit.nm", nm=loot_nm) + "\n"
+                text += _LT("dungeon.exit.nm", nm=loot_nm, unit=nm_word(loot_nm)) + "\n"
             for name, qty in transferred:
                 text += f"🎁 {name} x{qty}\n"
             if loot_nm <= 0 and not transferred:
@@ -1391,7 +1391,7 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     async def dot_death(line):
         nm_penalty = max(5, enemy['reward_nm'] * 2)
         await remove_nordmarks(user_id, nm_penalty, "dungeon_death", "Штраф за смерть в подземелье")
-        text = f"{line}\n" + _LT("dungeon.fight.death_line", nm=nm_penalty)
+        text = f"{line}\n" + _LT("dungeon.fight.death_line", nm=nm_penalty, unit=nm_word(nm_penalty))
         await end_run(run['id'], 0)
         await state.clear()
         await answer_enemy_photo(callback.message, enemy, text, reply_markup=dungeon_start_keyboard())
@@ -1616,7 +1616,7 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     if player_hp <= 0:
         nm_penalty = max(5, enemy['reward_nm'] * 2)
         await remove_nordmarks(user_id, nm_penalty, "dungeon_death", "Штраф за смерть в подземелье")
-        text += "\n\n" + _LT("dungeon.fight.death_line", nm=nm_penalty)
+        text += "\n\n" + _LT("dungeon.fight.death_line", nm=nm_penalty, unit=nm_word(nm_penalty))
         await end_run(run['id'], 0)
         await state.clear()
         onhit.unregister(user_id)
@@ -1929,7 +1929,7 @@ async def _do_dungeon_escape(where, state, user_id: int, run, enemy,
     if player_hp <= 0:
         nm_penalty = max(5, enemy['reward_nm'] * 2)
         await remove_nordmarks(user_id, nm_penalty, "dungeon_death", "Штраф за смерть в подземелье")
-        text += "\n\n" + _LT("dungeon.fight.death_line", nm=nm_penalty)
+        text += "\n\n" + _LT("dungeon.fight.death_line", nm=nm_penalty, unit=nm_word(nm_penalty))
         await end_run(run['id'], 0)
         await state.clear()
         onhit.unregister(user_id)
@@ -2546,8 +2546,8 @@ async def dungeon_exit(callback: CallbackQuery, state: FSMContext):
 
     parts = []
     if loot_nm > 0:
-        parts.append(_LT("dungeon.exit.nm", nm=loot_nm))
-    parts.extend(f"🎁 {n} x{q}" for n, q in run_items)
+        parts.append(_LT("dungeon.exit.nm", nm=loot_nm, unit=nm_word(loot_nm)))
+    parts.extend(_LT("dungeon.loot.line", name=r["name"], qty=r["quantity"]) for r in run_items)
     loot_text = "\n".join(parts) if parts else _LT("dungeon.exit.nothing")
 
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
@@ -2581,8 +2581,8 @@ async def dungeon_exit_confirm(callback: CallbackQuery, state: FSMContext):
 
     parts = []
     if loot_nm > 0:
-        parts.append(_LT("dungeon.exit.nm", nm=loot_nm))
-    parts.extend(f"🎁 {n} x{q}" for n, q in items)
+        parts.append(_LT("dungeon.exit.nm", nm=loot_nm, unit=nm_word(loot_nm)))
+    parts.extend(_LT("dungeon.loot.line", name=n, qty=q) for n, q in items)
 
     if parts:
         text = _LT("dungeon.exit.leave", loot="\n".join(parts))

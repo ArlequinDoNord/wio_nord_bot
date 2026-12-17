@@ -8,7 +8,7 @@ from database.db import (add_user, get_user, ensure_base_status, user_is_tourist
                          get_all_locations, get_active_run, finalize_run_for,
                          get_latest_rep_speech, fire_event_visible)
 from keyboards.keyboards import main_menu_keyboard, main_menu_kb, city_keyboard
-from utils.localization import t, btn_labels
+from utils.localization import t, btn_labels, nm_word
 from utils.permissions import is_admin
 from utils.helpers import resolve_image
 from config import VERSION, VERSION_NOTES
@@ -162,12 +162,12 @@ async def _abandon_active_run_if_left(user_id: int, state: FSMContext) -> str | 
         pass
     parts = []
     if loot_nm:
-        parts.append(f"💰 {loot_nm} Нордмарок")
+        parts.append(t("dungeon.exit.nm", nm=loot_nm, unit=nm_word(loot_nm)))
     for name, qty in items or []:
-        parts.append(f"🎁 {name} x{qty}")
+        parts.append(t("dungeon.loot.line", name=name, qty=qty))
     if parts:
-        return "⚙️ Ты вышел из подземелья — забег завершён. Вынесено:\n" + "\n".join(parts)
-    return "⚙️ Ты вышел из подземелья — забег завершён."
+        return t("dungeon.left.note", loot="\n".join(parts))
+    return t("dungeon.left.none")
 
 
 @router.callback_query(F.data == "city:menu")

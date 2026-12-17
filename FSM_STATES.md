@@ -496,7 +496,7 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `in_course` | `bot/handlers/kvp.py:293` `kvp_start`<br>`bot/handlers/kvp.py:317` `kvp_resume` | — |
+| `in_course` | `bot/handlers/kvp.py:294` `kvp_start`<br>`bot/handlers/kvp.py:318` `kvp_resume` | — |
 
 ### `AdminAddBook` — `bot/handlers/library.py`
 
@@ -812,9 +812,9 @@
 - `kgb:keep`: `bot/handlers/kgb.py:400`
 - `kgb:menu`: `bot/handlers/kgb.py:246`
 - `kgb:nophoto`: `bot/handlers/kgb.py:436`
-- `kvp:exit`: `bot/handlers/kvp.py:754`
-- `kvp:resume`: `bot/handlers/kvp.py:304`
-- `kvp:start`: `bot/handlers/kvp.py:264`
+- `kvp:exit`: `bot/handlers/kvp.py:755`
+- `kvp:resume`: `bot/handlers/kvp.py:305`
+- `kvp:start`: `bot/handlers/kvp.py:265`
 - `lib:menu`: `bot/handlers/library.py:143`
 - `lib:no_access`: `bot/handlers/library.py:138`
 - `libadmin:add`: `bot/handlers/library.py:290`
@@ -1267,9 +1267,9 @@
 - `kgb:pick:`: `bot/handlers/kgb.py:271`
 - `kgb:sex:`: `bot/handlers/kgb.py:481`
 - `kgb:user:`: `bot/handlers/kgb.py:354`
-- `kvp:attack:`: `bot/handlers/kvp.py:532`
-- `kvp:attempt:`: `bot/handlers/kvp.py:457`
-- `kvp:continue:`: `bot/handlers/kvp.py:426`
+- `kvp:attack:`: `bot/handlers/kvp.py:533`
+- `kvp:attempt:`: `bot/handlers/kvp.py:458`
+- `kvp:continue:`: `bot/handlers/kvp.py:427`
 - `libadmin_del:`: `bot/handlers/library.py:411`
 - `libadmin_sec:`: `bot/handlers/library.py:299`
 - `libbook:`: `bot/handlers/library.py:206`

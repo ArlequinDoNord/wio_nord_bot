@@ -1792,7 +1792,24 @@ STRINGS = {
         "en": "⚠️ The boss fight is on! You can't run — this is the decisive battle.\nKeep fighting with the buttons of the last message.",
     },
     "dungeon.exit.nothing": {"ru": "Ничего.", "en": "Nothing."},
-    "dungeon.exit.nm": {"ru": "💰 {nm} Нордмарок", "en": "💰 {nm} Nordmarks"},
+    "dungeon.exit.nm": {"ru": "💰 {nm} {unit}", "en": "💰 {nm} {unit}"},
+    "dungeon.loot.line": {"ru": "🎁 {name} ×{qty}", "en": "🎁 {name} ×{qty}"},
+    "dungeon.left.note": {
+        "ru": "⚙️ Ты вышел из подземелья — забег завершён. Вынесено:\n{loot}",
+        "en": "⚙️ You left the dungeon — the run is over. Taken out:\n{loot}",
+    },
+    "dungeon.left.none": {
+        "ru": "⚙️ Ты вышел из подземелья — забег завершён.",
+        "en": "⚙️ You left the dungeon — the run is over.",
+    },
+    "inv.use.ingredient_refused": {
+        "ru": "«{name}» — ингредиент, применять напрямую нельзя. Добавь его в рецепт на кухне.",
+        "en": "«{name}» is an ingredient and can't be used on its own. Add it to a recipe in the kitchen.",
+    },
+    "inv.use.inert_refused": {
+        "ru": "«{name}» не даёт никакого эффекта, использовать его нельзя.",
+        "en": "«{name}» has no effect, so it can't be used.",
+    },
     "dungeon.exit.yes": {"ru": "✅ Да, выйти", "en": "✅ Yes, leave"},
     "dungeon.exit.no": {"ru": "↩️ Нет, остаться", "en": "↩️ No, stay"},
     # Подземелье: кнопки боя, доска контрактов, карточка и вход (bot/handlers/dungeon.py).
@@ -1894,8 +1911,8 @@ STRINGS = {
         "en": "\n♻ Regeneration active: next tick +{tick} HP ({left} turns left).",
     },
     "dungeon.fight.death_line": {
-        "ru": "💀 Ты погиб! −{nm} Нордмарок штраф.\nСобранный лут потерян.",
-        "en": "💀 You died! −{nm} Nordmarks penalty.\nThe loot you carried is lost.",
+        "ru": "💀 Ты погиб! −{nm} {unit} штраф.\nСобранный лут потерян.",
+        "en": "💀 You died! −{nm} {unit} penalty.\nThe loot you carried is lost.",
     },
     "dungeon.block.stunned": {
         "ru": "💫 Ты оглушён: тело не слушается. Расходники будут доступны, когда оглушение пройдёт.",
@@ -2959,6 +2976,19 @@ def place_name(key: str, ru_name: str) -> str:
         if entry:
             return entry["en"]
     return ru_name
+
+
+def nm_word(n: int) -> str:
+    """Слово «нордмарка» с правильным склонением для текущего языка (с заглавной)."""
+    if current_lang() == "en":
+        return "Nordmark" if abs(n) == 1 else "Nordmarks"
+    n_abs = abs(n)
+    n10, n100 = n_abs % 10, n_abs % 100
+    if n10 == 1 and n100 != 11:
+        return "Нордмарка"
+    if 2 <= n10 <= 4 and not (12 <= n100 <= 14):
+        return "Нордмарки"
+    return "Нордмарок"
 
 
 def t(key: str, **fmt) -> str:
