@@ -3,7 +3,7 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-17.
+> Дата генерации: 2026-12-18.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
@@ -120,7 +120,7 @@
 - [`user_recipes`](#user_recipes) — колонок: 3, индексов: 1
 - [`user_roles`](#user_roles) — колонок: 5, индексов: 1
 - [`user_statuses`](#user_statuses) — колонок: 6, индексов: 1
-- [`users`](#users) — колонок: 69, индексов: 0
+- [`users`](#users) — колонок: 70, индексов: 0
 - [`wall_archive_posts`](#wall_archive_posts) — колонок: 9, индексов: 0
 - [`wall_archives`](#wall_archives) — колонок: 6, индексов: 0
 - [`wall_posts`](#wall_posts) — колонок: 7, индексов: 0
@@ -1904,6 +1904,7 @@
 | `frost_day` | TEXT |  | — |  |
 | `snow_misses` | INTEGER |  | 0 |  |
 | `active_buff_day` | TEXT |  | — |  |
+| `arm_hurt_left` | INTEGER |  | 0 |  |
 | `seaweed_used_today` | INTEGER |  | 0 |  |
 | `seaweed_used_day` | TEXT |  | NULL |  |
 | `ap_recovery_day` | TEXT |  | NULL |  |

@@ -8112,6 +8112,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### logging.arm_hurt_line
+
+- ТЕКУЩИЙ RU: `"🩹 Рука ушиблена: ещё {attempts} рубки или руды стоят на {ap} ОД дороже."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🩹 Arm bruised: the next {n} tree-chopping or ore-mining attempts cost {ap} AP more."`
+- ✏️ НОВЫЙ EN:
+
+
 ### logging.bat.armor.owl
 
 - ТЕКУЩИЙ RU: `"🛡️ {amount} урона поглотило оперение. "`

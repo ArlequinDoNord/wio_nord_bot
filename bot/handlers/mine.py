@@ -536,6 +536,8 @@ async def mine_dig2(callback: CallbackQuery):
             await _level_paint(callback, text=_tl2("mine.no_ap", cost=ap_cost),
                                kb=await _l2_kb(MINE_TOKEN.get(user_id, "")), level=2)
             return
+        from database.db import consume_arm_hurt
+        await consume_arm_hurt(user_id)
 
         delay = random.randint(*MINE_RESULT_DELAY)
         await _level_paint(callback, text=_tl2("mine.swing", delay=delay), kb=None, level=2)
@@ -617,6 +619,8 @@ async def mine_dig(callback: CallbackQuery):
                 kb=_level_markup(MINE_TOKEN.get(user_id, "")),
             )
             return
+        from database.db import consume_arm_hurt
+        await consume_arm_hurt(user_id)
 
         delay = random.randint(*MINE_RESULT_DELAY)
         await _level_paint(

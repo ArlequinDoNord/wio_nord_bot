@@ -7,7 +7,7 @@
 > (комментариям-разделителям `# ── … ──`). Длинные значения усечены `…`;
 > точное значение — в `config.py` по строке из первой колонки.
 
-Всего констант: **428**; разделов: **16**.
+Всего констант: **430**; разделов: **16**.
 
 ## Буклет туриста
 
@@ -381,57 +381,59 @@
 | `LOGGING_CHANCE_CAP` | `90` | потолок шанса успеха | :1324 |
 | `GATHER_BAG_SIZE` | `100` |  | :1327 |
 | `LOGGING_AXE_SLIP_CHANCE` | `2` | шанс, что топор отскочит пилоту в плечо, % (целое — карточка мешка) | :1328 |
-| `LOGGING_RESULT_DELAY` | `(7, 15)` | результат рубки через 7–15 секунд | :1329 |
-| `LOGGING_AXE_NAME` | `'Топор'` |  | :1330 |
-| `LOGGING_WOOD_NAME` | `'Бревна'` |  | :1331 |
-| `LOGGING_PLANK_NAME` | `'Доска'` |  | :1337 |
-| `LOGGING_FIREWOOD_NAME` | `'Пак дров'` |  | :1338 |
-| `LOGGING_PLANK_YIELD` | `3` | досок из одного бревна | :1339 |
-| `LOGGING_PLANK_FEE` | `15` | НМ за распил одного бревна (в казну) | :1340 |
-| `LOGGING_FIREWOOD_YIELD` | `3` | паков дров из одного бревна | :1341 |
-| `LOGGING_FIREWOOD_AP_COST` | `4` | ОД за рубку дров из одного бревна | :1342 |
-| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1346 |
-| `LOGGING_OWL_KEY` | `'owl'` |  | :1347 |
-| `LOGGING_SPOT` | `'logging'` |  | :1348 |
-| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1349 |
-| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1350 |
-| `LOGGING_OWL_CHANCE` | `3.0` |  | :1351 |
-| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1352 |
-| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1354 |
-| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1355 |
-| `LOGGING_OWL_FLEE_HP` | `20` |  | :1359 |
-| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1360 |
-| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1361 |
-| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1365 |
-| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1395 |
-| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1427 |
-| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1461 |
-| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1464 |
-| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1467 |
-| `REPORT_DAILY_LIMIT` | `3` |  | :1469 |
-| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1470 |
-| `NEWS_PUBLISH_BONUS` | `10` |  | :1474 |
-| `NEWS_PUBLISH_CAP` | `28` |  | :1475 |
-| `ROLE_SALARY_PAY_DAY` | `28` |  | :1478 |
-| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1483 |
-| `REPORT_MAX_TROOPS` | `1000000` |  | :1484 |
-| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1485 |
-| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1489 |
-| `REJECTED_REPORTS_PAGE` | `8` |  | :1490 |
-| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1493 |
-| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1494 |
-| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1495 |
-| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1500 |
-| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1501 |
-| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1502 |
-| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1505 |
-| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1508 |
-| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1511 |
-| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1514 |
-| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1515 |
-| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1518 |
-| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1519 |
-| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1524 |
+| `ARM_HURT_ATTEMPTS` | `3` |  | :1330 |
+| `ARM_HURT_AP` | `3` |  | :1331 |
+| `LOGGING_RESULT_DELAY` | `(7, 15)` | результат рубки через 7–15 секунд | :1332 |
+| `LOGGING_AXE_NAME` | `'Топор'` |  | :1333 |
+| `LOGGING_WOOD_NAME` | `'Бревна'` |  | :1334 |
+| `LOGGING_PLANK_NAME` | `'Доска'` |  | :1340 |
+| `LOGGING_FIREWOOD_NAME` | `'Пак дров'` |  | :1341 |
+| `LOGGING_PLANK_YIELD` | `3` | досок из одного бревна | :1342 |
+| `LOGGING_PLANK_FEE` | `15` | НМ за распил одного бревна (в казну) | :1343 |
+| `LOGGING_FIREWOOD_YIELD` | `3` | паков дров из одного бревна | :1344 |
+| `LOGGING_FIREWOOD_AP_COST` | `4` | ОД за рубку дров из одного бревна | :1345 |
+| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1349 |
+| `LOGGING_OWL_KEY` | `'owl'` |  | :1350 |
+| `LOGGING_SPOT` | `'logging'` |  | :1351 |
+| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1352 |
+| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1353 |
+| `LOGGING_OWL_CHANCE` | `3.0` |  | :1354 |
+| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1355 |
+| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1357 |
+| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1358 |
+| `LOGGING_OWL_FLEE_HP` | `20` |  | :1362 |
+| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1363 |
+| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1364 |
+| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1368 |
+| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1398 |
+| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1430 |
+| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1464 |
+| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1467 |
+| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1470 |
+| `REPORT_DAILY_LIMIT` | `3` |  | :1472 |
+| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1473 |
+| `NEWS_PUBLISH_BONUS` | `10` |  | :1477 |
+| `NEWS_PUBLISH_CAP` | `28` |  | :1478 |
+| `ROLE_SALARY_PAY_DAY` | `28` |  | :1481 |
+| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1486 |
+| `REPORT_MAX_TROOPS` | `1000000` |  | :1487 |
+| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1488 |
+| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1492 |
+| `REJECTED_REPORTS_PAGE` | `8` |  | :1493 |
+| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1496 |
+| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1497 |
+| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1498 |
+| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1503 |
+| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1504 |
+| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1505 |
+| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1508 |
+| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1511 |
+| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1514 |
+| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1517 |
+| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1518 |
+| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1521 |
+| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1522 |
+| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1527 |
 
 ## Снежки (зима)
 

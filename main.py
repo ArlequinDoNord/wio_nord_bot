@@ -26,7 +26,7 @@ from database.db import (
     cleanup_mojibake_duel_items, expire_stale_duels, repair_mojibake_entities,
     ensure_item_rarity_unified,
     ensure_achievements,
-    ensure_tourist_booklet, ensure_passport_item, ensure_gandalf_award, sync_seaweed_item_photo,
+    ensure_tourist_booklet, ensure_passport_item, ensure_gandalf_achievement, sync_seaweed_item_photo,
     ensure_water_fish, migrate_legacy_junk,
     ensure_forest_items, ensure_forest_mushrooms, ensure_forest_zones, ensure_winter_forest,
     ensure_glade_basic_only, ensure_fried_firewood_v1, ensure_kitchen_recipes_v2,
@@ -692,7 +692,7 @@ async def main():
     await ensure_passport_item()
     logger.info("Буклет туриста (предмет и награда) проверены")
 
-    await ensure_gandalf_award()
+    await ensure_gandalf_achievement()
     if await sync_seaweed_item_photo():
         logger.info("Фото «Кусочек водорослей» взято из озёрного мусора")
 

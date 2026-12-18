@@ -396,13 +396,14 @@ def rarity_choice_markup():
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-async def pilot_picker_markup(next_step: str, mark_tourists: bool = False, tourists_top: bool = False, page: int = 1, per_page: int = 10):
+async def pilot_picker_markup(next_step: str, mark_tourists: bool = False, tourists_top: bool = False, page: int = 1, per_page: int = 10, cancel_cb: str = "admin:menu"):
     """Клавиатура выбора пилота из списка; next_step — куда переходить после выбора.
 
     mark_tourists — помечать 🎫 тех, у кого ещё нет гражданства (меню статусов:
     суперадмину сразу видно, кому гражданство ещё выдавать, вместо поиска по списку).
     tourists_top — ставить туристов (без гражданства) в самом верху списка.
     page, per_page — пагинация (по умолчанию 10 на страницу, как запрошено 8–10).
+    cancel_cb — куда ведёт «Отмена» (по умолчанию — в общее админ-меню).
     """
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     from config import RESERVE_STALE_ICON
@@ -459,7 +460,7 @@ async def pilot_picker_markup(next_step: str, mark_tourists: bool = False, touri
         if nav:
             rows.append(nav)
     rows.append([InlineKeyboardButton(text="✍️ Ввести вручную", callback_data=f"pickuser:{next_step}:manual")])
-    rows.append([InlineKeyboardButton(text="🔙 Отмена", callback_data="admin:menu")])
+    rows.append([InlineKeyboardButton(text="🔙 Отмена", callback_data=cancel_cb)])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -481,7 +482,8 @@ async def pickuser_cb(callback: CallbackQuery, state: FSMContext):
         # определить флаги для данного next_step (status_pick нужно tourists_top)
         tourists_top = (next_step == "status_pick")
         mark_tourists = tourists_top or (next_step == "status_revoke")
-        markup = await pilot_picker_markup(next_step, mark_tourists=mark_tourists, tourists_top=tourists_top, page=page)
+        cancel_cb = await _awgrant_cancel_cb(state) if next_step == "awgrant" else "admin:menu"
+        markup = await pilot_picker_markup(next_step, mark_tourists=mark_tourists, tourists_top=tourists_top, page=page, cancel_cb=cancel_cb)
         try:
             await callback.message.edit_reply_markup(reply_markup=markup)
         except Exception:
@@ -4170,16 +4172,69 @@ async def awards_list(callback: CallbackQuery):
     if not awards:
         await callback.message.edit_text("Награды пока не созданы.", reply_markup=back)
         return
-    from database.db import get_award_recipient_counts
+    from database.db import get_award_recipient_counts, get_award_recipients
     counts = await get_award_recipient_counts()
     lines = [f"🎖 НАГРАДЫ ({len(awards)}):\n"]
+    more_rows = []
     for a in awards:
         emoji = a['emoji'] or '🏅'
-        lines.append(f"{emoji} {a['name']} — награждено: {counts.get(int(a['id']), 0)}")
+        aid = int(a['id'])
+        total = counts.get(aid, 0)
+        lines.append(f"{emoji} {a['name']} — награждено: {total}")
         if a['description']:
             lines.append(f"    — {a['description']}")
+        if total:
+            recips = await get_award_recipients(aid)
+            for r in recips[:AWARD_RECIPIENTS_PREVIEW]:
+                lines.append(f"    • {_recipient_label(r)} — {str(r['granted_at'])[:10]}")
+            if total > AWARD_RECIPIENTS_PREVIEW:
+                lines.append(f"    … и ещё {total - AWARD_RECIPIENTS_PREVIEW}")
+                more_rows.append([InlineKeyboardButton(
+                    text=f"👥 Все получатели: {a['name']} ({total})",
+                    callback_data=f"aw:recip:{aid}:0")])
         lines.append("")
+    back.inline_keyboard[0:0] = more_rows
     await callback.message.edit_text(_fit_text("\n".join(lines)), reply_markup=back)
+
+
+AWARD_RECIPIENTS_PREVIEW = 15
+AWARD_RECIPIENTS_PAGE = 30
+
+
+def _recipient_label(r) -> str:
+    if r['first_name']:
+        return r['first_name']
+    if r['username']:
+        return f"@{r['username']}"
+    return str(r['user_id'])
+
+
+@router.callback_query(F.data.startswith("aw:recip:"))
+async def award_recipients_all(callback: CallbackQuery):
+    """Полный список получателей одной награды, по страницам."""
+    await callback.answer()
+    _, _, aid_s, page_s = callback.data.split(":")
+    aid, page = int(aid_s), int(page_s)
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    from database.db import get_award_recipients
+    award = await get_award(aid)
+    recips = await get_award_recipients(aid)
+    pages = max(1, -(-len(recips) // AWARD_RECIPIENTS_PAGE))
+    page = min(max(0, page), pages - 1)
+    chunk = recips[page * AWARD_RECIPIENTS_PAGE:(page + 1) * AWARD_RECIPIENTS_PAGE]
+    name = award['name'] if award else f"#{aid}"
+    lines = [f"🎖 {name} — получатели ({len(recips)}), стр. {page + 1}/{pages}:\n"]
+    for r in chunk:
+        lines.append(f"• {_recipient_label(r)} — {str(r['granted_at'])[:10]}")
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton(text="⬅️", callback_data=f"aw:recip:{aid}:{page - 1}"))
+    if page < pages - 1:
+        nav.append(InlineKeyboardButton(text="➡️", callback_data=f"aw:recip:{aid}:{page + 1}"))
+    rows = [nav] if nav else []
+    rows.append([InlineKeyboardButton(text="🔙 К наградам", callback_data="aw:list")])
+    await callback.message.edit_text(_fit_text("\n".join(lines)),
+                                     reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
 @router.callback_query(F.data == "aw:ach")
@@ -4746,8 +4801,18 @@ async def award_grant_target(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     await state.set_state(AdminAwards.target)
     await state.update_data(targets=[], comment=None)
-    markup = await pilot_picker_markup("awgrant")
+    markup = await pilot_picker_markup("awgrant", cancel_cb=await _awgrant_cancel_cb(state))
     await callback.message.answer("Кому выдать награду? Выбери пилота (можно нескольких):", reply_markup=markup)
+
+
+async def _awgrant_cancel_cb(state: FSMContext) -> str:
+    """Куда ведёт «Отмена» в выборе пилота для вручения.
+
+    Пока никого не выбрано — в меню наград (admin:awards). Если список получателей уже
+    есть и админ добавляет ещё одного — обратно к этому списку (aw:grant_back), без потери выбранных.
+    """
+    data = await state.get_data()
+    return "aw:grant_back" if data.get("targets") else "admin:awards"
 
 
 async def _grant_add_target(message, state: FSMContext, target) -> None:
@@ -4776,8 +4841,18 @@ async def _grant_targets_screen(message, targets: list) -> None:
 async def award_grant_add_more(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     await state.set_state(AdminAwards.target)
-    markup = await pilot_picker_markup("awgrant")
+    markup = await pilot_picker_markup("awgrant", cancel_cb=await _awgrant_cancel_cb(state))
     await callback.message.answer("Выбери ещё одного пилота:", reply_markup=markup)
+
+
+@router.callback_query(F.data == "aw:grant_back")
+async def award_grant_back(callback: CallbackQuery, state: FSMContext):
+    """«Отмена» на выборе дополнительного пилота: возврат к списку получателей, список не трогаем."""
+    await callback.answer()
+    data = await state.get_data()
+    targets = list(data.get("targets") or [])
+    await state.set_state(AdminAwards.target)
+    await _grant_targets_screen(callback.message, targets)
 
 
 @router.callback_query(F.data == "aw:grant_next")

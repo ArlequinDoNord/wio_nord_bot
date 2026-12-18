@@ -1516,6 +1516,8 @@ async def init_db():
     await _ensure_column(conn, "users", "frost_day", "TEXT")
     await _ensure_column(conn, "users", "snow_misses", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "users", "active_buff_day", "TEXT")
+    # Ушиб руки (топор отскочил в плечо): сколько попыток рубки/руды ещё дороже
+    await _ensure_column(conn, "users", "arm_hurt_left", "INTEGER DEFAULT 0")
     # v0.43.17: старым отчётам (решения до миграции) подставляем имя проверяющего из
     # users по ID — в карточке и в архиве вместо номера должно быть имя в боте.
     # reviewed_by = 0 — автоодобрение, имени нет. Только NULL — повторный старт безвреден.
@@ -14393,47 +14395,49 @@ async def sync_seaweed_item_photo() -> bool:
     return cursor.rowcount > 0
 
 
-# ── Награда «Теперь Я Гендальф Белый!» (редкая, 🧙) ───────────────────────────
-# Выдаётся всем, кто использовал «Мука» кнопкой «Использовать» (до запрета — ретро
-# по activity_log). Скидка 1% в магазине (bonus_shop_discount — в процентах).
+# ── Достижение «Теперь Я Гендальф Белый!» (редкое, 🧙, один уровень) ─────────
+# Описание и бонус уровня — в ACHIEVEMENTS_DEF["gandalf"]; строку awards создаёт
+# ensure_achievements(). Скидка 1% в магазине — bonus_shop_discount уровня (в процентах),
+# её суммирует get_award_bonus(), так что одна строка user_awards = одна скидка.
+# Выдаётся ретро всем, кто использовал «Мука» (по activity_log).
+GANDALF_AKEY = "gandalf"
 GANDALF_AWARD_NAME = "Теперь Я Гендальф Белый!"
-GANDALF_AWARD_EMOJI = "🧙"
-GANDALF_AWARD_DESCRIPTION = (
-    "Мука с парковской мельницы — и пирог удался. Постоянная скидка −1% в магазине."
-)
 GANDALF_AWARD_DISCOUNT_PCT = 1
 GANDALF_FLOUR_NAME = "Мука"
-# Id награды хранится в settings: переименование админом не создаст дубль.
-# Имя нужно только для первичного поиска и создания.
+# Id строки уровня хранится в settings: переименование не создаст дубль.
 GANDALF_AWARD_SETTING = "gandalf_award_id"
 GANDALF_RETRO_SETTING = "gandalf_retro_granted"
 
 
-async def ensure_gandalf_award() -> int | None:
-    """Создаёт награду «Гендальф» (если её нет) и один раз выдаёт её по старым использованиям «Мука».
+async def ensure_gandalf_achievement() -> int | None:
+    """Ачивка «Гендальф»: переносит старую награду, один раз выдаёт по «Мука», ведёт user_achievements.
 
-    Возвращает id награды. Повторный вызов ничего не меняет: id берётся из settings, ретро-выдача
-    помечена в settings (отозванную админом награду при рестарте не возвращаем).
+    Нужен ensure_achievements() (создаёт строку уровня). Возвращает id строки уровня.
+    Идемпотентно: строка ищется по achievement_key/уровню, а не по имени. Старая награда
+    (id из settings), если она осталась отдельной строкой, сливается в строку уровня:
+    выдачи переносятся без дублей, сама строка удаляется. Ретро помечено в settings.
     """
     conn = await get_db()
-    award_id = None
+    row = await (await conn.execute(
+        "SELECT id FROM awards WHERE achievement_key = ? AND achievement_level = 1",
+        (GANDALF_AKEY,))).fetchone()
+    if not row:
+        return None
+    award_id = row['id']
+
     saved = await get_setting(GANDALF_AWARD_SETTING)
-    if saved and str(saved).isdigit():
-        row = await (await conn.execute("SELECT id FROM awards WHERE id = ?", (int(saved),))).fetchone()
-        award_id = row['id'] if row else None
-    if award_id is None:
-        row = await (await conn.execute(
-            "SELECT id FROM awards WHERE name = ?", (GANDALF_AWARD_NAME,))).fetchone()
-        award_id = row['id'] if row else None
-    if award_id is None:
-        ok, created = await create_award(
-            name=GANDALF_AWARD_NAME, description=GANDALF_AWARD_DESCRIPTION,
-            emoji=GANDALF_AWARD_EMOJI, created_by=None,
-            bonus_shop_discount=GANDALF_AWARD_DISCOUNT_PCT,
-        )
-        if not ok:
-            return None
-        award_id = created
+    if saved and str(saved).isdigit() and int(saved) != award_id:
+        legacy_id = int(saved)
+        legacy = await (await conn.execute(
+            "SELECT id FROM awards WHERE id = ? AND achievement_key IS NULL", (legacy_id,))).fetchone()
+        if legacy:
+            await conn.execute(
+                "UPDATE user_awards SET award_id = ? WHERE award_id = ? AND user_id NOT IN "
+                "(SELECT user_id FROM user_awards WHERE award_id = ?)",
+                (award_id, legacy_id, award_id))
+            await conn.execute("DELETE FROM user_awards WHERE award_id = ?", (legacy_id,))
+            await conn.execute("DELETE FROM awards WHERE id = ?", (legacy_id,))
+            await conn.commit()
     await set_setting(GANDALF_AWARD_SETTING, str(award_id))
 
     if not await get_setting(GANDALF_RETRO_SETTING):
@@ -14447,6 +14451,14 @@ async def ensure_gandalf_award() -> int | None:
             (award_id, f"%Использовал «{GANDALF_FLOUR_NAME}»%", award_id))
         await conn.commit()
         await set_setting(GANDALF_RETRO_SETTING, "1")
+
+    await conn.execute(
+        "INSERT INTO user_achievements (user_id, akey, level, progress, updated_at) "
+        "SELECT DISTINCT ua.user_id, ?, 1, 1, datetime('now') FROM user_awards ua "
+        "WHERE ua.award_id = ? "
+        "ON CONFLICT(user_id, akey) DO NOTHING",
+        (GANDALF_AKEY, award_id))
+    await conn.commit()
     return award_id
 
 
@@ -16360,6 +16372,7 @@ BONUS_BONUS_LABELS = {
     "logging_pct": "% к шансу рубки деревьев",
     "logging_ap": "ОД на рубку дерева",
     "mining_ap": "ОД на удар киркой",
+    "bonus_shop_discount": "скидка в магазине, %",
 }
 
 
@@ -16658,6 +16671,15 @@ ACHIEVEMENTS_DEF = {
              "reward_item": getattr(config, "FIRE_LANTERN_NAME", "Лампа Круговорота")},
         ],
     },
+    # Редкая ачивка: выдаётся ретро по журналу «Использовал «Мука»» (ensure_gandalf_achievement).
+    "gandalf": {
+        "title": "Теперь Я Гендальф Белый!", "emoji": "🧙",
+        "metric": "использований «Мука»",
+        "levels": [
+            {"level": 1, "threshold": 1, "name": "Теперь Я Гендальф Белый!",
+             "bonus": {"bonus_shop_discount": GANDALF_AWARD_DISCOUNT_PCT}},
+        ],
+    },
 }
 
 
@@ -16673,7 +16695,7 @@ async def ensure_achievements():
         for lvl in spec["levels"]:
             bonus = dict(lvl.get("bonus", {}))
             bonus_cols = {}
-            for col in ("bonus_dodge", "bonus_fishing"):
+            for col in ("bonus_dodge", "bonus_fishing", "bonus_shop_discount"):
                 if col in bonus:
                     bonus_cols[col] = bonus.pop(col)
             desc = (f"{spec['metric']} — {lvl['threshold']}. Уровень {lvl['level']}."
@@ -16877,15 +16899,41 @@ async def ap_cost_active(user_id: int, base: int) -> int:
     return max(1, base - await active_pilot_discount(user_id))
 
 
+async def arm_hurt_left(user_id: int) -> int:
+    """Сколько попыток рубки/руды ещё идут с надбавкой после ушиба руки."""
+    conn = await get_db()
+    cur = await conn.execute("SELECT arm_hurt_left FROM users WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    return int(row['arm_hurt_left'] or 0) if row else 0
+
+
+async def set_arm_hurt(user_id: int, attempts: int):
+    conn = await get_db()
+    await conn.execute("UPDATE users SET arm_hurt_left = ? WHERE user_id = ?",
+                       (max(0, int(attempts)), user_id))
+    await conn.commit()
+
+
+async def consume_arm_hurt(user_id: int):
+    """Одна попытка рубки/руды состоялась — счётчик ушиба уменьшается."""
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE users SET arm_hurt_left = arm_hurt_left - 1 "
+        "WHERE user_id = ? AND COALESCE(arm_hurt_left, 0) > 0", (user_id,))
+    await conn.commit()
+
+
 async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
-    """Стоимость попытки рубки/руды: базовая − бонус достижения (*_ap) − баф «Активный пилот».
+    """Стоимость попытки рубки/руды: базовая − бонус достижения (*_ap) − баф «Активный пилот»
+    + надбавка после ушиба руки (ARM_HURT_AP, пока счётчик не выйдет).
 
     Бонусы складываются. Минимум 1 ОД. Бонус достижения зависит только от текущего
     уровня, поэтому при повышении уровня старый бонус не копится.
     """
     bonus = await get_achievement_bonus(user_id, activity, f"{activity}_ap")
     discount = await active_pilot_discount(user_id)
-    return max(1, int(base) + int(bonus) - discount)
+    hurt = config.ARM_HURT_AP if await arm_hurt_left(user_id) > 0 else 0
+    return max(1, int(base) + int(bonus) - discount + hurt)
 
 
 async def get_user_achievements(user_id: int) -> list:

@@ -914,6 +914,10 @@ STRINGS = {
         "ru": "{head}\n\nТопор от усталости неудачно отскакивает от мощного ствола и отлетает пилоту в плечо.\n\nРесурса не получено, попытка потрачена.",
         "en": "{head}\n\nThe axe glances off the thick trunk out of fatigue and bounces back at your shoulder.\n\nNo resource gained, the attempt is spent.",
     },
+    "logging.arm_hurt_line": {
+        "ru": "🩹 Рука ушиблена: ещё {attempts} рубки или руды стоят на {ap} ОД дороже.",
+        "en": "🩹 Arm bruised: the next {n} tree-chopping or ore-mining attempts cost {ap} AP more.",
+    },
     "logging.res.wood_sell": {
         "ru": "\nКазна выкупает бревна по {price} {money} за штуку.",
         "en": "\nThe treasury buys logs at {price} {money} each.",

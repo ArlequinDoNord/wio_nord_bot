@@ -392,12 +392,18 @@ async def _ap_line(user_id: int) -> str:
     ap = fresh.get('ap', 0) or 0
     ap_max = fresh.get('ap_max', ap) or ap
     line = f"⚡ ОД: {ap}/{ap_max}"
-    from database.db import gather_ap_cost
+    from database.db import gather_ap_cost, arm_hurt_left
     ap_cost = await gather_ap_cost(user_id, "logging", LOGGING_AP_COST)
     if ap < ap_cost:
         line += f" — на следующий удар топора не хватит ({ap_cost} ОД)"
     else:
         line += " — можно рубить ещё"
+    hurt = await arm_hurt_left(user_id)
+    if hurt > 0:
+        from config import ARM_HURT_AP
+        from utils.localization import t as _tl
+        attempts = f"{hurt} {plural_choose(hurt, ('попытка', 'попытки', 'попыток'))}"
+        line += "\n" + _tl("logging.arm_hurt_line", attempts=attempts, n=hurt, ap=ARM_HURT_AP)
     return line
 
 
@@ -503,6 +509,8 @@ async def logging_chop(callback: CallbackQuery):
                 kb=_enter_markup(LOGGING_TOKEN.get(user_id, "")),
             )
             return
+        from database.db import consume_arm_hurt
+        await consume_arm_hurt(user_id)
 
         delay = random.randint(*LOGGING_RESULT_DELAY)
         await _logging_paint(
@@ -554,7 +562,10 @@ async def logging_chop(callback: CallbackQuery):
         })
         from utils.localization import t as _tr2
         if card == "slip":
-            text = _tr2("logging.res.slip", head=head) + ap_block
+            from config import ARM_HURT_ATTEMPTS
+            from database.db import set_arm_hurt
+            await set_arm_hurt(user_id, ARM_HURT_ATTEMPTS)
+            text = _tr2("logging.res.slip", head=head) + f"\n\n{await _ap_line(user_id)}"
             left_wood = await _wood_count(user_id)
             result_kb = _result_markup(LOGGING_TOKEN.get(user_id, ""), left_wood > 0)
             await _logging_paint(callback, text=text, kb=result_kb)

@@ -7,9 +7,11 @@ a) Главное фото «Кусочек водорослей» = фото о
 b) Выход из подземелья в город: строки лута «Название ×N» (ru и en), с НМ.
 c) «Мука» (ингредиент без эффекта) не списывается и отказывает (inv_use и process_item_use, ru/en).
    Расходник с эффектом (ОД) по-прежнему тратится.
-d) Награда «Теперь Я Гендальф Белый!»: ретро-выдача по логам «Использовал «Мука»» (только тем, кто
-   использовал), скидка 1% считается один раз (100 НМ → 99 НМ), повторный запуск ничего не меняет,
-   переименование награды не создаёт дубль.
+d) Ачивка «Теперь Я Гендальф Белый!» (один уровень, 🧙): старая награда превращается в строку уровня
+   на месте (выдачи не дублируются), отдельная старая строка сливается, ретро-выдача по логам
+   «Использовал «Мука»» (только тем, кто использовал), держатели видят ачивку в достижениях, не в медалях;
+   скидка 1% считается один раз (100 НМ → 99 НМ), повторный запуск ничего не меняет, переименование не
+   создаёт дубль.
 
 Запуск: .venv\\Scripts\\python.exe smoke_314.py
 """
@@ -74,8 +76,9 @@ async def run():
         add_user, get_item_by_name, get_inventory_item, add_inventory_item,
         start_dungeon_run, get_active_run, add_run_item, get_all_dungeons,
         process_item_use, item_has_effect, log_activity,
-        sync_seaweed_item_photo, ensure_gandalf_award, shop_price_for, get_award_bonus,
-        GANDALF_AWARD_NAME,
+        sync_seaweed_item_photo, ensure_achievements, ensure_gandalf_achievement,
+        create_award, grant_award, set_setting, get_user_medals, get_user_achievements,
+        shop_price_for, get_award_bonus, GANDALF_AWARD_NAME, GANDALF_AKEY,
     )
     from utils.localization import use_lang
     from bot.handlers.fishing import junk_photo
@@ -198,16 +201,24 @@ async def run():
         left = await get_inventory_item(uid_flour, sea_id)
         check("расходник с ОД списан", (left["quantity"] if left else 0) == 0)
 
-        print("\nd) Награда «Гендальф» (ретро и скидка)")
+        print("\nd) Ачивка «Гендальф» (перенос старой награды, ретро, скидка)")
         await log_activity(uid_no_flour, "item_use", f"Использовал «{SEAWEED}»")
         await log_activity(uid_u, "item_use", f"Использовал «{FLOUR}»")
         await log_activity(uid_plain, "item_use", f"Использовал «{FLOUR}» из улова")
 
-        aid = await ensure_gandalf_award()
-        check("награда создана", bool(aid))
         conn = await get_db()
+        _, legacy_id = await create_award(GANDALF_AWARD_NAME, "старая награда", "🧙", None,
+                                          bonus_shop_discount=1)
+        await set_setting("gandalf_award_id", str(legacy_id))
+        await grant_award(uid_u, legacy_id, granted_by=None, comment="старая выдача")
+        await ensure_achievements()
+        aid = await ensure_gandalf_achievement()
+        check("ачивка создана", bool(aid))
+        check("старая награда превращена в строку уровня на месте", aid == legacy_id)
         arow = await (await conn.execute("SELECT * FROM awards WHERE id = ?", (aid,))).fetchone()
-        check("имя награды", arow["name"] == GANDALF_AWARD_NAME)
+        check("achievement_key = gandalf, уровень 1",
+              arow["achievement_key"] == GANDALF_AKEY and arow["achievement_level"] == 1)
+        check("имя ачивки", arow["name"] == GANDALF_AWARD_NAME)
         check("эмодзи 🧙", arow["emoji"] == "🧙")
         check("bonus_shop_discount = 1", arow["bonus_shop_discount"] == 1)
 
@@ -216,29 +227,64 @@ async def run():
                 "SELECT user_id FROM user_awards WHERE award_id = ?", (aid,))).fetchall()
             return sorted(r["user_id"] for r in rows)
 
+        async def ach_holders():
+            rows = await (await conn.execute(
+                "SELECT user_id, level FROM user_achievements WHERE akey = ?",
+                (GANDALF_AKEY,))).fetchall()
+            return {r["user_id"]: r["level"] for r in rows}
+
         granted = await holders()
-        print(f"  ретро-выдача: {len(granted)} пользователь(ей) → {granted}")
+        print(f"  выдачи: {len(granted)} пользователь(ей) → {granted}")
         check("выдана тем, кто использовал «Мука»", uid_u in granted and uid_plain in granted)
         check("не выдана тем, кто использовал другое", uid_no_flour not in granted)
-        check("ретро: ровно 2 пользователя", len(granted) == 2)
+        check("ровно 2 пользователя (старый держатель без дубля)", len(granted) == 2)
+        check("у старого держателя одна строка выдачи",
+              (await (await conn.execute(
+                  "SELECT COUNT(*) AS c FROM user_awards WHERE award_id = ? AND user_id = ?",
+                  (aid, uid_u))).fetchone())["c"] == 1)
+        ach = await ach_holders()
+        check("держатели получили уровень ачивки", ach.get(uid_u) == 1 and ach.get(uid_plain) == 1)
+        check("не-держатель без строки ачивки", uid_no_flour not in ach)
+        check("ачивка не в списке медалей",
+              all(m["award_id"] != aid for m in await get_user_medals(uid_u)))
+        check("ачивка в разделе достижений",
+              any(a["akey"] == GANDALF_AKEY and a["level"] == 1
+                  for a in await get_user_achievements(uid_u)))
 
-        await ensure_gandalf_award()
+        await ensure_gandalf_achievement()
         check("повторный запуск не дублирует выдачу", await holders() == granted)
+
+        _, legacy2 = await create_award("Старое название Гендальфа", "старая", "🧙", None,
+                                        bonus_shop_discount=1)
+        await grant_award(uid_no_flour, legacy2, granted_by=None, comment="старая выдача 2")
+        await set_setting("gandalf_award_id", str(legacy2))
+        check("слияние отдельной старой строки: тот же id ачивки",
+              await ensure_gandalf_achievement() == aid)
+        check("отдельная старая строка удалена",
+              (await (await conn.execute(
+                  "SELECT COUNT(*) AS c FROM awards WHERE id = ?", (legacy2,))).fetchone())["c"] == 0)
+        granted2 = await holders()
+        check("старый держатель перенесён одной строкой",
+              granted2.count(uid_no_flour) == 1 and len(set(granted2)) == 3 and len(granted2) == 3)
+        check("старый держатель видит ачивку", (await ach_holders()).get(uid_no_flour) == 1)
+        check("после слияния повторный запуск ничего не меняет",
+              await ensure_gandalf_achievement() == aid and await holders() == granted2)
 
         await conn.execute("UPDATE awards SET name = ? WHERE id = ?", ("Переименовано", aid))
         await conn.commit()
-        check("переименование не создаёт дубль награды",
-              await ensure_gandalf_award() == aid and
+        check("переименование не создаёт дубль (поиск по ключу)",
+              await ensure_gandalf_achievement() == aid and
               (await (await conn.execute(
-                  "SELECT COUNT(*) AS c FROM awards WHERE emoji = '🧙'")).fetchone())["c"] == 1)
+                  "SELECT COUNT(*) AS c FROM awards WHERE achievement_key = ?",
+                  (GANDALF_AKEY,))).fetchone())["c"] == 1)
         await conn.execute("UPDATE awards SET name = ? WHERE id = ?", (GANDALF_AWARD_NAME, aid))
         await conn.commit()
 
         bonus = await get_award_bonus(uid_u)
-        check("скидка в сумме = 1%", bonus["shop_discount"] == 1)
+        check("скидка в сумме = 1% (одна строка выдачи)", bonus["shop_discount"] == 1)
         check("цена 100 НМ → 99 НМ (один раз)", await shop_price_for(uid_u, 100) == 99)
-        check("без награды цена 100 НМ", await shop_price_for(uid_no_flour, 100) == 100)
-        check("без награды скидки нет", (await get_award_bonus(uid_no_flour))["shop_discount"] == 0)
+        check("без ачивки цена 100 НМ", await shop_price_for(uid_run, 100) == 100)
+        check("без ачивки скидки нет", (await get_award_bonus(uid_run))["shop_discount"] == 0)
 
         from database.db import get_run_items
         run_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot", "handlers", "dungeon.py"),
