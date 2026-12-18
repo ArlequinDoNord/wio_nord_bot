@@ -40,6 +40,7 @@ from database.db import (
     ensure_logging_items, ensure_logging_enemies,
     ensure_recipe_shop_items, ensure_user_recipes_backfill,
     log_activity, prune_activity_log, prune_location_visits, prune_log_table, recompute_region_stats,
+    take_economy_snapshot,
     maybe_archive_wall_weekly, maintain_polls, touch_user_active, sync_user_identity,
     resolve_due_clan_buildings, get_clan,
     get_setting, set_setting, today_report_day,
@@ -453,6 +454,11 @@ async def scheduled_jobs(bot: Bot):
         except Exception as e:
             logger.error(f"Ошибка пересчёта статистики регионов: {e}", exc_info=True)
         try:
+            if await take_economy_snapshot():
+                logger.info("Снимок экономики записан")
+        except Exception as e:
+            logger.error(f"Ошибка снимка экономики: {e}", exc_info=True)
+        try:
             pruned = await prune_activity_log(days=ACTIVITY_LOG_RETENTION_DAYS)
             if pruned:
                 logger.info(f"Очистка activity_log: удалено записей {pruned}")
@@ -465,11 +471,13 @@ async def scheduled_jobs(bot: Bot):
         except Exception as e:
             logger.error(f"Ошибка очистки location_visits: {e}", exc_info=True)
         from config import (COMBAT_LOG_RETENTION_DAYS, SALE_LOG_RETENTION_DAYS,
-                            ITEM_TRANSFERS_RETENTION_DAYS, ENCOUNTERS_LOG_RETENTION_DAYS)
+                            ITEM_TRANSFERS_RETENTION_DAYS, ENCOUNTERS_LOG_RETENTION_DAYS,
+                            CRAFT_LOG_RETENTION_DAYS)
         for _table, _days in (("combat_log", COMBAT_LOG_RETENTION_DAYS),
                               ("sale_log", SALE_LOG_RETENTION_DAYS),
                               ("item_transfers", ITEM_TRANSFERS_RETENTION_DAYS),
-                              ("encounters_log", ENCOUNTERS_LOG_RETENTION_DAYS)):
+                              ("encounters_log", ENCOUNTERS_LOG_RETENTION_DAYS),
+                              ("craft_log", CRAFT_LOG_RETENTION_DAYS)):
             try:
                 pruned = await prune_log_table(_table, _days)
                 if pruned:

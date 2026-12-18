@@ -2651,6 +2651,22 @@ STRINGS = {
         "ru": "\n{emoji} Враг под {label}: −{dmg} HP каждый ход (осталось {ticks} х.).",
         "en": "\n{emoji} Enemy under {label}: −{dmg} HP each turn ({ticks} turns left).",
     },
+    "battle.enemy.dot_tick.poison": {
+        "ru": "{emoji} Враг отравлен: −{dmg} HP.",
+        "en": "{emoji} Enemy is poisoned: −{dmg} HP.",
+    },
+    "battle.enemy.dot_tick.bleed": {
+        "ru": "{emoji} Враг истекает кровью: −{dmg} HP.",
+        "en": "{emoji} Enemy is bleeding: −{dmg} HP.",
+    },
+    "battle.enemy.dot_tick.frostbite": {
+        "ru": "{emoji} Враг обморожен: −{dmg} HP.",
+        "en": "{emoji} Enemy is frostbitten: −{dmg} HP.",
+    },
+    "battle.enemy.dot_tick.burn": {
+        "ru": "{emoji} Враг горит: −{dmg} HP.",
+        "en": "{emoji} Enemy is burning: −{dmg} HP.",
+    },
     "battle.enemy.stun_status": {
         "ru": "\n💫 Враг оглушён: его точность −{penalty}% (осталось {ticks} х.).",
         "en": "\n💫 Enemy stunned: its accuracy −{penalty}% ({ticks} turns left).",

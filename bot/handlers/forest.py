@@ -45,7 +45,7 @@ from utils.helpers import (
     resolve_image, resolve_image_seasonal, season_key, time_of_day_key,
     plural_nordmark, item_local_photo,
 )
-from utils import onhit
+from utils import onhit, enemy_dots
 from config import (
     FOREST_AP_COST, FOREST_WINTER_AP_SURCHARGE, FOREST_RESULT_DELAY, FOREST_ALLOW_TOURISTS, FOREST_SOLD_DAILY_LIMIT,
     FOREST_BOAR_PITY_TARGET, FOREST_BOAR_HP, FOREST_BOAR_DMG,
@@ -1169,6 +1169,13 @@ async def forest_battle_hit(callback: CallbackQuery):
         if res['crit']:
             extra += _LT("forest.hit.crit")
         hit_line = _LT("forest.hit.hit", dmg=player_hit, extra=extra)
+
+    # Яд из «Бутылочки» (удар попал) и DoT врага; неубиваемые не падают ниже 1 HP.
+    if not res['dodged']:
+        hit_line += await enemy_dots.roll_bottle_poison(user_id, battle)
+    hit_line += enemy_dots.tick_enemy_dots(battle, 'boar_hp', unkillable=is_white_wolf)
+    if is_white_wolf and battle['boar_hp'] <= FOREST_WHITE_WOLF_AUTOWIN_HP:
+        ww_autowin = True
 
     # Белый Волк Севера: доведённый до AUTOWIN HP, он ярится (силы, броня и
     # здоровье словно возвращаются) и добивает пилота следующим ударом.

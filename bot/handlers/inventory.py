@@ -35,7 +35,8 @@ from utils.helpers import (
 )
 from keyboards.keyboards import cancel_keyboard, main_menu_kb
 from utils.permissions import log_action
-from config import TOURIST_BOOKLET_NAME, PASSPORT_CATEGORY
+from config import (TOURIST_BOOKLET_NAME, PASSPORT_CATEGORY, POISON_BOTTLE_NAME,
+                    WEAPON_POISON_CHANCE, WEAPON_POISON_DMG, WEAPON_POISON_FIGHTS)
 from utils.localization import t
 
 router = Router()
@@ -162,11 +163,13 @@ def inv_list_markup(items, catches=None, back_cb: str = "back:main", back_label:
 def inv_item_markup(item_id: int, category: str, can_use: bool = False, is_equipped: bool = False,
                     equip_slot: str = None, potion_slots: list = None, sellable: bool = True,
                     qty: int = 1, occupied: dict = None, market_ok: bool = False,
-                    transferable: bool = True):
+                    transferable: bool = True, poison_bottle: bool = False):
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
     buttons = []
     if can_use:
         buttons.append([InlineKeyboardButton(text="✅ Использовать", callback_data=f"inv_use:{item_id}")])
+    if poison_bottle:
+        buttons.append([InlineKeyboardButton(text="🧪 Нанести на оружие", callback_data=f"inv_poison:{item_id}")])
     if category == 'consumable' and potion_slots is not None:
         occupied = occupied or {}
         slot_row = []
@@ -778,6 +781,13 @@ async def _render_item_card(message, user_id: int, item_id: int, note: str = "")
         else:
             text += f"\n\n⚠️ Все {inventory_qty} шт. занято слотами — сними, чтобы продать."
 
+    if item['category'] == 'weapon':
+        from database.db import get_weapon_poison
+        poison = await get_weapon_poison(user_id, item_id)
+        if poison:
+            text += (f"\n\n🧪 Смазка клинка: Яд ещё на {poison['fights_left']} боёв "
+                     f"(шанс {poison['chance']}%, {poison['dmg']} урона за ход)")
+
     if note:
         text = f"{note}\n\n{text}"
 
@@ -811,7 +821,9 @@ async def _render_item_card(message, user_id: int, item_id: int, note: str = "")
                              occupied=occupied,
                              transferable=item['name'] not in UNTRANSFERABLE_ITEMS,
                              market_ok=bool(item.get('market_ok')) and sellable_qty > 0
-                             and not await user_is_tourist(user_id))
+                             and not await user_is_tourist(user_id),
+                             poison_bottle=(item['name'] == POISON_BOTTLE_NAME
+                                            and sellable_qty > 0 and not in_run))
 
     photo_id = item['photo_file_id'] if 'photo_file_id' in item.keys() else None
     local_photo = None if photo_id else item_local_photo(item['name'])
@@ -973,6 +985,60 @@ async def inv_use(callback: CallbackQuery):
         await log_activity(callback.from_user.id, "item_use",
                            f"Использовал «{item['name']}»" if item else f"item #{item_id}")
     await callback.message.answer(("✅ " if ok else "❌ ") + msg)
+
+
+@router.callback_query(F.data.startswith("inv_poison:"))
+async def inv_poison_pick(callback: CallbackQuery):
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    await callback.answer()
+    user_id = callback.from_user.id
+    bottle_id = int(callback.data.split(":")[1])
+    if await get_active_run(user_id):
+        await callback.message.answer("⏳ Идёт забег в подземелье: наносить яд нельзя.")
+        return
+    inv = await get_inventory_item(user_id, bottle_id)
+    if not inv or inv['quantity'] < 1:
+        await callback.message.answer("❌ У тебя нет этого предмета.")
+        return
+    weapons = [w for w in await get_inventory(user_id) if w['category'] == 'weapon']
+    if not weapons:
+        await callback.message.answer("❌ Нет оружия, на которое можно нанести яд.")
+        return
+    rows = [[InlineKeyboardButton(text=f"⚔️ {w['name']}",
+                                  callback_data=f"inv_poison_do:{bottle_id}:{w['id']}")]
+            for w in weapons]
+    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data=f"invitem:{bottle_id}")])
+    await callback.message.answer(
+        f"🧪 Выбери оружие для яда: {WEAPON_POISON_FIGHTS} боёв, шанс {WEAPON_POISON_CHANCE}%, "
+        f"{WEAPON_POISON_DMG} урона за ход.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("inv_poison_do:"))
+async def inv_poison_do(callback: CallbackQuery):
+    from database.db import apply_weapon_poison
+    await callback.answer()
+    user_id = callback.from_user.id
+    _, bottle_s, weapon_s = callback.data.split(":")
+    bottle_id, weapon_id = int(bottle_s), int(weapon_s)
+    if await get_active_run(user_id):
+        await callback.message.answer("⏳ Идёт забег в подземелье: наносить яд нельзя.")
+        return
+    bottle = await get_inventory_item(user_id, bottle_id)
+    weapon_inv = await get_inventory_item(user_id, weapon_id)
+    weapon = await get_item(weapon_id)
+    if (not bottle or bottle['quantity'] < 1 or not weapon_inv or weapon_inv['quantity'] < 1
+            or not weapon or weapon['category'] != 'weapon'):
+        await callback.message.answer("❌ Яд нельзя нанести на это оружие.")
+        return
+    await remove_inventory_item(user_id, bottle_id, 1)
+    await apply_weapon_poison(user_id, weapon_id, WEAPON_POISON_CHANCE,
+                              WEAPON_POISON_DMG, WEAPON_POISON_FIGHTS)
+    await log_activity(user_id, "weapon_poison", f"Яд нанесён на «{weapon['name']}»")
+    await callback.message.answer(
+        f"🧪 Яд нанесён на «{weapon['name']}»: {WEAPON_POISON_FIGHTS} боёв. "
+        f"При ударе шанс {WEAPON_POISON_CHANCE}% отравить врага.")
+    await _render_item_card(callback.message, user_id, weapon_id)
 
 
 @router.callback_query(F.data.startswith("inv_sell:"))

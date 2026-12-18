@@ -1849,6 +1849,25 @@ async def init_db():
         "source TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
     await conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_sale_log_user ON sale_log (user_id, created_at)")
+    # Журнал крафта: одна строка на успешно выданный крафт (см. log_craft).
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS craft_log ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, recipe_id INTEGER, "
+        "recipe_name TEXT, result_item_name TEXT, result_qty INTEGER, ap_cost INTEGER, "
+        "station TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_craft_log_user ON craft_log (user_id, created_at)")
+    # Яд на оружии: привязан к предмету (смена оружия его не применяет), считает оставшиеся бои.
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS weapon_poison ("
+        "user_id INTEGER NOT NULL, item_id INTEGER NOT NULL, chance INTEGER NOT NULL, "
+        "dmg INTEGER NOT NULL, fights_left INTEGER NOT NULL, "
+        "PRIMARY KEY (user_id, item_id))")
+    # Снимок экономики раз в сутки: баланс казны, сумма НМ на руках у пилотов.
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS economy_snapshot ("
+        "day TEXT PRIMARY KEY, treasury_balance INTEGER, players_nm INTEGER, "
+        "players INTEGER, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
     # Журнал боёв: одна строка на завершённый бой (см. log_combat_fight).
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS combat_log ("
@@ -3464,6 +3483,46 @@ async def log_clan_donate(user_id: int, clan_id: int, clan_name: str,
                          user_id, clan_id, item_id)
 
 
+async def log_craft(user_id: int, recipe: dict, result_qty: int) -> None:
+    """Пишет успешный крафт в craft_log. Сбой записи не ломает крафт: ошибка уходит в лог."""
+    try:
+        conn = await get_db()
+        await conn.execute(
+            "INSERT INTO craft_log (user_id, recipe_id, recipe_name, result_item_name, result_qty, "
+            "ap_cost, station) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (user_id, recipe["id"], recipe["name"], recipe["result_item_name"], result_qty,
+             recipe["ap_cost"], recipe["required_expansion"]))
+        await conn.commit()
+    except Exception:
+        logger.exception("craft_log: не удалось записать user=%s recipe=%s",
+                         user_id, recipe.get("id") if hasattr(recipe, "get") else recipe)
+
+
+async def take_economy_snapshot() -> bool:
+    """Снимок экономики за текущие сутки: баланс казны и НМ на руках у пилотов.
+
+    Одна строка на день (upsert). Возвращает True, если строка записана.
+    """
+    day = today_report_day()
+    try:
+        treasury = await get_treasury_balance()
+        conn = await get_db()
+        cur = await conn.execute(
+            "SELECT COALESCE(SUM(nordmarks), 0) AS nm, COUNT(*) AS n FROM users WHERE user_id > 0")
+        row = await cur.fetchone()
+        await conn.execute(
+            "INSERT INTO economy_snapshot (day, treasury_balance, players_nm, players) "
+            "VALUES (?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET "
+            "treasury_balance = excluded.treasury_balance, players_nm = excluded.players_nm, "
+            "players = excluded.players",
+            (day, int(treasury or 0), int(row["nm"] or 0), int(row["n"] or 0)))
+        await conn.commit()
+        return True
+    except Exception:
+        logger.exception("economy_snapshot: не удалось записать за %s", day)
+        return False
+
+
 async def log_sale(user_id: int, item_id: int, qty: int, unit_price: int, total: int,
                    bucket: str | None, source: str, tax: int = 0) -> None:
     """Пишет продажу казне в sale_log. Вызывать только ПОСЛЕ успешной выплаты.
@@ -3510,6 +3569,10 @@ async def log_combat_fight(*, user_id: int, source: str, outcome: str,
     except Exception:
         logger.exception("combat_log: не удалось записать source=%s user=%s enemy=%s",
                          source, user_id, enemy_key)
+    try:
+        await consume_weapon_poison_fight(user_id)
+    except Exception:
+        logger.exception("weapon_poison: не удалось списать бой user=%s", user_id)
 
 
 async def get_inventory(user_id: int):
@@ -15101,6 +15164,40 @@ async def get_equipped_weapon(user_id: int):
     return await cursor.fetchone()
 
 
+async def apply_weapon_poison(user_id: int, item_id: int, chance: int, dmg: int, fights: int) -> None:
+    """Наносит яд на оружие. Повторное нанесение обновляет счётчик боёв, а не складывает его."""
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO weapon_poison (user_id, item_id, chance, dmg, fights_left) VALUES (?, ?, ?, ?, ?) "
+        "ON CONFLICT(user_id, item_id) DO UPDATE SET chance = excluded.chance, "
+        "dmg = excluded.dmg, fights_left = excluded.fights_left",
+        (user_id, item_id, int(chance), int(dmg), int(fights)))
+    await conn.commit()
+
+
+async def get_weapon_poison(user_id: int, item_id: int):
+    """Активный яд на предмете (fights_left > 0) или None."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT chance, dmg, fights_left FROM weapon_poison "
+        "WHERE user_id = ? AND item_id = ? AND fights_left > 0",
+        (user_id, item_id))
+    return await cursor.fetchone()
+
+
+async def consume_weapon_poison_fight(user_id: int) -> None:
+    """Бой закончился: если на экипированном оружии есть яд, один бой списывается."""
+    weapon = await get_equipped_weapon(user_id)
+    if not weapon:
+        return
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE weapon_poison SET fights_left = fights_left - 1 "
+        "WHERE user_id = ? AND item_id = ? AND fights_left > 0",
+        (user_id, weapon['id']))
+    await conn.commit()
+
+
 async def get_player_armor(user_id: int) -> int:
     """Суммарная защита брони: голова + тело + руки + ноги."""
     eq = await get_equipment(user_id)
@@ -17044,9 +17141,9 @@ RECIPES_DEF = [
 # Шесть базовых блюд: лечение (HP), цена покупки, цена продажи (НМ). Единый источник значений:
 # предметы-результаты синхронизируются с этой таблицей при каждом старте.
 COOKED_BASE_DISHES = {
-    "Жареные рыбные ломтики": {"heal": 20, "price": 40, "sell": 20},
-    "Рыбный стейк": {"heal": 55, "price": 120, "sell": 60},
-    "Изысканный рыбный стейк": {"heal": 120, "price": 300, "sell": 150},
+    "Жареные рыбные ломтики": {"heal": 20, "price": 40, "sell": 30},
+    "Рыбный стейк": {"heal": 55, "price": 120, "sell": 90},
+    "Изысканный рыбный стейк": {"heal": 120, "price": 300, "sell": 225},
     "Жареные мясные ломтики": {"heal": 20, "price": 40, "sell": 20},
     "Мясной стейк": {"heal": 45, "price": 90, "sell": 45},
     "Изысканный мясной стейк": {"heal": 100, "price": 220, "sell": 110},
@@ -18178,7 +18275,7 @@ async def prune_activity_log(days: int = config.ACTIVITY_LOG_RETENTION_DAYS):
     return deleted.rowcount
 
 
-PRUNABLE_LOG_TABLES = ("combat_log", "sale_log", "item_transfers", "encounters_log")
+PRUNABLE_LOG_TABLES = ("combat_log", "sale_log", "item_transfers", "encounters_log", "craft_log")
 
 
 async def prune_log_table(table: str, days: int) -> int:

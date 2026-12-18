@@ -34,7 +34,7 @@ from database.db import (
 from utils.helpers import (
     resolve_image_seasonal, season_key, time_of_day_key, plural_nordmark,
 )
-from utils import onhit
+from utils import onhit, enemy_dots
 from utils.mine_progress import l2_ore_left, add_l2_ore
 from config import (
     MINE_AP_COST, MINE_BASE_CHANCE, MINE_PICKAXE_BONUS_BY_RANK, MINE_CHANCE_CAP,
@@ -848,6 +848,11 @@ async def mine_battle_hit(callback: CallbackQuery):
         if res['crit']:
             extra += _tm("battle.crit_short")
         hit_line = _tm(_bkey(battle, "hit"), dmg=player_hit, extra=extra)
+
+    # Яд из «Бутылочки» (удар попал) и DoT врага — до проверки победы.
+    if not res['dodged']:
+        hit_line += await enemy_dots.roll_bottle_poison(user_id, battle)
+    hit_line += enemy_dots.tick_enemy_dots(battle, 'bat_hp')
 
     if battle['bat_hp'] <= 0:
         MINE_BATTLE.pop(user_id, None)

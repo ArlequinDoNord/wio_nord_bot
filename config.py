@@ -90,6 +90,12 @@ COMBAT_LOG_RETENTION_DAYS = 60
 SALE_LOG_RETENTION_DAYS = 90
 ITEM_TRANSFERS_RETENTION_DAYS = 180
 ENCOUNTERS_LOG_RETENTION_DAYS = 90
+CRAFT_LOG_RETENTION_DAYS = 180  # craft_log: журнал крафта (экономика); economy_snapshot не чистится
+# Яд из «Бутылочки с ядом» на оружии: шанс наложить яд при ударе, урон за ход, бои действия.
+POISON_BOTTLE_NAME = "Бутылочка с ядом"
+WEAPON_POISON_CHANCE = 40
+WEAPON_POISON_DMG = 3
+WEAPON_POISON_FIGHTS = 5
 
 # ── Баф «Активный пилот» ──
 WINTER_ROD_NAME = "Удочка для зимней рыбалки"  # зимой озеро во льду: заброс только через лунку этой удочкой

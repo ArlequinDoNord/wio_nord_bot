@@ -1486,24 +1486,6 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     # Обморожение/оглушение и прочие срочные эффекты спадают в конце хода —
     # см. end_round ниже (здесь ничего не декрементируем).
 
-    # ── Тики эффекта оружия игрока на враге (в начале хода игрока) ──
-    enemy_dots = dict(data.get('enemy_dots') or {})
-    if enemy_dots:
-        edmg, eparts = effects.tick_dots(enemy_dots)
-        if edmg > 0:
-            hp_before_edot = current_enemy_hp
-            current_enemy_hp = max(0, current_enemy_hp - edmg)
-            cf['dealt'] += hp_before_edot - current_enemy_hp
-        await state.update_data(enemy_dots=enemy_dots, current_enemy_hp=current_enemy_hp,
-                                cfight=cf)
-        if current_enemy_hp <= 0:
-            label = " и ".join(_weapon_label(k) for k, _ in eparts)
-            await callback.message.answer(
-                _LT("dungeon.dot.killed", name=enemy['name'], label=label, dmg=edmg)
-            )
-            await _enemy_defeated(callback, state, bot, run, enemy, player_hp)
-            return
-
     # Урон игрока: своё оружие + награды + состояния, броня врага поглощает часть.
     from utils.combat_model import pilot_combat_stats, roll_pilot_damage
     stats = await pilot_combat_stats(user_id, onhit.battle_state_keys(data))
@@ -1526,6 +1508,29 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     cf['dealt'] += hp_before_hit - current_enemy_hp
     await state.update_data(current_enemy_hp=current_enemy_hp, cfight=cf)
 
+    # Тик яда врага сразу после удара игрока (единое правило для всех боёв).
+    edot_note = ""
+    enemy_dots = dict((await state.get_data()).get('enemy_dots') or {})
+    if enemy_dots:
+        edmg, eparts = effects.tick_dots(enemy_dots)
+        if edmg > 0:
+            hp_before_edot = current_enemy_hp
+            current_enemy_hp = max(0, current_enemy_hp - edmg)
+            cf['dealt'] += hp_before_edot - current_enemy_hp
+            edot_note = "".join(
+                _LT(f"battle.enemy.dot_tick.{k}", emoji=WEAPON_EFFECT_EMOJI.get(k, '•'),
+                    dmg=d) + "\n"
+                for k, d in eparts if d > 0)
+        await state.update_data(enemy_dots=enemy_dots, current_enemy_hp=current_enemy_hp,
+                                cfight=cf)
+        if current_enemy_hp <= 0:
+            label = " и ".join(_weapon_label(k) for k, _ in eparts)
+            await callback.message.answer(
+                _LT("dungeon.dot.killed", name=enemy['name'], label=label, dmg=edmg)
+            )
+            await _enemy_defeated(callback, state, bot, run, enemy, player_hp)
+            return
+
     enemy_eff_just = False
     if current_enemy_hp <= 0:
         await _enemy_defeated(callback, state, bot, run, enemy, player_hp)
@@ -1541,14 +1546,14 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
         attack_line = _LT("dungeon.fight.hit", dmg=damage_to_enemy, crit=crit_mark, armor=enemy_armor_line)
     regen_line = _LT("dungeon.fight.regen", healed=regen_healed) if regen_healed else ""
     text = _LT("dungeon.fight.attack_head", regen=regen_line, enemy=enemy['name'],
-               attack=attack_line, bar=enemy_bar)
+               attack=attack_line + "\n" + edot_note if edot_note else attack_line, bar=enemy_bar)
 
     # Особый эффект оружия: при попадании есть шанс наложить DoT/оглушение на врага.
     weapon = await get_equipped_weapon(user_id)
     weff = weapon.get('weapon_effect') if weapon else None
+    wch = int(weapon.get('weapon_effect_chance') or 0) if weapon else 0
+    wdmg = int(weapon.get('weapon_effect_dmg') or 0) if weapon else 0
     if weff and not enemy_dodged:
-        wch = int(weapon.get('weapon_effect_chance') or 0)
-        wdmg = int(weapon.get('weapon_effect_dmg') or 0)
         from database.db import get_enemy_effect_resist
         resist = await get_enemy_effect_resist(enemy['id'])
         if effects.is_immune(resist, weff):
@@ -1568,7 +1573,7 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
                           ticks=WEAPON_STUN_TICKS)
                 enemy_eff_just = True
             else:
-                enemy_dots = dict(data.get('enemy_dots') or {})
+                enemy_dots = dict((await state.get_data()).get('enemy_dots') or {})
                 res = effects.apply_dot(enemy_dots, weff, wdmg, WEAPON_DOT_TICKS)
                 await state.update_data(enemy_dots=enemy_dots)
                 from utils.localization import t
@@ -1579,6 +1584,25 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
                 else:
                     text += t("battle.weapon.dot_cancelled", emoji=WEAPON_EFFECT_EMOJI[weff],
                               attack=_weapon_attack(weff), label=_weapon_label(res['cancelled']))
+                enemy_eff_just = True
+
+    # Яд из «Бутылочки» — отдельный бросок поверх эффекта оружия (не заменяет его).
+    if weapon and not enemy_dodged:
+        from database.db import get_weapon_poison, get_enemy_effect_resist
+        poison = await get_weapon_poison(user_id, weapon['id'])
+        if poison:
+            from utils.localization import t
+            resist = await get_enemy_effect_resist(enemy['id'])
+            pch = (0 if effects.is_immune(resist, 'poison')
+                   else effects.effective_chance(int(poison['chance']), resist, 'poison'))
+            if pch and random.randint(1, 100) <= pch:
+                pdmg = int(poison['dmg'])
+                enemy_dots = dict((await state.get_data()).get('enemy_dots') or {})
+                effects.apply_dot(enemy_dots, 'poison', pdmg, WEAPON_DOT_TICKS)
+                await state.update_data(enemy_dots=enemy_dots)
+                text += t("battle.weapon.dot_applied", emoji=WEAPON_EFFECT_EMOJI['poison'],
+                          attack=_weapon_attack('poison'), label=_weapon_label('poison'),
+                          dmg=pdmg, ticks=WEAPON_DOT_TICKS)
                 enemy_eff_just = True
 
     # Уклонение пилота: шанс избежать контратаки (база + нашивка, × состояния)
