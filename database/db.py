@@ -2027,6 +2027,7 @@ async def init_db():
     # v0.38.1: ребаланс водохранилища (цены форели + веса пула).
     await _migrate_reservoir_balance()
     await _migrate_fried_fish_prices()
+    await _migrate_fish_dish_prices()
     await _migrate_spoiled_food_price()
     await _migrate_sugar_visible()
     await _migrate_forel_prices()
@@ -2103,6 +2104,25 @@ async def _migrate_fried_fish_prices():
         ("Жареный сиг", 30, 20), ("Жареный муксун", 70, 47),
         ("Жареный чир", 150, 107), ("Жареный налим", 220, 160),
         ("Жареный сом", 260, 160), ("Жареный угорь", 425, 333),
+    ]
+    for name, old_sell, new_sell in fix:
+        await conn.execute(
+            "UPDATE items SET sell_price = ? WHERE name = ? AND sell_price = ?",
+            (new_sell, name, old_sell))
+    await conn.commit()
+
+
+async def _migrate_fish_dish_prices():
+    """Блюда из рыбы продаются казне ×1.5 (сырая рыба подешевела, см. FISH_TREASURY_SALE_MULT).
+
+    Меняем только строки со старой ценой (идемпотентно при каждом старте).
+    """
+    conn = await get_db()
+    fix = [
+        ("Рыбный пирог", 200, 300), ("Жареные рыбные ломтики", 20, 30),
+        ("Рыбный стейк", 60, 90), ("Изысканный рыбный стейк", 150, 225),
+        ("Рыбный стейк с грибным соусом", 60, 90),
+        ("Филе северной рыбы в ягодной вуали", 80, 120),
     ]
     for name, old_sell, new_sell in fix:
         await conn.execute(

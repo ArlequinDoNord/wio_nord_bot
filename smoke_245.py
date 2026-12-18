@@ -80,7 +80,7 @@ async def run():
         check("сырой сом — рыба водоёма", await is_water_fish_name("Мерцающий сом"))
         check("жареный сом не рыба водоёма", not await is_water_fish_name("Жареный сом"))
 
-        # Живой сом: цена за штуку = sell_price × FISH_UNIT_MULT × FISH_TREASURY_SALE_MULT = 160
+        # Живой сом: цена за штуку = sell_price × FISH_UNIT_MULT × FISH_TREASURY_SALE_MULT = 112
         await update_item((await get_item_by_name("Мерцающий сом"))['id'], sell_price=278)
         fish = await get_item_by_name("Мерцающий сом")
 
@@ -95,7 +95,7 @@ async def run():
 
         # 4б. Режем количество по остатку
         qty, note, err = await _fried_fish_cap(PILOT2, fish, 10)
-        check("новый игрок: 10 шт. режутся до 3 (500 // 160)", qty == 3 and note != "" and err == "")
+        check("новый игрок: 10 шт. режутся до 4 (500 // 112)", qty == 4 and note != "" and err == "")
         qty, note, err = await _fried_fish_cap(PILOT2, fish, 2)
         check("2 шт. проходят без примечания", qty == 2 and note == "" and err == "")
 
@@ -108,12 +108,12 @@ async def run():
         qty, note, err = await _fried_fish_cap(PILOT2, fish, 1)
         check("исчерпанный лимит и вид уже продан — ошибка", qty == 0 and "исчерпан" in err)
 
-        # 4г. Первая штука за день продаётся, даже если дороже лимита (форель 600 при лимите 500)
+        # 4г. Первая штука за день продаётся, даже если дороже лимита (форель 420 при лимите 500)
         await update_item((await get_item_by_name("Светящаяся форель"))['id'], sell_price=1044)
         forel = await get_item_by_name("Светящаяся форель")
         await add_user(PILOT3, "fry3", "Пилот", "Три")
         qty, note, err = await _fried_fish_cap(PILOT3, forel, 2)
-        check("первая форель 600 за день проходит (1 шт.)", qty == 1 and err == "")
+        check("первая форель 420 за день проходит (1 шт.)", qty == 1 and err == "")
         from database.db import mark_fish_kind_sold
         await mark_fish_kind_sold(PILOT3, forel['id'], 1)
         await add_fish_sale_amount(PILOT3, 600)
