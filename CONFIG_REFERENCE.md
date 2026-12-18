@@ -286,7 +286,7 @@
 | `RAW_FOOD_SHELF_DAYS` | `4` |  | :813 |
 | `COOKED_NON_FOOD` | `('Малая настойка здоровья', 'Улучшенная настойка здоровья', 'Энергетик', 'Бутылочка с ядом', 'Пиво "Мерцание Севера"')` |  | :814 |
 | `FISH_UNIT_MULT` | `1.15` |  | :817 |
-| `FISH_TREASURY_SALE_MULT` | `0.5` |  | :821 |
+| `FISH_TREASURY_SALE_MULT` | `0.35` |  | :821 |
 | `FISH_TREASURY_DAILY_LIMIT` | `500` |  | :827 |
 | `MEAT_TREASURY_DAILY_LIMIT` | `300` |  | :830 |
 | `SUBPRODUCT_TREASURY_DAILY_LIMIT` | `300` |  | :831 |
