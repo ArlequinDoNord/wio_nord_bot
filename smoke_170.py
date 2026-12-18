@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Smoke 170 — Клан-холл Фаза 8: картинки расширений + флаг остаётся выключен.
+"""Smoke 170 — Клан-холл Фаза 8: картинки расширений + флаг CLAN_HALL_ENABLED включён.
 
 1. db: ключ clanh_exp_photo_<type>, set/get, сброс.
 2. resolve_expansion_photo: расширение > здание > стройка-заглушка > None.
 3. Обработчики/кнопки: колбэк clanh:admexphoto есть; FSM состояние wait_expansion_photo есть.
-4. config.CLAN_HALL_ENABLED остаётся False.
+4. config.CLAN_HALL_ENABLED = True.
 5. Guard: clanh:-колбэк при выключенном флаге отвечает «дорабатывается».
 """
 import asyncio

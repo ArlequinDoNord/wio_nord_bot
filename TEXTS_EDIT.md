@@ -408,6 +408,38 @@
 - ✏️ НОВЫЙ EN:
 
 
+### battle.enemy.dot_tick.bleed
+
+- ТЕКУЩИЙ RU: `"{emoji} Враг истекает кровью: −{dmg} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{emoji} Enemy is bleeding: −{dmg} HP."`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.enemy.dot_tick.burn
+
+- ТЕКУЩИЙ RU: `"{emoji} Враг горит: −{dmg} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{emoji} Enemy is burning: −{dmg} HP."`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.enemy.dot_tick.frostbite
+
+- ТЕКУЩИЙ RU: `"{emoji} Враг обморожен: −{dmg} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{emoji} Enemy is frostbitten: −{dmg} HP."`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.enemy.dot_tick.poison
+
+- ТЕКУЩИЙ RU: `"{emoji} Враг отравлен: −{dmg} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{emoji} Enemy is poisoned: −{dmg} HP."`
+- ✏️ НОВЫЙ EN:
+
+
 ### battle.enemy.stun_status
 
 - ТЕКУЩИЙ RU: `"\n💫 Враг оглушён: его точность −{penalty}% (осталось {ticks} х.)."`

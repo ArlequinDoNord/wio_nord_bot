@@ -8327,24 +8327,6 @@ async def user_status_visibility_top(user_id: int):
     return nxt
 
 
-async def user_is_tourist(user_id: int) -> bool:
-    """Турист ли (гость, не получивший пилотскую карьеру).
-
-    Учитывает каноническую иерархию: Турист — -10, Рекрут — 1.
-    Рекрут и выше — не турист.
-    """
-    conn = await get_db()
-    cursor = await conn.execute("""
-        SELECT MAX(s.sort_order) as top FROM user_statuses us
-        JOIN statuses s ON us.status_id = s.id
-        WHERE us.user_id = ?
-    """, (user_id,))
-    top = (await cursor.fetchone())['top']
-    if top is None:
-        return False
-    return top < 1
-
-
 async def create_award(name: str, description: str = None, emoji: str = "🏅",
                        created_by: int = None, **bonuses):
     """Создать награду. Бонусы — kwargs: bonus_attack/defense/dodge/fishing/hp,
@@ -17050,7 +17032,18 @@ async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
     bonus = await get_achievement_bonus(user_id, activity, f"{activity}_ap")
     discount = await active_pilot_discount(user_id)
     hurt = config.ARM_HURT_AP if await arm_hurt_left(user_id) > 0 else 0
+    if activity == "mining" and await _has_pickaxe2(user_id):
+        discount += 1
     return max(1, int(base) + int(bonus) - discount + hurt)
+
+
+async def _has_pickaxe2(user_id: int) -> bool:
+    """Есть ли у пилота кирка второго ранга (даёт −1 ОД на руду)."""
+    item = await get_item_by_name(config.MINE_PICKAXE2_NAME)
+    if not item:
+        return False
+    inv = await get_inventory_item(user_id, item['id'])
+    return bool(inv and inv['quantity'] >= 1)
 
 
 async def get_user_achievements(user_id: int) -> list:

@@ -176,7 +176,6 @@ def bank_keyboard():
 def inventory_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="Использовать", callback_data="inv:use")],
-        [InlineKeyboardButton(text="Предложить обмен", callback_data="inv:trade")],
     ])
 
 

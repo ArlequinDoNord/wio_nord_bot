@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **115**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **121**; индексов (включая автоиндексы PK/UNIQUE): **83**.
+Таблиц в схеме (после `init_db()`): **118**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **124**; индексов (включая автоиндексы PK/UNIQUE): **86**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -39,6 +39,7 @@
 - [`clan_tree_medit`](#clan_tree_medit) — колонок: 3, индексов: 1
 - [`clans`](#clans) — колонок: 9, индексов: 0
 - [`combat_log`](#combat_log) — колонок: 18, индексов: 2
+- [`craft_log`](#craft_log) — колонок: 9, индексов: 1
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -46,6 +47,7 @@
 - [`dungeon_progress`](#dungeon_progress) — колонок: 5, индексов: 1
 - [`dungeon_rewards`](#dungeon_rewards) — колонок: 5, индексов: 0
 - [`dungeons`](#dungeons) — колонок: 14, индексов: 0
+- [`economy_snapshot`](#economy_snapshot) — колонок: 5, индексов: 1
 - [`encounters_log`](#encounters_log) — колонок: 6, индексов: 1
 - [`fire_lab_entries`](#fire_lab_entries) — колонок: 3, индексов: 1
 - [`fire_lab_sessions`](#fire_lab_sessions) — колонок: 21, индексов: 1
@@ -126,6 +128,7 @@
 - [`wall_posts`](#wall_posts) — колонок: 7, индексов: 0
 - [`water_fish`](#water_fish) — колонок: 10, индексов: 1
 - [`water_junk`](#water_junk) — колонок: 6, индексов: 1
+- [`weapon_poison`](#weapon_poison) — колонок: 5, индексов: 1
 - [`wing_commanders`](#wing_commanders) — колонок: 3, индексов: 1
 - [`wing_deputies`](#wing_deputies) — колонок: 3, индексов: 1
 - [`wings`](#wings) — колонок: 7, индексов: 1
@@ -509,6 +512,24 @@
 - `idx_combat_log_enemy` (origin: c): `enemy_key`, `created_at`
 - `idx_combat_log_user` (origin: c): `user_id`, `id`
 
+## craft_log
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `recipe_id` | INTEGER |  | — |  |
+| `recipe_name` | TEXT |  | — |  |
+| `result_item_name` | TEXT |  | — |  |
+| `result_qty` | INTEGER |  | — |  |
+| `ap_cost` | INTEGER |  | — |  |
+| `station` | TEXT |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `idx_craft_log_user` (origin: c): `user_id`, `created_at`
+
 ## daily_limits
 
 | Колонка | Тип | NOT NULL | Default | PK |
@@ -640,6 +661,20 @@
 | `rooms_map` | TEXT |  | — |  |
 
 Индексов нет.
+
+## economy_snapshot
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `day` | TEXT |  | — | 1 |
+| `treasury_balance` | INTEGER |  | — |  |
+| `players_nm` | INTEGER |  | — |  |
+| `players` | INTEGER |  | — |  |
+| `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+
+Индексы:
+
+- `sqlite_autoindex_economy_snapshot_1` (UNIQUE, origin: pk): `day`
 
 ## encounters_log
 
@@ -2016,6 +2051,20 @@
 Индексы:
 
 - `sqlite_autoindex_water_junk_1` (UNIQUE, origin: u): `water`, `name`
+
+## weapon_poison
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `item_id` | INTEGER | да | — | 2 |
+| `chance` | INTEGER | да | — |  |
+| `dmg` | INTEGER | да | — |  |
+| `fights_left` | INTEGER | да | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_weapon_poison_1` (UNIQUE, origin: pk): `user_id`, `item_id`
 
 ## wing_commanders
 

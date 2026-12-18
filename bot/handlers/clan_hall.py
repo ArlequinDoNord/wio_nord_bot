@@ -115,7 +115,7 @@ from keyboards.keyboards import cancel_keyboard
 
 router = Router()
 
-# Пока CLAN_HALL_ENABLED=False (Фаза 2 не доделана), весь клан-холл закрыт:
+# Если CLAN_HALL_ENABLED=False (config), весь клан-холл закрыт:
 # роутерные middleware не пускают ни один `clanh:`-колбэк и ни один шаг FSM,
 # даже если у кого-то осталась старая кнопка в переписке.
 CLAN_HALL_CLOSED_TEXT = STRINGS["ck.closed"]["ru"]

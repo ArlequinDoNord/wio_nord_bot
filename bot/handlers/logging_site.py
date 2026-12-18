@@ -40,7 +40,7 @@ from utils.helpers import (
     resolve_image_seasonal, resolve_image, item_local_photo,
     season_key, time_of_day_key, plural_nordmark, plural_choose,
 )
-from utils import onhit
+from utils import onhit, enemy_dots
 from config import (
     LOGGING_AP_COST, LOGGING_BASE_CHANCE, LOGGING_AXE_BONUS_PER_RANK,
     LOGGING_CHANCE_CAP, LOGGING_RESULT_DELAY, LOGGING_AXE_NAME, LOGGING_WOOD_NAME,
@@ -932,6 +932,13 @@ async def logging_battle_hit(callback: CallbackQuery):
         if res['crit']:
             extra += _tb("battle.crit_short")
         hit_line = _tb("logging.bat.hit", dmg=player_hit, extra=extra)
+
+    # Яд из «Бутылочки» (удар попал) и DoT врага; неясыть не падает ниже 1 HP.
+    if not res['dodged']:
+        hit_line += await enemy_dots.roll_bottle_poison(user_id, battle)
+    hit_line += enemy_dots.tick_enemy_dots(battle, 'enemy_hp', unkillable=(kind == "owl"))
+    if kind == "owl" and battle['enemy_hp'] <= LOGGING_OWL_FLEE_HP:
+        enemy_fled = True
 
     # ── Неясыть отлетает (победа) ──
     if kind == "owl" and enemy_fled:

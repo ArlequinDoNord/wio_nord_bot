@@ -91,7 +91,7 @@
 
 **Расчёт цены выкупа:**
 
-- Рыба: `base × FISH_UNIT_MULT × FISH_TREASURY_SALE_MULT` = `base × 1.15 × 0.5` ([config], `fish_sell_price`). Вес улова на цену не влияет.
+- Рыба: `base × FISH_UNIT_MULT × FISH_TREASURY_SALE_MULT` = `base × 1.15 × 0.35` ([config], `fish_sell_price`). Вес улова на цену не влияет.
 - Остальное: поле `items.sell_price` [БД]. Лишняя копия уже выученного рецепта — не ниже `RECIPE_SCRAP_PRICE` = 5 НМ [config].
 
 **Особое правило рыбы:** если лимит корзины `fish` исчерпан, одна штука каждого вида рыбы в сутки всё равно продаётся (`fish_kind_daily`).

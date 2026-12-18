@@ -17,9 +17,10 @@ from utils.localization import t
 UNKILLABLE_FLOOR = 1
 
 
-async def roll_bottle_poison(user_id: int, battle: dict) -> str:
+async def roll_bottle_poison(user_id: int, battle: dict, resist: dict | None = None) -> str:
     """Попадание игрока: с шансом накладывает яд из «Бутылочки» на врага.
 
+    resist — сопротивления врага (effects.parse_resist), если известны.
     Возвращает строку для лога боя (с переводом строки) или пустую строку.
     """
     from bot.handlers.dungeon import WEAPON_DOT_TICKS
@@ -27,7 +28,12 @@ async def roll_bottle_poison(user_id: int, battle: dict) -> str:
     if not weapon:
         return ""
     poison = await get_weapon_poison(user_id, weapon['id'])
-    if not poison or random.randint(1, 100) > int(poison['chance']):
+    if not poison:
+        return ""
+    if effects.is_immune(resist, 'poison'):
+        return ""
+    chance = effects.effective_chance(int(poison['chance']), resist, 'poison')
+    if random.randint(1, 100) > chance:
         return ""
     dots = dict(battle.get('enemy_dots') or {})
     effects.apply_dot(dots, 'poison', int(poison['dmg']), WEAPON_DOT_TICKS)

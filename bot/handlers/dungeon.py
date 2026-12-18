@@ -51,6 +51,7 @@ from bot.handlers.fishing import (
 )
 from utils.notify import notify, player_display
 from utils import onhit
+from utils import enemy_dots as edot
 from utils import effects
 from config import (
     DUNGEON_HEAL_SOFT_LIMIT, DUNGEON_HEAL_HARD_LIMIT,
@@ -1509,27 +1510,18 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     await state.update_data(current_enemy_hp=current_enemy_hp, cfight=cf)
 
     # Тик яда врага сразу после удара игрока (единое правило для всех боёв).
-    edot_note = ""
-    enemy_dots = dict((await state.get_data()).get('enemy_dots') or {})
-    if enemy_dots:
-        edmg, eparts = effects.tick_dots(enemy_dots)
-        if edmg > 0:
-            hp_before_edot = current_enemy_hp
-            current_enemy_hp = max(0, current_enemy_hp - edmg)
-            cf['dealt'] += hp_before_edot - current_enemy_hp
-            edot_note = "".join(
-                _LT(f"battle.enemy.dot_tick.{k}", emoji=WEAPON_EFFECT_EMOJI.get(k, '•'),
-                    dmg=d) + "\n"
-                for k, d in eparts if d > 0)
-        await state.update_data(enemy_dots=enemy_dots, current_enemy_hp=current_enemy_hp,
-                                cfight=cf)
-        if current_enemy_hp <= 0:
-            label = " и ".join(_weapon_label(k) for k, _ in eparts)
-            await callback.message.answer(
-                _LT("dungeon.dot.killed", name=enemy['name'], label=label, dmg=edmg)
-            )
-            await _enemy_defeated(callback, state, bot, run, enemy, player_hp)
-            return
+    dot_battle = {'enemy_dots': dict((await state.get_data()).get('enemy_dots') or {}),
+                  'hp': current_enemy_hp, 'dealt': cf['dealt']}
+    edot_note = edot.tick_enemy_dots(dot_battle, 'hp')
+    if dot_battle['enemy_dots'] or edot_note:
+        current_enemy_hp = dot_battle['hp']
+        cf['dealt'] = dot_battle['dealt']
+        await state.update_data(enemy_dots=dot_battle['enemy_dots'],
+                                current_enemy_hp=current_enemy_hp, cfight=cf)
+    if edot_note and current_enemy_hp <= 0:
+        await callback.message.answer(edot_note.strip())
+        await _enemy_defeated(callback, state, bot, run, enemy, player_hp)
+        return
 
     enemy_eff_just = False
     if current_enemy_hp <= 0:
@@ -1586,24 +1578,16 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
                               attack=_weapon_attack(weff), label=_weapon_label(res['cancelled']))
                 enemy_eff_just = True
 
-    # Яд из «Бутылочки» — отдельный бросок поверх эффекта оружия (не заменяет его).
+    # Яд из «Бутылочки» — отдельный бросок поверх эффекта оружия (общий модуль enemy_dots).
     if weapon and not enemy_dodged:
-        from database.db import get_weapon_poison, get_enemy_effect_resist
-        poison = await get_weapon_poison(user_id, weapon['id'])
-        if poison:
-            from utils.localization import t
-            resist = await get_enemy_effect_resist(enemy['id'])
-            pch = (0 if effects.is_immune(resist, 'poison')
-                   else effects.effective_chance(int(poison['chance']), resist, 'poison'))
-            if pch and random.randint(1, 100) <= pch:
-                pdmg = int(poison['dmg'])
-                enemy_dots = dict((await state.get_data()).get('enemy_dots') or {})
-                effects.apply_dot(enemy_dots, 'poison', pdmg, WEAPON_DOT_TICKS)
-                await state.update_data(enemy_dots=enemy_dots)
-                text += t("battle.weapon.dot_applied", emoji=WEAPON_EFFECT_EMOJI['poison'],
-                          attack=_weapon_attack('poison'), label=_weapon_label('poison'),
-                          dmg=pdmg, ticks=WEAPON_DOT_TICKS)
-                enemy_eff_just = True
+        from database.db import get_enemy_effect_resist
+        resist = await get_enemy_effect_resist(enemy['id'])
+        poison_battle = {'enemy_dots': dict((await state.get_data()).get('enemy_dots') or {})}
+        poison_line = await edot.roll_bottle_poison(user_id, poison_battle, resist)
+        if poison_line:
+            await state.update_data(enemy_dots=poison_battle['enemy_dots'])
+            text += poison_line
+            enemy_eff_just = True
 
     # Уклонение пилота: шанс избежать контратаки (база + нашивка, × состояния)
     player_dodge = stats['dodge']

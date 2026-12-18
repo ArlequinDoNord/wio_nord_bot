@@ -66,7 +66,7 @@
 | `admin_recipes.py` | Менеджер рецептов крафта (v0.22.13): создание, правка и удаление рецептов. | `router` | 19 | 44 | `recadm:` | `RecipeManager` |
 | `shop.py` | Магазин: каталог по категориям, покупка за Нордмарки и AP. | `router` | 3 | 14 | `buy5_nord:`, `buy_housing:`, `buy_housing_cancel:`, `buy_nord:`, `fishbuy:`, `fishoffer:`, `itembuy:`, `itemoffer:`, `offercancel:`, `shop:`, `shopcat:`, `shopitem:` | `SpecialDeptBuy` |
 | `market_contracts.py` | Меню контрактов на поставку (рынок → «📜 Контракты на поставку»). | `router` | 2 | 9 | `\d{1,4}$:`, `\d{1,7}$:`, `mkt:` | `ContractNew` |
-| `inventory.py` | Инвентарь: просмотр, использование расходников, продажа и передача предметов. | `router` | 4 | 29 | `eqequip:`, `eqlock:`, `eqslot:`, `equnequip:`, `fishcatch:`, `fishgo:`, `fishmarket:`, `fishprice:`, `fishsell:`, `fishuse:`, `inv_equip:`, `inv_sell:`, `inv_sell_ask:`, `inv_sell_keep1:`, `inv_sell_ok:`, `inv_sellall:`, `inv_sellmore:`, `inv_slot:`, `inv_transfer:`, `inv_unequip:`, `inv_unslot:`, `inv_use:`, `inventory:`, `invitem:`, `itemgo:`, `itemmarket:`, `itemprice:` | `TransferItem` |
+| `inventory.py` | Инвентарь: просмотр, использование расходников, продажа и передача предметов. | `router` | 4 | 31 | `eqequip:`, `eqlock:`, `eqslot:`, `equnequip:`, `fishcatch:`, `fishgo:`, `fishmarket:`, `fishprice:`, `fishsell:`, `fishuse:`, `inv_equip:`, `inv_poison:`, `inv_poison_do:`, `inv_sell:`, `inv_sell_ask:`, `inv_sell_keep1:`, `inv_sell_ok:`, `inv_sellall:`, `inv_sellmore:`, `inv_slot:`, `inv_transfer:`, `inv_unequip:`, `inv_unslot:`, `inv_use:`, `inventory:`, `invitem:`, `itemgo:`, `itemmarket:`, `itemprice:` | `TransferItem` |
 | `reports.py` | — | `router` | 9 | 5 | `\d+$:`, `\d{1,7}$:`, `report:` | `ReportSubmit` |
 | `dungeon.py` | — | `router` | 0 | 25 | `city:`, `contract:`, `contracts:`, `dungeon:`, `mollusk:`, `resv:` | `DungeonFSM` |
 | `pilots.py` | Ратуша: общественный центр города — голосование, пилоты, партии, речь представителя. | `router` | 0 | 5 | `city:`, `rathaus:`, `rathaus_prof:` | — |
@@ -165,9 +165,9 @@
 ### `inventory.py` — Инвентарь: просмотр, использование расходников, продажа и передача предметов.
 
 - Роутеры: `router`
-- Хендлеры: message=4, callback_query=29
+- Хендлеры: message=4, callback_query=31
 - FSM: `TransferItem`
-- `F.data.startswith`: `eqequip:[a-z0-9_]+:\d+$`, `eqlock:[a-z0-9_]+$`, `eqslot:[a-z0-9_]+$`, `equnequip:[a-z0-9_]+$`, `fishcatch:`, `fishgo:`, `fishmarket:`, `fishprice:`, `fishsell:`, `fishuse:`, `inv_equip:`, `inv_sell:`, `inv_sell_ask:`, `inv_sell_keep1:`, `inv_sell_ok:`, `inv_sellall:`, `inv_sellmore:`, `inv_slot:`, `inv_transfer:`, `inv_unequip:`, `inv_unslot:`, `inv_use:`, `inventory:cat:[^:]+$`, `invitem:`, `itemgo:`, `itemmarket:`, `itemprice:`
+- `F.data.startswith`: `eqequip:[a-z0-9_]+:\d+$`, `eqlock:[a-z0-9_]+$`, `eqslot:[a-z0-9_]+$`, `equnequip:[a-z0-9_]+$`, `fishcatch:`, `fishgo:`, `fishmarket:`, `fishprice:`, `fishsell:`, `fishuse:`, `inv_equip:`, `inv_poison:`, `inv_poison_do:`, `inv_sell:`, `inv_sell_ask:`, `inv_sell_keep1:`, `inv_sell_ok:`, `inv_sellall:`, `inv_sellmore:`, `inv_slot:`, `inv_transfer:`, `inv_unequip:`, `inv_unslot:`, `inv_use:`, `inventory:cat:[^:]+$`, `invitem:`, `itemgo:`, `itemmarket:`, `itemprice:`
 - `F.data ==`: `inventory:eq`, `inventory:list`
 
 ### `reports.py` — —

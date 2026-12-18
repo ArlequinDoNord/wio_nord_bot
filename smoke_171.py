@@ -8,7 +8,7 @@
    и не мешает статусу; видна (resolve) после built, не видна до.
 5. FSM/хендлеры: clanhph:menu, clanhph:exp:<type>, clanhph:construction,
    clanhph:bclan:<id>; состояния wait_exp_photo/wait_building_photo.
-6. Флаг CLAN_HALL_ENABLED остаётся False.
+6. Флаг CLAN_HALL_ENABLED = True.
 """
 import asyncio
 import os
