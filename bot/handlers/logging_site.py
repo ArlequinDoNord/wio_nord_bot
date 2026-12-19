@@ -789,7 +789,7 @@ async def logging_artel_turn(callback: CallbackQuery):
     token = LOGGING_TOKEN.get(user_id, "")
     ok, code = await turn_in_artel_quest(user_id)
     if ok:
-        await log_activity(user_id, "artel_quest", f"Задание артели: выучен рецепт «{ARTEL_SOUP_NAME}»")
+        await log_activity(user_id, "artel_quest", f"Задание артели: получен свиток «{ARTEL_SOUP_NAME}»")
         text = _LT("logging.artel.done", name=ARTEL_SOUP_NAME)
     else:
         text = _LT(f"logging.artel.{code}")

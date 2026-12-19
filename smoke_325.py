@@ -3,7 +3,8 @@
 Проверяет:
 1. Задание закрыто, пока репутация артели ниже «Дружелюбия» (50); сдача отказывает («locked»).
 2. С 50 очков задание открыто; без ингредиентов сдача отказывает («short»).
-3. Сдача списывает 20 грибных кубиков, 3 бутылки воды и соль, выучивает рецепт, ставит флаг.
+3. Сдача списывает 20 грибных кубиков, 3 бутылки воды и соль, выдаёт свиток рецепта, ставит флаг;
+   свиток учится из инвентаря, не продаётся и не передаётся.
 4. Повторная сдача — «done».
 5. Съеденная похлёбка ставит баф на 10 попыток; рубка деревьев −2 ОД, на руду баф не действует.
 6. Каждая попытка рубки уменьшает счётчик баффа; на 0 баф снят.
@@ -35,12 +36,14 @@ async def run():
                              add_inventory_item, get_inventory_item, add_reputation,
                              artel_quest_state, turn_in_artel_quest, process_item_use,
                              gather_ap_cost, gather_buff_left, consume_gather_buff,
-                             ensure_recipes, ensure_cooked_base_dishes, get_user)
+                             ensure_recipes, ensure_recipe_shop_items, ensure_cooked_base_dishes,
+                             get_user)
     from config import LOGGING_AP_COST
     from utils.localization import STRINGS
 
     await init_db()
     await ensure_recipes()
+    await ensure_recipe_shop_items()
     await ensure_cooked_base_dishes()
     passed = failed = 0
 
@@ -60,9 +63,12 @@ async def run():
         recipe = await (await conn.execute(
             "SELECT id FROM recipes WHERE name = ?", (ARTEL_SOUP_NAME,))).fetchone()
         check("рецепт похлёбки создан", recipe is not None)
-        from database.db import RECIPE_ITEM_PREFIX
-        check("свитка рецепта в магазине нет",
-              await get_item_by_name(RECIPE_ITEM_PREFIX + ARTEL_SOUP_NAME) is None)
+        from database.db import RECIPE_ITEM_PREFIX, UNTRANSFERABLE_ITEMS, learn_recipe_from_item
+        scroll_name = RECIPE_ITEM_PREFIX + ARTEL_SOUP_NAME
+        scroll = await get_item_by_name(scroll_name)
+        check("свиток создан и не продаётся в магазине",
+              scroll is not None and scroll["is_available"] == 0 and scroll["sell_price"] == 0)
+        check("свиток нельзя передать", scroll_name in UNTRANSFERABLE_ITEMS)
 
         for name, _qty in ARTEL_QUEST_COST:
             if await get_item_by_name(name) is None:
@@ -88,9 +94,15 @@ async def run():
             inv = await get_inventory_item(A, item["id"])
             left[name] = int(inv["quantity"]) if inv else 0
         check("ингредиенты списаны", all(v == 0 for v in left.values()))
+        scroll_inv = await get_inventory_item(A, scroll["id"])
+        check("свиток выдан в инвентарь", scroll_inv is not None and scroll_inv["quantity"] == 1)
         known = await (await conn.execute(
             "SELECT 1 FROM user_recipes WHERE user_id = ? AND recipe_id = ?", (A, recipe["id"]))).fetchone()
-        check("рецепт выучен", known is not None)
+        check("до использования свитка рецепт не выучен", known is None)
+        ok_learn, _ = await learn_recipe_from_item(A, scroll["id"])
+        known = await (await conn.execute(
+            "SELECT 1 FROM user_recipes WHERE user_id = ? AND recipe_id = ?", (A, recipe["id"]))).fetchone()
+        check("свиток учит рецепт из инвентаря", ok_learn and known is not None)
         check("флаг задания выставлен", (await artel_quest_state(A))["done"] is True)
         check("повторная сдача — done", await turn_in_artel_quest(A) == (False, "done"))
 

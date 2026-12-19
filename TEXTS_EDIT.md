@@ -8194,9 +8194,9 @@
 
 ### logging.artel.done
 
-- ТЕКУЩИЙ RU: `"✅ Мастера приняли ингредиенты. Рецепт «{name}» выучен."`
+- ТЕКУЩИЙ RU: `"✅ Мастера приняли ингредиенты. Свиток «{name}» в инвентаре: используй его, чтобы выучить рецепт."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"✅ The masters accepted the ingredients. The recipe “{name}” is learned."`
+- ТЕКУЩИЙ EN: `"✅ The masters accepted the ingredients. The scroll “{name}” is in your inventory: use it to learn the recipe."`
 - ✏️ НОВЫЙ EN:
 
 

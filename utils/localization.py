@@ -1016,8 +1016,8 @@ STRINGS = {
     "logging.artel.already": {"ru": "Задание артели уже выполнено.", "en": "The artel task is already done."},
     "logging.artel.short": {"ru": "Не хватает ингредиентов для похлёбки.", "en": "Not enough ingredients for the soup."},
     "logging.artel.done": {
-        "ru": "✅ Мастера приняли ингредиенты. Рецепт «{name}» выучен.",
-        "en": "✅ The masters accepted the ingredients. The recipe “{name}” is learned.",
+        "ru": "✅ Мастера приняли ингредиенты. Свиток «{name}» в инвентаре: используй его, чтобы выучить рецепт.",
+        "en": "✅ The masters accepted the ingredients. The scroll “{name}” is in your inventory: use it to learn the recipe.",
     },
     "logging.artel.buff_line": {
         "ru": "🍲 Баф похлёбки: −{ap} ОД на рубку деревьев, осталось {attempts}.",

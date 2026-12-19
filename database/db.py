@@ -9497,7 +9497,7 @@ async def artel_quest_state(user_id: int) -> dict:
 
 
 async def turn_in_artel_quest(user_id: int) -> tuple:
-    """Сдать ингредиенты артели: списывает их, выучивает рецепт похлёбки. Возвращает (ok, код)."""
+    """Сдать ингредиенты артели: списывает их и выдаёт свиток рецепта похлёбки. Возвращает (ok, код)."""
     state = await artel_quest_state(user_id)
     if state["done"]:
         return False, "done"
@@ -9506,15 +9506,14 @@ async def turn_in_artel_quest(user_id: int) -> tuple:
     for name, qty in config.ARTEL_QUEST_COST:
         if state["have"][name] < qty:
             return False, "short"
+    scroll = await get_item_by_name(RECIPE_ITEM_PREFIX + config.ARTEL_SOUP_NAME)
+    if not scroll:
+        return False, "no_scroll"
     for name, qty in config.ARTEL_QUEST_COST:
         item = await get_item_by_name(name)
         await remove_inventory_item(user_id, item['id'], qty)
+    await add_inventory_item(user_id, scroll['id'], 1)
     conn = await get_db()
-    cursor = await conn.execute(
-        "SELECT id FROM recipes WHERE name = ?", (config.ARTEL_SOUP_NAME,))
-    recipe = await cursor.fetchone()
-    if recipe:
-        await learn_recipe(user_id, recipe['id'])
     await conn.execute("UPDATE users SET artel_quest_done = 1 WHERE user_id = ?", (user_id,))
     await conn.commit()
     return True, "ok"
@@ -18928,6 +18927,8 @@ async def get_learned_recipes(user_id: int, expansion: str = None, level: int = 
 # ---------- Рецепты как товары магазина ----------
 
 RECIPE_ITEM_PREFIX = "Рецепт: "
+# Свиток-награда (RECIPE_REWARD_ONLY) нельзя ни продать, ни передать: пилот учит его из инвентаря.
+UNTRANSFERABLE_ITEMS = UNTRANSFERABLE_ITEMS | frozenset(RECIPE_ITEM_PREFIX + n for n in RECIPE_REWARD_ONLY)
 BOOK_ITEM_PREFIX = "Книга рецептов: "
 
 RECIPE_ITEM_PRICES = {
@@ -19026,8 +19027,6 @@ async def ensure_recipe_shop_items():
                 "UPDATE items SET name = ? WHERE id = ?", (new_name, old_item['id']))
         changed = True
     for r in RECIPES_DEF:
-        if r['name'] in RECIPE_REWARD_ONLY:
-            continue
         row = await conn.execute(
             "SELECT id FROM recipes WHERE name = ? AND required_expansion = ? AND required_level = ?",
             (r['name'], r['exp'], r['lvl']))
@@ -19042,15 +19041,20 @@ async def ensure_recipe_shop_items():
                 f"Крафтится на: {exp_label} уровня {r['lvl']}.\n"
                 f"{r['desc']}\n"
                 f"Используй из инвентаря, чтобы выучить рецепт и крафтить в жилье.")
+        reward = r['name'] in RECIPE_REWARD_ONLY
+        sell = 0 if reward else recipe_scroll_sell_price(price)
+        available = 0 if reward else 1
         if item:
             await conn.execute(
                 "UPDATE items SET description = ?, price = ?, sell_price = ?, rarity = ?, "
-                "category = 'recipes', is_available = 1 WHERE id = ?",
-                (desc, price, recipe_scroll_sell_price(price), r.get('rarity', 1), item['id']))
+                "category = 'recipes', is_available = ? WHERE id = ?",
+                (desc, price, sell, r.get('rarity', 1), available, item['id']))
             changed = True
         else:
-            await add_item(item_name, desc, price, recipe_scroll_sell_price(price), r.get('rarity', 1),
-                           'recipes', -1, 0)
+            item_id = await add_item(item_name, desc, price, sell, r.get('rarity', 1),
+                                     'recipes', -1, 0)
+            if reward:
+                await update_item(item_id, is_available=0)
             changed = True
     # Гасим товары-рецепты, для которых рецепта в базе нет: продавать их бессмысленно,
     # а learn_recipe_from_item() на них отвечает «Рецепт не найден».
