@@ -18722,7 +18722,7 @@ async def donate_to_clan_storage(clan_id: int, user_id: int, item_id: int,
     if qty <= 0:
         return False
     item = await get_item(item_id)
-    if not item or item['category'] != 'resource':
+    if not item or item['category'] != 'resource' or item['name'] in UNTRANSFERABLE_ITEMS:
         return False
     if not await remove_inventory_item(user_id, item_id, qty):
         return False

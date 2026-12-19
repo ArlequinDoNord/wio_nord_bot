@@ -69,6 +69,9 @@ async def run():
         check("свиток создан и не продаётся в магазине",
               scroll is not None and scroll["is_available"] == 0 and scroll["sell_price"] == 0)
         check("свиток нельзя передать", scroll_name in UNTRANSFERABLE_ITEMS)
+        from database.db import donate_to_clan_storage
+        check("свиток нельзя внести на склад клана",
+              await donate_to_clan_storage(1, A, scroll["id"], 1) is False)
 
         for name, _qty in ARTEL_QUEST_COST:
             if await get_item_by_name(name) is None:
