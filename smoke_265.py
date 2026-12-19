@@ -3,7 +3,7 @@
 Проверяет:
 1. У пилота на 4 уровне «Снежков» кнопки называют ледяной снежок (ru/en), у пилота на 1 уровне — обычный.
 2. Удачный бросок снежком силы 4 снимает у цели 4 ОД.
-3. ОД не уходят ниже нуля.
+3. ОД не опускаются ниже 35 (v0.48.9, SNOW_AP_FLOOR).
 4. Крепость цели принимает попадание: ОД не снимаются.
 5. Промах: ОД не снимаются.
 
@@ -79,30 +79,35 @@ async def run():
         async def ap_of(uid):
             return int((await (await conn.execute("SELECT ap FROM users WHERE user_id = ?", (uid,))).fetchone())["ap"])
 
-        await set_ap(B, 10)
+        await set_ap(B, 50)
         await give_icy(A)
         res = await D.throw_snowball(A, B, roll=0)
-        check("попадание снимает 4 ОД", res["hit"] and res["ap_taken"] == 4 and await ap_of(B) == 6)
+        check("попадание снимает 4 ОД", res["hit"] and res["ap_taken"] == 4 and await ap_of(B) == 46)
 
-        await set_ap(B, 2)
+        await set_ap(B, 36)
         await give_icy(A)
         res = await D.throw_snowball(A, B, roll=0)
-        check("ОД не уходят ниже нуля", res["hit"] and await ap_of(B) == 0 and res["ap_taken"] == 2)
+        check("ОД не уходят ниже 35", res["hit"] and await ap_of(B) == 35 and res["ap_taken"] == 1)
 
-        await set_ap(B, 10)
+        await set_ap(B, 34)
+        await give_icy(A)
+        res = await D.throw_snowball(A, B, roll=0)
+        check("ниже 35 ОД не снимаются", res["hit"] and await ap_of(B) == 34 and res["ap_taken"] == 0)
+
+        await set_ap(B, 50)
         await conn.execute("INSERT OR REPLACE INTO snow_defense (user_id, snowmen, fort, fort_absorb) "
                            "VALUES (?, 0, 1, 15)", (B,))
         await conn.commit()
         await give_icy(A)
         res = await D.throw_snowball(A, B, roll=0)
-        check("крепость блокирует урон ОД", res["absorbed"] and await ap_of(B) == 10)
+        check("крепость блокирует урон ОД", res["absorbed"] and await ap_of(B) == 50)
 
         await conn.execute("UPDATE snow_defense SET fort = 0, fort_absorb = 0 WHERE user_id = ?", (B,))
         await conn.commit()
-        await set_ap(B, 10)
+        await set_ap(B, 50)
         await give_icy(A)
         res = await D.throw_snowball(A, B, roll=100)
-        check("промах не снимает ОД", not res["hit"] and await ap_of(B) == 10)
+        check("промах не снимает ОД", not res["hit"] and await ap_of(B) == 50)
 
         from utils.localization import t as _t
         check("личное сообщение показывает остаток ОД цели",

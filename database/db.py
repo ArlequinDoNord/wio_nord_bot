@@ -9161,6 +9161,7 @@ def snow_accuracy(level: int) -> int:
     return config.SNOW_ACC_PER_LEVEL * max(0, level)
 
 
+SNOW_AP_FLOOR = 35           # снежки не снимают ОД ниже этого порога (нельзя вывести пилота в ноль)
 SNOW_FORT_COST = 20          # снежков на строительство крепости
 SNOW_FORT_ABSORB = 15        # попаданий, которые крепость принимает (снежок 1 уровня)
 SNOW_FORT_ABSORB_STEP = {2: 2, 3: 2, 4: 4}  # прибавка прочности за уровень снежка, из которых строят
@@ -9372,8 +9373,9 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
 
     Шанс попадания = SNOW_BASE_HIT + точность лепящего − уклонение цели (в границах
     SNOW_HIT_MIN..SNOW_HIT_MAX). roll — 0..100 для тестов, иначе случайный.
-    Снежок тратится в любом случае. При попадании цель теряет ОД по силе снежка и
-    засчитывается прогресс достижения «Снежки».
+    Снежок тратится в любом случае. При попадании цель теряет ОД по силе снежка, но не
+    ниже SNOW_AP_FLOOR (если у неё меньше порога — ОД не теряет), и засчитывается прогресс
+    достижения «Снежки». Морозный счётчик растёт на любом попадании мимо крепости.
     Возвращает dict или None, если снежков нет.
     """
     import random
@@ -9426,7 +9428,7 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
         return result
     cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
     before = int((await cursor.fetchone())['ap'] or 0)
-    after = max(0, before - result["power"])
+    after = max(before - result["power"], min(before, SNOW_AP_FLOOR))
     await conn.execute("UPDATE users SET ap = ? WHERE user_id = ?", (after, target_id))
     result["ap_taken"] = before - after
     result["chat_hit"] = result["ap_taken"] >= 1 and not focus["pilot_announced"]

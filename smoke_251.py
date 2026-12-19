@@ -91,6 +91,7 @@ async def run():
         check("старый пилот вне цели", OLD not in targets)
 
         # 4. Попадание: roll 0 всегда ниже шанса
+        await update_user(B, ap=50)
         b_before = (await get_user(B))['ap']
         res = await throw_snowball(A, B, roll=0)
         check("попадание зафиксировано", res is not None and res["hit"])
