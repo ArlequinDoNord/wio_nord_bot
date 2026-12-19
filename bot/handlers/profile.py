@@ -631,6 +631,36 @@ def _achievement_status(levels: list, cur: int, prog: int) -> str:
     return f"{prog}/{nxt['threshold']} → {nxt['name']}"
 
 
+REPUTATION_FACTION_KEYS = ("artel",)
+
+
+async def build_reputation_tab(user_id: int):
+    """Вкладка «Репутация»: уровень и очки по фракциям. Возвращает (текст, клавиатура)."""
+    from utils.localization import t
+    from database.db import get_reputation, reputation_level, reputation_next
+    lines = [t("rep.title"), ""]
+    for faction in REPUTATION_FACTION_KEYS:
+        points = await get_reputation(user_id, faction)
+        level = reputation_level(points)
+        lines.append(f"{t(f'rep.faction.{faction}')}: {t(f'rep.level.{level}')} ({points})")
+        nxt = reputation_next(points)
+        if nxt:
+            lines.append(t("rep.next", level=t(f"rep.level.{nxt[0]}"), need=nxt[1] - points))
+        else:
+            lines.append(t("rep.max"))
+        lines.append("")
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t("profile.back"), callback_data="profile:open")]])
+    return "\n".join(lines).rstrip(), kb
+
+
+@router.callback_query(F.data == "profile:reputation")
+async def profile_reputation(callback: CallbackQuery):
+    await callback.answer()
+    text, kb = await build_reputation_tab(callback.from_user.id)
+    await callback.message.answer(text, reply_markup=kb)
+
+
 @router.callback_query(F.data == "profile:achievements")
 async def profile_achievements(callback: CallbackQuery):
     """Старая кнопка «Достижения»: теперь это вкладка раздела «Награды»."""

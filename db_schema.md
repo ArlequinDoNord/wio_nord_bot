@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **118**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **124**; индексов (включая автоиндексы PK/UNIQUE): **86**.
+Таблиц в схеме (после `init_db()`): **119**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **125**; индексов (включая автоиндексы PK/UNIQUE): **87**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -96,6 +96,7 @@
 - [`rep_speeches`](#rep_speeches) — колонок: 6, индексов: 0
 - [`report_notify_tiers`](#report_notify_tiers) — колонок: 4, индексов: 1
 - [`reports`](#reports) — колонок: 14, индексов: 1
+- [`reputation`](#reputation) — колонок: 3, индексов: 1
 - [`resource_sources`](#resource_sources) — колонок: 6, индексов: 0
 - [`role_dismissal_paid`](#role_dismissal_paid) — колонок: 5, индексов: 1
 - [`role_salaries`](#role_salaries) — колонок: 2, индексов: 1
@@ -1558,6 +1559,18 @@
 Индексы:
 
 - `idx_reports_created` (origin: c): `created_at`
+
+## reputation
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `faction` | TEXT | да | — | 2 |
+| `points` | INTEGER | да | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_reputation_1` (UNIQUE, origin: pk): `user_id`, `faction`
 
 ## resource_sources
 

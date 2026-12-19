@@ -571,7 +571,7 @@
 |---|---|---|
 | `waiting_photo` | `bot/handlers/profile.py:285` `set_photo` | `bot/handlers/profile.py:293` `process_photo` |
 | `waiting_about` | `bot/handlers/profile.py:306` `edit_about` | `bot/handlers/profile.py:314` `process_about` |
-| `waiting_callsign` | `bot/handlers/profile.py:823` `profile_callsign`<br>`bot/handlers/profile.py:835` `profile_callsign`<br>`bot/handlers/profile.py:958` `profile_callsign_buy` | `bot/handlers/profile.py:872` `profile_callsign_input` |
+| `waiting_callsign` | `bot/handlers/profile.py:853` `profile_callsign`<br>`bot/handlers/profile.py:865` `profile_callsign`<br>`bot/handlers/profile.py:988` `profile_callsign_buy` | `bot/handlers/profile.py:902` `profile_callsign_input` |
 
 ### `ReportSubmit` — `bot/handlers/reports.py`
 
@@ -846,8 +846,8 @@
 - `loc:snowdef`: `bot/handlers/admin.py:10243`
 - `loc:storage_clear`: `bot/handlers/admin.py:10785`
 - `loc:storage_set`: `bot/handlers/admin.py:10747`
-- `logsite:back`: `bot/handlers/logging_site.py:459`
-- `logsite:enter`: `bot/handlers/logging_site.py:410`
+- `logsite:back`: `bot/handlers/logging_site.py:460`
+- `logsite:enter`: `bot/handlers/logging_site.py:411`
 - `mkt:confirm`: `bot/handlers/market_contracts.py:262`
 - `mkt:contracts`: `bot/handlers/market_contracts.py:57`
 - `mkt:mine`: `bot/handlers/market_contracts.py:81`
@@ -875,19 +875,20 @@
 - `pollarch:list`: `bot/handlers/poll_archive.py:125`
 - `prof:back`: `bot/handlers/profile.py:396`
 - `profile`: `bot/handlers/profile.py:274`
-- `profile:achievements`: `bot/handlers/profile.py:634`
+- `profile:achievements`: `bot/handlers/profile.py:664`
 - `profile:awards`: `bot/handlers/profile.py:610`
-- `profile:callsign`: `bot/handlers/profile.py:808`
-- `profile:callsign_buy`: `bot/handlers/profile.py:944`
-- `profile:callsign_cancel`: `bot/handlers/profile.py:864`
+- `profile:callsign`: `bot/handlers/profile.py:838`
+- `profile:callsign_buy`: `bot/handlers/profile.py:974`
+- `profile:callsign_cancel`: `bot/handlers/profile.py:894`
 - `profile:choose_status`: `bot/handlers/profile.py:332`
 - `profile:edit_about`: `bot/handlers/profile.py:303`
 - `profile:gender`: `bot/handlers/profile.py:372`
 - `profile:notify_toggle`: `bot/handlers/profile.py:403`
-- `profile:open`: `bot/handlers/profile.py:801`
+- `profile:open`: `bot/handlers/profile.py:831`
 - `profile:pilot_card`: `bot/handlers/profile.py:443`
 - `profile:public_toggle`: `bot/handlers/profile.py:423`
-- `profile:recipes`: `bot/handlers/profile.py:773`
+- `profile:recipes`: `bot/handlers/profile.py:803`
+- `profile:reputation`: `bot/handlers/profile.py:657`
 - `profile:set_photo`: `bot/handlers/profile.py:282`
 - `recadm:book_done`: `bot/handlers/admin_recipes.py:990`
 - `recadm:books`: `bot/handlers/admin_recipes.py:569`
@@ -1302,13 +1303,13 @@
 - `location:enter:`: `bot/handlers/locations.py:120`
 - `location:preview:`: `bot/handlers/locations.py:43`
 - `locstat:`: `bot/handlers/admin.py:6061`
-- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1105`
-- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:878`
-- `logsite:chop:\d+$`: `bot/handlers/logging_site.py:467`
-- `logsite:fire:(1|all):\d+$`: `bot/handlers/logging_site.py:727`
-- `logsite:menu:\d+$`: `bot/handlers/logging_site.py:452`
-- `logsite:mill:\d+$`: `bot/handlers/logging_site.py:614`
-- `logsite:plank:(1|all):\d+$`: `bot/handlers/logging_site.py:667`
+- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1109`
+- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:882`
+- `logsite:chop:\d+$`: `bot/handlers/logging_site.py:468`
+- `logsite:fire:(1|all):\d+$`: `bot/handlers/logging_site.py:731`
+- `logsite:menu:\d+$`: `bot/handlers/logging_site.py:453`
+- `logsite:mill:\d+$`: `bot/handlers/logging_site.py:615`
+- `logsite:plank:(1|all):\d+$`: `bot/handlers/logging_site.py:668`
 - `lootonly:`: `bot/handlers/admin.py:1794`
 - `marketok:`: `bot/handlers/admin.py:1772`
 - `mine:battle:flee:\d+$`: `bot/handlers/mine.py:955`
@@ -1350,11 +1351,11 @@
 - `pollarch:days:\d+$`: `bot/handlers/poll_archive.py:154`
 - `prod:`: `bot/handlers/admin.py:1732`
 - `prof_sel_status:`: `bot/handlers/profile.py:357`
-- `profile:award:`: `bot/handlers/profile.py:642`
+- `profile:award:`: `bot/handlers/profile.py:672`
 - `profile:awards:(ach|awd)$`: `bot/handlers/profile.py:618`
 - `profile:gender_set:`: `bot/handlers/profile.py:385`
-- `profile:recipe:\d+$`: `bot/handlers/profile.py:788`
-- `profile:recipes:\d+$`: `bot/handlers/profile.py:780`
+- `profile:recipe:\d+$`: `bot/handlers/profile.py:818`
+- `profile:recipes:\d+$`: `bot/handlers/profile.py:810`
 - `rank_pick:`: `bot/handlers/admin.py:5894`
 - `rank_promote:`: `bot/handlers/admin.py:5853`
 - `rar:`: `bot/handlers/admin.py:1532`

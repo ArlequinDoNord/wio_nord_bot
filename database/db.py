@@ -594,6 +594,14 @@ async def init_db():
             pilot_announced INTEGER NOT NULL DEFAULT 0
         );
 
+        -- Репутация пилота по фракциям (очки; уровни считаются в reputation_level).
+        CREATE TABLE IF NOT EXISTS reputation (
+            user_id INTEGER NOT NULL,
+            faction TEXT NOT NULL,
+            points INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (user_id, faction)
+        );
+
         CREATE TABLE IF NOT EXISTS user_message_blocks (
             owner_id INTEGER NOT NULL,
             blocked_id INTEGER NOT NULL,
@@ -9415,6 +9423,50 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     await conn.commit()
     result["frost"] = await add_frost_hit(target_id)
     return result
+
+
+REPUTATION_FLOOR = -50  # ниже не опускается: враждебный уровень — от −50 до 0
+REPUTATION_LEVELS = ((REPUTATION_FLOOR, "hostile"), (0, "neutral"), (50, "friendly"),
+                     (300, "comrade"), (2000, "exalted"))  # (порог очков, уровень), по возрастанию
+ARTEL_REP_PER_LOG = 2  # очков артели за распил одного бревна
+
+
+def reputation_level(points: int) -> str:
+    """Уровень репутации по очкам: hostile / neutral / friendly / comrade / exalted."""
+    key = REPUTATION_LEVELS[0][1]
+    for threshold, name in REPUTATION_LEVELS:
+        if int(points or 0) >= threshold:
+            key = name
+    return key
+
+
+def reputation_next(points: int):
+    """Следующий уровень: (ключ, порог очков) или None на максимуме."""
+    for threshold, name in REPUTATION_LEVELS:
+        if int(points or 0) < threshold:
+            return name, threshold
+    return None
+
+
+async def get_reputation(user_id: int, faction: str) -> int:
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT points FROM reputation WHERE user_id = ? AND faction = ?", (user_id, faction))
+    row = await cursor.fetchone()
+    return int(row['points'] or 0) if row else 0
+
+
+async def add_reputation(user_id: int, faction: str, delta: int) -> dict:
+    """Начислить (или снять) очки репутации фракции. Возвращает dict: points, level, old_level."""
+    old = await get_reputation(user_id, faction)
+    points = max(REPUTATION_FLOOR, old + int(delta))
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO reputation (user_id, faction, points) VALUES (?, ?, ?) "
+        "ON CONFLICT(user_id, faction) DO UPDATE SET points = excluded.points",
+        (user_id, faction, points))
+    await conn.commit()
+    return {"points": points, "level": reputation_level(points), "old_level": reputation_level(old)}
 
 
 async def add_user_role(user_id: int, role: str, granted_by: int = None):

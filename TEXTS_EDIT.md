@@ -9536,6 +9536,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### profile.reputation
+
+- ТЕКУЩИЙ RU: `"🤝 Репутация"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🤝 Reputation"`
+- ✏️ НОВЫЙ EN:
+
+
 ### profile.set_photo
 
 - ТЕКУЩИЙ RU: `"Изменить фото"`
@@ -9693,6 +9701,86 @@
 - ТЕКУЩИЙ RU: `"📜 ВЫУЧЕННЫЕ РЕЦЕПТЫ ({n}):"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"📜 LEARNED RECIPES ({n}):"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.faction.artel
+
+- ТЕКУЩИЙ RU: `"Артель"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Artel"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.gain
+
+- ТЕКУЩИЙ RU: `"🤝 Репутация артели: +{gain} → «{level}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🤝 Artel reputation: +{gain} → “{level}”"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.level.comrade
+
+- ТЕКУЩИЙ RU: `"Товарищество"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Comradeship"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.level.exalted
+
+- ТЕКУЩИЙ RU: `"Превознесение"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Exaltation"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.level.friendly
+
+- ТЕКУЩИЙ RU: `"Дружелюбие"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Friendly"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.level.hostile
+
+- ТЕКУЩИЙ RU: `"Подозрительность"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Suspicion"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.level.neutral
+
+- ТЕКУЩИЙ RU: `"Нейтральный"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Neutral"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.max
+
+- ТЕКУЩИЙ RU: `"Высший уровень достигнут."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Highest level reached."`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.next
+
+- ТЕКУЩИЙ RU: `"До «{level}»: ещё {need} очк."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"To “{level}”: {need} more points"`
+- ✏️ НОВЫЙ EN:
+
+
+### rep.title
+
+- ТЕКУЩИЙ RU: `"🤝 РЕПУТАЦИЯ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🤝 REPUTATION"`
 - ✏️ НОВЫЙ EN:
 
 

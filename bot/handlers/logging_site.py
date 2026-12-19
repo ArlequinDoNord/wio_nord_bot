@@ -35,6 +35,7 @@ from database.db import (
     remove_ap_or_floor, user_is_tourist, log_activity, log_combat_fight,
     get_location_by_key, location_logging_photo,
     bump_achievement, get_achievement_bonus,
+    add_reputation, ARTEL_REP_PER_LOG,
 )
 from utils.helpers import (
     resolve_image_seasonal, resolve_image, item_local_photo,
@@ -720,6 +721,9 @@ async def logging_plank(callback: CallbackQuery):
         planks=planks, planks_w=plural_choose(planks, ('доску', 'доски', 'досок')),
         fee=total_fee, name=plank_item['name'], left=left_wood, left_w=left_word,
     )
+    rep = await add_reputation(user_id, "artel", ARTEL_REP_PER_LOG * n)
+    text += "\n" + _tsaw("rep.gain", gain=ARTEL_REP_PER_LOG * n,
+                         level=_tsaw(f"rep.level.{rep['level']}"))
     await _item_paint(callback, plank_item, text=text,
                       kb=_enter_markup_extra(token, left_wood > 0))
 
