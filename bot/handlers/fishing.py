@@ -15,7 +15,7 @@ from aiogram import Router, F
 from aiogram.types import CallbackQuery, FSInputFile
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-from database.db import ap_cost_active
+from database.db import resource_ap_cost
 from database.db import (
     get_item_by_name, get_inventory_item, remove_inventory_item,
     add_fish_catch, get_user, update_user,
@@ -144,8 +144,8 @@ async def junk_photo(water: str, name: str):
 
 
 async def lake_cast_cost(user_id: int) -> int:
-    """Цена заброса на озеро для пилота: база − баф «Активный пилот»."""
-    return await ap_cost_active(user_id, FISH_AP_COST)
+    """Цена заброса на озеро для пилота: база − баф «Активный пилот» + «ледяной покров»."""
+    return await resource_ap_cost(user_id, FISH_AP_COST)
 
 
 def _lake_path() -> str:

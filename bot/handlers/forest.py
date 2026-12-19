@@ -31,7 +31,7 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from database.db import (
     get_user, remove_ap, get_active_run, add_inventory_item,
     get_award_bonus, get_item, get_item_by_name,
-    get_forest_mushroom_pool, get_forest_zone, get_forest_zones, FOREST_AREAS, ap_cost_active,
+    get_forest_mushroom_pool, get_forest_zone, get_forest_zones, FOREST_AREAS, resource_ap_cost,
     get_forest_setting,
     get_forest_boar_attempts, set_forest_boar_attempts, reset_forest_boar_counter,
     get_forest_wolf_attempts, set_forest_wolf_attempts, reset_forest_wolf_counter,
@@ -200,8 +200,8 @@ async def _clearing_media() -> tuple:
 
 
 async def _forest_ap(user_id: int, zone: dict) -> int:
-    """Цена активности в лесу: цена зоны (с бафом), зимой — +FOREST_WINTER_AP_SURCHARGE."""
-    base = await ap_cost_active(user_id, int(zone.get("ap_cost") or FOREST_AP_COST))
+    """Цена активности в лесу: цена зоны (с бафом и «ледяным покровом»), зимой — +FOREST_WINTER_AP_SURCHARGE."""
+    base = await resource_ap_cost(user_id, int(zone.get("ap_cost") or FOREST_AP_COST))
     return base + (FOREST_WINTER_AP_SURCHARGE if season_key() == "winter" else 0)
 
 

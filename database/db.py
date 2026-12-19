@@ -17128,6 +17128,17 @@ async def ap_cost_active(user_id: int, base: int) -> int:
     return max(1, base - await active_pilot_discount(user_id))
 
 
+async def ice_coat_ap_extra(user_id: int) -> int:
+    """Надбавка ОД к ресурсным активностям от «ледяного покрова» (0, если состояния нет)."""
+    states = await _refresh_user_states(user_id)
+    return config.ICE_COAT_RESOURCE_AP if "ледяной покров" in states else 0
+
+
+async def resource_ap_cost(user_id: int, base: int) -> int:
+    """Цена ресурсной активности (рыбалка, сбор в лесу): ap_cost_active + надбавка «ледяного покрова»."""
+    return await ap_cost_active(user_id, base) + await ice_coat_ap_extra(user_id)
+
+
 async def arm_hurt_left(user_id: int) -> int:
     """Сколько попыток рубки/руды ещё идут с надбавкой после ушиба руки."""
     conn = await get_db()
@@ -17166,7 +17177,8 @@ async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
         discount += 1
     if activity == "logging" and await gather_buff_left(user_id) > 0:
         discount += config.ARTEL_SOUP_AP_BONUS
-    return max(1, int(base) + int(bonus) - discount + hurt)
+    ice = await ice_coat_ap_extra(user_id) if activity in ("logging", "mining") else 0
+    return max(1, int(base) + int(bonus) - discount + hurt) + ice
 
 
 async def gather_buff_left(user_id: int) -> int:

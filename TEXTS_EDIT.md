@@ -11386,9 +11386,9 @@
 
 ### state.ледяной покров.hint
 
-- ТЕКУЩИЙ RU: `"Одежда покрылась льдом: хуже уворачиваешься. Душ любого уровня лечит."`
+- ТЕКУЩИЙ RU: `"Одежда покрылась льдом: хуже уворачиваешься, а рыбалка, сбор в лесу, рубка и шахта стоят на 1 ОД дороже. Душ любого уровня лечит."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Your clothes are iced over: you dodge worse. A shower of any level cures it."`
+- ТЕКУЩИЙ EN: `"Your clothes are iced over: you dodge worse, and fishing, forest gathering, tree felling and mining cost 1 AP more. A shower of any level cures it."`
 - ✏️ НОВЫЙ EN:
 
 
