@@ -1019,10 +1019,10 @@ STRINGS = {
     "logging.artel.intro": {
         "ru": "Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. "
               "Ты заслужил наше доверие своей настойчивостью и подходом к работе.\n\n"
-              "Есть одна небольшая просьба, и Артели поможешь и мы тебя не отблагодарим.. Возьмёшься?",
+              "Есть одна небольшая просьба, и Артели поможешь и мы тебя отблагодарим. Возьмёшься?",
         "en": "Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. "
               "You have earned our trust with your persistence and your attitude to the work.\n\n"
-              "We have one small request, and you help the Artel and we won't thank you.. Will you take it?",
+              "We have one small request: help the Artel, and we will reward you. Will you take it?",
     },
     "logging.artel.screen": {
         "ru": "🗣 Мастера артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\n"

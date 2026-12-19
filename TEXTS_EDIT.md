@@ -8218,9 +8218,9 @@
 
 ### logging.artel.intro
 
-- ТЕКУЩИЙ RU: `"Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. Ты заслужил наше доверие своей настойчивостью и подходом к работе.\n\nЕсть одна небольшая просьба, и Артели поможешь и мы тебя не отблагодарим.. Возьмёшься?"`
+- ТЕКУЩИЙ RU: `"Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. Ты заслужил наше доверие своей настойчивостью и подходом к работе.\n\nЕсть одна небольшая просьба, и Артели поможешь и мы тебя отблагодарим. Возьмёшься?"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. You have earned our trust with your persistence and your attitude to the work.\n\nWe have one small request, and you help the Artel and we won't thank you.. Will you take it?"`
+- ТЕКУЩИЙ EN: `"Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. You have earned our trust with your persistence and your attitude to the work.\n\nWe have one small request: help the Artel, and we will reward you. Will you take it?"`
 - ✏️ НОВЫЙ EN:
 
 
