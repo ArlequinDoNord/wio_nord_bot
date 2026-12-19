@@ -594,6 +594,12 @@ async def init_db():
             pilot_announced INTEGER NOT NULL DEFAULT 0
         );
 
+        -- Рейтинг снежных баталий: очки метателя (накопительно, без сброса по сезонам).
+        CREATE TABLE IF NOT EXISTS snow_rating (
+            user_id INTEGER PRIMARY KEY,
+            points INTEGER NOT NULL DEFAULT 0
+        );
+
         -- Репутация пилота по фракциям (очки; уровни считаются в reputation_level).
         CREATE TABLE IF NOT EXISTS reputation (
             user_id INTEGER NOT NULL,
@@ -9368,6 +9374,48 @@ async def _snow_focus(conn, thrower_id: int, target_id: int) -> dict:
     return {"fort_announced": False, "pilot_announced": False}
 
 
+SNOW_RATING_HIT = 1    # очки рейтинга за успешное попадание
+SNOW_RATING_AP = 2     # за результативное: ОД у цели списаны
+SNOW_RATING_FORT = 4   # за разрушение крепости (сверх попадания)
+SNOW_RATING_PAGE = 15
+
+
+async def _add_snow_rating(conn, user_id: int, points: int):
+    await conn.execute(
+        "INSERT INTO snow_rating (user_id, points) VALUES (?, ?) "
+        "ON CONFLICT(user_id) DO UPDATE SET points = points + excluded.points",
+        (user_id, points))
+
+
+async def snow_rating_count() -> int:
+    conn = await get_db()
+    cursor = await conn.execute("SELECT COUNT(*) AS c FROM snow_rating WHERE points > 0")
+    return int((await cursor.fetchone())['c'] or 0)
+
+
+async def snow_rating_page(page: int, size: int = SNOW_RATING_PAGE) -> list:
+    """Участники рейтинга (очки > 0) по убыванию очков: страница из size записей."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT r.user_id, r.points, u.username, u.first_name, u.last_name, u.callsign, u.gender "
+        "FROM snow_rating r JOIN users u ON u.user_id = r.user_id "
+        "WHERE r.points > 0 ORDER BY r.points DESC, r.user_id LIMIT ? OFFSET ?",
+        (size, max(0, page) * size))
+    return [dict(r) for r in await cursor.fetchall()]
+
+
+async def snow_rating_place(user_id: int) -> tuple:
+    """(место, очки) пилота; место None, если очков нет."""
+    conn = await get_db()
+    cursor = await conn.execute("SELECT points FROM snow_rating WHERE user_id = ?", (user_id,))
+    row = await cursor.fetchone()
+    points = int(row['points'] or 0) if row else 0
+    if points <= 0:
+        return None, 0
+    cursor = await conn.execute("SELECT COUNT(*) AS c FROM snow_rating WHERE points > ?", (points,))
+    return int((await cursor.fetchone())['c'] or 0) + 1, points
+
+
 async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     """Кинуть самый старый снежок в цель.
 
@@ -9424,6 +9472,9 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
         result["chat_fort"] = not focus["fort_announced"]
         if result["chat_fort"]:
             await conn.execute("UPDATE snow_focus SET fort_announced = 1 WHERE thrower_id = ?", (thrower_id,))
+        gain = SNOW_RATING_HIT + (SNOW_RATING_FORT if result["fort_destroyed"] else 0)
+        result["rating_gain"] = gain
+        await _add_snow_rating(conn, thrower_id, gain)
         await conn.commit()
         return result
     cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
@@ -9434,6 +9485,9 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     result["chat_hit"] = result["ap_taken"] >= 1 and not focus["pilot_announced"]
     if result["chat_hit"]:
         await conn.execute("UPDATE snow_focus SET pilot_announced = 1 WHERE thrower_id = ?", (thrower_id,))
+    gain = SNOW_RATING_HIT + (SNOW_RATING_AP if result["ap_taken"] >= 1 else 0)
+    result["rating_gain"] = gain
+    await _add_snow_rating(conn, thrower_id, gain)
     await conn.commit()
     result["frost"] = await add_frost_hit(target_id)
     return result

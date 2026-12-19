@@ -50,6 +50,7 @@ def _menu_markup(icy: bool = False) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text=t(make_key), callback_data="snow:make")],
         [InlineKeyboardButton(text=t(throw_key), callback_data="snow:throw")],
         [InlineKeyboardButton(text=t("snow.btn_def"), callback_data="snow:def")],
+        [InlineKeyboardButton(text=t("snow.btn_rating"), callback_data="snow:rating")],
         [InlineKeyboardButton(text=t("city.back"), callback_data="city:menu")],
     ])
 
@@ -236,6 +237,49 @@ async def snow_defense_view(callback: CallbackQuery):
         await callback.message.answer(_not_season_guard_text())
         return
     await _show_defense(callback.message, callback.from_user.id)
+
+
+async def _rating_screen(uid: int, page: int):
+    """Рейтинг снежных баталий: страница участников, место и очки пилота, правила начисления."""
+    import math
+    from database.db import (snow_rating_count, snow_rating_page, snow_rating_place,
+                             SNOW_RATING_HIT, SNOW_RATING_AP, SNOW_RATING_FORT, SNOW_RATING_PAGE)
+    total = await snow_rating_count()
+    pages = max(1, math.ceil(total / SNOW_RATING_PAGE))
+    page = min(max(0, page), pages - 1)
+    rows = await snow_rating_page(page)
+    place, points = await snow_rating_place(uid)
+    lines = [t("snow.rating.title"), ""]
+    if not rows:
+        lines.append(t("snow.rating.empty"))
+    for i, u in enumerate(rows, start=page * SNOW_RATING_PAGE + 1):
+        lines.append(t("snow.rating.line", place=i, name=_name(u), points=u["points"]))
+    lines.append("")
+    lines.append(t("snow.rating.you", place=place, points=points) if place else t("snow.rating.you_none"))
+    if pages > 1:
+        lines.append(t("snow.rating.page", page=page + 1, pages=pages))
+    lines.append(t("snow.rating.rules", hit=SNOW_RATING_HIT, ap=SNOW_RATING_AP, fort=SNOW_RATING_FORT))
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton(text="◀️", callback_data=f"snow:rating:{page - 1}"))
+    if page < pages - 1:
+        nav.append(InlineKeyboardButton(text="▶️", callback_data=f"snow:rating:{page + 1}"))
+    rows_kb = []
+    if nav:
+        rows_kb.append(nav)
+    rows_kb.append([InlineKeyboardButton(text=t("snow.rating.btn_refresh"),
+                                         callback_data=f"snow:rating:{page}")])
+    rows_kb.append([InlineKeyboardButton(text=t("city.back"), callback_data="snow:menu")])
+    return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows_kb)
+
+
+@router.callback_query(F.data.regexp(r"^snow:rating(:\d+)?$"))
+async def snow_rating_view(callback: CallbackQuery):
+    await callback.answer()
+    parts = callback.data.split(":")
+    page = int(parts[2]) if len(parts) == 3 else 0
+    text, kb = await _rating_screen(callback.from_user.id, page)
+    await callback.message.answer(text, reply_markup=kb)
 
 
 @router.callback_query(F.data == "snow:fort_build")

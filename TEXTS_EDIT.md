@@ -11008,6 +11008,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### snow.btn_rating
+
+- ТЕКУЩИЙ RU: `"🏆 Рейтинг баталий"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏆 Battle rating"`
+- ✏️ НОВЫЙ EN:
+
+
 ### snow.btn_snowman
 
 - ТЕКУЩИЙ RU: `"⛄ Слепить снеговика ({cost} снежков)"`
@@ -11213,6 +11221,70 @@
 - ТЕКУЩИЙ RU: `"🎯 Кому кинуть снежок? Показаны пилоты, заходившие за последние {days} суток."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🎯 Who do you throw at? Pilots active in the last {days} days."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.btn_refresh
+
+- ТЕКУЩИЙ RU: `"🔄 Обновить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔄 Refresh"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.empty
+
+- ТЕКУЩИЙ RU: `"Пока никто не попадал снежками."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Nobody has hit with a snowball yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.line
+
+- ТЕКУЩИЙ RU: `"{place}. {name} — {points} очк."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{place}. {name} — {points} pts"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.page
+
+- ТЕКУЩИЙ RU: `"Страница {page} из {pages}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Page {page} of {pages}"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.rules
+
+- ТЕКУЩИЙ RU: `"Очки: попадание +{hit}, списание ОД +{ap}, разрушение крепости +{fort} (сверх попадания)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Points: hit +{hit}, AP taken +{ap}, fort destroyed +{fort} (on top of the hit)."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.title
+
+- ТЕКУЩИЙ RU: `"🏆 РЕЙТИНГ СНЕЖКОВЫХ БАТАЛИЙ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏆 SNOWBALL BATTLE RATING"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.you
+
+- ТЕКУЩИЙ RU: `"Твоё место: {place} ({points} очк.)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Your place: {place} ({points} pts)"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.rating.you_none
+
+- ТЕКУЩИЙ RU: `"Ты пока не в рейтинге: попади снежком."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You are not ranked yet: land a snowball."`
 - ✏️ НОВЫЙ EN:
 
 

@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **65**; полей-состояний: **265**; уникальных `callback_data`: **314**.
+Всего классов состояний: **65**; полей-состояний: **265**; уникальных `callback_data`: **315**.
 
 ## 1. Классы состояний по модулям
 
@@ -671,7 +671,7 @@
 | `shop:` | 1 | `shop:catalog` |
 | `shop_admin:` | 1 | `shop_admin:add` |
 | `shopcat:` | 2 | `shopcat:license`, `shopcat:market` |
-| `snow:` | 6 | `snow:def`, `snow:fort_build`, `snow:make`, `snow:menu`, `snow:snowman_build`, `snow:throw` |
+| `snow:` | 7 | `snow:def`, `snow:fort_build`, `snow:make`, `snow:menu`, `snow:rating`, `snow:snowman_build`, `snow:throw` |
 | `st:` | 7 | `st:create`, `st:delete`, `st:grant`, `st:legioner`, `st:list`, `st:more`, `st:revoke` |
 | `st_op:` | 2 | `st_op:clear`, `st_op:set` |
 | `storage:` | 5 | `storage:cat:mine_ore:page:0`, `storage:cats`, `storage:create`, `storage:menu`, `storage:noop` |
@@ -924,12 +924,12 @@
 - `shop_admin:special_code`: `bot/handlers/admin.py:2785`
 - `shop_del:cats`: `bot/handlers/admin.py:2045`
 - `shop_edit:cats`: `bot/handlers/admin.py:2030`
-- `snow:def`: `bot/handlers/snow.py:232`
-- `snow:fort_build`: `bot/handlers/snow.py:241`
-- `snow:make`: `bot/handlers/snow.py:80`
-- `snow:menu`: `bot/handlers/snow.py:66`
-- `snow:snowman_build`: `bot/handlers/snow.py:252`
-- `snow:throw`: `bot/handlers/snow.py:95`
+- `snow:def`: `bot/handlers/snow.py:233`
+- `snow:fort_build`: `bot/handlers/snow.py:285`
+- `snow:make`: `bot/handlers/snow.py:81`
+- `snow:menu`: `bot/handlers/snow.py:67`
+- `snow:snowman_build`: `bot/handlers/snow.py:296`
+- `snow:throw`: `bot/handlers/snow.py:96`
 - `st:create`: `bot/handlers/admin.py:3685`
 - `st:delete`: `bot/handlers/admin.py:3759`
 - `st:grant`: `bot/handlers/admin.py:3962`
@@ -1422,7 +1422,8 @@
 - `shopcat:[^:]+$`: `bot/handlers/shop.py:296`
 - `shopcat:[^:]+:\d+$`: `bot/handlers/shop.py:407`
 - `shopitem:`: `bot/handlers/shop.py:420`
-- `snow:pick:`: `bot/handlers/snow.py:117`
+- `snow:pick:`: `bot/handlers/snow.py:118`
+- `snow:rating(:\d+)?$`: `bot/handlers/snow.py:276`
 - `st_del:`: `bot/handlers/admin.py:3778`
 - `st_key:`: `bot/handlers/admin.py:6193`
 - `st_op:`: `bot/handlers/admin.py:6160`
