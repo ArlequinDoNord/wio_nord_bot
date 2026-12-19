@@ -8210,9 +8210,9 @@
 
 ### logging.artel.done
 
-- ТЕКУЩИЙ RU: `"✅ Мастера приняли ингредиенты. Свиток «{name}» в инвентаре: используй его, чтобы выучить рецепт."`
+- ТЕКУЩИЙ RU: `"Вот уж удружил! Знали что можем на тебя положиться, всю Артель порадуем свежей похлёбкой и тебя научим как такую готовить, она и сил даёт и согревает!\n\nСвиток «{name}» в инвентаре: используй его, чтобы выучить рецепт."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"✅ The masters accepted the ingredients. The scroll “{name}” is in your inventory: use it to learn the recipe."`
+- ТЕКУЩИЙ EN: `"Well, you did us a favor! We knew we could count on you: the whole Artel will enjoy fresh soup, and we'll teach you how to make it. It gives strength and warms you up!\n\nThe scroll “{name}” is in your inventory: use it to learn the recipe."`
 - ✏️ НОВЫЙ EN:
 
 
