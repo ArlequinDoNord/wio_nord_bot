@@ -1014,6 +1014,16 @@ STRINGS = {
     "logging.artel.button": {"ru": "🗣 Поговорить с мастерами артели", "en": "🗣 Talk to the artel masters"},
     "logging.artel.btn_turn": {"ru": "✅ Сдать ингредиенты", "en": "✅ Hand in the ingredients"},
     "logging.artel.btn_back": {"ru": "⬅️ К распилу", "en": "⬅️ Back to the sawmill"},
+    "logging.artel.btn_accept": {"ru": "✅ Согласен", "en": "✅ Agree"},
+    "logging.artel.btn_decline": {"ru": "❌ Нет", "en": "❌ No"},
+    "logging.artel.intro": {
+        "ru": "Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. "
+              "Ты заслужил наше доверие своей настойчивостью и подходом к работе.\n\n"
+              "Есть одна небольшая просьба, и Артели поможешь и мы тебя не отблагодарим.. Возьмёшься?",
+        "en": "Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. "
+              "You have earned our trust with your persistence and your attitude to the work.\n\n"
+              "We have one small request, and you help the Artel and we won't thank you.. Will you take it?",
+    },
     "logging.artel.screen": {
         "ru": "🗣 Мастера артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\n"
               "Взамен — рецепт «{name}»: съеденная, она даёт −{ap} ОД на рубку деревьев "

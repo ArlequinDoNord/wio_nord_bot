@@ -1304,11 +1304,12 @@
 - `location:preview:`: `bot/handlers/locations.py:43`
 - `locstat:`: `bot/handlers/admin.py:6061`
 - `logsite:artel:\d+$`: `bot/handlers/logging_site.py:749`
-- `logsite:artel_turn:\d+$`: `bot/handlers/logging_site.py:783`
-- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1177`
-- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:950`
+- `logsite:artel_accept:\d+$`: `bot/handlers/logging_site.py:777`
+- `logsite:artel_turn:\d+$`: `bot/handlers/logging_site.py:807`
+- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1201`
+- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:974`
 - `logsite:chop:\d+$`: `bot/handlers/logging_site.py:478`
-- `logsite:fire:(1|all):\d+$`: `bot/handlers/logging_site.py:799`
+- `logsite:fire:(1|all):\d+$`: `bot/handlers/logging_site.py:823`
 - `logsite:menu:\d+$`: `bot/handlers/logging_site.py:463`
 - `logsite:mill:\d+$`: `bot/handlers/logging_site.py:626`
 - `logsite:plank:(1|all):\d+$`: `bot/handlers/logging_site.py:681`

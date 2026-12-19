@@ -132,7 +132,8 @@ async def run():
         for key in ("logging.artel.button", "logging.artel.screen", "logging.artel.locked",
                     "logging.artel.done", "logging.artel.already", "logging.artel.short",
                     "logging.artel.btn_turn", "logging.artel.btn_back", "logging.artel.buff_line",
-                    "logging.artel.line"):
+                    "logging.artel.line", "logging.artel.intro", "logging.artel.btn_accept",
+                    "logging.artel.btn_decline"):
             entry = STRINGS.get(key, {})
             check(f"текст {key} есть в ru и en", bool(entry.get("ru")) and bool(entry.get("en")))
     finally:

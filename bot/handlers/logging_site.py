@@ -763,6 +763,30 @@ async def logging_artel(callback: CallbackQuery):
         await _logging_paint(callback, text=_LT("logging.artel.locked"),
                              kb=_artel_back_markup(token))
         return
+    await _logging_paint(
+        callback,
+        text=_LT("logging.artel.intro"),
+        kb=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text=_LT("logging.artel.btn_accept"),
+                                  callback_data=f"logsite:artel_accept:{token}")],
+            [InlineKeyboardButton(text=_LT("logging.artel.btn_decline"),
+                                  callback_data=f"logsite:mill:{token}")],
+        ]))
+
+
+@router.callback_query(F.data.regexp(r"^logsite:artel_accept:\d+$"))
+async def logging_artel_accept(callback: CallbackQuery):
+    """Согласие на задание мастеров: список ингредиентов и кнопка сдачи."""
+    if not await _logging_ok(callback):
+        return
+    user_id = callback.from_user.id
+    await callback.answer()
+    token = LOGGING_TOKEN.get(user_id, "")
+    state = await artel_quest_state(user_id)
+    if state["done"] or not state["open"]:
+        await _logging_paint(callback, text=_LT("logging.artel.already" if state["done"] else "logging.artel.locked"),
+                             kb=_artel_back_markup(token))
+        return
     lines = "\n".join(
         _LT("logging.artel.line", name=name, have=state["have"][name], need=qty)
         for name, qty in ARTEL_QUEST_COST)
