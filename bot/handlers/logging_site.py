@@ -36,7 +36,9 @@ from database.db import (
     get_location_by_key, location_logging_photo,
     bump_achievement, get_achievement_bonus,
     add_reputation, ARTEL_REP_PER_LOG,
+    artel_quest_state, turn_in_artel_quest, gather_buff_left, consume_gather_buff,
 )
+from config import (ARTEL_QUEST_COST, ARTEL_SOUP_NAME, ARTEL_SOUP_AP_BONUS, ARTEL_SOUP_ATTEMPTS)
 from utils.helpers import (
     resolve_image_seasonal, resolve_image, item_local_photo,
     season_key, time_of_day_key, plural_nordmark, plural_choose,
@@ -347,7 +349,7 @@ def max_firewood(wood_qty: int, ap: int, ap_cost: int, yield_per: int) -> int:
 
 
 def _mill_markup(token: str, planks: int, firewood: int, planks_one: int,
-                 firewood_one: int):
+                 firewood_one: int, artel: bool = False):
     """Окно переработки: распил на доски и рубка дров, по 1 или всё доступное."""
     rows = []
     if planks > 0:
@@ -374,6 +376,9 @@ def _mill_markup(token: str, planks: int, firewood: int, planks_one: int,
                      f"{plural_choose(firewood, ('пак', 'пака', 'паков'))}"),
             callback_data=f"logsite:fire:all:{token}"))
         rows.append(row)
+    if artel:
+        rows.append([InlineKeyboardButton(text=_LT("logging.artel.button"),
+                                          callback_data=f"logsite:artel:{token}")])
     rows.append([InlineKeyboardButton(text=_LT("logging.btn.back_plain"),
                                       callback_data=f"logsite:menu:{token}")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -405,6 +410,11 @@ async def _ap_line(user_id: int) -> str:
         from utils.localization import t as _tl
         attempts = f"{hurt} {plural_choose(hurt, ('попытка', 'попытки', 'попыток'))}"
         line += "\n" + _tl("logging.arm_hurt_line", attempts=attempts, n=hurt, ap=ARM_HURT_AP)
+    soup = await gather_buff_left(user_id)
+    if soup > 0:
+        from utils.localization import t as _tl
+        attempts = f"{soup} {plural_choose(soup, ('попытка', 'попытки', 'попыток'))}"
+        line += "\n" + _tl("logging.artel.buff_line", attempts=attempts, ap=ARTEL_SOUP_AP_BONUS)
     return line
 
 
@@ -512,6 +522,7 @@ async def logging_chop(callback: CallbackQuery):
             return
         from database.db import consume_arm_hurt
         await consume_arm_hurt(user_id)
+        await consume_gather_buff(user_id)
 
         delay = random.randint(*LOGGING_RESULT_DELAY)
         await _logging_paint(
@@ -660,9 +671,11 @@ async def logging_mill(callback: CallbackQuery):
         fwq=fw_wood, fwq_w=plural_choose(fw_wood, _bw),
         fw=firewood, fw_w=plural_choose(firewood, ('пак', 'пака', 'паков')),
     )
+    artel_state = await artel_quest_state(user_id)
     await _logging_paint(callback, text=text,
                          kb=_mill_markup(token, planks, firewood,
-                                         planks_one, firewood_one))
+                                         planks_one, firewood_one,
+                                         artel=artel_state["open"] and not artel_state["done"]))
 
 
 @router.callback_query(F.data.regexp(r"^logsite:plank:(1|all):\d+$"))
@@ -726,6 +739,61 @@ async def logging_plank(callback: CallbackQuery):
                          level=_tsaw(f"rep.level.{rep['level']}"))
     await _item_paint(callback, plank_item, text=text,
                       kb=_enter_markup_extra(token, left_wood > 0))
+
+
+def _artel_back_markup(token: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        text=_LT("logging.artel.btn_back"), callback_data=f"logsite:mill:{token}")]])
+
+
+@router.callback_query(F.data.regexp(r"^logsite:artel:\d+$"))
+async def logging_artel(callback: CallbackQuery):
+    """Разговор с мастерами артели у распила: задание на похлёбку (открыто с «Дружелюбия»)."""
+    if not await _logging_ok(callback):
+        return
+    user_id = callback.from_user.id
+    await callback.answer()
+    token = LOGGING_TOKEN.get(user_id, "")
+    state = await artel_quest_state(user_id)
+    if state["done"]:
+        await _logging_paint(callback, text=_LT("logging.artel.already"),
+                             kb=_artel_back_markup(token))
+        return
+    if not state["open"]:
+        await _logging_paint(callback, text=_LT("logging.artel.locked"),
+                             kb=_artel_back_markup(token))
+        return
+    lines = "\n".join(
+        _LT("logging.artel.line", name=name, have=state["have"][name], need=qty)
+        for name, qty in ARTEL_QUEST_COST)
+    ready = all(state["have"][name] >= qty for name, qty in ARTEL_QUEST_COST)
+    rows = []
+    if ready:
+        rows.append([InlineKeyboardButton(text=_LT("logging.artel.btn_turn"),
+                                          callback_data=f"logsite:artel_turn:{token}")])
+    rows.append([InlineKeyboardButton(text=_LT("logging.artel.btn_back"),
+                                      callback_data=f"logsite:mill:{token}")])
+    await _logging_paint(
+        callback,
+        text=_LT("logging.artel.screen", lines=lines, name=ARTEL_SOUP_NAME,
+                 ap=ARTEL_SOUP_AP_BONUS, n=ARTEL_SOUP_ATTEMPTS),
+        kb=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.regexp(r"^logsite:artel_turn:\d+$"))
+async def logging_artel_turn(callback: CallbackQuery):
+    if not await _logging_ok(callback):
+        return
+    user_id = callback.from_user.id
+    await callback.answer()
+    token = LOGGING_TOKEN.get(user_id, "")
+    ok, code = await turn_in_artel_quest(user_id)
+    if ok:
+        await log_activity(user_id, "artel_quest", f"Задание артели: выучен рецепт «{ARTEL_SOUP_NAME}»")
+        text = _LT("logging.artel.done", name=ARTEL_SOUP_NAME)
+    else:
+        text = _LT(f"logging.artel.{code}")
+    await _logging_paint(callback, text=text, kb=_artel_back_markup(token))
 
 
 @router.callback_query(F.data.regexp(r"^logsite:fire:(1|all):\d+$"))

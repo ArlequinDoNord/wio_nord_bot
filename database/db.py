@@ -1525,6 +1525,8 @@ async def init_db():
     await _ensure_column(conn, "users", "frost_day", "TEXT")
     await _ensure_column(conn, "users", "snow_misses", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "snow_defense", "fort_icy", "INTEGER NOT NULL DEFAULT 0")
+    await _ensure_column(conn, "users", "artel_quest_done", "INTEGER NOT NULL DEFAULT 0")
+    await _ensure_column(conn, "users", "gather_buff_left", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "users", "active_buff_day", "TEXT")
     # Ушиб руки (топор отскочил в плечо): сколько попыток рубки/руды ещё дороже
     await _ensure_column(conn, "users", "arm_hurt_left", "INTEGER DEFAULT 0")
@@ -3777,7 +3779,7 @@ async def process_item_use(user_id: int, item_id: int) -> tuple:
         from utils.localization import t
 
         # Расходник без эффекта (Мука, Соль и т.п.) не даёт ничего — не списываем, а отказываем.
-        if not item_has_effect(item):
+        if not item_has_effect(item) and item['name'] != config.ARTEL_SOUP_NAME:
             if await item_is_recipe_ingredient(item['name']):
                 return False, t("inv.use.ingredient_refused", name=item['name'])
             return False, t("inv.use.inert_refused", name=item['name'])
@@ -3806,6 +3808,16 @@ async def process_item_use(user_id: int, item_id: int) -> tuple:
         battle_block = onhit_mod.consumables_blocked_by_battle(user_id)
         if battle_block:
             return False, battle_block
+
+        if item['name'] == config.ARTEL_SOUP_NAME:
+            if not await remove_inventory_item(user_id, item_id, 1):
+                return False, "Не удалось съесть похлёбку."
+            conn = await get_db()
+            await conn.execute("UPDATE users SET gather_buff_left = ? WHERE user_id = ?",
+                               (config.ARTEL_SOUP_ATTEMPTS, user_id))
+            await conn.commit()
+            return True, (f"🍲 Похлёбка съедена: рубка деревьев −{config.ARTEL_SOUP_AP_BONUS} ОД "
+                          f"на {config.ARTEL_SOUP_ATTEMPTS} попыток.")
 
         # Напиток с действием: пиво и прочие пьются где угодно
         # (+10 HP засчитывается в бою подземелья отдельным путём).
@@ -9469,6 +9481,45 @@ async def add_reputation(user_id: int, faction: str, delta: int) -> dict:
     return {"points": points, "level": reputation_level(points), "old_level": reputation_level(old)}
 
 
+async def artel_quest_state(user_id: int) -> dict:
+    """Задание артели: сделано ли, открыто ли (репутация) и сколько ингредиентов у пилота."""
+    conn = await get_db()
+    cursor = await conn.execute("SELECT artel_quest_done FROM users WHERE user_id = ?", (user_id,))
+    row = await cursor.fetchone()
+    done = bool(row and row['artel_quest_done'])
+    points = await get_reputation(user_id, "artel")
+    have = {}
+    for name, _qty in config.ARTEL_QUEST_COST:
+        item = await get_item_by_name(name)
+        inv = await get_inventory_item(user_id, item['id']) if item else None
+        have[name] = int(inv['quantity'] or 0) if inv else 0
+    return {"done": done, "open": points >= config.ARTEL_QUEST_REP_MIN, "have": have}
+
+
+async def turn_in_artel_quest(user_id: int) -> tuple:
+    """Сдать ингредиенты артели: списывает их, выучивает рецепт похлёбки. Возвращает (ok, код)."""
+    state = await artel_quest_state(user_id)
+    if state["done"]:
+        return False, "done"
+    if not state["open"]:
+        return False, "locked"
+    for name, qty in config.ARTEL_QUEST_COST:
+        if state["have"][name] < qty:
+            return False, "short"
+    for name, qty in config.ARTEL_QUEST_COST:
+        item = await get_item_by_name(name)
+        await remove_inventory_item(user_id, item['id'], qty)
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT id FROM recipes WHERE name = ?", (config.ARTEL_SOUP_NAME,))
+    recipe = await cursor.fetchone()
+    if recipe:
+        await learn_recipe(user_id, recipe['id'])
+    await conn.execute("UPDATE users SET artel_quest_done = 1 WHERE user_id = ?", (user_id,))
+    await conn.commit()
+    return True, "ok"
+
+
 async def add_user_role(user_id: int, role: str, granted_by: int = None):
     """Выдать роль пилоту (INSERT OR IGNORE) — например, wing_commander."""
     conn = await get_db()
@@ -12299,6 +12350,13 @@ async def ensure_cooked_base_dishes() -> None:
             await conn.execute(
                 "UPDATE items SET heal = ?, price = ?, sell_price = ?, category = 'consumable' WHERE name = ?",
                 (vals["heal"], vals["price"], vals["sell"], name))
+    if await get_item_by_name(config.ARTEL_SOUP_NAME) is None:
+        item_id = await add_item(
+            name=config.ARTEL_SOUP_NAME,
+            description="Похлёбка артели: съешь, и рубка деревьев −2 ОД на 10 попыток.",
+            price=0, sell_price=0, rarity=2, category="consumable",
+            stock=-1, added_by=0, ap_cost=0, damage=0, heal=0, market_ok=0)
+        await update_item(item_id, is_available=0)
     await conn.commit()
 
 
@@ -17105,7 +17163,26 @@ async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
     hurt = config.ARM_HURT_AP if await arm_hurt_left(user_id) > 0 else 0
     if activity == "mining" and await _has_pickaxe2(user_id):
         discount += 1
+    if activity == "logging" and await gather_buff_left(user_id) > 0:
+        discount += config.ARTEL_SOUP_AP_BONUS
     return max(1, int(base) + int(bonus) - discount + hurt)
+
+
+async def gather_buff_left(user_id: int) -> int:
+    """Сколько попыток рубки деревьев ещё идут с баффом похлёбки."""
+    conn = await get_db()
+    cur = await conn.execute("SELECT gather_buff_left FROM users WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    return int(row['gather_buff_left'] or 0) if row else 0
+
+
+async def consume_gather_buff(user_id: int):
+    """Одна попытка рубки деревьев состоялась — счётчик баффа похлёбки уменьшается."""
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE users SET gather_buff_left = gather_buff_left - 1 "
+        "WHERE user_id = ? AND COALESCE(gather_buff_left, 0) > 0", (user_id,))
+    await conn.commit()
 
 
 async def _has_pickaxe2(user_id: int) -> bool:
@@ -17200,7 +17277,16 @@ RECIPES_DEF = [
     {"name": "Грибное карпачо", "desc": "Карпачо из изысканных грибных слайсов.",
      "result": "Грибное карпачо", "qty": 1, "exp": "kitchen", "lvl": 1,
      "ingredients": [("Изысканные грибные слайсы", 1), ("Соль", 1), ("Мука", 1), ("Пак дров", 1)], "ap": 10, "time": 30, "rarity": 3},
+    # Награда мастеров артели (v0.48.9): рецепт выдаётся за задание, в магазине не продаётся.
+    {"name": "Грибная похлёбка", "desc": "Похлёбка на всю артель из грибных кубиков, воды и соли. "
+     "Съеденная даёт −2 ОД на рубку деревьев на 10 попыток.",
+     "result": "Грибная похлёбка", "qty": 1, "exp": "kitchen", "lvl": 1,
+     "ingredients": [("Грибные кубики", 20), ("Бутылка чистой воды", 3), ("Соль", 1)],
+     "ap": 5, "time": 30, "rarity": 2},
 ]
+
+# Рецепты, которые выдаются наградой и в магазине не продаются (свиток не создаётся).
+RECIPE_REWARD_ONLY = ("Грибная похлёбка",)
 
 # Шесть базовых блюд: лечение (HP), цена покупки, цена продажи (НМ). Единый источник значений:
 # предметы-результаты синхронизируются с этой таблицей при каждом старте.
@@ -18940,6 +19026,8 @@ async def ensure_recipe_shop_items():
                 "UPDATE items SET name = ? WHERE id = ?", (new_name, old_item['id']))
         changed = True
     for r in RECIPES_DEF:
+        if r['name'] in RECIPE_REWARD_ONLY:
+            continue
         row = await conn.execute(
             "SELECT id FROM recipes WHERE name = ? AND required_expansion = ? AND required_level = ?",
             (r['name'], r['exp'], r['lvl']))

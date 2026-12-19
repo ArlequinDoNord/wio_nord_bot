@@ -40,7 +40,7 @@ async def run():
         init_db, close_db, add_user, ensure_recipes, ensure_recipe_shop_items,
         get_item, get_item_by_name, add_item, add_inventory_item, get_inventory_item,
         learn_recipe_from_item, has_user_recipe, get_learned_recipes,
-        get_db, RECIPES_DEF, RECIPE_ITEM_PRICES, RECIPE_ITEM_PREFIX,
+        get_db, RECIPES_DEF, RECIPE_ITEM_PRICES, RECIPE_ITEM_PREFIX, RECIPE_REWARD_ONLY,
     )
     from bot.handlers.housing import FRIED_PREFIXES
 
@@ -218,7 +218,8 @@ async def run():
           len(fried) == expected_fried)
     defined = {r['name'] for r in RECIPES_DEF}
     no_price = [r['name'] for r in rows
-                if r['name'] in defined and r['name'] not in RECIPE_ITEM_PRICES]
+                if r['name'] in defined and r['name'] not in RECIPE_ITEM_PRICES
+                and r['name'] not in RECIPE_REWARD_ONLY]
     check("у всех рецептов из RECIPES_DEF есть цена", not no_price)
     if no_price:
         print(f"    без цены: {no_price}")

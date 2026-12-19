@@ -8152,6 +8152,86 @@
 - ✏️ НОВЫЙ EN:
 
 
+### logging.artel.already
+
+- ТЕКУЩИЙ RU: `"Задание артели уже выполнено."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The artel task is already done."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.btn_back
+
+- ТЕКУЩИЙ RU: `"⬅️ К распилу"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⬅️ Back to the sawmill"`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.btn_turn
+
+- ТЕКУЩИЙ RU: `"✅ Сдать ингредиенты"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Hand in the ingredients"`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.buff_line
+
+- ТЕКУЩИЙ RU: `"🍲 Баф похлёбки: −{ap} ОД на рубку деревьев, осталось {attempts}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍲 Soup buff: −{ap} AP per tree-felling, {attempts} left."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.button
+
+- ТЕКУЩИЙ RU: `"🗣 Поговорить с мастерами артели"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🗣 Talk to the artel masters"`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.done
+
+- ТЕКУЩИЙ RU: `"✅ Мастера приняли ингредиенты. Рецепт «{name}» выучен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ The masters accepted the ingredients. The recipe “{name}” is learned."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.line
+
+- ТЕКУЩИЙ RU: `"• {name}: {have}/{need}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"• {name}: {have}/{need}"`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.locked
+
+- ТЕКУЩИЙ RU: `"Мастера пока не говорят с тобой. Нужна репутация артели «Дружелюбие» (от 50 очков)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The masters won't talk to you yet. You need “Friendly” artel reputation (50+ points)."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.screen
+
+- ТЕКУЩИЙ RU: `"🗣 Мастера артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\nВзамен — рецепт «{name}»: съеденная, она даёт −{ap} ОД на рубку деревьев на {n} попыток."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🗣 The artel masters need soup for the whole crew.\n\n{lines}\n\nIn return: the recipe “{name}”. Eaten, it gives −{ap} AP per tree-felling for {n} attempts."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.artel.short
+
+- ТЕКУЩИЙ RU: `"Не хватает ингредиентов для похлёбки."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Not enough ingredients for the soup."`
+- ✏️ НОВЫЙ EN:
+
+
 ### logging.bat.armor.owl
 
 - ТЕКУЩИЙ RU: `"🛡️ {amount} урона поглотило оперение. "`

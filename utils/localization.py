@@ -998,6 +998,31 @@ STRINGS = {
     "logging.btn.mill": {"ru": "🪚 Переработка брёвен", "en": "🪚 Log processing"},
     "logging.btn.back": {"ru": "🔙 На прогалину", "en": "🔙 Back to the clearing"},
     "logging.btn.back_plain": {"ru": "🔙 Назад", "en": "🔙 Back"},
+    "logging.artel.button": {"ru": "🗣 Поговорить с мастерами артели", "en": "🗣 Talk to the artel masters"},
+    "logging.artel.btn_turn": {"ru": "✅ Сдать ингредиенты", "en": "✅ Hand in the ingredients"},
+    "logging.artel.btn_back": {"ru": "⬅️ К распилу", "en": "⬅️ Back to the sawmill"},
+    "logging.artel.screen": {
+        "ru": "🗣 Мастера артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\n"
+              "Взамен — рецепт «{name}»: съеденная, она даёт −{ap} ОД на рубку деревьев "
+              "на {n} попыток.",
+        "en": "🗣 The artel masters need soup for the whole crew.\n\n{lines}\n\n"
+              "In return: the recipe “{name}”. Eaten, it gives −{ap} AP per tree-felling for {n} attempts.",
+    },
+    "logging.artel.line": {"ru": "• {name}: {have}/{need}", "en": "• {name}: {have}/{need}"},
+    "logging.artel.locked": {
+        "ru": "Мастера пока не говорят с тобой. Нужна репутация артели «Дружелюбие» (от 50 очков).",
+        "en": "The masters won't talk to you yet. You need “Friendly” artel reputation (50+ points).",
+    },
+    "logging.artel.already": {"ru": "Задание артели уже выполнено.", "en": "The artel task is already done."},
+    "logging.artel.short": {"ru": "Не хватает ингредиентов для похлёбки.", "en": "Not enough ingredients for the soup."},
+    "logging.artel.done": {
+        "ru": "✅ Мастера приняли ингредиенты. Рецепт «{name}» выучен.",
+        "en": "✅ The masters accepted the ingredients. The recipe “{name}” is learned.",
+    },
+    "logging.artel.buff_line": {
+        "ru": "🍲 Баф похлёбки: −{ap} ОД на рубку деревьев, осталось {attempts}.",
+        "en": "🍲 Soup buff: −{ap} AP per tree-felling, {attempts} left.",
+    },
     "logging.btn.plank_one": {"ru": "🪚 1 бревно ({cnt})", "en": "🪚 1 log ({cnt})"},
     "logging.btn.plank_all": {"ru": "🪚 Всё ({cnt})", "en": "🪚 All ({cnt})"},
     "logging.btn.fire_one": {"ru": "🪓 1 бревно ({cnt} дров)", "en": "🪓 1 log ({cnt} firewood)"},

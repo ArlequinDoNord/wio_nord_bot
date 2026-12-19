@@ -48,7 +48,7 @@ async def run():
     from database.db import (
         init_db, close_db, get_item_by_name, get_db, add_user, ensure_recipes, ensure_recipe_shop_items,
         ensure_cutting_recipes, ensure_processing_recipes, ensure_life_items, ensure_forest_items,
-        shop_recipe_group, PROCESSING_RECIPE_SKILLS, CUT_RECIPE_SKILLS, RECIPES_DEF, RECIPE_ITEM_PREFIX,
+        shop_recipe_group, PROCESSING_RECIPE_SKILLS, CUT_RECIPE_SKILLS, RECIPES_DEF, RECIPE_ITEM_PREFIX, RECIPE_REWARD_ONLY,
         ensure_mushroom_book,
     )
     from bot.handlers import shop as sh
@@ -90,7 +90,8 @@ async def run():
     print("\nМинимальная цена продажи свитков:")
     created = []
     for r in RECIPES_DEF:
-        created.append(RECIPE_ITEM_PREFIX + r["name"])
+        if r["name"] not in RECIPE_REWARD_ONLY:
+            created.append(RECIPE_ITEM_PREFIX + r["name"])
     created += list(PROCESSING_RECIPE_SKILLS) + list(CUT_RECIPE_SKILLS)
     conn = await get_db()
     prices = {}
