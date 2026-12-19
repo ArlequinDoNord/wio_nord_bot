@@ -1660,6 +1660,7 @@ async def init_db():
     # с опушкой/прогалиной леса: задаётся в картинках локации «Лес», хранится на
     # строке леса; без неё окно берёт сезонный локальный файл (city/logging).
     await _ensure_column(conn, "locations", "logging_photo", "TEXT DEFAULT NULL")
+    await _ensure_column(conn, "locations", "artel_photo", "TEXT DEFAULT NULL")
     # v0.18.18: лес разделён на две зоны — опушка (glade) и лесная поляна
     # (clearing). Пул грибов каждой зоны — в forest_zone_pool, сам каталог грибов
     # (forest_mushrooms) остаётся общим: один и тот же гриб может попадать и на
@@ -10172,6 +10173,32 @@ async def update_location_logging_photo(location_id: int, file_id):
     if not await get_location(location_id):
         return False
     await conn.execute("UPDATE locations SET logging_photo = ? WHERE id = ?",
+                       (file_id, location_id))
+    await conn.commit()
+    return True
+
+
+def location_artel_photo(loc):
+    """file_id картинки мастера артели (задание у распила); None — фон лесозаготовки."""
+    if not loc:
+        return None
+    if isinstance(loc, dict):
+        return loc.get('artel_photo') or None
+    try:
+        return loc['artel_photo']
+    except Exception:
+        try:
+            return dict(loc).get('artel_photo')
+        except Exception:
+            return None
+
+
+async def update_location_artel_photo(location_id: int, file_id):
+    """Задать (file_id) или убрать (None) картинку мастера артели."""
+    conn = await get_db()
+    if not await get_location(location_id):
+        return False
+    await conn.execute("UPDATE locations SET artel_photo = ? WHERE id = ?",
                        (file_id, location_id))
     await conn.commit()
     return True

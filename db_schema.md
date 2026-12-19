@@ -71,7 +71,7 @@
 - [`library_books`](#library_books) — колонок: 11, индексов: 0
 - [`library_cards`](#library_cards) — колонок: 3, индексов: 1
 - [`location_visits`](#location_visits) — колонок: 4, индексов: 2
-- [`locations`](#locations) — колонок: 24, индексов: 1
+- [`locations`](#locations) — колонок: 25, индексов: 1
 - [`logging_enemies`](#logging_enemies) — колонок: 26, индексов: 0
 - [`market_contracts`](#market_contracts) — колонок: 12, индексов: 1
 - [`market_fish`](#market_fish) — колонок: 8, индексов: 1
@@ -1138,6 +1138,7 @@
 | `mine_level3_photo` | TEXT |  | NULL |  |
 | `storage_photo` | TEXT |  | NULL |  |
 | `logging_photo` | TEXT |  | NULL |  |
+| `artel_photo` | TEXT |  | NULL |  |
 
 Индексы:
 

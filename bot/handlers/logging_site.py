@@ -190,6 +190,14 @@ async def _logging_paint(callback, *, text: str, kb=None,
         await _paint(callback, text=text, media_path=_logging_path(), kb=kb)
 
 
+async def _artel_paint(callback, *, text: str, kb=None):
+    """Экран задания мастеров: картинка мастера из админки, иначе фон лесозаготовки."""
+    from database.db import location_artel_photo
+    loc = await get_location_by_key("forest")
+    photo_id = location_artel_photo(loc)
+    await _logging_paint(callback, text=text, kb=kb, photo_id=photo_id)
+
+
 async def _enemy_paint(callback, battle: dict, *, text: str, kb=None):
     """Отрисовка боя: фото врага из БД (image), иначе локальный ключ, иначе фон."""
     enemy = battle.get('enemy') or {}
@@ -756,14 +764,14 @@ async def logging_artel(callback: CallbackQuery):
     token = LOGGING_TOKEN.get(user_id, "")
     state = await artel_quest_state(user_id)
     if state["done"]:
-        await _logging_paint(callback, text=_LT("logging.artel.already"),
-                             kb=_artel_back_markup(token))
+        await _artel_paint(callback, text=_LT("logging.artel.already"),
+                           kb=_artel_back_markup(token))
         return
     if not state["open"]:
-        await _logging_paint(callback, text=_LT("logging.artel.locked"),
-                             kb=_artel_back_markup(token))
+        await _artel_paint(callback, text=_LT("logging.artel.locked"),
+                           kb=_artel_back_markup(token))
         return
-    await _logging_paint(
+    await _artel_paint(
         callback,
         text=_LT("logging.artel.intro"),
         kb=InlineKeyboardMarkup(inline_keyboard=[
@@ -784,8 +792,8 @@ async def logging_artel_accept(callback: CallbackQuery):
     token = LOGGING_TOKEN.get(user_id, "")
     state = await artel_quest_state(user_id)
     if state["done"] or not state["open"]:
-        await _logging_paint(callback, text=_LT("logging.artel.already" if state["done"] else "logging.artel.locked"),
-                             kb=_artel_back_markup(token))
+        await _artel_paint(callback, text=_LT("logging.artel.already" if state["done"] else "logging.artel.locked"),
+                           kb=_artel_back_markup(token))
         return
     lines = "\n".join(
         _LT("logging.artel.line", name=name, have=state["have"][name], need=qty)
@@ -797,7 +805,7 @@ async def logging_artel_accept(callback: CallbackQuery):
                                           callback_data=f"logsite:artel_turn:{token}")])
     rows.append([InlineKeyboardButton(text=_LT("logging.artel.btn_back"),
                                       callback_data=f"logsite:mill:{token}")])
-    await _logging_paint(
+    await _artel_paint(
         callback,
         text=_LT("logging.artel.screen", lines=lines, name=ARTEL_SOUP_NAME,
                  ap=ARTEL_SOUP_AP_BONUS, n=ARTEL_SOUP_ATTEMPTS),
@@ -817,7 +825,7 @@ async def logging_artel_turn(callback: CallbackQuery):
         text = _LT("logging.artel.done", name=ARTEL_SOUP_NAME)
     else:
         text = _LT(f"logging.artel.{code}")
-    await _logging_paint(callback, text=text, kb=_artel_back_markup(token))
+    await _artel_paint(callback, text=text, kb=_artel_back_markup(token))
 
 
 @router.callback_query(F.data.regexp(r"^logsite:fire:(1|all):\d+$"))

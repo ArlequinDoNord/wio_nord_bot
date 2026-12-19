@@ -43,6 +43,7 @@ from database.db import (
     location_glade_photo, update_location_glade_photo,
     location_clearing_photo, update_location_clearing_photo,
     location_logging_photo, update_location_logging_photo,
+    location_artel_photo, update_location_artel_photo,
     location_mine_level_photo, update_location_mine_level_photo,
     get_all_dungeons, get_dungeon, update_dungeon_photos, DUNGEON_PHOTO_KEYS,
     get_dungeon_enemies, get_enemy, update_enemy_fields, get_floor_enemies,
@@ -9829,10 +9830,15 @@ async def _loc_photos_pick_send(source, loc_id: int):
         rows.append([InlineKeyboardButton(
             text=f"{'✅' if has_logging else '—'} 🪓 Лесозаготовка (рубка деревьев)",
             callback_data="loc:inner:logging")])
+        has_artel = bool(location_artel_photo(loc))
+        rows.append([InlineKeyboardButton(
+            text=f"{'✅' if has_artel else '—'} 🧔 Мастер артели (задание у распила)",
+            callback_data="loc:inner:artel")])
         glade_line = (
             f"Опушка: {'своя картинка' if has_glade else 'локальный файл по сезону'}\n"
             f"Прогалина: {'своя картинка' if has_clearing else 'локальный файл по сезону'}\n"
             f"Лесозаготовка: {'своя картинка' if has_logging else 'локальный файл по сезону'}\n"
+            f"Мастер артели: {'своя картинка' if has_artel else 'фон лесозаготовки'}\n"
         )
     # Железная копь — картинка 1-го уровня шахт (место добычи руды), отдельная
     # от картинки входа в копь, задаётся своей кнопкой (как опушка у леса).
@@ -10397,6 +10403,8 @@ INNER_SPECS = {
                  "seasons": True, "has": location_clearing_photo},
     "logging": {"title": "🪓 Лесозаготовка (рубка деревьев)", "set": "loc:logging_set", "clear": "loc:logging_clear",
                 "seasons": True, "has": location_logging_photo},
+    "artel": {"title": "🧔 Мастер артели (задание у распила)", "set": "loc:artel_set", "clear": "loc:artel_clear",
+              "seasons": False, "has": location_artel_photo},
     "mine1": {"title": "⛏ Уровень 1 шахт (добыча руды)", "set": "loc:mine_set", "clear": "loc:mine_clear",
               "seasons": False, "has": lambda loc: location_mine_level_photo(loc, 1)},
     "mine2": {"title": "⛏ Уровень 2 шахт (добыча руды)", "set": "loc:mine_set:2", "clear": "loc:mine_clear:2",
@@ -10409,7 +10417,7 @@ INNER_SPECS = {
 INNER_SEASON_KINDS = ("glade", "clearing", "logging", "fountain", "lake")
 
 
-@router.callback_query(F.data.regexp(r"^loc:inner:(glade|clearing|logging|mine[123]|fountain|lake)$"))
+@router.callback_query(F.data.regexp(r"^loc:inner:(glade|clearing|logging|artel|mine[123]|fountain|lake)$"))
 async def loc_inner_menu(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     if not await has_permission(callback.from_user.id, "can_manage_locations"):
@@ -10677,6 +10685,58 @@ async def loc_logging_set(callback: CallbackQuery, state: FSMContext):
     )
 
 
+@router.callback_query(F.data == "loc:artel_set")
+async def loc_artel_set(callback: CallbackQuery, state: FSMContext):
+    """Запрос картинки мастера артели — показывается в задании у распила."""
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    data = await state.get_data()
+    loc_id = data.get('target_id')
+    if not loc_id:
+        return
+    loc = await get_location(loc_id)
+    if not loc or loc.get("key") != "forest":
+        await callback.message.edit_text(
+            "❌ Мастер артели есть только у локации «Лес на окраине».")
+        return
+    await state.set_state(AdminLocation.preview)
+    await state.update_data(photo_kind="artel", photo_tod=None, photo_season=None)
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="❌ Отмена", callback_data="loc:photos")]
+    ])
+    has_photo = bool(location_artel_photo(loc))
+    caption = ("🧔 Мастер артели — сейчас есть картинка.\n"
+               "Отправь новую (или «-» чтобы убрать и вернуть фон лесозаготовки):")
+    if has_photo:
+        try:
+            await callback.message.answer_photo(
+                location_artel_photo(loc), caption=caption, reply_markup=kb)
+            return
+        except Exception:
+            pass
+    await callback.message.edit_text(
+        f"🧔 Мастер артели «{loc['name']}» "
+        f"(сейчас: {'своя картинка' if has_photo else 'фон лесозаготовки'}).\n"
+        f"Отправь фото (или «-» чтобы убрать):",
+        reply_markup=kb
+    )
+
+
+@router.callback_query(F.data == "loc:artel_clear")
+async def loc_artel_clear(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    data = await state.get_data()
+    loc_id = data.get('target_id')
+    if not loc_id:
+        return
+    await update_location_artel_photo(loc_id, None)
+    await _loc_photos_pick_send(callback, loc_id)
+
+
 @router.callback_query(F.data == "loc:logging_clear")
 async def loc_logging_clear(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
@@ -10937,6 +10997,13 @@ async def loc_step_photo(message: Message, state: FSMContext):
         await update_location_logging_photo(loc_id, file_id)
         await log_action(message.from_user.id, 'edit_location', loc_id,
                          f"logging_photo={'file_id' if file_id else 'cleared'}")
+        await state.clear()
+        await _loc_photos_pick_send(message, loc_id)
+        return
+    if data.get('photo_kind') == 'artel':
+        await update_location_artel_photo(loc_id, file_id)
+        await log_action(message.from_user.id, 'edit_location', loc_id,
+                         f"artel_photo={'file_id' if file_id else 'cleared'}")
         await state.clear()
         await _loc_photos_pick_send(message, loc_id)
         return

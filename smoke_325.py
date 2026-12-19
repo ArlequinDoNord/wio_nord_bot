@@ -129,6 +129,16 @@ async def run():
         check("баф снят на 0", await gather_buff_left(A) == 0)
         check("после баффа цена прежняя", await gather_ap_cost(A, "logging", base) == base)
 
+        from database.db import (get_location_by_key, location_artel_photo, update_location_artel_photo)
+        forest = await get_location_by_key("forest")
+        check("локация «Лес» есть", forest is not None)
+        if forest:
+            await update_location_artel_photo(forest["id"], "ARTEL_TEST_FILE")
+            check("картинка мастера сохраняется",
+                  location_artel_photo(await get_location_by_key("forest")) == "ARTEL_TEST_FILE")
+            await update_location_artel_photo(forest["id"], None)
+            check("очистка возвращает фон", location_artel_photo(await get_location_by_key("forest")) is None)
+
         for key in ("logging.artel.button", "logging.artel.screen", "logging.artel.locked",
                     "logging.artel.done", "logging.artel.already", "logging.artel.short",
                     "logging.artel.btn_turn", "logging.artel.btn_back", "logging.artel.buff_line",
