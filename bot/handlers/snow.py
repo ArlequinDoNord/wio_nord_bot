@@ -192,7 +192,8 @@ async def _defense_text(uid: int) -> str:
              state=state_title,
              snowmen=defense["snowmen"], snowmen_max=SNOWMAN_MAX,
              fort="✅" if defense["fort"] else "—",
-             absorb=defense["fort_absorb"], absorb_max=SNOW_FORT_ABSORB,
+             absorb=defense["fort_absorb"],
+             absorb_max=defense["fort_absorb"] if defense["fort"] else SNOW_FORT_ABSORB,
              atk=SNOWMAN_ATTACK_PCT * defense["snowmen"],
              dodge=SNOWMAN_DODGE_PCT * defense["snowmen"],
              ap=await snow_lepka_cost_for(uid),
@@ -241,7 +242,8 @@ async def snow_defense_view(callback: CallbackQuery):
 async def snow_fort_build(callback: CallbackQuery):
     uid = callback.from_user.id
     ok, code = await build_snow_fort(uid)
-    text = t("snow.fort_done", absorb=SNOW_FORT_ABSORB) if ok else t(f"snow.{code}")
+    absorb = (await get_snow_defense(uid))["fort_absorb"] if ok else 0
+    text = t("snow.fort_done", absorb=absorb) if ok else t(f"snow.{code}")
     await callback.answer(text, show_alert=not ok)
     if ok:
         await _show_defense(callback.message, uid)

@@ -3,7 +3,7 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-18.
+> Дата генерации: 2026-12-19.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
@@ -104,7 +104,7 @@
 - [`sale_log`](#sale_log) — колонок: 10, индексов: 1
 - [`settings`](#settings) — колонок: 2, индексов: 1
 - [`shop_buy_cooldown`](#shop_buy_cooldown) — колонок: 3, индексов: 1
-- [`snow_defense`](#snow_defense) — колонок: 4, индексов: 0
+- [`snow_defense`](#snow_defense) — колонок: 5, индексов: 0
 - [`snow_focus`](#snow_focus) — колонок: 4, индексов: 0
 - [`snowballs`](#snowballs) — колонок: 4, индексов: 0
 - [`state_log`](#state_log) — колонок: 7, индексов: 0
@@ -1673,6 +1673,7 @@
 | `snowmen` | INTEGER | да | 0 |  |
 | `fort` | INTEGER | да | 0 |  |
 | `fort_absorb` | INTEGER | да | 0 |  |
+| `fort_icy` | INTEGER | да | 0 |  |
 
 Индексов нет.
 

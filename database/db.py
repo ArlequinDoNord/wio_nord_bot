@@ -582,7 +582,8 @@ async def init_db():
             user_id INTEGER PRIMARY KEY,
             snowmen INTEGER NOT NULL DEFAULT 0,
             fort INTEGER NOT NULL DEFAULT 0,
-            fort_absorb INTEGER NOT NULL DEFAULT 0
+            fort_absorb INTEGER NOT NULL DEFAULT 0,
+            fort_icy INTEGER NOT NULL DEFAULT 0
         );
 
         -- Текущая цель метателя и что уже объявлено в общем чате по ней (сбрасывается при смене цели).
@@ -1515,6 +1516,7 @@ async def init_db():
     await _ensure_column(conn, "users", "frost_hits", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "users", "frost_day", "TEXT")
     await _ensure_column(conn, "users", "snow_misses", "INTEGER DEFAULT 0")
+    await _ensure_column(conn, "snow_defense", "fort_icy", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "users", "active_buff_day", "TEXT")
     # Ушиб руки (топор отскочил в плечо): сколько попыток рубки/руды ещё дороже
     await _ensure_column(conn, "users", "arm_hurt_left", "INTEGER DEFAULT 0")
@@ -9140,30 +9142,37 @@ def snow_accuracy(level: int) -> int:
 
 
 SNOW_FORT_COST = 20          # снежков на строительство крепости
-SNOW_FORT_ABSORB = 15        # снежков, которые крепость принимает без урона пилоту
+SNOW_FORT_ABSORB = 15        # попаданий, которые крепость принимает (снежок 1 уровня)
+SNOW_FORT_ABSORB_STEP = {2: 2, 3: 2, 4: 4}  # прибавка прочности за уровень снежка, из которых строят
 SNOWMAN_COST = 10            # снежков на одного снеговика
 SNOWMAN_MAX = 2              # полный комплект
 SNOWMAN_ATTACK_PCT = 4       # +п.п. к шансу попасть за каждый снеговик
 SNOWMAN_DODGE_PCT = 3        # +п.п. к уклонению от чужого снежка за каждый снеговик
 
 
+def snow_fort_absorb(power: int) -> int:
+    """Прочность крепости по самому слабому снежку, из которых её строят (1 уровень — базовая)."""
+    level = max(1, min(4, int(power or 1)))
+    return SNOW_FORT_ABSORB + sum(SNOW_FORT_ABSORB_STEP[k] for k in range(2, level + 1))
+
+
 async def get_snow_defense(user_id: int) -> dict:
     conn = await get_db()
     cursor = await conn.execute(
-        "SELECT snowmen, fort, fort_absorb FROM snow_defense WHERE user_id = ?", (user_id,))
+        "SELECT snowmen, fort, fort_absorb, fort_icy FROM snow_defense WHERE user_id = ?", (user_id,))
     row = await cursor.fetchone()
     if not row:
-        return {"snowmen": 0, "fort": 0, "fort_absorb": 0}
+        return {"snowmen": 0, "fort": 0, "fort_absorb": 0, "fort_icy": 0}
     return {"snowmen": int(row['snowmen'] or 0), "fort": int(row['fort'] or 0),
-            "fort_absorb": int(row['fort_absorb'] or 0)}
+            "fort_absorb": int(row['fort_absorb'] or 0), "fort_icy": int(row['fort_icy'] or 0)}
 
 
-async def _save_snow_defense(conn, user_id: int, snowmen: int, fort: int, fort_absorb: int):
+async def _save_snow_defense(conn, user_id: int, snowmen: int, fort: int, fort_absorb: int, fort_icy: int):
     await conn.execute(
-        "INSERT INTO snow_defense (user_id, snowmen, fort, fort_absorb) VALUES (?, ?, ?, ?) "
+        "INSERT INTO snow_defense (user_id, snowmen, fort, fort_absorb, fort_icy) VALUES (?, ?, ?, ?, ?) "
         "ON CONFLICT(user_id) DO UPDATE SET snowmen = excluded.snowmen, "
-        "fort = excluded.fort, fort_absorb = excluded.fort_absorb",
-        (user_id, snowmen, fort, fort_absorb))
+        "fort = excluded.fort, fort_absorb = excluded.fort_absorb, fort_icy = excluded.fort_icy",
+        (user_id, snowmen, fort, fort_absorb, fort_icy))
 
 
 def snow_lepka_cost(snowmen: int) -> int:
@@ -9183,7 +9192,8 @@ async def snow_lepka_cost_for(user_id: int) -> int:
     return max(1, cost)
 
 
-SNOW_DEFENSE_STATES = ("empty", "snowman1", "snowman2", "fort", "fort_snowman1", "fort_snowman2")
+SNOW_DEFENSE_STATES = ("empty", "snowman1", "snowman2", "fort", "fort_snowman1", "fort_snowman2",
+                       "ice", "ice_snowman1", "ice_snowman2")
 SNOW_DEFENSE_SETTING = "snow_defense_photos"
 
 
@@ -9218,7 +9228,8 @@ def snow_defense_state(defense: dict) -> str:
     """Ключ картинки вкладки «Снежная оборона» (см. bot/handlers/snow.py)."""
     fort = bool(defense.get("fort"))
     snowmen = int(defense.get("snowmen") or 0)
-    base = "fort" if fort else "empty"
+    icy = fort and bool(defense.get("fort_icy"))
+    base = ("ice" if icy else "fort") if fort else "empty"
     if snowmen <= 0:
         return base if fort else "empty"
     return f"{base}_snowman{snowmen}" if fort else f"snowman{snowmen}"
@@ -9240,10 +9251,17 @@ async def build_snow_fort(user_id: int):
     if defense["fort"]:
         return False, "fort_built"
     conn = await get_db()
-    if not await _take_snowballs(conn, user_id, SNOW_FORT_COST):
+    cursor = await conn.execute(
+        "SELECT id, power FROM snowballs WHERE user_id = ? ORDER BY id LIMIT ?", (user_id, SNOW_FORT_COST))
+    rows = await cursor.fetchall()
+    if len(rows) < SNOW_FORT_COST:
         await conn.rollback()
         return False, "no_snowballs"
-    await _save_snow_defense(conn, user_id, defense["snowmen"], 1, SNOW_FORT_ABSORB)
+    await conn.execute(
+        f"DELETE FROM snowballs WHERE id IN ({','.join('?' * len(rows))})", [r['id'] for r in rows])
+    weakest = min(int(r['power'] or 1) for r in rows)
+    await _save_snow_defense(conn, user_id, defense["snowmen"], 1, snow_fort_absorb(weakest),
+                             1 if snow_is_icy(weakest) else 0)
     await conn.commit()
     return True, "ok"
 
@@ -9258,7 +9276,7 @@ async def build_snowman(user_id: int):
         await conn.rollback()
         return False, "no_snowballs"
     await _save_snow_defense(conn, user_id, defense["snowmen"] + 1, defense["fort"],
-                             defense["fort_absorb"])
+                             defense["fort_absorb"], defense["fort_icy"])
     await conn.commit()
     return True, "ok"
 
@@ -9379,7 +9397,8 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
         result["absorbed"] = True
         result["fort_destroyed"] = left <= 0
         await _save_snow_defense(conn, target_id, victim["snowmen"],
-                                 0 if left <= 0 else 1, max(0, left))
+                                 0 if left <= 0 else 1, max(0, left),
+                                 victim["fort_icy"] if left > 0 else 0)
         result["chat_fort"] = not focus["fort_announced"]
         if result["chat_fort"]:
             await conn.execute("UPDATE snow_focus SET fort_announced = 1 WHERE thrower_id = ?", (thrower_id,))

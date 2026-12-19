@@ -11088,6 +11088,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### snow.state.ice
+
+- ТЕКУЩИЙ RU: `"ледяная крепость"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"ice fort"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.ice_snowman1
+
+- ТЕКУЩИЙ RU: `"ледяная крепость и снеговик"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"ice fort and a snowman"`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.state.ice_snowman2
+
+- ТЕКУЩИЙ RU: `"ледяная крепость и два снеговика"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"ice fort and two snowmen"`
+- ✏️ НОВЫЙ EN:
+
+
 ### snow.state.snowman1
 
 - ТЕКУЩИЙ RU: `"один снеговик"`
