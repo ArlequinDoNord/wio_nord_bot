@@ -3,7 +3,7 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-19.
+> Дата генерации: 2026-12-20.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.

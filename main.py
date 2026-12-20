@@ -38,7 +38,7 @@ from database.db import (
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
     ensure_firelab_items,
     ensure_logging_items, ensure_logging_enemies,
-    ensure_recipe_shop_items, ensure_user_recipes_backfill,
+    ensure_recipe_shop_items, ensure_user_recipes_backfill, ensure_weapon_upgrade_items,
     log_activity, prune_activity_log, prune_location_visits, prune_log_table, recompute_region_stats,
     take_economy_snapshot,
     maybe_archive_wall_weekly, maintain_polls, touch_user_active, sync_user_identity,
@@ -572,6 +572,7 @@ async def main():
     recipe_shop_seeded = await ensure_recipe_shop_items()
     if recipe_shop_seeded:
         logger.info("Рецепты добавлены в магазин (категория «Рецепты»)")
+    await ensure_weapon_upgrade_items()
     if await ensure_user_recipes_backfill():
         logger.info("Существующим игрокам открыты все рецепты (бэкфилл)")
 

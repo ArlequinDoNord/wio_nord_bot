@@ -111,6 +111,18 @@ FIRE_GLOVES_NAME = "Перчатки стража посевов"  # руки: �
 FIRE_KEYS_NAME = "Вилы"                       # оружие: +2 к удару, кровотечение
 FIRE_FLAME_DEVICE_NAME = "Ручное пламенеющее устройство"   # ингредиент трости
 
+# Улучшение вил на верстаке (решение владельца 2026-12-20): инструмент покупается один раз,
+# в крафте не расходуется (см. RECIPE_TOOL_NAMES).
+ENGRAVE_TOOL_NAME = "Базовый гравировальный инструмент"
+ENGRAVE_TOOL_PRICE = 150
+ENGRAVE_TOOL_HOLD_LIMIT = 1
+VILY_UPG_NAME = "Боевые северные вилы"
+VILY_UPG_DMG = 3                 # +1 к базовому урону вил
+VILY_UPG_BLEED_P = 20            # шанс кровотечения, было 15
+VILY_UPG_BLEED_DMG = 3           # урон кровотечения, было 2
+VILY_UPG_RECIPE_PRICE = 300
+RECIPE_TOOL_NAMES = frozenset({ENGRAVE_TOOL_NAME})
+
 FIRELAB_SCARECROW_SEED = {
     "key": "scarecrow",
     "spot": "firelab",
@@ -363,7 +375,7 @@ FIRE_LAB_CANDY_HEAL = 12
 FIRE_PUMPKIN_NAME = "Тыква"                   # плод; ингредиент пирога
 FIRE_SUGAR_NAME = "Сахар"                     # ингредиент пирога
 FIRE_KEYS_DMG = 2
-FIRE_KEYS_BLEED_P = 10
+FIRE_KEYS_BLEED_P = 15
 FIRE_KEYS_BLEED_DMG = 2
 FIRE_CROWN_HEAL_BONUS_PCT = 25
 FIRE_CLOAK_DODGE = 5

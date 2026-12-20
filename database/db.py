@@ -17326,6 +17326,12 @@ RECIPES_DEF = [
      "result": "Пара сапог", "qty": 1, "exp": "workbench", "lvl": 1,
      "ingredients": [("Старый сапог", 2), ("Паутина паука", 1), ("Клей", 1), ("Набор игл", 1)],
      "ap": 6, "time": 45, "rarity": 2},
+    {"name": config.VILY_UPG_NAME,
+     "desc": "Вилы, заточенные и гравированные на верстаке: +1 к удару, кровотечение сильнее.",
+     "result": config.VILY_UPG_NAME, "qty": 1, "exp": "workbench", "lvl": 1,
+     "ingredients": [(config.FIRE_KEYS_NAME, 1), ("Жильный кварц", 1), ("Бутылка чистой воды", 1),
+                     ("Уголь", 1), ("Доска", 1), (config.ENGRAVE_TOOL_NAME, 1)],
+     "ap": 8, "time": 60, "rarity": 3},
     {"name": "Малая настойка здоровья", "desc": "Восстанавливает 20 HP в бою подземелья.",
      "result": "Малая настойка здоровья", "qty": 1, "exp": "kitchen", "lvl": 2,
      "ingredients": [("Бутылка чистой воды", 1), ("Осколок кристалла", 1), ("Пак дров", 1)], "ap": 10, "time": 30, "rarity": 1},
@@ -19043,6 +19049,7 @@ RECIPE_ITEM_PRICES = {
     "Энергетик": 280,
     "Улучшенная настойка здоровья": 480,
     "Рыбный пирог": 150,
+    "Боевые северные вилы": 300,
 }
 
 
@@ -19080,6 +19087,35 @@ async def _merge_inventory(conn, from_item_id: int, to_item_id: int):
             await conn.execute(
                 "UPDATE inventory SET item_id = ? WHERE user_id = ? AND item_id = ?",
                 (to_item_id, row['user_id'], from_item_id))
+
+
+async def ensure_weapon_upgrade_items() -> None:
+    """Гравировальный инструмент (магазин, на руках не больше одного) и «Боевые северные вилы»."""
+    tool = await get_item_by_name(config.ENGRAVE_TOOL_NAME)
+    if tool:
+        tool_id = tool["id"]
+    else:
+        tool_id = await add_item(
+            name=config.ENGRAVE_TOOL_NAME,
+            description="Инструмент для заточки и гравировки оружия на верстаке. Покупается один раз, "
+                        "в крафте не расходуется.",
+            price=config.ENGRAVE_TOOL_PRICE, sell_price=config.ENGRAVE_TOOL_PRICE // 2, rarity=2,
+            category="special", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0, armor=0)
+    await update_item(tool_id, is_available=1, shop_limit=config.ENGRAVE_TOOL_HOLD_LIMIT)
+    vily = await get_item_by_name(config.VILY_UPG_NAME)
+    upgrade = dict(damage=config.VILY_UPG_DMG, weapon_effect="bleed",
+                   weapon_effect_chance=config.VILY_UPG_BLEED_P,
+                   weapon_effect_dmg=config.VILY_UPG_BLEED_DMG)
+    if vily:
+        await update_item(vily["id"], **upgrade)
+    else:
+        vily_id = await add_item(
+            name=config.VILY_UPG_NAME,
+            description=(f"Вилы, заточенные и гравированные на верстаке: к удару +{config.VILY_UPG_DMG}, "
+                         f"кровотечение {config.VILY_UPG_BLEED_P}% (−{config.VILY_UPG_BLEED_DMG} HP/ход)."),
+            price=0, sell_price=180, rarity=3, category="weapon", stock=-1, added_by=0,
+            ap_cost=0, heal=0, armor=0, weapon_effect="bleed")
+        await update_item(vily_id, is_available=0, **upgrade)
 
 
 async def ensure_recipe_shop_items():

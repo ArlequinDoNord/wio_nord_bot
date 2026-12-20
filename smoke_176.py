@@ -3,7 +3,7 @@
 
 1. ensure_firelab_items: полный сид Ф3+Ф4 (21 предмет), идемпотентно.
 2. Спец-колонки: семя→тыква (plant), экип:equip_slot/armor/heal_bonus/dodge_bonus,
-   оружие: вилы (bleed 10%/2), трость (burn 20%/2).
+   оружие: вилы (bleed 15%/2), трость (burn 20%/2).
 3. Рецепты: «Тыквенный пирог» (доступен, тыква+мука+соль+сахар+яйца×2) и
    «Обжигающая трость» (доступен, верстак, трость+проволока+РПУ).
 4. Достижение «Чтящий Предков»: наборы из инвентаря (hook add_inventory_item)
@@ -102,10 +102,10 @@ async def main():
           gloves['equip_slot'] == 'hands' and int(gloves['armor'] or 0) == 2
           and int(gloves['dodge_bonus'] or 0) == 3)
     keys = await get_item_by_name(config.FIRE_KEYS_NAME)
-    check("вилы: weapon/+2/кровотечение 10%/2",
+    check("вилы: weapon/+2/кровотечение 15%/2",
           keys['category'] == 'weapon' and int(keys['damage'] or 0) == 2
           and keys['weapon_effect'] == 'bleed'
-          and int(keys['weapon_effect_chance'] or 0) == 10
+          and int(keys['weapon_effect_chance'] or 0) == 15
           and int(keys['weapon_effect_dmg'] or 0) == 2)
     cane = await get_item_by_name(config.FIRE_CANE_NAME)
     check("трость: weapon/+3/burn 20%/2",

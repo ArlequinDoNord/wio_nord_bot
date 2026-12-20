@@ -135,6 +135,8 @@ async def begin_craft(user_id: int, recipe_id: int, expansion_type: str | None,
             raise CraftError("❌ Не хватает ОД!")
 
         for name, qty in ingredients:
+            if name in config.RECIPE_TOOL_NAMES:
+                continue
             if not await consume_ingredient(user_id, name, qty):
                 await refund_ingredients(user_id, consumed)
                 raise CraftError(f"❌ Не удалось списать «{name}»!")
