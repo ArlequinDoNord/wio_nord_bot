@@ -33,6 +33,7 @@ from database.db import (
     PLANT_STAGES,
     can_harvest_clan_garden,
     can_manage_clan_hall,
+    get_clan_blocked_expansion_slots, get_clan_castle_lock,
     can_use_shower,
     buy_clan_shop_item,
     cancel_clan_building,
@@ -976,6 +977,14 @@ async def _resolve_hall_for_expansions(cb: CallbackQuery, clan_id: int, clan):
     return building
 
 
+async def _expansion_blocked(cb: CallbackQuery, clan_id: int, slot_index: int) -> bool:
+    """Расширение заблокировано долгом по земельному налогу: отвечает alert и возвращает True."""
+    if slot_index in await get_clan_blocked_expansion_slots(clan_id):
+        await cb.answer(_LT("clan.tax.exp_blocked"), show_alert=True)
+        return True
+    return False
+
+
 async def _load_usable(cb: CallbackQuery, clan_id: int, slot_index: int):
     """Членство + готовое/улучшающееся здание + расширение в слоте.
 
@@ -993,6 +1002,8 @@ async def _load_usable(cb: CallbackQuery, clan_id: int, slot_index: int):
     exp = await get_clan_expansion(clan_id, slot_index)
     if not exp:
         await cb.answer(_LT("ck.exp.slot_empty"), show_alert=True)
+        return None, None, None
+    if await _expansion_blocked(cb, clan_id, slot_index):
         return None, None, None
     return clan, building, exp
 
@@ -1165,6 +1176,8 @@ async def clan_hall_tree_essence_cb(cb: CallbackQuery):
     clan_id, slot_index = int(parts[2]), int(parts[3])
     if not await can_manage_clan_hall(clan_id, cb.from_user.id):
         await cb.answer(_LT("ck.house.tree.leader_collect"), show_alert=True)
+        return
+    if await _expansion_blocked(cb, clan_id, slot_index):
         return
     ok, msg = await collect_clan_tree_essence(clan_id)
     if not ok:
@@ -1551,6 +1564,8 @@ async def clan_hall_libgive_cb(cb: CallbackQuery):
     building = await get_clan_building(clan_id)
     if not building or building["status"] not in ("built", "upgrading"):
         await cb.answer(_LT("ck.bld.unavailable"), show_alert=True)
+        return
+    if await _expansion_blocked(cb, clan_id, slot_index):
         return
     ok, msg, _ = await donate_recipe_to_clan_library(clan_id, cb.from_user.id, item_id)
     await cb.answer(msg, show_alert=True)
@@ -2324,6 +2339,9 @@ async def clan_hall_inside_cb(cb: CallbackQuery):
                                   clan=_esc(clan['name']), bname=_esc(bname))
     if not building or building["status"] not in ("built", "upgrading"):
         await cb.answer(_LT("ck.bld.not_built"), show_alert=True)
+        return
+    if await get_clan_castle_lock(clan_id):
+        await cb.answer(_LT("clan.tax.castle_locked"), show_alert=True)
         return
     await cb.answer()
     photo = await resolve_clan_hall_photo(building)

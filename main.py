@@ -20,6 +20,7 @@ from config import (BOT_TOKEN,
 from database.db import (
     init_db, close_db, daily_ap_recovery, seed_default_items, seed_dungeon,
     ensure_dungeon_shop_items, ensure_dungeon_enemy_drops, ensure_life_items, ensure_recipes,
+    ensure_battle_potion_slots,
     ensure_dungeon_reservoir_items, ensure_market_license_item, pay_salaries, payout_reports,
     pay_award_monthly, pay_role_salaries, get_lantern_owners, grant_lantern_amber_if_due,
     run_housing_tax, seed_kvp, ensure_kvp_items, ensure_kvp_award, ensure_duel_items,
@@ -369,6 +370,22 @@ async def scheduled_jobs(bot: Bot):
         except Exception as e:
             logger.error(f"Ошибка начисления налога на жильё: {e}", exc_info=True)
         try:
+            from database.db import run_clan_land_tax
+            from utils.localization import t_user
+            missed = await run_clan_land_tax()
+            for clan_id, leader_id, unpaid in missed:
+                if not leader_id:
+                    continue
+                try:
+                    await bot.send_message(
+                        leader_id, await t_user(leader_id, "clan.tax.missed", months=unpaid))
+                except Exception:
+                    pass
+            if missed:
+                logger.info(f"Земельный налог клан-холлов не оплачен у {len(missed)} кланов")
+        except Exception as e:
+            logger.error(f"Ошибка земельного налога клан-холла: {e}", exc_info=True)
+        try:
             from database.db import process_fines_daily
             from utils.helpers import MOSCOW_TZ
             from utils.localization import t_user
@@ -581,6 +598,8 @@ async def main():
     if recipe_shop_seeded:
         logger.info("Рецепты добавлены в магазин (категория «Рецепты»)")
     await ensure_weapon_upgrade_items()
+    if await ensure_battle_potion_slots():
+        logger.info("Слоты зелий очищены от предметов без боевого эффекта")
     if await ensure_user_recipes_backfill():
         logger.info("Существующим игрокам открыты все рецепты (бэкфилл)")
 

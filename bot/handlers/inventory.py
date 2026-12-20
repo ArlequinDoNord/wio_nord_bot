@@ -21,7 +21,7 @@ from database.db import (
     fish_kind_sold_today, mark_fish_kind_sold,
     is_forest_mushroom, forest_sale_daily_left, add_forest_sale_amount,
     get_market_slots_info,
-    item_fits_slot, ARMOR_SLOTS, EQUIPMENT_SLOT_LABELS, EQUIPMENT_LOCKED_SLOTS,
+    item_fits_slot, item_is_battle_consumable, ARMOR_SLOTS, EQUIPMENT_SLOT_LABELS, EQUIPMENT_LOCKED_SLOTS,
     get_award_bonus, get_player_weapon_damage, get_player_armor,
     get_player_armor_with_bonus, get_player_dodge, get_equipped_weapon,
     get_player_crit_chance, get_pilot_crit_chance,
@@ -762,11 +762,11 @@ async def _render_item_card(message, user_id: int, item_id: int, note: str = "")
         text += f"\n\n🔹 Экипировано: {_slot_emoji(equip_slot)} {EQUIPMENT_SLOT_LABELS.get(equip_slot, equip_slot)}"
 
     # Активные слоты зелий (potion1/potion2) — в каких стоит этот предмет.
-    # Дымовая шашка в зелья не ставится — у неё собственный слот.
+    # Дымовая шашка и расходники без боевого эффекта (энергетик) в зелья не ставятся.
     is_smoke = item['name'] == 'Дымовая шашка'
     potion_slots = [n for n, slot in ((1, 'potion1'), (2, 'potion2')) if eq.get(slot) == item_id]
-    if is_smoke:
-        potion_slots = []
+    if is_smoke or not item_is_battle_consumable(item):
+        potion_slots = None
     if potion_slots:
         text += f"\n\n⚗️ В активном слоте: {', '.join(str(n) for n in potion_slots)}"
 
@@ -925,8 +925,11 @@ async def inv_potion_slot(callback: CallbackQuery):
     if item['category'] != 'consumable':
         await callback.message.answer("❌ В активный слот можно ставить только расходники (зелья/антидот).")
         return
-
     slot = f"potion{slot_n}"
+    if not item_fits_slot(item, slot):
+        await callback.message.answer(t("inv.slot.not_battle"))
+        return
+
     eq = await get_equipment(user_id)
     replaced = eq.get(slot)
     await set_equipment_slot(user_id, slot, item_id)

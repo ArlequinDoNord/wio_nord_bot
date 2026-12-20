@@ -9,6 +9,7 @@
 """
 
 import os
+from datetime import datetime
 
 import config
 
@@ -25,9 +26,13 @@ from database.db import (
     is_clan_leader, add_clan_request, remove_clan_request, has_clan_request,
     add_user_role, remove_user_role, log_location_visit,
     KIND_LABELS,
+    get_clan_building, clan_land_tax_rate, get_clan_blocked_expansion_slots,
+    get_clan_castle_lock, pay_clan_land_tax, pay_clan_land_debt,
 )
 from utils.permissions import has_permission, log_action
 from utils.notify import player_display, notify_user, notify_user_t
+from utils.localization import t
+from utils.helpers import MOSCOW_TZ
 from html import escape as _esc
 
 router = Router()
@@ -541,6 +546,7 @@ async def _show_manage(callback: CallbackQuery, clan):
         kb.append([InlineKeyboardButton(
             text=f"🚫 Исключить: {await player_display(mu)}",
             callback_data=f"clans:kick:{clan['id']}:{mu['user_id']}")])
+    kb.append([InlineKeyboardButton(text=t("clan.tax.btn_menu"), callback_data=f"clans:tax:{clan['id']}")])
     kb.append([InlineKeyboardButton(text="📢 Сообщение членам", callback_data=f"clans:msg:{clan['id']}")])
     if can_admin:
         kb.append([InlineKeyboardButton(text="📨 Добавить члена", callback_data=f"clans:add:{clan['id']}:0")])
@@ -551,6 +557,81 @@ async def _show_manage(callback: CallbackQuery, clan):
         kb.append([InlineKeyboardButton(text="🗑 Удалить объединение", callback_data=f"clans:del:{clan['id']}")])
     kb.append([InlineKeyboardButton(text="🔙 К карточке", callback_data=f"clans:view:{clan['id']}")])
     await _redraw(callback, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=kb))
+
+
+# ----- Земельный налог клан-холла -----
+
+@router.callback_query(F.data.startswith("clans:tax:"))
+async def clan_tax_cb(callback: CallbackQuery):
+    await callback.answer()
+    clan = await get_clan(int(callback.data.split(":")[2]))
+    if not await _can_manage(callback, clan):
+        await callback.message.answer(t("clan.tax.no_access"))
+        return
+    await _show_tax(callback, clan)
+
+
+async def _show_tax(callback: CallbackQuery, clan):
+    from bot.handlers.clan_hall import _building_cfg
+    clan_id = clan['id']
+    is_leader = callback.from_user.id == clan['leader_id']
+    head = t("clan.tax.title", clan=_esc(clan['name']))
+    kb = []
+    if clan_id in config.CLAN_LAND_TAX_EXEMPT_IDS:
+        text = f"{head}\n\n{t('clan.tax.exempt')}"
+    else:
+        building = await get_clan_building(clan_id)
+        if not building or building['status'] not in ("built", "upgrading"):
+            text = f"{head}\n\n{t('clan.tax.no_building')}"
+        else:
+            rate = clan_land_tax_rate(building, clan_id)
+            unpaid = int(building['land_tax_unpaid'] or 0)
+            paid = building['land_tax_last_check'] == datetime.now(MOSCOW_TZ).strftime("%Y-%m")
+            bname = _building_cfg(building['building_type']).get('name') or building['building_type']
+            lines = [head, "",
+                     t("clan.tax.info", bname=_esc(bname), rate=rate),
+                     t("clan.tax.month_paid" if paid else "clan.tax.month_unpaid"),
+                     t("clan.tax.debt", unpaid=unpaid)]
+            blocked = await get_clan_blocked_expansion_slots(clan_id)
+            if blocked:
+                lines.append(t("clan.tax.blocked", n=len(blocked)))
+            if await get_clan_castle_lock(clan_id):
+                lines.append(t("clan.tax.castle_lock"))
+            if not is_leader:
+                lines.append(t("clan.tax.leader_only"))
+            text = "\n".join(lines)
+            if is_leader:
+                if not paid:
+                    kb.append([InlineKeyboardButton(
+                        text=t("clan.tax.btn_pay", amount=rate),
+                        callback_data=f"clans:taxpay:{clan_id}")])
+                if unpaid:
+                    kb.append([InlineKeyboardButton(
+                        text=t("clan.tax.btn_debt", amount=unpaid * rate),
+                        callback_data=f"clans:taxdebt:{clan_id}")])
+    kb.append([InlineKeyboardButton(text=t("clan.tax.btn_back"), callback_data=f"clans:manage:{clan_id}")])
+    await _redraw(callback, text, InlineKeyboardMarkup(inline_keyboard=kb))
+
+
+@router.callback_query(F.data.startswith("clans:taxpay:"))
+async def clan_tax_pay_cb(callback: CallbackQuery):
+    clan_id = int(callback.data.split(":")[2])
+    ok, code, amount = await pay_clan_land_tax(clan_id, callback.from_user.id)
+    await callback.answer(t(f"clan.tax.res.{code}", amount=amount), show_alert=True)
+    clan = await get_clan(clan_id)
+    if clan:
+        await _show_tax(callback, clan)
+
+
+@router.callback_query(F.data.startswith("clans:taxdebt:"))
+async def clan_tax_debt_cb(callback: CallbackQuery):
+    clan_id = int(callback.data.split(":")[2])
+    ok, code, amount = await pay_clan_land_debt(clan_id, callback.from_user.id)
+    key = "debt_ok" if ok else code
+    await callback.answer(t(f"clan.tax.res.{key}", amount=amount), show_alert=True)
+    clan = await get_clan(clan_id)
+    if clan:
+        await _show_tax(callback, clan)
 
 
 # ----- Исключение члена -----

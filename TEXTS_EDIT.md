@@ -152,6 +152,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### artel.master.name
+
+- ТЕКУЩИЙ RU: `"Рудольф Нордли"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Rudolf Nordli"`
+- ✏️ НОВЫЙ EN:
+
+
 ### bank.back
 
 - ТЕКУЩИЙ RU: `"🔙 В банк"`
@@ -3824,6 +3832,214 @@
 - ✏️ НОВЫЙ EN:
 
 
+### clan.tax.blocked
+
+- ТЕКУЩИЙ RU: `"🔒 Расширений заблокировано долгом: {n}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 Expansions locked by debt: {n}."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.btn_back
+
+- ТЕКУЩИЙ RU: `"🔙 К управлению"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to management"`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.btn_debt
+
+- ТЕКУЩИЙ RU: `"💳 Погасить долг ({amount} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💳 Clear debt ({amount} NM)"`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.btn_menu
+
+- ТЕКУЩИЙ RU: `"💰 Налоги"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💰 Taxes"`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.btn_pay
+
+- ТЕКУЩИЙ RU: `"💳 Оплатить за месяц ({amount} НМ)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💳 Pay this month ({amount} NM)"`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.castle_lock
+
+- ТЕКУЩИЙ RU: `"🚪 Вход в замок закрыт до погашения долга (порог 3 мес.)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Castle entry is closed until the debt is cleared (3-month limit)."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.castle_locked
+
+- ТЕКУЩИЙ RU: `"🔒 Вход в замок закрыт: долг по земельному налогу. Глава погашает его в меню клана → Налоги."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 Castle entry is closed: land tax debt. The leader clears it in clan menu → Taxes."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.debt
+
+- ТЕКУЩИЙ RU: `"Долг: {unpaid} мес."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Debt: {unpaid} mo."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.exempt
+
+- ТЕКУЩИЙ RU: `"🏛 Клан освобождён от налога: это первый построенный замок Нордхайма."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏛 This clan is exempt: it built the first castle of Nordheim."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.exp_blocked
+
+- ТЕКУЩИЙ RU: `"🔒 Расширение заблокировано долгом по земельному налогу."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 Expansion locked by the land tax debt."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.info
+
+- ТЕКУЩИЙ RU: `"Здание: {bname}\nСтавка: {rate} НМ в месяц. Платит глава из личных НМ, деньги идут в казну государства."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Building: {bname}\nRate: {rate} NM per month. The leader pays from personal NM; the money goes to the state treasury."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.leader_only
+
+- ТЕКУЩИЙ RU: `"Оплачивает только глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Only the clan leader pays."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.missed
+
+- ТЕКУЩИЙ RU: `"🏛 Земельный налог клан-холла за текущий месяц не оплачен. Долг: {months} мес. Каждый месяц блокирует одно расширение, при 3 месяцах закрыт вход в замок. Оплатить: меню клана → Налоги."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏛 Clan hall land tax for this month is unpaid. Debt: {months} mo. Each month locks one expansion; at 3 months the castle entry is closed. Pay in clan menu → Taxes."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.month_paid
+
+- ТЕКУЩИЙ RU: `"✅ За текущий месяц оплачено."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ This month is paid."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.month_unpaid
+
+- ТЕКУЩИЙ RU: `"⏳ За текущий месяц не оплачено."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⏳ This month is not paid yet."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.no_access
+
+- ТЕКУЩИЙ RU: `"❌ Это может сделать только глава или суперадмин."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only the leader or a superadmin can do this."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.no_building
+
+- ТЕКУЩИЙ RU: `"🏛 У клана пока нет клан-холла. Налог начисляется, когда здание построено."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏛 The clan has no clan hall yet. Tax starts once the building is built."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.debt_ok
+
+- ТЕКУЩИЙ RU: `"✅ Долг погашен: {amount} НМ."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Debt cleared: {amount} NM."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.exempt
+
+- ТЕКУЩИЙ RU: `"🏛 Клан освобождён от налога."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏛 This clan is exempt."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.no_building
+
+- ТЕКУЩИЙ RU: `"❌ Клан-холла нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ No clan hall."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.no_debt
+
+- ТЕКУЩИЙ RU: `"✅ Долга нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ No debt."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.no_money
+
+- ТЕКУЩИЙ RU: `"❌ Недостаточно НМ: нужно {amount} НМ."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Not enough NM: {amount} NM needed."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.not_leader
+
+- ТЕКУЩИЙ RU: `"❌ Платит только глава клана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only the clan leader can pay."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.ok
+
+- ТЕКУЩИЙ RU: `"✅ Налог за месяц оплачен: {amount} НМ."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Monthly tax paid: {amount} NM."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.res.paid
+
+- ТЕКУЩИЙ RU: `"✅ За текущий месяц уже оплачено."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ This month is already paid."`
+- ✏️ НОВЫЙ EN:
+
+
+### clan.tax.title
+
+- ТЕКУЩИЙ RU: `"💰 НАЛОГ НА ЗЕМЛЕПОЛЬЗОВАНИЕ — «{clan}»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💰 LAND USE TAX — «{clan}»"`
+- ✏️ НОВЫЙ EN:
+
+
 ### common.back
 
 - ТЕКУЩИЙ RU: `"Назад"`
@@ -7336,6 +7552,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### inv.slot.not_battle
+
+- ТЕКУЩИЙ RU: `"❌ В активный слот ставятся только расходники, которые работают в бою (лечение, антидот, напитки). Энергетик и дымовая шашка сюда не подходят."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Only consumables that work in battle go into an active slot (healing, antidote, drinks). Energy drinks and smoke bombs don't fit here."`
+- ✏️ НОВЫЙ EN:
+
+
 ### inv.transfer.shop_limit
 
 - ТЕКУЩИЙ RU: `"❌ У получателя превышен лимит магазинного товара: {cur} из {limit}"`
@@ -8202,25 +8426,25 @@
 
 ### logging.artel.button
 
-- ТЕКУЩИЙ RU: `"🗣 Поговорить с мастерами артели"`
+- ТЕКУЩИЙ RU: `"🗣 Поговорить с Рудольфом Нордли"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🗣 Talk to the artel masters"`
+- ТЕКУЩИЙ EN: `"🗣 Talk to Rudolf Nordli"`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.artel.done
 
-- ТЕКУЩИЙ RU: `"Вот уж удружил! Знали что можем на тебя положиться, всю Артель порадуем свежей похлёбкой и тебя научим как такую готовить, она и сил даёт и согревает!\n\nСвиток «{name}» в инвентаре: используй его, чтобы выучить рецепт."`
+- ТЕКУЩИЙ RU: `"{master}: Вот уж удружил! Знали что можем на тебя положиться, всю Артель порадуем свежей похлёбкой и тебя научим как такую готовить, она и сил даёт и согревает!\n\nСвиток «{name}» в инвентаре: используй его, чтобы выучить рецепт."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Well, you did us a favor! We knew we could count on you: the whole Artel will enjoy fresh soup, and we'll teach you how to make it. It gives strength and warms you up!\n\nThe scroll “{name}” is in your inventory: use it to learn the recipe."`
+- ТЕКУЩИЙ EN: `"{master}: Well, you did us a favor! We knew we could count on you: the whole Artel will enjoy fresh soup, and we'll teach you how to make it. It gives strength and warms you up!\n\nThe scroll “{name}” is in your inventory: use it to learn the recipe."`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.artel.intro
 
-- ТЕКУЩИЙ RU: `"Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. Ты заслужил наше доверие своей настойчивостью и подходом к работе.\n\nЕсть одна небольшая просьба, и Артели поможешь и мы тебя отблагодарим. Возьмёшься?"`
+- ТЕКУЩИЙ RU: `"{master}: Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. Ты заслужил наше доверие своей настойчивостью и подходом к работе.\n\nЕсть одна небольшая просьба, и Артели поможешь и мы тебя отблагодарим. Возьмёшься?"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. You have earned our trust with your persistence and your attitude to the work.\n\nWe have one small request: help the Artel, and we will reward you. Will you take it?"`
+- ТЕКУЩИЙ EN: `"{master}: Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. You have earned our trust with your persistence and your attitude to the work.\n\nWe have one small request: help the Artel, and we will reward you. Will you take it?"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -8234,17 +8458,17 @@
 
 ### logging.artel.locked
 
-- ТЕКУЩИЙ RU: `"Мастера пока не говорят с тобой. Нужна репутация артели «Дружелюбие» (от 50 очков)."`
+- ТЕКУЩИЙ RU: `"{master} пока не говорит с тобой. Нужна репутация артели «Дружелюбие» (от 50 очков)."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"The masters won't talk to you yet. You need “Friendly” artel reputation (50+ points)."`
+- ТЕКУЩИЙ EN: `"{master} won't talk to you yet. You need “Friendly” artel reputation (50+ points)."`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.artel.screen
 
-- ТЕКУЩИЙ RU: `"🗣 Мастера артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\nВзамен — рецепт «{name}»: съеденная, она даёт −{ap} ОД на рубку деревьев на {n} попыток."`
+- ТЕКУЩИЙ RU: `"🗣 {master}, мастер артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\nВзамен — рецепт «{name}»: съеденная, она даёт −{ap} ОД на рубку деревьев на {n} попыток."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🗣 The artel masters need soup for the whole crew.\n\n{lines}\n\nIn return: the recipe “{name}”. Eaten, it gives −{ap} AP per tree-felling for {n} attempts."`
+- ТЕКУЩИЙ EN: `"🗣 {master}, the artel master at the sawmill: the whole crew needs soup.\n\n{lines}\n\nIn return: the recipe “{name}”. Eaten, it gives −{ap} AP per tree-felling for {n} attempts."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -8266,49 +8490,49 @@
 
 ### logging.axe.button
 
-- ТЕКУЩИЙ RU: `"🔨 Заказ мастеров на руду"`
+- ТЕКУЩИЙ RU: `"🔨 Заказ у Рудольфа Нордли на руду"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🔨 Masters' ore order"`
+- ТЕКУЩИЙ EN: `"🔨 Ore order from Rudolf Nordli"`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.axe.done
 
-- ТЕКУЩИЙ RU: `"Шикарное дело! Мы в тебя верили вот и ты в себе не сомневайся! Вот держи обновку, владей с честью!\n\nВ инвентаре «{name}»: рубка деревьев −1 ОД."`
+- ТЕКУЩИЙ RU: `"{master}: Шикарное дело! Мы в тебя верили вот и ты в себе не сомневайся! Вот держи обновку, владей с честью!\n\nВ инвентаре «{name}»: рубка деревьев −1 ОД."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Splendid! We believed in you, and you should believe in yourself too! Here, take the new tool, and wear it with honor!\n\n“{name}” is in your inventory: tree-felling −1 AP."`
+- ТЕКУЩИЙ EN: `"{master}: Splendid! We believed in you, and you should believe in yourself too! Here, take the new tool, and wear it with honor!\n\n“{name}” is in your inventory: tree-felling −1 AP."`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.axe.intro
 
-- ТЕКУЩИЙ RU: `"Наблюдали за твоими мучениями.. человек ты упертый, но вот инструмент у тебя мягко говоря не ахти...\n\nЗнаешь что? давай ка ты нам кое что принесешь а мы тебе в знак нашей дружбы изготовим орудие покачественней?"`
+- ТЕКУЩИЙ RU: `"{master}: Наблюдали за твоими мучениями.. человек ты упертый, но вот инструмент у тебя мягко говоря не ахти...\n\nЗнаешь что? давай ка ты нам кое что принесешь а мы тебе в знак нашей дружбы изготовим орудие покачественней?"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"We've watched you struggle.. you're a stubborn one, but your tool is, frankly, not great...\n\nKnow what? Bring us a few things, and as a sign of our friendship we'll forge you a better tool?"`
+- ТЕКУЩИЙ EN: `"{master}: We've watched you struggle.. you're a stubborn one, but your tool is, frankly, not great...\n\nKnow what? Bring us a few things, and as a sign of our friendship we'll forge you a better tool?"`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.axe.locked
 
-- ТЕКУЩИЙ RU: `"Мастера пока не возьмутся за орудие. Нужна репутация артели «Товарищество» (от 300 очков)."`
+- ТЕКУЩИЙ RU: `"{master} пока не возьмётся за орудие. Нужна репутация артели «Товарищество» (от 300 очков)."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"The masters won't forge a tool for you yet. You need “Comrade” artel reputation (300+ points)."`
+- ТЕКУЩИЙ EN: `"{master} won't forge a tool for you yet. You need “Comrade” artel reputation (300+ points)."`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.axe.no_item
 
-- ТЕКУЩИЙ RU: `"Мастера не могут выковать топор прямо сейчас."`
+- ТЕКУЩИЙ RU: `"{master} не может выковать топор прямо сейчас."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"The masters can't forge the axe right now."`
+- ТЕКУЩИЙ EN: `"{master} can't forge the axe right now."`
 - ✏️ НОВЫЙ EN:
 
 
 ### logging.axe.screen
 
-- ТЕКУЩИЙ RU: `"🔨 Мастера артели: орудие выкуем, но нужны материалы.\n\n{lines}\n\nВзамен — «{name}»: −{ap} ОД на рубку деревьев."`
+- ТЕКУЩИЙ RU: `"🔨 {master}: орудие выкуем, но нужны материалы.\n\n{lines}\n\nВзамен — «{name}»: −{ap} ОД на рубку деревьев."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🔨 The artel masters will forge the tool, but they need materials.\n\n{lines}\n\nIn return: “{name}”: −{ap} AP per tree-felling."`
+- ТЕКУЩИЙ EN: `"🔨 {master}: the tool can be forged, but materials are needed.\n\n{lines}\n\nIn return: “{name}”: −{ap} AP per tree-felling."`
 - ✏️ НОВЫЙ EN:
 
 

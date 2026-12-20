@@ -136,9 +136,9 @@ async def run():
         check(f"трофей 2 этажа: {t}", await get_item_by_name(t) is not None)
 
     # ── 4. get_equipment_slot_items несёт cure_frostbite ──
-    # Водка подходит в слот: consumable.
+    # Боевой расходник (с лечением) подходит в слот: consumable.
     check("item_fits_slot consumable->potion1",
-          item_fits_slot({"category": "consumable"}, "potion1"))
+          item_fits_slot({"category": "consumable", "heal": 10}, "potion1"))
     check("item_fits_slot weapon->potion1 False",
           not item_fits_slot({"category": "weapon"}, "potion1"))
     await add_inventory_item(uid, mors["id"], 2)

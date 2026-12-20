@@ -26,7 +26,7 @@
 - [`city_storage`](#city_storage) — колонок: 3, индексов: 0
 - [`city_storage_log`](#city_storage_log) — колонок: 5, индексов: 0
 - [`clan_build_contrib`](#clan_build_contrib) — колонок: 6, индексов: 1
-- [`clan_buildings`](#clan_buildings) — колонок: 15, индексов: 0
+- [`clan_buildings`](#clan_buildings) — колонок: 17, индексов: 0
 - [`clan_expansions`](#clan_expansions) — колонок: 5, индексов: 2
 - [`clan_garden`](#clan_garden) — колонок: 8, индексов: 1
 - [`clan_library_books`](#clan_library_books) — колонок: 4, индексов: 1
@@ -329,6 +329,8 @@
 | `photo_day` | TEXT |  | — |  |
 | `photo_sunset` | TEXT |  | — |  |
 | `photo_night` | TEXT |  | — |  |
+| `land_tax_last_check` | TEXT |  | NULL |  |
+| `land_tax_unpaid` | INTEGER |  | 0 |  |
 
 Индексов нет.
 

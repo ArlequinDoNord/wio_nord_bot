@@ -2078,6 +2078,9 @@ async def init_db():
     await _ensure_column(conn, "clan_buildings", "building_photo_file_id", "TEXT")
     for _col in ("photo_dawn", "photo_day", "photo_sunset", "photo_night"):
         await _ensure_column(conn, "clan_buildings", _col, "TEXT")
+    # Земельный налог клан-холла: последний обработанный месяц и число неоплаченных месяцев.
+    await _ensure_column(conn, "clan_buildings", "land_tax_last_check", "TEXT DEFAULT NULL")
+    await _ensure_column(conn, "clan_buildings", "land_tax_unpaid", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "firelab_enemies", "on_hit_effects", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "firelab_enemies", "armor", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "fire_lab_sessions", "enemy_json", "TEXT DEFAULT NULL")
@@ -3758,6 +3761,14 @@ def item_has_effect(item) -> bool:
         if int(row_get(item, col) or 0) > 0:
             return True
     return any(row_get(item, col) for col in _ITEM_EFFECT_TEXT_COLS)
+
+
+def item_is_battle_consumable(item) -> bool:
+    """Работает ли расходник в бою подземелья: лечение, снятие яда или напиток."""
+    from utils.helpers import row_get
+    return bool(int(row_get(item, 'heal') or 0) > 0
+                or row_get(item, 'cure_poison')
+                or row_get(item, 'drink_effect'))
 
 
 async def item_is_recipe_ingredient(name: str) -> bool:
@@ -15979,7 +15990,8 @@ def item_fits_slot(item, slot: str) -> bool:
             eq_slot = item.get('equip_slot') or 'body'
         return eq_slot == slot
     if slot in ('potion1', 'potion2'):
-        return category == 'consumable' and item.get('name') != SMOKE_ITEM_NAME
+        return (category == 'consumable' and item.get('name') != SMOKE_ITEM_NAME
+                and item_is_battle_consumable(item))
     if slot == 'smoke':
         return category == 'consumable' and item['name'] == SMOKE_ITEM_NAME
     if slot == 'duel':
@@ -16083,15 +16095,51 @@ async def get_equipment_slot_items(user_id: int, include_smoke: bool = False):
             continue
         conn = await get_db()
         cursor = await conn.execute("""
-            SELECT i.id, i.name, i.heal, i.cure_poison, i.cure_frostbite,
+            SELECT i.id, i.name, i.heal, i.cure_poison, i.cure_frostbite, i.drink_effect,
                    COALESCE(inv.quantity, 0) as quantity
             FROM items i LEFT JOIN inventory inv ON inv.item_id = i.id AND inv.user_id = ?
             WHERE i.id = ? AND i.category = 'consumable'
         """, (user_id, item_id))
         row = await cursor.fetchone()
+        if slot != 'smoke' and row and not item_is_battle_consumable(row):
+            continue
         if row and row['quantity'] > 0:
             result.append((slot, row))
     return result
+
+
+async def ensure_battle_potion_slots() -> int:
+    """Снимает из слотов зелий предметы без боевого эффекта (старый энергетик). Сам предмет остаётся в инвентаре."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT user_id, equipment FROM users WHERE equipment IS NOT NULL AND equipment != ''")
+    rows = await cursor.fetchall()
+    cleaned = 0
+    for row in rows:
+        try:
+            eq = json.loads(row['equipment'])
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(eq, dict):
+            continue
+        changed = False
+        for slot in ('potion1', 'potion2'):
+            item_id = eq.get(slot)
+            if not item_id:
+                continue
+            item_cursor = await conn.execute("SELECT * FROM items WHERE id = ?", (item_id,))
+            item = await item_cursor.fetchone()
+            if item and not item_is_battle_consumable(item):
+                eq.pop(slot, None)
+                changed = True
+        if changed:
+            await conn.execute(
+                "UPDATE users SET equipment = ? WHERE user_id = ?",
+                (json.dumps(eq, ensure_ascii=False), row['user_id']))
+            cleaned += 1
+    if cleaned:
+        await conn.commit()
+    return cleaned
 
 
 async def ensure_dungeon_shop_items():
@@ -20659,6 +20707,122 @@ async def get_clan_expansions(clan_id: int) -> list:
         "SELECT * FROM clan_expansions WHERE clan_id = ? ORDER BY slot_index",
         (clan_id,))
     return await cur.fetchall()
+
+
+def clan_land_tax_rate(building, clan_id: int) -> int:
+    """Ставка земельного налога в месяц. 0 — нет здания, стройка или клан освобождён."""
+    from config import CLAN_LAND_TAX, CLAN_LAND_TAX_EXEMPT_IDS
+    if not building or building['status'] not in ('built', 'upgrading'):
+        return 0
+    if clan_id in CLAN_LAND_TAX_EXEMPT_IDS:
+        return 0
+    return int(CLAN_LAND_TAX.get(building['building_type'] or '', 0))
+
+
+async def get_clan_blocked_expansion_slots(clan_id: int) -> set:
+    """Слоты расширений, заблокированных долгом: по одному на каждый неоплаченный месяц."""
+    building = await get_clan_building(clan_id)
+    unpaid = int((building['land_tax_unpaid'] or 0) if building else 0)
+    if unpaid <= 0:
+        return set()
+    exps = await get_clan_expansions(clan_id)
+    return {e['slot_index'] for e in exps[:unpaid]}
+
+
+async def get_clan_castle_lock(clan_id: int) -> bool:
+    """Закрыт ли вход в замок: долг достиг порога CLAN_LAND_TAX_CASTLE_LOCK_MONTHS."""
+    from config import CLAN_LAND_TAX_CASTLE_LOCK_MONTHS
+    building = await get_clan_building(clan_id)
+    if not building or building['building_type'] != 'castle':
+        return False
+    if not clan_land_tax_rate(building, clan_id):
+        return False
+    return int(building['land_tax_unpaid'] or 0) >= CLAN_LAND_TAX_CASTLE_LOCK_MONTHS
+
+
+async def pay_clan_land_tax(clan_id: int, user_id: int) -> tuple:
+    """Оплатить земельный налог за текущий месяц (только глава). Возвращает (ok, code, amount)."""
+    from utils.helpers import MOSCOW_TZ
+    clan = await get_clan(clan_id)
+    if not clan or clan['leader_id'] != user_id:
+        return False, "not_leader", 0
+    building = await get_clan_building(clan_id)
+    if not building:
+        return False, "no_building", 0
+    rate = clan_land_tax_rate(building, clan_id)
+    if rate <= 0:
+        return False, "exempt", 0
+    current_month = datetime.now(MOSCOW_TZ).strftime("%Y-%m")
+    if building['land_tax_last_check'] == current_month:
+        return False, "paid", 0
+    user = await get_user(user_id)
+    if not user or user['nordmarks'] < rate:
+        return False, "no_money", rate
+    await transfer_to_treasury(user_id, rate, f"Земельный налог клан-холла ({building['building_type']})")
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE clan_buildings SET land_tax_last_check = ? WHERE clan_id = ?", (current_month, clan_id))
+    await conn.commit()
+    return True, "ok", rate
+
+
+async def pay_clan_land_debt(clan_id: int, user_id: int) -> tuple:
+    """Погасить весь долг по земельному налогу (только глава). Возвращает (ok, code, amount)."""
+    clan = await get_clan(clan_id)
+    if not clan or clan['leader_id'] != user_id:
+        return False, "not_leader", 0
+    building = await get_clan_building(clan_id)
+    if not building:
+        return False, "no_building", 0
+    rate = clan_land_tax_rate(building, clan_id)
+    unpaid = int(building['land_tax_unpaid'] or 0)
+    if rate <= 0 or unpaid <= 0:
+        return False, "no_debt", 0
+    debt = unpaid * rate
+    user = await get_user(user_id)
+    if not user or user['nordmarks'] < debt:
+        return False, "no_money", debt
+    await transfer_to_treasury(user_id, debt,
+                               f"Погашение долга по земельному налогу ({unpaid} мес.)")
+    conn = await get_db()
+    await conn.execute("UPDATE clan_buildings SET land_tax_unpaid = 0 WHERE clan_id = ?", (clan_id,))
+    await conn.commit()
+    return True, "ok", debt
+
+
+async def run_clan_land_tax() -> list:
+    """Суточный прогон земельного налога: списание в казну у главы, рост долга при нехватке.
+
+    Возвращает [(clan_id, leader_id, unpaid)] по кланам, где в этом прогоне налог не оплачен.
+    """
+    from utils.helpers import MOSCOW_TZ
+    conn = await get_db()
+    current_month = datetime.now(MOSCOW_TZ).strftime("%Y-%m")
+    cursor = await conn.execute(
+        "SELECT cb.clan_id, cb.building_type, cb.status, cb.land_tax_last_check, "
+        "cb.land_tax_unpaid, c.leader_id "
+        "FROM clan_buildings cb JOIN clans c ON c.id = cb.clan_id "
+        "WHERE cb.status IN ('built', 'upgrading')")
+    rows = await cursor.fetchall()
+    missed = []
+    for r in rows:
+        clan_id = r['clan_id']
+        rate = clan_land_tax_rate(r, clan_id)
+        if rate <= 0 or r['land_tax_last_check'] == current_month:
+            continue
+        unpaid = int(r['land_tax_unpaid'] or 0)
+        leader = r['leader_id']
+        user = await get_user(leader) if leader else None
+        if user and user['nordmarks'] >= rate:
+            await transfer_to_treasury(leader, rate, f"Земельный налог клан-холла ({r['building_type']})")
+        else:
+            unpaid += 1
+            missed.append((clan_id, leader, unpaid))
+        await conn.execute(
+            "UPDATE clan_buildings SET land_tax_last_check = ?, land_tax_unpaid = ? WHERE clan_id = ?",
+            (current_month, unpaid, clan_id))
+        await conn.commit()
+    return missed
 
 
 async def get_clan_expansion(clan_id: int, slot_index: int):

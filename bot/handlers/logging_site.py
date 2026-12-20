@@ -775,12 +775,12 @@ async def logging_artel(callback: CallbackQuery):
                            kb=_artel_back_markup(token))
         return
     if not state["open"]:
-        await _artel_paint(callback, text=_LT("logging.artel.locked"),
+        await _artel_paint(callback, text=_LT("logging.artel.locked", master=_LT("artel.master.name")),
                            kb=_artel_back_markup(token))
         return
     await _artel_paint(
         callback,
-        text=_LT("logging.artel.intro"),
+        text=_LT("logging.artel.intro", master=_LT("artel.master.name")),
         kb=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text=_LT("logging.artel.btn_accept"),
                                   callback_data=f"logsite:artel_accept:{token}")],
@@ -799,7 +799,8 @@ async def logging_artel_accept(callback: CallbackQuery):
     token = LOGGING_TOKEN.get(user_id, "")
     state = await artel_quest_state(user_id)
     if state["done"] or not state["open"]:
-        await _artel_paint(callback, text=_LT("logging.artel.already" if state["done"] else "logging.artel.locked"),
+        await _artel_paint(callback, text=_LT("logging.artel.already" if state["done"] else "logging.artel.locked",
+                                             master=_LT("artel.master.name")),
                            kb=_artel_back_markup(token))
         return
     lines = "\n".join(
@@ -815,7 +816,7 @@ async def logging_artel_accept(callback: CallbackQuery):
     await _artel_paint(
         callback,
         text=_LT("logging.artel.screen", lines=lines, name=ARTEL_SOUP_NAME,
-                 ap=ARTEL_SOUP_AP_BONUS, n=ARTEL_SOUP_ATTEMPTS),
+                 ap=ARTEL_SOUP_AP_BONUS, n=ARTEL_SOUP_ATTEMPTS, master=_LT("artel.master.name")),
         kb=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
@@ -829,9 +830,9 @@ async def logging_artel_turn(callback: CallbackQuery):
     ok, code = await turn_in_artel_quest(user_id)
     if ok:
         await log_activity(user_id, "artel_quest", f"Задание артели: получен свиток «{ARTEL_SOUP_NAME}»")
-        text = _LT("logging.artel.done", name=ARTEL_SOUP_NAME)
+        text = _LT("logging.artel.done", name=ARTEL_SOUP_NAME, master=_LT("artel.master.name"))
     else:
-        text = _LT(f"logging.artel.{code}")
+        text = _LT(f"logging.artel.{code}", master=_LT("artel.master.name"))
     await _artel_paint(callback, text=text, kb=_artel_back_markup(token))
 
 
@@ -848,11 +849,12 @@ async def logging_axe(callback: CallbackQuery):
         await _artel_paint(callback, text=_LT("logging.axe.already"), kb=_artel_back_markup(token))
         return
     if not state["open"]:
-        await _artel_paint(callback, text=_LT("logging.axe.locked"), kb=_artel_back_markup(token))
+        await _artel_paint(callback, text=_LT("logging.axe.locked", master=_LT("artel.master.name")),
+                           kb=_artel_back_markup(token))
         return
     await _artel_paint(
         callback,
-        text=_LT("logging.axe.intro"),
+        text=_LT("logging.axe.intro", master=_LT("artel.master.name")),
         kb=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text=_LT("logging.artel.btn_accept"),
                                   callback_data=f"logsite:axe_accept:{token}")],
@@ -872,7 +874,8 @@ async def logging_axe_accept(callback: CallbackQuery):
     state = await axe_quest_state(user_id)
     if state["done"] or not state["open"]:
         await _artel_paint(callback,
-                           text=_LT("logging.axe.already" if state["done"] else "logging.axe.locked"),
+                           text=_LT("logging.axe.already" if state["done"] else "logging.axe.locked",
+                                    master=_LT("artel.master.name")),
                            kb=_artel_back_markup(token))
         return
     lines = "\n".join(
@@ -887,7 +890,8 @@ async def logging_axe_accept(callback: CallbackQuery):
                                       callback_data=f"logsite:mill:{token}")])
     await _artel_paint(
         callback,
-        text=_LT("logging.axe.screen", lines=lines, name=AXE_MASTER_NAME, ap=AXE_MASTER_AP_BONUS),
+        text=_LT("logging.axe.screen", lines=lines, name=AXE_MASTER_NAME, ap=AXE_MASTER_AP_BONUS,
+                 master=_LT("artel.master.name")),
         kb=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
@@ -901,9 +905,9 @@ async def logging_axe_turn(callback: CallbackQuery):
     ok, code = await turn_in_axe_quest(user_id)
     if ok:
         await log_activity(user_id, "axe_quest", f"Заказ мастеров: получен «{AXE_MASTER_NAME}»")
-        text = _LT("logging.axe.done", name=AXE_MASTER_NAME)
+        text = _LT("logging.axe.done", name=AXE_MASTER_NAME, master=_LT("artel.master.name"))
     else:
-        text = _LT(f"logging.axe.{code}")
+        text = _LT(f"logging.axe.{code}", master=_LT("artel.master.name"))
     await _artel_paint(callback, text=text, kb=_artel_back_markup(token))
 
 

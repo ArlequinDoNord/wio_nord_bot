@@ -1021,38 +1021,39 @@ STRINGS = {
     "logging.btn.mill": {"ru": "🪚 Переработка брёвен", "en": "🪚 Log processing"},
     "logging.btn.back": {"ru": "🔙 На прогалину", "en": "🔙 Back to the clearing"},
     "logging.btn.back_plain": {"ru": "🔙 Назад", "en": "🔙 Back"},
-    "logging.artel.button": {"ru": "🗣 Поговорить с мастерами артели", "en": "🗣 Talk to the artel masters"},
+    "artel.master.name": {"ru": "Рудольф Нордли", "en": "Rudolf Nordli"},
+    "logging.artel.button": {"ru": "🗣 Поговорить с Рудольфом Нордли", "en": "🗣 Talk to Rudolf Nordli"},
     "logging.artel.btn_turn": {"ru": "✅ Сдать ингредиенты", "en": "✅ Hand in the ingredients"},
     "logging.artel.btn_back": {"ru": "⬅️ К распилу", "en": "⬅️ Back to the sawmill"},
     "logging.artel.btn_accept": {"ru": "✅ Согласен", "en": "✅ Agree"},
     "logging.artel.btn_decline": {"ru": "❌ Нет", "en": "❌ No"},
     "logging.artel.intro": {
-        "ru": "Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. "
+        "ru": "{master}: Приветствуем! Мы уважаем личный труд и взаимопомощь, в лесу без этого тяжело. "
               "Ты заслужил наше доверие своей настойчивостью и подходом к работе.\n\n"
               "Есть одна небольшая просьба, и Артели поможешь и мы тебя отблагодарим. Возьмёшься?",
-        "en": "Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. "
+        "en": "{master}: Greetings! We respect honest work and mutual help: in the forest, you can't manage without them. "
               "You have earned our trust with your persistence and your attitude to the work.\n\n"
               "We have one small request: help the Artel, and we will reward you. Will you take it?",
     },
     "logging.artel.screen": {
-        "ru": "🗣 Мастера артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\n"
+        "ru": "🗣 {master}, мастер артели у распила: на всю артель нужна похлёбка.\n\n{lines}\n\n"
               "Взамен — рецепт «{name}»: съеденная, она даёт −{ap} ОД на рубку деревьев "
               "на {n} попыток.",
-        "en": "🗣 The artel masters need soup for the whole crew.\n\n{lines}\n\n"
+        "en": "🗣 {master}, the artel master at the sawmill: the whole crew needs soup.\n\n{lines}\n\n"
               "In return: the recipe “{name}”. Eaten, it gives −{ap} AP per tree-felling for {n} attempts.",
     },
     "logging.artel.line": {"ru": "• {name}: {have}/{need}", "en": "• {name}: {have}/{need}"},
     "logging.artel.locked": {
-        "ru": "Мастера пока не говорят с тобой. Нужна репутация артели «Дружелюбие» (от 50 очков).",
-        "en": "The masters won't talk to you yet. You need “Friendly” artel reputation (50+ points).",
+        "ru": "{master} пока не говорит с тобой. Нужна репутация артели «Дружелюбие» (от 50 очков).",
+        "en": "{master} won't talk to you yet. You need “Friendly” artel reputation (50+ points).",
     },
     "logging.artel.already": {"ru": "Задание артели уже выполнено.", "en": "The artel task is already done."},
     "logging.artel.short": {"ru": "Не хватает ингредиентов для похлёбки.", "en": "Not enough ingredients for the soup."},
     "logging.artel.done": {
-        "ru": "Вот уж удружил! Знали что можем на тебя положиться, всю Артель порадуем свежей похлёбкой "
+        "ru": "{master}: Вот уж удружил! Знали что можем на тебя положиться, всю Артель порадуем свежей похлёбкой "
               "и тебя научим как такую готовить, она и сил даёт и согревает!\n\n"
               "Свиток «{name}» в инвентаре: используй его, чтобы выучить рецепт.",
-        "en": "Well, you did us a favor! We knew we could count on you: the whole Artel will enjoy fresh soup, "
+        "en": "{master}: Well, you did us a favor! We knew we could count on you: the whole Artel will enjoy fresh soup, "
               "and we'll teach you how to make it. It gives strength and warms you up!\n\n"
               "The scroll “{name}” is in your inventory: use it to learn the recipe.",
     },
@@ -1060,32 +1061,32 @@ STRINGS = {
         "ru": "🍲 Баф похлёбки: −{ap} ОД на рубку деревьев, осталось {attempts}.",
         "en": "🍲 Soup buff: −{ap} AP per tree-felling, {attempts} left.",
     },
-    "logging.axe.button": {"ru": "🔨 Заказ мастеров на руду", "en": "🔨 Masters' ore order"},
+    "logging.axe.button": {"ru": "🔨 Заказ у Рудольфа Нордли на руду", "en": "🔨 Ore order from Rudolf Nordli"},
     "logging.axe.intro": {
-        "ru": "Наблюдали за твоими мучениями.. человек ты упертый, но вот инструмент у тебя мягко говоря не ахти...\n\n"
+        "ru": "{master}: Наблюдали за твоими мучениями.. человек ты упертый, но вот инструмент у тебя мягко говоря не ахти...\n\n"
               "Знаешь что? давай ка ты нам кое что принесешь а мы тебе в знак нашей дружбы изготовим орудие покачественней?",
-        "en": "We've watched you struggle.. you're a stubborn one, but your tool is, frankly, not great...\n\n"
+        "en": "{master}: We've watched you struggle.. you're a stubborn one, but your tool is, frankly, not great...\n\n"
               "Know what? Bring us a few things, and as a sign of our friendship we'll forge you a better tool?",
     },
     "logging.axe.screen": {
-        "ru": "🔨 Мастера артели: орудие выкуем, но нужны материалы.\n\n{lines}\n\n"
+        "ru": "🔨 {master}: орудие выкуем, но нужны материалы.\n\n{lines}\n\n"
               "Взамен — «{name}»: −{ap} ОД на рубку деревьев.",
-        "en": "🔨 The artel masters will forge the tool, but they need materials.\n\n{lines}\n\n"
+        "en": "🔨 {master}: the tool can be forged, but materials are needed.\n\n{lines}\n\n"
               "In return: “{name}”: −{ap} AP per tree-felling.",
     },
     "logging.axe.locked": {
-        "ru": "Мастера пока не возьмутся за орудие. Нужна репутация артели «Товарищество» (от 300 очков).",
-        "en": "The masters won't forge a tool for you yet. You need “Comrade” artel reputation (300+ points).",
+        "ru": "{master} пока не возьмётся за орудие. Нужна репутация артели «Товарищество» (от 300 очков).",
+        "en": "{master} won't forge a tool for you yet. You need “Comrade” artel reputation (300+ points).",
     },
     "logging.axe.already": {"ru": "Топор Мастера Лесоруба уже выкован.",
                             "en": "The Master Woodcutter's axe is already forged."},
     "logging.axe.short": {"ru": "Не хватает материалов для топора.", "en": "Not enough materials for the axe."},
-    "logging.axe.no_item": {"ru": "Мастера не могут выковать топор прямо сейчас.",
-                            "en": "The masters can't forge the axe right now."},
+    "logging.axe.no_item": {"ru": "{master} не может выковать топор прямо сейчас.",
+                            "en": "{master} can't forge the axe right now."},
     "logging.axe.done": {
-        "ru": "Шикарное дело! Мы в тебя верили вот и ты в себе не сомневайся! Вот держи обновку, владей с честью!\n\n"
+        "ru": "{master}: Шикарное дело! Мы в тебя верили вот и ты в себе не сомневайся! Вот держи обновку, владей с честью!\n\n"
               "В инвентаре «{name}»: рубка деревьев −1 ОД.",
-        "en": "Splendid! We believed in you, and you should believe in yourself too! Here, take the new tool, and wear it with honor!\n\n"
+        "en": "{master}: Splendid! We believed in you, and you should believe in yourself too! Here, take the new tool, and wear it with honor!\n\n"
               "“{name}” is in your inventory: tree-felling −1 AP.",
     },
     "logging.btn.plank_one": {"ru": "🪚 1 бревно ({cnt})", "en": "🪚 1 log ({cnt})"},
@@ -2905,6 +2906,66 @@ STRINGS = {
     "shop.sell": {"ru": "Продать товар", "en": "Sell an item"},
     "inv.gear": {"ru": "Снаряжение", "en": "Gear"},
     "inv.catch": {"ru": "Улов", "en": "Catch"},
+    "clan.tax.btn_menu": {"ru": "💰 Налоги", "en": "💰 Taxes"},
+    "clan.tax.btn_back": {"ru": "🔙 К управлению", "en": "🔙 Back to management"},
+    "clan.tax.btn_pay": {"ru": "💳 Оплатить за месяц ({amount} НМ)", "en": "💳 Pay this month ({amount} NM)"},
+    "clan.tax.btn_debt": {"ru": "💳 Погасить долг ({amount} НМ)", "en": "💳 Clear debt ({amount} NM)"},
+    "clan.tax.title": {"ru": "💰 НАЛОГ НА ЗЕМЛЕПОЛЬЗОВАНИЕ — «{clan}»", "en": "💰 LAND USE TAX — «{clan}»"},
+    "clan.tax.exempt": {
+        "ru": "🏛 Клан освобождён от налога: это первый построенный замок Нордхайма.",
+        "en": "🏛 This clan is exempt: it built the first castle of Nordheim.",
+    },
+    "clan.tax.no_building": {
+        "ru": "🏛 У клана пока нет клан-холла. Налог начисляется, когда здание построено.",
+        "en": "🏛 The clan has no clan hall yet. Tax starts once the building is built.",
+    },
+    "clan.tax.info": {
+        "ru": "Здание: {bname}\nСтавка: {rate} НМ в месяц. Платит глава из личных НМ, деньги идут в казну государства.",
+        "en": "Building: {bname}\nRate: {rate} NM per month. The leader pays from personal NM; the money goes to the state treasury.",
+    },
+    "clan.tax.month_paid": {"ru": "✅ За текущий месяц оплачено.", "en": "✅ This month is paid."},
+    "clan.tax.month_unpaid": {"ru": "⏳ За текущий месяц не оплачено.", "en": "⏳ This month is not paid yet."},
+    "clan.tax.debt": {"ru": "Долг: {unpaid} мес.", "en": "Debt: {unpaid} mo."},
+    "clan.tax.blocked": {
+        "ru": "🔒 Расширений заблокировано долгом: {n}.",
+        "en": "🔒 Expansions locked by debt: {n}.",
+    },
+    "clan.tax.castle_lock": {
+        "ru": "🚪 Вход в замок закрыт до погашения долга (порог 3 мес.).",
+        "en": "🚪 Castle entry is closed until the debt is cleared (3-month limit).",
+    },
+    "clan.tax.leader_only": {"ru": "Оплачивает только глава клана.", "en": "Only the clan leader pays."},
+    "clan.tax.no_access": {
+        "ru": "❌ Это может сделать только глава или суперадмин.",
+        "en": "❌ Only the leader or a superadmin can do this.",
+    },
+    "clan.tax.exp_blocked": {
+        "ru": "🔒 Расширение заблокировано долгом по земельному налогу.",
+        "en": "🔒 Expansion locked by the land tax debt.",
+    },
+    "clan.tax.castle_locked": {
+        "ru": "🔒 Вход в замок закрыт: долг по земельному налогу. Глава погашает его в меню клана → Налоги.",
+        "en": "🔒 Castle entry is closed: land tax debt. The leader clears it in clan menu → Taxes.",
+    },
+    "clan.tax.missed": {
+        "ru": "🏛 Земельный налог клан-холла за текущий месяц не оплачен. Долг: {months} мес. Каждый месяц блокирует одно расширение, при 3 месяцах закрыт вход в замок. Оплатить: меню клана → Налоги.",
+        "en": "🏛 Clan hall land tax for this month is unpaid. Debt: {months} mo. Each month locks one expansion; at 3 months the castle entry is closed. Pay in clan menu → Taxes.",
+    },
+    "clan.tax.res.ok": {"ru": "✅ Налог за месяц оплачен: {amount} НМ.", "en": "✅ Monthly tax paid: {amount} NM."},
+    "clan.tax.res.debt_ok": {"ru": "✅ Долг погашен: {amount} НМ.", "en": "✅ Debt cleared: {amount} NM."},
+    "clan.tax.res.not_leader": {"ru": "❌ Платит только глава клана.", "en": "❌ Only the clan leader can pay."},
+    "clan.tax.res.no_building": {"ru": "❌ Клан-холла нет.", "en": "❌ No clan hall."},
+    "clan.tax.res.exempt": {"ru": "🏛 Клан освобождён от налога.", "en": "🏛 This clan is exempt."},
+    "clan.tax.res.paid": {"ru": "✅ За текущий месяц уже оплачено.", "en": "✅ This month is already paid."},
+    "clan.tax.res.no_money": {
+        "ru": "❌ Недостаточно НМ: нужно {amount} НМ.",
+        "en": "❌ Not enough NM: {amount} NM needed.",
+    },
+    "clan.tax.res.no_debt": {"ru": "✅ Долга нет.", "en": "✅ No debt."},
+    "inv.slot.not_battle": {
+        "ru": "❌ В активный слот ставятся только расходники, которые работают в бою (лечение, антидот, напитки). Энергетик и дымовая шашка сюда не подходят.",
+        "en": "❌ Only consumables that work in battle go into an active slot (healing, antidote, drinks). Energy drinks and smoke bombs don't fit here.",
+    },
     "inv.transfer.shop_limit": {
         "ru": "❌ У получателя превышен лимит магазинного товара: {cur} из {limit}",
         "en": "❌ The recipient is over the shop item limit: {cur} of {limit}",
