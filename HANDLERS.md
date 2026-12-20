@@ -80,7 +80,7 @@
 | `fishing.py` | Рыбалка на Озере в парке. | `router` | 0 | 5 | `fish:` | — |
 | `forest.py` | Лес на окраине: опушка и лесная поляна, сбор грибов и кабан. | `router` | 0 | 5 | `forest:` | — |
 | `mine.py` | Железная копи: ресурсная локация (v0.31.0). | `router` | 0 | 8 | `mine:` | — |
-| `logging_site.py` | Лесозаготовка: ресурсная локация в лесу (v0.37.0). | `router` | 0 | 12 | `logsite:` | — |
+| `logging_site.py` | Лесозаготовка: ресурсная локация в лесу (v0.37.0). | `router` | 0 | 15 | `logsite:` | — |
 | `storage.py` | Городские склады: накопление выкупленных казной ресурсов. | `router` | 0 | 1 | `storage:` | — |
 | `housing.py` | Жильё пилота: комнаты-расширения (кухня/верстак/кадка/душевая), крафт и растение. | `router` | 1 | 27 | `housing:` | — |
 | `news.py` | Новости ГосСМИ: лента, публикация, управление выпусками, архив. | `router` | 6 | 9 | `news:` | `NewsWrite`, `NewsEdit` |
@@ -267,8 +267,8 @@
 ### `logging_site.py` — Лесозаготовка: ресурсная локация в лесу (v0.37.0).
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=12
-- `F.data.startswith`: `logsite:artel:\d+$`, `logsite:artel_accept:\d+$`, `logsite:artel_turn:\d+$`, `logsite:battle:flee:\d+$`, `logsite:battle:hit:\d+$`, `logsite:chop:\d+$`, `logsite:fire:(1|all):\d+$`, `logsite:menu:\d+$`, `logsite:mill:\d+$`, `logsite:plank:(1|all):\d+$`
+- Хендлеры: message=0, callback_query=15
+- `F.data.startswith`: `logsite:artel:\d+$`, `logsite:artel_accept:\d+$`, `logsite:artel_turn:\d+$`, `logsite:axe:\d+$`, `logsite:axe_accept:\d+$`, `logsite:axe_turn:\d+$`, `logsite:battle:flee:\d+$`, `logsite:battle:hit:\d+$`, `logsite:chop:\d+$`, `logsite:fire:(1|all):\d+$`, `logsite:menu:\d+$`, `logsite:mill:\d+$`, `logsite:plank:(1|all):\d+$`
 - `F.data ==`: `logsite:back`, `logsite:enter`
 
 ### `storage.py` — Городские склады: накопление выкупленных казной ресурсов.

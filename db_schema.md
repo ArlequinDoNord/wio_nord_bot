@@ -124,7 +124,7 @@
 - [`user_recipes`](#user_recipes) — колонок: 3, индексов: 1
 - [`user_roles`](#user_roles) — колонок: 5, индексов: 1
 - [`user_statuses`](#user_statuses) — колонок: 6, индексов: 1
-- [`users`](#users) — колонок: 72, индексов: 0
+- [`users`](#users) — колонок: 73, индексов: 0
 - [`wall_archive_posts`](#wall_archive_posts) — колонок: 9, индексов: 0
 - [`wall_archives`](#wall_archives) — колонок: 6, индексов: 0
 - [`wall_posts`](#wall_posts) — колонок: 7, индексов: 0
@@ -1965,6 +1965,7 @@
 | `snow_misses` | INTEGER |  | 0 |  |
 | `artel_quest_done` | INTEGER | да | 0 |  |
 | `gather_buff_left` | INTEGER | да | 0 |  |
+| `axe_quest_done` | INTEGER | да | 0 |  |
 | `active_buff_day` | TEXT |  | — |  |
 | `arm_hurt_left` | INTEGER |  | 0 |  |
 | `seaweed_used_today` | INTEGER |  | 0 |  |

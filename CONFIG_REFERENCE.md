@@ -7,7 +7,7 @@
 > (комментариям-разделителям `# ── … ──`). Длинные значения усечены `…`;
 > точное значение — в `config.py` по строке из первой колонки.
 
-Всего констант: **450**; разделов: **16**.
+Всего констант: **454**; разделов: **16**.
 
 ## Буклет туриста
 
@@ -410,50 +410,54 @@
 | `ARTEL_QUEST_REP_MIN` | `50` | очков репутации артели, с которых открыто задание | :1370 |
 | `ARTEL_QUEST_COST` | `(('Грибные кубики', 20), ('Бутылка чистой воды', 3), ('Соль', 1))` |  | :1371 |
 | `ARTEL_SOUP_NAME` | `'Грибная похлёбка'` | блюдо; свиток его рецепта выдаётся за сдачу задания | :1372 |
-| `ARTEL_SOUP_ATTEMPTS` | `10` | попыток рубки деревьев с бафом после еды | :1373 |
-| `ARTEL_SOUP_AP_BONUS` | `2` | −ОД за попытку рубки деревьев во время баффа | :1374 |
-| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1378 |
-| `LOGGING_OWL_KEY` | `'owl'` |  | :1379 |
-| `LOGGING_SPOT` | `'logging'` |  | :1380 |
-| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1381 |
-| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1382 |
-| `LOGGING_OWL_CHANCE` | `3.0` |  | :1383 |
-| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1384 |
-| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1386 |
-| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1387 |
-| `LOGGING_OWL_FLEE_HP` | `20` |  | :1391 |
-| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1392 |
-| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1393 |
-| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1397 |
-| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1427 |
-| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1459 |
-| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1493 |
-| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1496 |
-| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1499 |
-| `REPORT_DAILY_LIMIT` | `3` |  | :1501 |
-| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1502 |
-| `NEWS_PUBLISH_BONUS` | `10` |  | :1506 |
-| `NEWS_PUBLISH_CAP` | `28` |  | :1507 |
-| `ROLE_SALARY_PAY_DAY` | `28` |  | :1510 |
-| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1515 |
-| `REPORT_MAX_TROOPS` | `1000000` |  | :1516 |
-| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1517 |
-| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1521 |
-| `REJECTED_REPORTS_PAGE` | `8` |  | :1522 |
-| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1525 |
-| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1526 |
-| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1527 |
-| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1532 |
-| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1533 |
-| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1534 |
-| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1537 |
-| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1540 |
-| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1543 |
-| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1546 |
-| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1547 |
-| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1550 |
-| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1551 |
-| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1556 |
+| `AXE_QUEST_REP_MIN` | `300` |  | :1375 |
+| `AXE_QUEST_COST` | `(('Жильный кварц', 2), ('Уголь', 2), ('Железная руда', 2), ('Пак дров', 1))` |  | :1376 |
+| `AXE_MASTER_NAME` | `'Топор Мастера Лесоруба'` |  | :1377 |
+| `AXE_MASTER_AP_BONUS` | `1` |  | :1378 |
+| `ARTEL_SOUP_ATTEMPTS` | `10` | попыток рубки деревьев с бафом после еды | :1379 |
+| `ARTEL_SOUP_AP_BONUS` | `2` | −ОД за попытку рубки деревьев во время баффа | :1380 |
+| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1384 |
+| `LOGGING_OWL_KEY` | `'owl'` |  | :1385 |
+| `LOGGING_SPOT` | `'logging'` |  | :1386 |
+| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1387 |
+| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1388 |
+| `LOGGING_OWL_CHANCE` | `3.0` |  | :1389 |
+| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1390 |
+| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1392 |
+| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1393 |
+| `LOGGING_OWL_FLEE_HP` | `20` |  | :1397 |
+| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1398 |
+| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1399 |
+| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1403 |
+| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1433 |
+| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1465 |
+| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1499 |
+| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1502 |
+| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1505 |
+| `REPORT_DAILY_LIMIT` | `3` |  | :1507 |
+| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1508 |
+| `NEWS_PUBLISH_BONUS` | `10` |  | :1512 |
+| `NEWS_PUBLISH_CAP` | `28` |  | :1513 |
+| `ROLE_SALARY_PAY_DAY` | `28` |  | :1516 |
+| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1521 |
+| `REPORT_MAX_TROOPS` | `1000000` |  | :1522 |
+| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1523 |
+| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1527 |
+| `REJECTED_REPORTS_PAGE` | `8` |  | :1528 |
+| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1531 |
+| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1532 |
+| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1533 |
+| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1538 |
+| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1539 |
+| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1540 |
+| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1543 |
+| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1546 |
+| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1549 |
+| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1552 |
+| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1553 |
+| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1556 |
+| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1557 |
+| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1562 |
 
 ## Снежки (зима)
 

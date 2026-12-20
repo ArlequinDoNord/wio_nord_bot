@@ -1050,6 +1050,34 @@ STRINGS = {
         "ru": "🍲 Баф похлёбки: −{ap} ОД на рубку деревьев, осталось {attempts}.",
         "en": "🍲 Soup buff: −{ap} AP per tree-felling, {attempts} left.",
     },
+    "logging.axe.button": {"ru": "🔨 Заказ мастеров на руду", "en": "🔨 Masters' ore order"},
+    "logging.axe.intro": {
+        "ru": "Наблюдали за твоими мучениями.. человек ты упертый, но вот инструмент у тебя мягко говоря не ахти...\n\n"
+              "Знаешь что? давай ка ты нам кое что принесешь а мы тебе в знак нашей дружбы изготовим орудие покачественней?",
+        "en": "We've watched you struggle.. you're a stubborn one, but your tool is, frankly, not great...\n\n"
+              "Know what? Bring us a few things, and as a sign of our friendship we'll forge you a better tool?",
+    },
+    "logging.axe.screen": {
+        "ru": "🔨 Мастера артели: орудие выкуем, но нужны материалы.\n\n{lines}\n\n"
+              "Взамен — «{name}»: −{ap} ОД на рубку деревьев.",
+        "en": "🔨 The artel masters will forge the tool, but they need materials.\n\n{lines}\n\n"
+              "In return: “{name}”: −{ap} AP per tree-felling.",
+    },
+    "logging.axe.locked": {
+        "ru": "Мастера пока не возьмутся за орудие. Нужна репутация артели «Товарищество» (от 300 очков).",
+        "en": "The masters won't forge a tool for you yet. You need “Comrade” artel reputation (300+ points).",
+    },
+    "logging.axe.already": {"ru": "Топор Мастера Лесоруба уже выкован.",
+                            "en": "The Master Woodcutter's axe is already forged."},
+    "logging.axe.short": {"ru": "Не хватает материалов для топора.", "en": "Not enough materials for the axe."},
+    "logging.axe.no_item": {"ru": "Мастера не могут выковать топор прямо сейчас.",
+                            "en": "The masters can't forge the axe right now."},
+    "logging.axe.done": {
+        "ru": "Шикарное дело! Мы в тебя верили вот и ты в себе не сомневайся! Вот держи обновку, владей с честью!\n\n"
+              "В инвентаре «{name}»: рубка деревьев −1 ОД.",
+        "en": "Splendid! We believed in you, and you should believe in yourself too! Here, take the new tool, and wear it with honor!\n\n"
+              "“{name}” is in your inventory: tree-felling −1 AP.",
+    },
     "logging.btn.plank_one": {"ru": "🪚 1 бревно ({cnt})", "en": "🪚 1 log ({cnt})"},
     "logging.btn.plank_all": {"ru": "🪚 Всё ({cnt})", "en": "🪚 All ({cnt})"},
     "logging.btn.fire_one": {"ru": "🪓 1 бревно ({cnt} дров)", "en": "🪓 1 log ({cnt} firewood)"},

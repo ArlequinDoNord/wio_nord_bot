@@ -8256,6 +8256,70 @@
 - ✏️ НОВЫЙ EN:
 
 
+### logging.axe.already
+
+- ТЕКУЩИЙ RU: `"Топор Мастера Лесоруба уже выкован."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The Master Woodcutter's axe is already forged."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.axe.button
+
+- ТЕКУЩИЙ RU: `"🔨 Заказ мастеров на руду"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔨 Masters' ore order"`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.axe.done
+
+- ТЕКУЩИЙ RU: `"Шикарное дело! Мы в тебя верили вот и ты в себе не сомневайся! Вот держи обновку, владей с честью!\n\nВ инвентаре «{name}»: рубка деревьев −1 ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Splendid! We believed in you, and you should believe in yourself too! Here, take the new tool, and wear it with honor!\n\n“{name}” is in your inventory: tree-felling −1 AP."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.axe.intro
+
+- ТЕКУЩИЙ RU: `"Наблюдали за твоими мучениями.. человек ты упертый, но вот инструмент у тебя мягко говоря не ахти...\n\nЗнаешь что? давай ка ты нам кое что принесешь а мы тебе в знак нашей дружбы изготовим орудие покачественней?"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"We've watched you struggle.. you're a stubborn one, but your tool is, frankly, not great...\n\nKnow what? Bring us a few things, and as a sign of our friendship we'll forge you a better tool?"`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.axe.locked
+
+- ТЕКУЩИЙ RU: `"Мастера пока не возьмутся за орудие. Нужна репутация артели «Товарищество» (от 300 очков)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The masters won't forge a tool for you yet. You need “Comrade” artel reputation (300+ points)."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.axe.no_item
+
+- ТЕКУЩИЙ RU: `"Мастера не могут выковать топор прямо сейчас."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The masters can't forge the axe right now."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.axe.screen
+
+- ТЕКУЩИЙ RU: `"🔨 Мастера артели: орудие выкуем, но нужны материалы.\n\n{lines}\n\nВзамен — «{name}»: −{ap} ОД на рубку деревьев."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔨 The artel masters will forge the tool, but they need materials.\n\n{lines}\n\nIn return: “{name}”: −{ap} AP per tree-felling."`
+- ✏️ НОВЫЙ EN:
+
+
+### logging.axe.short
+
+- ТЕКУЩИЙ RU: `"Не хватает материалов для топора."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Not enough materials for the axe."`
+- ✏️ НОВЫЙ EN:
+
+
 ### logging.bat.armor.owl
 
 - ТЕКУЩИЙ RU: `"🛡️ {amount} урона поглотило оперение. "`

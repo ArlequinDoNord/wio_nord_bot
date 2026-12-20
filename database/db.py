@@ -1533,6 +1533,7 @@ async def init_db():
     await _ensure_column(conn, "snow_defense", "fort_icy", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "users", "artel_quest_done", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "users", "gather_buff_left", "INTEGER NOT NULL DEFAULT 0")
+    await _ensure_column(conn, "users", "axe_quest_done", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "users", "active_buff_day", "TEXT")
     # Ушиб руки (топор отскочил в плечо): сколько попыток рубки/руды ещё дороже
     await _ensure_column(conn, "users", "arm_hurt_left", "INTEGER DEFAULT 0")
@@ -9576,6 +9577,44 @@ async def turn_in_artel_quest(user_id: int) -> tuple:
     return True, "ok"
 
 
+async def axe_quest_state(user_id: int) -> dict:
+    """Заказ топора у мастеров: сделан ли, открыт ли («Товарищество») и сколько ингредиентов."""
+    conn = await get_db()
+    cursor = await conn.execute("SELECT axe_quest_done FROM users WHERE user_id = ?", (user_id,))
+    row = await cursor.fetchone()
+    done = bool(row and row['axe_quest_done'])
+    points = await get_reputation(user_id, "artel")
+    have = {}
+    for name, _qty in config.AXE_QUEST_COST:
+        item = await get_item_by_name(name)
+        inv = await get_inventory_item(user_id, item['id']) if item else None
+        have[name] = int(inv['quantity'] or 0) if inv else 0
+    return {"done": done, "open": points >= config.AXE_QUEST_REP_MIN, "have": have}
+
+
+async def turn_in_axe_quest(user_id: int) -> tuple:
+    """Сдать ингредиенты заказа топора: списывает их и выдаёт «Топор Мастера Лесоруба». Возвращает (ok, код)."""
+    state = await axe_quest_state(user_id)
+    if state["done"]:
+        return False, "done"
+    if not state["open"]:
+        return False, "locked"
+    for name, qty in config.AXE_QUEST_COST:
+        if state["have"][name] < qty:
+            return False, "short"
+    axe = await get_item_by_name(config.AXE_MASTER_NAME)
+    if not axe:
+        return False, "no_item"
+    for name, qty in config.AXE_QUEST_COST:
+        item = await get_item_by_name(name)
+        await remove_inventory_item(user_id, item['id'], qty)
+    await add_inventory_item(user_id, axe['id'], 1)
+    conn = await get_db()
+    await conn.execute("UPDATE users SET axe_quest_done = 1 WHERE user_id = ?", (user_id,))
+    await conn.commit()
+    return True, "ok"
+
+
 async def add_user_role(user_id: int, role: str, granted_by: int = None):
     """Выдать роль пилоту (INSERT OR IGNORE) — например, wing_commander."""
     conn = await get_db()
@@ -17258,6 +17297,8 @@ async def gather_ap_cost(user_id: int, activity: str, base: int) -> int:
         discount += 1
     if activity == "logging" and await gather_buff_left(user_id) > 0:
         discount += config.ARTEL_SOUP_AP_BONUS
+    if activity == "logging" and await _has_axe_master(user_id):
+        discount += config.AXE_MASTER_AP_BONUS
     ice = await ice_coat_ap_extra(user_id) if activity in ("logging", "mining") else 0
     return max(1, int(base) + int(bonus) - discount + hurt) + ice
 
@@ -17277,6 +17318,15 @@ async def consume_gather_buff(user_id: int):
         "UPDATE users SET gather_buff_left = gather_buff_left - 1 "
         "WHERE user_id = ? AND COALESCE(gather_buff_left, 0) > 0", (user_id,))
     await conn.commit()
+
+
+async def _has_axe_master(user_id: int) -> bool:
+    """Есть ли у пилота «Топор Мастера Лесоруба» (даёт −1 ОД на рубку деревьев)."""
+    item = await get_item_by_name(config.AXE_MASTER_NAME)
+    if not item:
+        return False
+    inv = await get_inventory_item(user_id, item['id'])
+    return bool(inv and inv['quantity'] >= 1)
 
 
 async def _has_pickaxe2(user_id: int) -> bool:
@@ -19030,6 +19080,7 @@ async def get_learned_recipes(user_id: int, expansion: str = None, level: int = 
 RECIPE_ITEM_PREFIX = "Рецепт: "
 # Свиток-награда (RECIPE_REWARD_ONLY) нельзя ни продать, ни передать: пилот учит его из инвентаря.
 UNTRANSFERABLE_ITEMS = UNTRANSFERABLE_ITEMS | frozenset(RECIPE_ITEM_PREFIX + n for n in RECIPE_REWARD_ONLY)
+UNTRANSFERABLE_ITEMS = UNTRANSFERABLE_ITEMS | frozenset({config.AXE_MASTER_NAME})
 BOOK_ITEM_PREFIX = "Книга рецептов: "
 
 RECIPE_ITEM_PRICES = {
@@ -19116,6 +19167,15 @@ async def ensure_weapon_upgrade_items() -> None:
             price=0, sell_price=180, rarity=3, category="weapon", stock=-1, added_by=0,
             ap_cost=0, heal=0, armor=0, weapon_effect="bleed")
         await update_item(vily_id, is_available=0, **upgrade)
+    axe = await get_item_by_name(config.AXE_MASTER_NAME)
+    if not axe:
+        await add_item(
+            name=config.AXE_MASTER_NAME,
+            description="Топор от мастеров артели: −1 ОД на рубку деревьев. Базовый топор нужен по-прежнему.",
+            price=0, sell_price=0, rarity=3, category="mining", stock=-1, added_by=0,
+            ap_cost=0, heal=0, armor=0, market_ok=0)
+        axe = await get_item_by_name(config.AXE_MASTER_NAME)
+    await update_item(axe["id"], is_available=0)
 
 
 async def ensure_recipe_shop_items():
