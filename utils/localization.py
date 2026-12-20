@@ -547,6 +547,16 @@ STRINGS = {
         "ru": "Очки: попадание +{hit}, списание ОД +{ap}, разрушение крепости +{fort} (сверх попадания).",
         "en": "Points: hit +{hit}, AP taken +{ap}, fort destroyed +{fort} (on top of the hit).",
     },
+    "snow.regalia_you": {
+        "ru": "👑 Ты держатель «{regalia}»: твои снежки снимают на 1 ОД больше, в тебя попадают на 3% реже. "
+              "Ледяная глыба тебе не грозит. Держишь, пока тебя не обогнали.",
+        "en": "👑 You hold “{regalia}”: your snowballs take 1 AP more, you get hit 3% less often. "
+              "The ice block doesn't touch you. You keep it until someone passes you.",
+    },
+    "snow.regalia_new": {
+        "ru": "👑 {regalia} переходит к пилоту {name}! Теперь он первый в рейтинге снежных баталий.",
+        "en": "👑 {regalia} passes to pilot {name}! Now they lead the snow battle rating.",
+    },
     "snow.rating.btn_refresh": {"ru": "🔄 Обновить", "en": "🔄 Refresh"},
     "snow.left": {"ru": "❄️ Снежков осталось: {count}.", "en": "❄️ Snowballs left: {count}."},
     "snow.btn_again": {"ru": "🎯 Ещё в {target}", "en": "🎯 Again at {target}"},

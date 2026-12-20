@@ -73,7 +73,8 @@ async def run():
         check("35 ОД не снимаются", after == 35 and res["ap_taken"] == 0)
 
         res, after, _ = await hit(40, 4)
-        check("40 ОД − сила 4 = 36", after == 36 and res["ap_taken"] == 4)
+        check("40 ОД − сила снежка (4, +1 держателю регалии) = остаток",
+              res["power"] in (4, 5) and after == 40 - res["power"] and res["ap_taken"] == res["power"])
 
         res, after, _ = await hit(38, 4)
         check("38 ОД снимает только до порога 35", after == 35 and res["ap_taken"] == 3)

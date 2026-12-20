@@ -107,7 +107,7 @@
 - [`shop_buy_cooldown`](#shop_buy_cooldown) — колонок: 3, индексов: 1
 - [`snow_defense`](#snow_defense) — колонок: 5, индексов: 0
 - [`snow_focus`](#snow_focus) — колонок: 4, индексов: 0
-- [`snow_rating`](#snow_rating) — колонок: 2, индексов: 0
+- [`snow_rating`](#snow_rating) — колонок: 3, индексов: 0
 - [`snowballs`](#snowballs) — колонок: 4, индексов: 0
 - [`state_log`](#state_log) — колонок: 7, индексов: 0
 - [`statuses`](#statuses) — колонок: 7, индексов: 1
@@ -1709,6 +1709,7 @@
 |---|---|---|---|---|
 | `user_id` | INTEGER |  | — | 1 |
 | `points` | INTEGER | да | 0 |  |
+| `reached_at` | TEXT |  | — |  |
 
 Индексов нет.
 

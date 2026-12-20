@@ -11376,6 +11376,22 @@
 - ✏️ НОВЫЙ EN:
 
 
+### snow.regalia_new
+
+- ТЕКУЩИЙ RU: `"👑 {regalia} переходит к пилоту {name}! Теперь он первый в рейтинге снежных баталий."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👑 {regalia} passes to pilot {name}! Now they lead the snow battle rating."`
+- ✏️ НОВЫЙ EN:
+
+
+### snow.regalia_you
+
+- ТЕКУЩИЙ RU: `"👑 Ты держатель «{regalia}»: твои снежки снимают на 1 ОД больше, в тебя попадают на 3% реже. Ледяная глыба тебе не грозит. Держишь, пока тебя не обогнали."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👑 You hold “{regalia}”: your snowballs take 1 AP more, you get hit 3% less often. The ice block doesn't touch you. You keep it until someone passes you."`
+- ✏️ НОВЫЙ EN:
+
+
 ### snow.snowman_done
 
 - ТЕКУЩИЙ RU: `"⛄ Снеговик слеплен."`

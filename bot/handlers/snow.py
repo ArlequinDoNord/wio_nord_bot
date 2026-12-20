@@ -20,7 +20,8 @@ from database.db import (snow_season_started, make_snowball, snowball_count, sno
                          build_snow_fort, build_snowman, snow_stats, snow_is_icy,
                          get_snow_defense_photos, snow_lepka_cost_for,
                          SNOW_FORT_COST, SNOW_FORT_ABSORB, SNOWMAN_COST, SNOWMAN_MAX,
-                         SNOWMAN_ATTACK_PCT, SNOWMAN_DODGE_PCT)
+                         SNOWMAN_ATTACK_PCT, SNOWMAN_DODGE_PCT,
+                         is_snow_regalia_holder, SNOW_REGALIA_NAME)
 from utils.helpers import pick_by_gender
 from utils.localization import t
 from utils.notify import notify
@@ -33,6 +34,15 @@ SNOW_DEFENSE_DIR = "assets/img/snow"
 def _name(user) -> str:
     from bot.handlers.profile import _pilot_name
     return _pilot_name(user)
+
+
+async def announce_regalia(bot, change) -> None:
+    """Объявление в общий чат, когда регалия переходит к новому держателю."""
+    if not change or not change.get("changed"):
+        return
+    holder = await get_user(change["holder"])
+    if holder:
+        await notify(bot, t("snow.regalia_new", regalia=SNOW_REGALIA_NAME, name=_name(holder)))
 
 
 def _not_season_guard_text():
@@ -73,9 +83,10 @@ async def snow_menu(callback: CallbackQuery):
     uid = callback.from_user.id
     count = await snowball_count(uid)
     power = snow_ap_drop(await snow_level(uid))
-    await callback.message.answer(
-        t("snow.menu", count=count, power=power, ap=await snow_lepka_cost_for(uid)),
-        reply_markup=_menu_markup(await _icy_unlocked(uid)))
+    text = t("snow.menu", count=count, power=power, ap=await snow_lepka_cost_for(uid))
+    if await is_snow_regalia_holder(uid):
+        text += "\n\n" + t("snow.regalia_you", regalia=SNOW_REGALIA_NAME)
+    await callback.message.answer(text, reply_markup=_menu_markup(await _icy_unlocked(uid)))
 
 
 @router.callback_query(F.data == "snow:make")
@@ -133,6 +144,7 @@ async def snow_pick(callback: CallbackQuery):
     if result is None:
         await callback.message.answer(t("snow.no_snowballs"))
         return
+    await announce_regalia(callback.bot, result.get("regalia"))
 
     target_name = _name(target)
     if not result["hit"]:
@@ -253,7 +265,8 @@ async def _rating_screen(uid: int, page: int):
     if not rows:
         lines.append(t("snow.rating.empty"))
     for i, u in enumerate(rows, start=page * SNOW_RATING_PAGE + 1):
-        lines.append(t("snow.rating.line", place=i, name=_name(u), points=u["points"]))
+        line = t("snow.rating.line", place=i, name=_name(u), points=u["points"])
+        lines.append(line + " ❄️" if i == 1 else line)
     lines.append("")
     lines.append(t("snow.rating.you", place=place, points=points) if place else t("snow.rating.you_none"))
     if pages > 1:

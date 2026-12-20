@@ -1534,6 +1534,7 @@ async def init_db():
     await _ensure_column(conn, "users", "artel_quest_done", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "users", "gather_buff_left", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "users", "axe_quest_done", "INTEGER NOT NULL DEFAULT 0")
+    await _ensure_column(conn, "snow_rating", "reached_at", "TEXT")
     await _ensure_column(conn, "users", "active_buff_day", "TEXT")
     # Ушиб руки (топор отскочил в плечо): сколько попыток рубки/руды ещё дороже
     await _ensure_column(conn, "users", "arm_hurt_left", "INTEGER DEFAULT 0")
@@ -9110,9 +9111,12 @@ async def add_frost_hit(user_id: int) -> list:
                        (hits, day, user_id))
     await conn.commit()
     applied = []
+    holder = await is_snow_regalia_holder(user_id)
     for threshold, names in FROST_THRESHOLDS.items():
         if hits == threshold:
             for name in names:
+                if holder and name == SNOW_REGALIA_IMMUNE_STATE:
+                    continue
                 await set_user_state(user_id, name, FROST_STATE_MINUTES,
                                      reason=f"снежки: {hits} попаданий за сутки")
                 applied.append(name)
@@ -9382,11 +9386,21 @@ SNOW_RATING_FORT = 4   # за разрушение крепости (сверх 
 SNOW_RATING_PAGE = 15
 
 
+SNOW_REGALIA_NAME = "Регалия Снеголепника"
+SNOW_REGALIA_HOLDER_KEY = "snow_regalia_holder"
+SNOW_REGALIA_RESET_KEY = "snow_rating_reset_day"
+SNOW_REGALIA_AP_BONUS = 1       # держатель: +1 ОД к снятию при попадании снежком
+SNOW_REGALIA_DODGE_PCT = 3      # держатель: +3 п.п. уклонения от чужих снежков
+SNOW_REGALIA_IMMUNE_STATE = "ледяная глыба"
+
+
 async def _add_snow_rating(conn, user_id: int, points: int):
+    from datetime import datetime, timezone
     await conn.execute(
-        "INSERT INTO snow_rating (user_id, points) VALUES (?, ?) "
-        "ON CONFLICT(user_id) DO UPDATE SET points = points + excluded.points",
-        (user_id, points))
+        "INSERT INTO snow_rating (user_id, points, reached_at) VALUES (?, ?, ?) "
+        "ON CONFLICT(user_id) DO UPDATE SET points = points + excluded.points, "
+        "reached_at = excluded.reached_at",
+        (user_id, points, datetime.now(timezone.utc).isoformat(timespec="microseconds")))
 
 
 async def snow_rating_count() -> int:
@@ -9418,6 +9432,61 @@ async def snow_rating_place(user_id: int) -> tuple:
     return int((await cursor.fetchone())['c'] or 0) + 1, points
 
 
+async def snow_regalia_holder():
+    """user_id держателя регалии (None — пока никто)."""
+    raw = await get_setting(SNOW_REGALIA_HOLDER_KEY)
+    return int(raw) if raw else None
+
+
+async def is_snow_regalia_holder(user_id: int) -> bool:
+    return (await snow_regalia_holder()) == user_id
+
+
+async def snow_rating_leader():
+    """Первое место рейтинга: больше очков; при равенстве — кто раньше набрал это количество."""
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT user_id FROM snow_rating WHERE points > 0 "
+        "ORDER BY points DESC, reached_at ASC, user_id LIMIT 1")
+    row = await cursor.fetchone()
+    return int(row['user_id']) if row else None
+
+
+async def refresh_snow_regalia() -> dict:
+    """Регалия переходит к первому месту рейтинга. Без очков держатель остаётся."""
+    leader = await snow_rating_leader()
+    holder = await snow_regalia_holder()
+    if leader is None or leader == holder:
+        return {"changed": False, "holder": holder}
+    await set_setting(SNOW_REGALIA_HOLDER_KEY, str(leader))
+    await log_activity(leader, "snow_regalia", f"{SNOW_REGALIA_NAME}: получена (первое место в рейтинге)")
+    if holder is not None:
+        await log_activity(holder, "snow_regalia", f"{SNOW_REGALIA_NAME}: потеряна (обогнали)")
+    return {"changed": True, "holder": leader, "prev": holder}
+
+
+async def snow_rating_weekly_reset() -> bool:
+    """Понедельник игровых суток: очки рейтинга обнуляются. Регалия остаётся у держателя."""
+    from datetime import datetime
+    day = today_report_day()
+    if datetime.strptime(day, "%Y-%m-%d").weekday() != 0:
+        return False
+    if await get_setting(SNOW_REGALIA_RESET_KEY) == day:
+        return False
+    conn = await get_db()
+    await conn.execute("DELETE FROM snow_rating")
+    await conn.commit()
+    await set_setting(SNOW_REGALIA_RESET_KEY, day)
+    return True
+
+
+async def snow_regalia_daily() -> dict:
+    """Ежедневная проверка в 10:00 МСК: сначала лидер прошлой недели, потом сброс недели."""
+    refreshed = await refresh_snow_regalia()
+    reset = await snow_rating_weekly_reset()
+    return {"refreshed": refreshed, "reset": reset}
+
+
 async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     """Кинуть самый старый снежок в цель.
 
@@ -9441,6 +9510,9 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
 
     level = await snow_level(thrower_id)
     dodge = await get_player_dodge(target_id)
+    if await is_snow_regalia_holder(target_id):
+        dodge += SNOW_REGALIA_DODGE_PCT
+    power = int(row['power']) + (SNOW_REGALIA_AP_BONUS if await is_snow_regalia_holder(thrower_id) else 0)
     attacker = await get_snow_defense(thrower_id)
     victim = await get_snow_defense(target_id)
     attack_bonus = SNOWMAN_ATTACK_PCT * attacker["snowmen"]
@@ -9451,7 +9523,7 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
                      - dodge - defense_bonus))
     value = (random.random() * 100) if roll is None else roll
     hit = value < chance
-    result = {"hit": hit, "power": int(row['power']), "chance": chance,
+    result = {"hit": hit, "power": power, "chance": chance,
               "ap_taken": 0, "new_level": None, "frost": [],
               "absorbed": False, "fort_destroyed": False,
               "chat_fort": False, "chat_hit": False}
@@ -9478,6 +9550,7 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
         result["rating_gain"] = gain
         await _add_snow_rating(conn, thrower_id, gain)
         await conn.commit()
+        result["regalia"] = await refresh_snow_regalia()
         return result
     cursor = await conn.execute("SELECT ap FROM users WHERE user_id = ?", (target_id,))
     before = int((await cursor.fetchone())['ap'] or 0)
@@ -9492,6 +9565,7 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     await _add_snow_rating(conn, thrower_id, gain)
     await conn.commit()
     result["frost"] = await add_frost_hit(target_id)
+    result["regalia"] = await refresh_snow_regalia()
     return result
 
 

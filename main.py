@@ -293,6 +293,14 @@ async def _run_daily_core(bot: Bot, reason: str) -> bool:
     except Exception as e:
         ok = False
         logger.error(f"Ошибка выплаты по отчётам: {e}", exc_info=True)
+    try:
+        from database.db import snow_regalia_daily
+        from bot.handlers.snow import announce_regalia
+        daily = await snow_regalia_daily()
+        await announce_regalia(bot, daily["refreshed"])
+    except Exception as e:
+        ok = False
+        logger.error(f"Ошибка регалии снежных баталий: {e}", exc_info=True)
     if ok:
         await set_setting(CORE_DAY_SETTING, today_report_day())
     return ok
