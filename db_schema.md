@@ -24,7 +24,7 @@
 - [`booklet_visits`](#booklet_visits) — колонок: 3, индексов: 1
 - [`buildings`](#buildings) — колонок: 12, индексов: 0
 - [`city_storage`](#city_storage) — колонок: 3, индексов: 0
-- [`city_storage_log`](#city_storage_log) — колонок: 5, индексов: 0
+- [`city_storage_log`](#city_storage_log) — колонок: 6, индексов: 0
 - [`clan_build_contrib`](#clan_build_contrib) — колонок: 6, индексов: 1
 - [`clan_buildings`](#clan_buildings) — колонок: 17, индексов: 0
 - [`clan_expansions`](#clan_expansions) — колонок: 5, индексов: 2
@@ -67,7 +67,7 @@
 - [`interactions`](#interactions) — колонок: 6, индексов: 0
 - [`inventory`](#inventory) — колонок: 7, индексов: 1
 - [`inventory_moves`](#inventory_moves) — колонок: 6, индексов: 1
-- [`item_transfers`](#item_transfers) — колонок: 8, индексов: 2
+- [`item_transfers`](#item_transfers) — колонок: 9, индексов: 2
 - [`items`](#items) — колонок: 42, индексов: 1
 - [`library_books`](#library_books) — колонок: 11, индексов: 0
 - [`library_cards`](#library_cards) — колонок: 3, индексов: 1
@@ -293,6 +293,7 @@
 | `qty` | INTEGER | да | — |  |
 | `source` | TEXT |  | — |  |
 | `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `item_name` | TEXT |  | NULL |  |
 
 Индексов нет.
 
@@ -1023,6 +1024,7 @@
 | `shop_units` | INTEGER | да | 0 |  |
 | `source` | TEXT | да | — |  |
 | `created_at` | TIMESTAMP |  | CURRENT_TIMESTAMP |  |
+| `item_name` | TEXT |  | NULL |  |
 
 Индексы:
 

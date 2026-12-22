@@ -3,7 +3,7 @@
 
 Кнопка «❄️ Ледяной куб» в городе видна только в окне Новогоднего ивента (для хранителя —
 в предпросмотре). Лавка открывается после первой гибели в кубе (db.cube_faction_open).
-Покупка за нордмарки: бальзам и ключ на вход (config.KNIGHTS_*).
+Покупка за нордмарки, деньги уходят в казну: бальзам и ключ на вход (config.KNIGHTS_*).
 """
 
 import config
@@ -52,9 +52,7 @@ async def buy_knights_item(user_id: int, name: str) -> str:
     user = await db.get_user(user_id)
     if not user or int(user["nordmarks"] or 0) < price:
         return "no_money"
-    taken = await db.remove_nordmarks(user_id, price, "cube_shop", f"Лавка рыцарей: {name}")
-    if taken < price:
-        return "no_money"
+    await db.transfer_to_treasury(user_id, price, f"Лавка рыцарей: {name}")
     await db.add_inventory_item(user_id, item["id"], 1)
     await db.log_activity(user_id, "cube", f"Лавка рыцарей: куплено «{name}» за {price} НМ")
     return "ok"

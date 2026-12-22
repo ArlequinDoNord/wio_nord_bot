@@ -1864,6 +1864,15 @@ async def init_db():
         "id INTEGER PRIMARY KEY AUTOINCREMENT, from_user INTEGER NOT NULL, to_user INTEGER NOT NULL, "
         "item_id INTEGER NOT NULL, qty INTEGER NOT NULL, shop_units INTEGER NOT NULL DEFAULT 0, "
         "source TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+    # Название предмета в журналах (чтобы читать логи без таблицы items). Старые строки — дозаполняем.
+    await _ensure_column(conn, "item_transfers", "item_name", "TEXT DEFAULT NULL")
+    await _ensure_column(conn, "city_storage_log", "item_name", "TEXT DEFAULT NULL")
+    await conn.execute(
+        "UPDATE item_transfers SET item_name = (SELECT name FROM items WHERE items.id = item_transfers.item_id) "
+        "WHERE item_name IS NULL")
+    await conn.execute(
+        "UPDATE city_storage_log SET item_name = (SELECT name FROM items WHERE items.id = city_storage_log.item_id) "
+        "WHERE item_name IS NULL")
     await conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_item_transfers_from ON item_transfers (from_user, id)")
     await conn.execute(
@@ -3469,9 +3478,9 @@ async def log_item_transfer(from_user: int, to_user: int, item_id: int, qty: int
     try:
         conn = await get_db()
         await conn.execute(
-            "INSERT INTO item_transfers (from_user, to_user, item_id, qty, shop_units, source) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (from_user, to_user, item_id, qty, shop_units, source))
+            "INSERT INTO item_transfers (from_user, to_user, item_id, qty, shop_units, source, item_name) "
+            "VALUES (?, ?, ?, ?, ?, ?, (SELECT name FROM items WHERE id = ?))",
+            (from_user, to_user, item_id, qty, shop_units, source, item_id))
         await conn.commit()
     except Exception:
         logger.exception("item_transfers: не удалось записать %s %s->%s item=%s qty=%s",
@@ -4643,8 +4652,9 @@ async def take_city_storage(item_id: int, qty: int, source: str = "restock_take"
     if cur.rowcount != 1:
         return 0
     await conn.execute(
-        "INSERT INTO city_storage_log (item_id, qty, source) VALUES (?, ?, ?)",
-        (item_id, -take, source))
+        "INSERT INTO city_storage_log (item_id, qty, source, item_name) "
+        "VALUES (?, ?, ?, (SELECT name FROM items WHERE id = ?))",
+        (item_id, -take, source, item_id))
     await conn.commit()
     return take
 
@@ -10505,8 +10515,9 @@ async def add_city_storage(item_id: int, qty: int, source: str = "sale") -> None
         "qty = qty + excluded.qty, updated_at = CURRENT_TIMESTAMP",
         (item_id, qty))
     await conn.execute(
-        "INSERT INTO city_storage_log (item_id, qty, source) VALUES (?, ?, ?)",
-        (item_id, qty, source))
+        "INSERT INTO city_storage_log (item_id, qty, source, item_name) "
+        "VALUES (?, ?, ?, (SELECT name FROM items WHERE id = ?))",
+        (item_id, qty, source, item_id))
     await conn.commit()
 
 

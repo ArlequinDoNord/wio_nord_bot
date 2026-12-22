@@ -60,6 +60,7 @@ async def run():
               await cube.buy_knights_item(UID, config.KNIGHTS_BALSAM_NAME) == "closed")
 
         await db.cube_on_death(UID)
+        treasury_before = await db.get_treasury_balance()
         code = await cube.buy_knights_item(UID, config.KNIGHTS_BALSAM_NAME)
         check("после гибели бальзам куплен", code == "ok", code)
         user = await db.get_user(UID)
@@ -72,6 +73,8 @@ async def run():
         check("ключ куплен за 50 НМ (70 → 20)", code == "ok", code)
         user = await db.get_user(UID)
         check("баланс 20 НМ", int(user["nordmarks"]) == 20)
+        check("казна получила 80 НМ (30 + 50)",
+              await db.get_treasury_balance() == treasury_before + 80)
 
         code = await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME)
         check("нехватка НМ — no_money", code == "no_money", code)
