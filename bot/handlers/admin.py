@@ -9812,6 +9812,10 @@ async def _loc_photos_pick_send(source, loc_id: int):
     rows.append([InlineKeyboardButton(
         text=f"{'✅' if fire_has else '—'} 🎃 Картинка Круговорота (праздник)",
         callback_data="loc:fire_set")])
+    newyear_has = bool(loc.get("newyear_photo")) if "newyear_photo" in keys else False
+    rows.append([InlineKeyboardButton(
+        text=f"{'✅' if newyear_has else '—'} ❄️ Картинка зимнего события (Новый год)",
+        callback_data="loc:newyear_set")])
     rows.append([InlineKeyboardButton(text="🚫 Убрать все (без сезона)", callback_data="loc:photos:clear")])
     rows.append([InlineKeyboardButton(text="🍂 Убрать все сезонные", callback_data="loc:photos:clear_seasons")])
     # Опушка леса — самостоятельная картинка (место сбора грибов), намеренно
@@ -10583,6 +10587,43 @@ async def loc_fire_set(callback: CallbackQuery, state: FSMContext):
     await callback.message.edit_text(caption, reply_markup=kb)
 
 
+@router.callback_query(F.data == "loc:newyear_set")
+async def loc_newyear_set(callback: CallbackQuery, state: FSMContext):
+    """Новогодняя картинка локации: одна на все времена суток, показывается
+    во время Новогоднего ивента (или у хранителя в предпросмотре)."""
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    data = await state.get_data()
+    loc_id = data.get('target_id')
+    if not loc_id:
+        return
+    loc = await get_location(loc_id)
+    if not loc:
+        return
+    from database.db import newyear_event_active
+    await state.set_state(AdminLocation.preview)
+    await state.update_data(photo_kind="newyear", photo_tod=None, photo_season=None)
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="❌ Отмена", callback_data="loc:photos")]
+    ])
+    has_photo = bool(loc.get("newyear_photo")) if "newyear_photo" in loc.keys() else False
+    shown = ("сейчас показывается, потому что ивент идёт" if newyear_event_active()
+             else "пока не показывается: включится с 31.12 23:00 МСК (хранителю — в предпросмотре)")
+    caption = (f"❄️ Новогодняя картинка «{loc['name']}» — {shown}.\n"
+               f"Отправь фото (одно на все времена суток) или «-» чтобы убрать "
+               f"и вернуть обычные картинки.")
+    if has_photo:
+        try:
+            await callback.message.answer_photo(loc["newyear_photo"], caption=caption,
+                                                reply_markup=kb)
+            return
+        except Exception:
+            pass
+    await callback.message.edit_text(caption, reply_markup=kb)
+
+
 @router.callback_query(F.data == "loc:glade_clear")
 async def loc_glade_clear(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
@@ -10969,6 +11010,14 @@ async def loc_step_photo(message: Message, state: FSMContext):
     photo_season = data.get('photo_season')
     photo_tod = data.get('photo_tod')
     # Праздничная картинка: одна на все времена суток.
+    if data.get('photo_kind') == 'newyear':
+        from database.db import update_location_newyear_photo
+        await update_location_newyear_photo(loc_id, file_id)
+        await log_action(message.from_user.id, 'edit_location', loc_id,
+                         f"newyear_photo={'file_id' if file_id else 'cleared'}")
+        await state.clear()
+        await _loc_photos_pick_send(message, loc_id)
+        return
     if data.get('photo_kind') == 'fire':
         from database.db import update_location_fire_photo
         await update_location_fire_photo(loc_id, file_id)
