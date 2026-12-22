@@ -90,7 +90,7 @@
 | [CHANGELOG.md](CHANGELOG.md) | живой | Каждый релиз (секция `## vX.Y.Z`). |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | живой | При изменении структуры модулей, middleware, FSM-хранилища. |
 | [GLOSSARY.md](GLOSSARY.md) | живой | Новые термины игры и кнопки. |
-| [GAME_DESIGN.md](GAME_DESIGN.md) | снимок/история | Дизайн-документ; разделы 1–12 при изменении механик обновлять вручную, раздел 13 — срез статистики с прода на дату в шапке. |
+| [GAME_DESIGN.md](GAME_DESIGN.md) | снимок/история | Дизайн-документ; раз в месяц (правило в AGENTS.md) сверяется с прогрессом; разделы 1–12 при изменении механик обновляются в том же коммите, раздел 13 — срез статистики с прода на дату в шапке. |
 | [MENU_MAP.md](MENU_MAP.md) | живой | При добавлении или переименовании reply-кнопок. |
 | [HANDLERS.md](HANDLERS.md) | авто | `tools/export_handlers.py` (через `docs_check_sync --fix`). |
 | [FSM_STATES.md](FSM_STATES.md) | авто | `tools/export_states.py`. |
