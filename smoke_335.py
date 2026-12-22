@@ -1,12 +1,12 @@
-"""Smoke v0.50.1: С„РµР№РµСЂРІРµСЂРє РЅР° РіР»Р°РІРЅРѕР№ РєР°СЂС‚РёРЅРєРµ РіРѕСЂРѕРґР° Рё РїСЂРёРѕСЂРёС‚РµС‚ РіРѕСЂРѕРґСЃРєРёС… РєР°СЂС‚РёРЅРѕРє.
+"""Smoke v0.50.1: фейерверк на главной картинке города и приоритет городских картинок.
 
-РџСЂРѕРІРµСЂСЏРµС‚:
-1. Р¤РµР№РµСЂРІРµСЂРє СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ, С‡РёС‚Р°РµС‚СЃСЏ Рё РѕС‡РёС‰Р°РµС‚СЃСЏ (set/get_city_fireworks).
-2. РћРєРЅРѕ: РґРѕ 31.12 23:59 РњРЎРљ РЅРµ РёРґС‘С‚; РІРЅСѓС‚СЂРё С‚СЂС‘С… С‡Р°СЃРѕРІ вЂ” РёРґС‘С‚; РїРѕСЃР»Рµ вЂ” РЅРµС‚.
-3. _city_photo: С„РµР№РµСЂРІРµСЂРє РІ РѕРєРЅРµ вЂ” РІС‹С€Рµ РЅРѕРІРѕРіРѕРґРЅРµР№ РіРѕСЂРѕРґСЃРєРѕР№ РєР°СЂС‚РёРЅРєРё Рё РїСЂР°Р·РґРЅРёРєР° РљСЂСѓРіРѕРІРѕСЂРѕС‚Р°.
-4. Р’РЅРµ РѕРєРЅР° С„РµР№РµСЂРІРµСЂРє РЅРµ РїРѕРєР°Р·С‹РІР°РµС‚СЃСЏ; РЅРѕРІРѕРіРѕРґРЅСЏСЏ РіРѕСЂРѕРґСЃРєР°СЏ РєР°СЂС‚РёРЅРєР° РїРѕРєР°Р·С‹РІР°РµС‚СЃСЏ РІРѕ РІСЂРµРјСЏ РёРІРµРЅС‚Р°.
+Проверяет:
+1. Фейерверк сохраняется, читается и очищается (set/get_city_fireworks).
+2. Окно: до 31.12 23:59 МСК не идёт; внутри трёх часов — идёт; после — нет.
+3. _city_photo: фейерверк в окне — выше новогодней городской картинки и праздника Круговорота.
+4. Вне окна фейерверк не показывается; новогодняя городская картинка показывается во время ивента.
 
-Р—Р°РїСѓСЃРє: .venv\\Scripts\\python.exe smoke_335.py
+Запуск: .venv\\Scripts\\python.exe smoke_335.py
 """
 import asyncio
 import os
@@ -38,9 +38,9 @@ async def run():
             print(f"  FAIL: {name} {extra}")
 
     await db.set_city_fireworks("FW_FID")
-    check("С„РµР№РµСЂРІРµСЂРє Р·Р°РїРёСЃР°РЅ", await db.get_city_fireworks() == "FW_FID")
+    check("фейерверк записан", await db.get_city_fireworks() == "FW_FID")
     await db.set_city_fireworks(None)
-    check("С„РµР№РµСЂРІРµСЂРє РѕС‡РёС‰РµРЅ", await db.get_city_fireworks() is None)
+    check("фейерверк очищен", await db.get_city_fireworks() is None)
 
     orig_fw = config.FIREWORKS_START
     orig_hours = config.FIREWORKS_DURATION_HOURS
@@ -50,15 +50,15 @@ async def run():
     try:
         config.FIREWORKS_START = (2099, 12, 31, 23, 59)
         config.FIREWORKS_DURATION_HOURS = 3
-        check("РґРѕ 31.12 23:59 РѕРєРЅРѕ РЅРµ РёРґС‘С‚", db.fireworks_active() is False)
+        check("до 31.12 23:59 окно не идёт", db.fireworks_active() is False)
 
         config.FIREWORKS_START = (2020, 1, 1, 0, 0)
         config.FIREWORKS_DURATION_HOURS = 1000000
-        check("РІРЅСѓС‚СЂРё РѕРєРЅР° С„РµР№РµСЂРІРµСЂРє РёРґС‘С‚", db.fireworks_active() is True)
+        check("внутри окна фейерверк идёт", db.fireworks_active() is True)
 
         config.FIREWORKS_START = (2020, 1, 1, 0, 0)
         config.FIREWORKS_DURATION_HOURS = 0
-        check("РїРѕСЃР»Рµ РѕРєРЅР° С„РµР№РµСЂРІРµСЂРє РЅРµ РёРґС‘С‚", db.fireworks_active() is False)
+        check("после окна фейерверк не идёт", db.fireworks_active() is False)
 
         await db.set_city_newyear_photo("NY_CITY")
         config.NEWYEAR_EVENT_START = (2020, 1, 1, 0, 0)
@@ -68,18 +68,18 @@ async def run():
 
         config.FIREWORKS_START = (2020, 1, 1, 0, 0)
         config.FIREWORKS_DURATION_HOURS = 1000000
-        check("С„РµР№РµСЂРІРµСЂРє РІ РѕРєРЅРµ вЂ” РІС‹С€Рµ РЅРѕРІРѕРіРѕРґРЅРµР№ Рё РїСЂР°Р·РґРЅРёС‡РЅРѕР№",
+        check("фейерверк в окне — выше новогодней и праздничной",
               await st._city_photo() == "FW_FID")
 
         config.FIREWORKS_START = (2099, 12, 31, 23, 59)
         config.FIREWORKS_DURATION_HOURS = 3
-        check("РІРЅРµ РѕРєРЅР° вЂ” РЅРѕРІРѕРіРѕРґРЅСЏСЏ РіРѕСЂРѕРґСЃРєР°СЏ РєР°СЂС‚РёРЅРєР°",
+        check("вне окна — новогодняя городская картинка",
               await st._city_photo() == "NY_CITY")
 
         config.NEWYEAR_EVENT_START = (2099, 12, 31, 23, 0)
         config.NEWYEAR_EVENT_END = (2100, 1, 11, 0, 0)
         db.fire_event_visible = lambda: False
-        check("РёРІРµРЅС‚ Рё РїСЂР°Р·РґРЅРёРє РЅРµ РёРґСѓС‚ вЂ” РѕР±С‹С‡РЅР°СЏ РєР°СЂС‚РёРЅРєР° РђСЂРєС…РѕР»СЊРјР°",
+        check("ивент и праздник не идут — обычная картинка Аркхольма",
               not isinstance(await st._city_photo(), str))
     finally:
         config.FIREWORKS_START = orig_fw
