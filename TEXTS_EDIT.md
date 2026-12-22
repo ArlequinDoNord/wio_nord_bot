@@ -10128,6 +10128,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### rep.gain_capped
+
+- ТЕКУЩИЙ RU: `"🤝 Репутация артели: «{level}». За распил очки уже не начисляются."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🤝 Artel reputation: “{level}”. Log cutting no longer adds points."`
+- ✏️ НОВЫЙ EN:
+
+
 ### rep.level.comrade
 
 - ТЕКУЩИЙ RU: `"Товарищество"`

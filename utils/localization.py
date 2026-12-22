@@ -648,6 +648,8 @@ STRINGS = {
     "rep.next": {"ru": "До «{level}»: ещё {need} очк.", "en": "To “{level}”: {need} more points"},
     "rep.max": {"ru": "Высший уровень достигнут.", "en": "Highest level reached."},
     "rep.gain": {"ru": "🤝 Репутация артели: +{gain} → «{level}»", "en": "🤝 Artel reputation: +{gain} → “{level}”"},
+    "rep.gain_capped": {"ru": "🤝 Репутация артели: «{level}». За распил очки уже не начисляются.",
+                        "en": "🤝 Artel reputation: “{level}”. Log cutting no longer adds points."},
     "profile.achievements": {"ru": "🏅 Достижения", "en": "🏅 Achievements"},
     "profile.recipes": {"ru": "📜 Выученные рецепты", "en": "📜 Learned recipes"},
     "profile.pilot_card": {"ru": "Карточка пилота", "en": "Pilot card"},
