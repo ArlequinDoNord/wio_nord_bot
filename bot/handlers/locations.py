@@ -91,6 +91,11 @@ async def location_preview(callback: CallbackQuery, encounter_checked: bool = Fa
     from database.db import fire_event_visible
     if 'fire_photo' in keys and loc['fire_photo'] and fire_event_visible():
         photo = loc['fire_photo']
+    # Новогодняя картинка: с 31.12 23:00 МСК всем, до старта — хранителю для теста.
+    from database.db import newyear_event_visible, newyear_preview_for
+    if 'newyear_photo' in keys and loc['newyear_photo'] and newyear_event_visible(
+            await newyear_preview_for(callback.from_user.id)):
+        photo = loc['newyear_photo']
     if not photo:
         photo = location_photo_for_tod(loc, season, tod)
     if not photo and 'preview_photo' in keys and loc['preview_photo']:

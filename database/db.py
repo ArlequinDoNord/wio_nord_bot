@@ -1649,6 +1649,7 @@ async def init_db():
     # v0.18.18: отдельная картинка опушки леса (грибы). Намеренно не картинка
     # входа в лес: опушка — самостоятельная картинка, задаётся админом отдельно.
     await _ensure_column(conn, "locations", "fire_photo", "TEXT DEFAULT NULL")
+    await _ensure_column(conn, "locations", "newyear_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "glade_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "clearing_photo", "TEXT DEFAULT NULL")
     # v0.32.0: отдельная картинка 1-го уровня шахт (Железная копь) — по аналогии
@@ -4942,6 +4943,30 @@ def fire_event_active() -> bool:
 def fire_event_visible() -> bool:
     """Кнопка города: событие активно И лабиринт открыт (FIRE_LAB_ENABLED)."""
     return bool(getattr(config, "FIRE_LAB_ENABLED", False)) and fire_event_active()
+
+
+def newyear_event_active() -> bool:
+    """Идёт ли Новогодний ивент (окно по МСК: старт NEWYEAR_EVENT_START, длительность в сутках)."""
+    if not getattr(config, "NEWYEAR_EVENT_ENABLED", False):
+        return False
+    from utils.helpers import MOSCOW_TZ
+    from datetime import timedelta
+    msk = datetime.now(MOSCOW_TZ)
+    y, mo, d, hh, mm = config.NEWYEAR_EVENT_START
+    start = msk.replace(year=y, month=mo, day=d, hour=hh, minute=mm, second=0, microsecond=0)
+    end = start + timedelta(days=int(config.NEWYEAR_EVENT_DURATION_DAYS or 0))
+    return start <= msk < end
+
+
+async def newyear_preview_for(user_id: int) -> bool:
+    """Хранитель (can_manage_admins) видит новогодние картинки до старта ивента — для тестов."""
+    from utils.permissions import has_permission
+    return await has_permission(user_id, "can_manage_admins")
+
+
+def newyear_event_visible(preview: bool = False) -> bool:
+    """Новогодние картинки показываются: ивент идёт или у смотрящего предпросмотр."""
+    return newyear_event_active() or bool(preview)
 
 
 async def get_fire_lab_entries_today(user_id: int, day: str) -> int:
@@ -10148,13 +10173,16 @@ async def clear_location_season(location_id: int, season: str) -> bool:
     return True
 
 
-def location_photo_for_tod(loc, season: str, tod: str):
+def location_photo_for_tod(loc, season: str, tod: str, newyear_preview: bool = False):
     """file_id фото локации на момент показа.
 
-    Приоритет: праздничная картинка (только пока идёт праздник и лабиринт открыт,
-    см. fire_event_visible) → слот «сезон × время суток» (с фолбэком по суткам
-    внутри сезона) → обычные слоты photo_<tod> (ввод, без сезона) → None.
+    Приоритет: новогодняя картинка (ивент идёт или предпросмотр хранителя,
+    см. newyear_event_visible) → праздничная картинка Круговорота (только пока
+    идёт праздник и лабиринт открыт, см. fire_event_visible) → слот «сезон × время
+    суток» (с фолбэком по суткам внутри сезона) → обычные слоты photo_<tod> → None.
     """
+    if loc.get("newyear_photo") and newyear_event_visible(newyear_preview):
+        return loc["newyear_photo"]
     if loc.get("fire_photo") and fire_event_visible():
         return loc["fire_photo"]
     slots = location_season_photos_raw(loc).get(season) or {}
@@ -10176,6 +10204,31 @@ def location_glade_photo(loc):
     if not loc:
         return None
     return loc.get("glade_photo") or None
+
+
+async def update_location_newyear_photo(location_id: int, file_id):
+    """Новогодняя картинка локации (file_id) или None — вернуть обычные картинки."""
+    conn = await get_db()
+    if not await get_location(location_id):
+        return False
+    await conn.execute("UPDATE locations SET newyear_photo = ? WHERE id = ?",
+                       (file_id, location_id))
+    await conn.commit()
+    return True
+
+
+async def get_city_newyear_photo() -> str | None:
+    return await get_setting("city_newyear_photo")
+
+
+async def set_city_newyear_photo(file_id: str | None):
+    """Новогодняя картинка общего вида города (None — убрать)."""
+    if file_id:
+        await set_setting("city_newyear_photo", file_id)
+    else:
+        conn = await get_db()
+        await conn.execute("DELETE FROM settings WHERE key = ?", ("city_newyear_photo",))
+        await conn.commit()
 
 
 async def update_location_fire_photo(location_id: int, file_id):
