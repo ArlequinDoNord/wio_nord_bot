@@ -8,6 +8,7 @@ from database.db import (add_user, get_user, ensure_base_status, user_is_tourist
                          get_all_locations, get_active_run, finalize_run_for,
                          get_latest_rep_speech, fire_event_visible)
 from keyboards.keyboards import main_menu_keyboard, main_menu_kb, city_keyboard
+from bot.handlers.cube import cube_visible_for
 from utils.localization import t, btn_labels, nm_word
 from utils.permissions import is_admin
 from utils.helpers import resolve_image
@@ -140,7 +141,8 @@ async def show_city(message: Message, state: FSMContext):
         photo=city_view,
         caption=await _city_caption(),
         reply_markup=city_keyboard(is_pilot=is_here_pilot, locations=locations,
-                                   event_visible=db.fire_event_visible())
+                                   event_visible=db.fire_event_visible(),
+                                   cube_visible=cube_visible_for(await db.newyear_preview_for(message.from_user.id)))
     )
 
 
@@ -193,17 +195,18 @@ async def city_menu_cb(callback: CallbackQuery, state: FSMContext):
         await callback.message.answer(left_note)
     caption = await _city_caption()
     ev = db.fire_event_visible()
+    cv = cube_visible_for(await db.newyear_preview_for(callback.from_user.id))
     if callback.message.photo:
         from aiogram.types import InputMediaPhoto
         await callback.message.edit_media(
             media=InputMediaPhoto(media=city_view, caption=caption),
             reply_markup=city_keyboard(is_pilot=is_here_pilot, locations=locations,
-                                       event_visible=ev)
+                                       event_visible=ev, cube_visible=cv)
         )
     else:
         await callback.message.answer_photo(
             photo=city_view,
             caption=caption,
             reply_markup=city_keyboard(is_pilot=is_here_pilot, locations=locations,
-                                       event_visible=ev)
+                                       event_visible=ev, cube_visible=cv)
         )

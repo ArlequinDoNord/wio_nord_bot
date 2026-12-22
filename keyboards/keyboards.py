@@ -252,7 +252,7 @@ QUARTER_HIDDEN_KEYS = ADMIN_QUARTER_KEYS + BUSINESS_QUARTER_KEYS + COUNTRYSIDE_K
 
 
 def city_keyboard(is_pilot: bool = True, locations: list = None,
-                  event_visible: bool = False):
+                  event_visible: bool = False, cube_visible: bool = False):
     from utils.localization import t
     buttons = [
         [InlineKeyboardButton(text=t("city.business"), callback_data="city:business")],
@@ -265,6 +265,9 @@ def city_keyboard(is_pilot: bool = True, locations: list = None,
     if event_visible:
         buttons.append([InlineKeyboardButton(
             text="🪔 Дни Пламенного Круговорота", callback_data="fireevent:enter")])
+    # Ледяной куб (Новогодний ивент): кнопка видна в окне ивента (для хранителя — в предпросмотре).
+    if cube_visible:
+        buttons.append([InlineKeyboardButton(text="❄️ Ледяной куб", callback_data="cube:enter")])
     from database.db import snow_season_started
     if snow_season_started():
         buttons.append([InlineKeyboardButton(text=t("snow.city_btn"), callback_data="snow:menu")])

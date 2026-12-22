@@ -1101,6 +1101,31 @@ STRINGS = {
     "logging.btn.fire_one": {"ru": "🪓 1 бревно ({cnt} дров)", "en": "🪓 1 log ({cnt} firewood)"},
     "logging.btn.fire_all": {"ru": "🪓 Всё ({cnt} дров)", "en": "🪓 All ({cnt} firewood)"},
     "cube.knights.from": {"ru": "🛡 Рыцарь Покрова", "en": "🛡 Knight of the Cover"},
+    "cube.entry.text": {
+        "ru": "❄️ Ледяной куб\n\nЗа ледяной стеной праздника стоит куб. Рыцари Покрова сторожат его вход.",
+        "en": "❄️ Frozen Cube\n\nBehind the festive ice wall stands a cube. The Knights of the Cover guard its entrance.",
+    },
+    "cube.entry.shop_closed": {
+        "ru": "Лавка рыцарей пока закрыта. Её откроют рыцари после первого знакомства с кубом.",
+        "en": "The knights' shop is closed for now. The knights will open it after your first encounter with the cube.",
+    },
+    "cube.btn.shop": {"ru": "🛒 Походный оплот РП", "en": "🛒 Field Bastion of the Cover"},
+    "cube.btn.back_entry": {"ru": "🔙 Назад", "en": "🔙 Back"},
+    "cube.btn.buy": {"ru": "Купить: {name} — {price} НМ", "en": "Buy: {name} — {price} NM"},
+    "cube.shop.head": {"ru": "🛒 Походный оплот РП\nТвой баланс: {balance} НМ",
+                       "en": "🛒 Field Bastion of the Cover\nYour balance: {balance} NM"},
+    "cube.shop.intro": {
+        "ru": "Товары за нордмарки. Дальше лавка будет открывать новое с ростом репутации, пока здесь базовое.",
+        "en": "Goods for nordmarks. The shop will unlock more with reputation; for now, the basics.",
+    },
+    "cube.alert.not_active": {"ru": "Ледяной куб сейчас закрыт.", "en": "The Frozen Cube is closed right now."},
+    "cube.alert.tourist": {"ru": "Ледяной куб — для пилотов.", "en": "The Frozen Cube is for pilots."},
+    "cube.alert.closed": {"ru": "Лавка ещё закрыта.", "en": "The shop is still closed."},
+    "cube.alert.bad_item": {"ru": "Такого товара нет.", "en": "No such item."},
+    "cube.alert.no_item": {"ru": "Предмет не найден в каталоге. Сообщи хранителю.",
+                           "en": "Item not found in the catalog. Tell the keeper."},
+    "cube.alert.no_money": {"ru": "Не хватает нордмарок.", "en": "Not enough nordmarks."},
+    "cube.alert.bought": {"ru": "Куплено: {name}.", "en": "Bought: {name}."},
     "cube.knights.intro": {
         "ru": "Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. "
               "Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. "

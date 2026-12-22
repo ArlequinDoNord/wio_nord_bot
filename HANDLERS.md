@@ -46,14 +46,15 @@
 | 33 | `admin_clanphotos_router` | `bot/handlers/admin_clanphotos.py` |
 | 34 | `admin_firephotos_router` | `bot/handlers/admin_firephotos.py` |
 | 35 | `admin_newyear_router` | `bot/handlers/admin_newyear.py` |
-| 36 | `admin_berries_router` | `bot/handlers/admin_berries.py` |
-| 37 | `create_skip_router` | `bot/handlers/create_skip.py` |
-| 38 | `fire_event_router` | `bot/handlers/fire_event.py` |
-| 39 | `nii_router` | `bot/handlers/nii.py` |
-| 40 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
-| 41 | `duel_router` | `bot/handlers/duel.py` |
-| 42 | `mvd_router` | `bot/handlers/mvd.py` |
-| 43 | `kgb_router` | `bot/handlers/kgb.py` |
+| 36 | `cube_router` | `bot/handlers/cube.py` |
+| 37 | `admin_berries_router` | `bot/handlers/admin_berries.py` |
+| 38 | `create_skip_router` | `bot/handlers/create_skip.py` |
+| 39 | `fire_event_router` | `bot/handlers/fire_event.py` |
+| 40 | `nii_router` | `bot/handlers/nii.py` |
+| 41 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
+| 42 | `duel_router` | `bot/handlers/duel.py` |
+| 43 | `mvd_router` | `bot/handlers/mvd.py` |
+| 44 | `kgb_router` | `bot/handlers/kgb.py` |
 
 ## Сводка по модулям
 
@@ -94,6 +95,7 @@
 | `admin_clanphotos.py` | Админ-менеджер картинок клан-холла (Фаза 8). | `router` | 3 | 7 | `clanhph:` | `ClanPhotosAdmin` |
 | `admin_firephotos.py` | Админ-менеджер картинок праздника «Пламенный Круговорот». | `router` | 1 | 2 | `fireph:` | `FirePhotosAdmin` |
 | `admin_newyear.py` | Админ-менеджер Новогоднего ивента «Ледяной куб» (ТЗ — PLAN.md, пакет «Новый год»). | `router` | 1 | 3 | `newyear:` | `NewYearPhotosAdmin` |
+| `cube.py` | Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md). | `router` | 0 | 3 | `cube:` | — |
 | `admin_berries.py` | Админ-редактор ягод леса по зонам (как грибы): шанс, добавить, убрать, создать. | `router` | 4 | 8 | `berry:` | `BerryAdmin` |
 | `create_skip.py` | Кнопки шагов создания: «⏭ Пропустить» и «❌ Отменить создание». | `router` | 0 | 2 | `create:` | — |
 | `fire_event.py` | Дни Пламенного Круговорота — праздничное событие (ТЗ — FIRE_EVENT.md). | `router` | 0 | 19 | `fireevent:` | — |
@@ -365,6 +367,13 @@
 - FSM: `NewYearPhotosAdmin`
 - `F.data.startswith`: `newyear:set:`
 - `F.data ==`: `newyear:menu`, `newyear:toggle`
+
+### `cube.py` — Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md).
+
+- Роутеры: `router`
+- Хендлеры: message=0, callback_query=3
+- `F.data.startswith`: `cube:buy:`
+- `F.data ==`: `cube:enter`, `cube:shop`
 
 ### `admin_berries.py` — Админ-редактор ягод леса по зонам (как грибы): шанс, добавить, убрать, создать.
 

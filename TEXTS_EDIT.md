@@ -4048,6 +4048,102 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.bad_item
+
+- ТЕКУЩИЙ RU: `"Такого товара нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No such item."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.bought
+
+- ТЕКУЩИЙ RU: `"Куплено: {name}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Bought: {name}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.closed
+
+- ТЕКУЩИЙ RU: `"Лавка ещё закрыта."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The shop is still closed."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.no_item
+
+- ТЕКУЩИЙ RU: `"Предмет не найден в каталоге. Сообщи хранителю."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Item not found in the catalog. Tell the keeper."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.no_money
+
+- ТЕКУЩИЙ RU: `"Не хватает нордмарок."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Not enough nordmarks."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.not_active
+
+- ТЕКУЩИЙ RU: `"Ледяной куб сейчас закрыт."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The Frozen Cube is closed right now."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.tourist
+
+- ТЕКУЩИЙ RU: `"Ледяной куб — для пилотов."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The Frozen Cube is for pilots."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.back_entry
+
+- ТЕКУЩИЙ RU: `"🔙 Назад"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.buy
+
+- ТЕКУЩИЙ RU: `"Купить: {name} — {price} НМ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Buy: {name} — {price} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.shop
+
+- ТЕКУЩИЙ RU: `"🛒 Походный оплот РП"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛒 Field Bastion of the Cover"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.entry.shop_closed
+
+- ТЕКУЩИЙ RU: `"Лавка рыцарей пока закрыта. Её откроют рыцари после первого знакомства с кубом."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The knights' shop is closed for now. The knights will open it after your first encounter with the cube."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.entry.text
+
+- ТЕКУЩИЙ RU: `"❄️ Ледяной куб\n\nЗа ледяной стеной праздника стоит куб. Рыцари Покрова сторожат его вход."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ Frozen Cube\n\nBehind the festive ice wall stands a cube. The Knights of the Cover guard its entrance."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.knights.from
 
 - ТЕКУЩИЙ RU: `"🛡 Рыцарь Покрова"`
@@ -4061,6 +4157,22 @@
 - ТЕКУЩИЙ RU: `"Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. С этого момента во вкладке праздника открыт «Походный оплот РП»."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Greetings, wanderer. I see you've decided to explore this mysterious cube. We understand your curiosity, so allow us to help you a little and follow your progress. From now on, the Field Bastion of the Cover is open in the festival tab."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.shop.head
+
+- ТЕКУЩИЙ RU: `"🛒 Походный оплот РП\nТвой баланс: {balance} НМ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛒 Field Bastion of the Cover\nYour balance: {balance} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.shop.intro
+
+- ТЕКУЩИЙ RU: `"Товары за нордмарки. Дальше лавка будет открывать новое с ростом репутации, пока здесь базовое."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Goods for nordmarks. The shop will unlock more with reputation; for now, the basics."`
 - ✏️ НОВЫЙ EN:
 
 

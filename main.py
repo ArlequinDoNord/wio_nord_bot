@@ -83,6 +83,7 @@ from bot.handlers.admin_shop_clan import router as admin_shop_clan_router
 from bot.handlers.admin_clanphotos import router as admin_clanphotos_router
 from bot.handlers.admin_firephotos import router as admin_firephotos_router
 from bot.handlers.admin_newyear import router as admin_newyear_router
+from bot.handlers.cube import router as cube_router
 from bot.handlers.admin_berries import router as admin_berries_router
 from bot.handlers.create_skip import router as create_skip_router, set_dispatcher as set_create_dispatcher
 from bot.handlers.fire_event import router as fire_event_router
@@ -834,6 +835,7 @@ async def main():
     dp.include_router(admin_clanphotos_router)
     dp.include_router(admin_firephotos_router)
     dp.include_router(admin_newyear_router)
+    dp.include_router(cube_router)
     dp.include_router(admin_berries_router)
     dp.include_router(create_skip_router)
     dp.include_router(fire_event_router)
