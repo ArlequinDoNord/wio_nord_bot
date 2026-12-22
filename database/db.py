@@ -4954,14 +4954,56 @@ def newyear_event_active() -> bool:
     msk = datetime.now(MOSCOW_TZ)
     y, mo, d, hh, mm = config.NEWYEAR_EVENT_START
     start = msk.replace(year=y, month=mo, day=d, hour=hh, minute=mm, second=0, microsecond=0)
-    end = start + timedelta(days=int(config.NEWYEAR_EVENT_DURATION_DAYS or 0))
+    y2, mo2, d2, hh2, mm2 = config.NEWYEAR_EVENT_END
+    end = msk.replace(year=y2, month=mo2, day=d2, hour=hh2, minute=mm2, second=0, microsecond=0)
     return start <= msk < end
 
 
 async def newyear_preview_for(user_id: int) -> bool:
-    """Хранитель (can_manage_admins) видит новогодние картинки до старта ивента — для тестов."""
+    """Хранитель (can_manage_admins) видит новогодние картинки до старта ивента — для тестов.
+
+    Переключатель «смотреть как пилот» (settings newyear_as_pilot:<uid>) отключает предпросмотр.
+    """
     from utils.permissions import has_permission
-    return await has_permission(user_id, "can_manage_admins")
+    if not await has_permission(user_id, "can_manage_admins"):
+        return False
+    return not await get_newyear_as_pilot(user_id)
+
+
+async def get_newyear_as_pilot(user_id: int) -> bool:
+    return bool(await get_setting(f"newyear_as_pilot:{user_id}"))
+
+
+async def set_newyear_as_pilot(user_id: int, on: bool):
+    """on=True — смотреть как обычный пилот (предпросмотр выключен)."""
+    if on:
+        await set_setting(f"newyear_as_pilot:{user_id}", "1")
+    else:
+        conn = await get_db()
+        await conn.execute("DELETE FROM settings WHERE key = ?", (f"newyear_as_pilot:{user_id}",))
+        await conn.commit()
+
+
+NEWYEAR_SHOP_KEYS = ("shop_day", "shop_evening")
+
+NEWYEAR_SHOP_LABELS = {
+    "shop_day": "🛍 Ларёк репутации — дневной вид",
+    "shop_evening": "🌙 Ларёк репутации — вечерний вид",
+}
+
+
+async def get_newyear_shop_photo(key: str) -> str | None:
+    return await get_setting(f"newyear_photo:{key}")
+
+
+async def set_newyear_shop_photo(key: str, file_id: str | None):
+    """Картинка ларька дня/вечера (None — убрать)."""
+    if file_id:
+        await set_setting(f"newyear_photo:{key}", file_id)
+    else:
+        conn = await get_db()
+        await conn.execute("DELETE FROM settings WHERE key = ?", (f"newyear_photo:{key}",))
+        await conn.commit()
 
 
 def newyear_event_visible(preview: bool = False) -> bool:

@@ -80,6 +80,7 @@ def admin_panel_keyboard(permissions: dict):
         buttons.append([InlineKeyboardButton(text="🖼 Картинки клан-холла", callback_data="clanhph:menu")])
     if permissions.get('can_manage_locations'):
         buttons.append([InlineKeyboardButton(text="🪔 Картинки Круговорота", callback_data="fireph:menu")])
+        buttons.append([InlineKeyboardButton(text="❄️ Новогодний ивент", callback_data="newyear:menu")])
     buttons.append([InlineKeyboardButton(text="🔙 В меню", callback_data="back:main")])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 

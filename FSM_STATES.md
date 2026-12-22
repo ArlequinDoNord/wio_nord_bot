@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **65**; полей-состояний: **265**; уникальных `callback_data`: **316**.
+Всего классов состояний: **66**; полей-состояний: **266**; уникальных `callback_data`: **317**.
 
 ## 1. Классы состояний по модулям
 
@@ -348,6 +348,12 @@
 |---|---|---|
 | `wait_photo` | `bot/handlers/admin_firephotos.py:92` `fire_photo_pick_cb` | `bot/handlers/admin_firephotos.py:104` `fire_photo_save` |
 
+### `NewYearPhotosAdmin` — `bot/handlers/admin_newyear.py`
+
+| Состояние | Ставится (`set_state`) | Ловится (хендлер) |
+|---|---|---|
+| `wait_photo` | `bot/handlers/admin_newyear.py:120` `newyear_pick_cb` | `bot/handlers/admin_newyear.py:132` `newyear_photo_save` |
+
 ### `RecipeManager` — `bot/handlers/admin_recipes.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
@@ -654,6 +660,7 @@
 | `mkt:` | 4 | `mkt:confirm`, `mkt:contracts`, `mkt:mine`, `mkt:new` |
 | `mvd:` | 2 | `mvd:archive:0`, `mvd:menu` |
 | `news:` | 5 | `news:archive`, `news:no_photo`, `news:off`, `news:tab`, `news:write` |
+| `newyear:` | 1 | `newyear:toggle` |
 | `nii:` | 5 | `nii:all`, `nii:menu_back`, `nii:mine`, `nii:no_photo`, `nii:write` |
 | `noop:` | 1 | `noop` |
 | `park:` | 9 | `park:admin`, `park:admin:add`, `park:admin:editlist`, `park:admin:list`, `park:fountain`, `park:fountain:drink`, `park:lake`, `park:menu`, `park:statues` |
@@ -738,15 +745,15 @@
 - `booklet:claim`: `bot/handlers/tourist_booklet.py:71`
 - `booklet:menu`: `bot/handlers/tourist_booklet.py:65`
 - `cancel`: `bot/handlers/admin.py:6109`
-- `city:business`: `bot/handlers/locations.py:277`
+- `city:business`: `bot/handlers/locations.py:282`
 - `city:clans`: `bot/handlers/clans.py:97`
-- `city:countryside`: `bot/handlers/locations.py:297`
+- `city:countryside`: `bot/handlers/locations.py:302`
 - `city:dungeon`: `bot/handlers/dungeon.py:947`
 - `city:library`: `bot/handlers/library.py:82`
 - `city:menu`: `bot/handlers/start.py:173`
 - `city:pilots`: `bot/handlers/pilots.py:102`
 - `city:pilots:list`: `bot/handlers/pilots.py:131`
-- `city:quarter`: `bot/handlers/locations.py:259`
+- `city:quarter`: `bot/handlers/locations.py:264`
 - `city:vote`: `bot/handlers/polls.py:70`
 - `clanh:noop`: `bot/handlers/clan_hall.py:2796`
 - `clanhph:construction`: `bot/handlers/admin_clanphotos.py:180`
@@ -859,6 +866,8 @@
 - `news:no_photo`: `bot/handlers/news.py:353`
 - `news:tab`: `bot/handlers/news.py:262`
 - `news:write`: `bot/handlers/news.py:282`
+- `newyear:menu`: `bot/handlers/admin_newyear.py:91`
+- `newyear:toggle`: `bot/handlers/admin_newyear.py:100`
 - `nii:all`: `bot/handlers/nii.py:253`
 - `nii:menu_back`: `bot/handlers/nii.py:247`
 - `nii:mine`: `bot/handlers/nii.py:228`
@@ -984,7 +993,7 @@
 - `buy_housing_cancel:`: `bot/handlers/shop.py:1305`
 - `buy_nord:`: `bot/handlers/shop.py:554`
 - `cat:`: `bot/handlers/admin.py:1542`
-- `city/`: `bot/handlers/locations.py:100`
+- `city/`: `bot/handlers/locations.py:105`
 - `city:pilots:list:`: `bot/handlers/pilots.py:137`
 - `clanh:admconstphoto:`: `bot/handlers/clan_hall.py:2417`
 - `clanh:admexphoto:`: `bot/handlers/clan_hall.py:2464`
@@ -1106,7 +1115,7 @@
 - `editem_pick:`: `bot/handlers/admin.py:7340`
 - `editset:drink:`: `bot/handlers/admin.py:2278`
 - `editset:weff:`: `bot/handlers/admin.py:2191`
-- `encounter:continue:`: `bot/handlers/locations.py:253`
+- `encounter:continue:`: `bot/handlers/locations.py:258`
 - `enemy:card:`: `bot/handlers/admin.py:11345`
 - `enemy:dcard:`: `bot/handlers/admin.py:11272`
 - `enemy:del:`: `bot/handlers/admin.py:11471`
@@ -1305,7 +1314,7 @@
 - `loc:season_photo_set:(winter|spring|summer|autumn):(dawn|day|sunset|night)$`: `bot/handlers/admin.py:10895`
 - `loc:sk:(glade|clearing|logging|fountain|lake)(?::(winter|spring|summer|autumn)(?::(dawn|day|sunset|night))?)?$`: `bot/handlers/admin.py:10454`
 - `loc:snowdef_slot:`: `bot/handlers/admin.py:10267`
-- `location:enter:`: `bot/handlers/locations.py:120`
+- `location:enter:`: `bot/handlers/locations.py:125`
 - `location:preview:`: `bot/handlers/locations.py:43`
 - `locstat:`: `bot/handlers/admin.py:6062`
 - `logsite:artel:\d+$`: `bot/handlers/logging_site.py:764`
@@ -1346,6 +1355,7 @@
 - `news:delconf:`: `bot/handlers/news.py:498`
 - `news:edit:`: `bot/handlers/news.py:403`
 - `news:view:`: `bot/handlers/news.py:199`
+- `newyear:set:`: `bot/handlers/admin_newyear.py:110`
 - `nii:set:`: `bot/handlers/nii.py:319`
 - `nii:view:`: `bot/handlers/nii.py:284`
 - `offercancel:fish:`: `bot/handlers/shop.py:1179`

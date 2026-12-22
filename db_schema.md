@@ -3,7 +3,7 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-20.
+> Дата генерации: 2026-12-22.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
@@ -71,7 +71,7 @@
 - [`library_books`](#library_books) — колонок: 11, индексов: 0
 - [`library_cards`](#library_cards) — колонок: 3, индексов: 1
 - [`location_visits`](#location_visits) — колонок: 4, индексов: 2
-- [`locations`](#locations) — колонок: 25, индексов: 1
+- [`locations`](#locations) — колонок: 26, индексов: 1
 - [`logging_enemies`](#logging_enemies) — колонок: 26, индексов: 0
 - [`market_contracts`](#market_contracts) — колонок: 12, индексов: 1
 - [`market_fish`](#market_fish) — колонок: 8, индексов: 1
@@ -1133,6 +1133,7 @@
 | `visits` | INTEGER |  | 0 |  |
 | `season_photos` | TEXT |  | NULL |  |
 | `fire_photo` | TEXT |  | NULL |  |
+| `newyear_photo` | TEXT |  | NULL |  |
 | `glade_photo` | TEXT |  | NULL |  |
 | `clearing_photo` | TEXT |  | NULL |  |
 | `mine_level_photo` | TEXT |  | NULL |  |

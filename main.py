@@ -82,6 +82,7 @@ from bot.handlers.clan_hall import router as clan_hall_router
 from bot.handlers.admin_shop_clan import router as admin_shop_clan_router
 from bot.handlers.admin_clanphotos import router as admin_clanphotos_router
 from bot.handlers.admin_firephotos import router as admin_firephotos_router
+from bot.handlers.admin_newyear import router as admin_newyear_router
 from bot.handlers.admin_berries import router as admin_berries_router
 from bot.handlers.create_skip import router as create_skip_router, set_dispatcher as set_create_dispatcher
 from bot.handlers.fire_event import router as fire_event_router
@@ -831,6 +832,7 @@ async def main():
     dp.include_router(admin_shop_clan_router)
     dp.include_router(admin_clanphotos_router)
     dp.include_router(admin_firephotos_router)
+    dp.include_router(admin_newyear_router)
     dp.include_router(admin_berries_router)
     dp.include_router(create_skip_router)
     dp.include_router(fire_event_router)
@@ -850,7 +852,7 @@ async def main():
               fishing_router, forest_router, mine_router, logging_site_router,
               storage_router, housing_router, news_router, kvp_router,
               wall_router, hq_router, clans_router, clan_hall_router, nii_router,
-              admin_shop_clan_router, admin_clanphotos_router, admin_firephotos_router, admin_berries_router, create_skip_router, fire_event_router,
+              admin_shop_clan_router, admin_clanphotos_router, admin_firephotos_router, admin_newyear_router, admin_berries_router, create_skip_router, fire_event_router,
               tourist_booklet_router, duel_router, mvd_router, kgb_router, market_contracts_router):
         r.message.middleware(ChatGuard())
         r.message.middleware(FishingActiveLock())
