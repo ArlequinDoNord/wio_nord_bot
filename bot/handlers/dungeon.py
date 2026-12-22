@@ -1590,7 +1590,9 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
             enemy_eff_just = True
 
     # Уклонение пилота: шанс избежать контратаки (база + нашивка, × состояния)
-    player_dodge = stats['dodge']
+    _bd = (await state.get_data()).get('battle_dodge') or {}
+    bd_bonus = int(_bd.get('pct', 0) or 0) if _bd.get('enemy_id') == enemy['id'] else 0
+    player_dodge = stats['dodge'] + bd_bonus
     player_dodged = roll_dodge(player_dodge)
     # Оглушение: враг дезориентирован, его точность падает (штраф к попаданию).
     stun_data = await state.get_data()
@@ -1860,6 +1862,12 @@ async def dungeon_use_slot(callback: CallbackQuery, state: FSMContext):
             _oh.pop('frostbite', None)
             await state.update_data(on_hit=_oh)
             frost_note = _LT("dungeon.use.frost_cured")
+        # Бафф уворота на весь бой: привязан к врагу, против которого выпит напиток.
+        dodge_note = ""
+        bd_pct = int(row_get(item, 'battle_dodge_pct') or 0)
+        if bd_pct > 0:
+            await state.update_data(battle_dodge={"enemy_id": enemy_row['id'], "pct": bd_pct})
+            dodge_note = _LT("dungeon.use.dodge_buff", pct=bd_pct)
         if item['heal'] > 0:
             heal_uses = int(data.get('dungeon_heal_uses', 0) or 0) + 1
             await state.update_data(dungeon_heal_uses=heal_uses)
@@ -1894,7 +1902,7 @@ async def dungeon_use_slot(callback: CallbackQuery, state: FSMContext):
                 amounts = regen_amounts(heal, rpct, turns=rturns)
                 await state.update_data(regen_amounts=amounts)
                 regen_note = _LT("dungeon.use.regen", ticks="/".join(map(str, amounts)))
-        text = _msg + frost_note + hp_note + regen_note + heal_limit_note(int(data.get('dungeon_heal_uses', 0) or 0)) + _LT("dungeon.use.continue")
+        text = _msg + frost_note + dodge_note + hp_note + regen_note + heal_limit_note(int(data.get('dungeon_heal_uses', 0) or 0)) + _LT("dungeon.use.continue")
 
     # Зелья лечения / яблоко / испорченная рыба.
     elif item['heal'] > 0:

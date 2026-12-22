@@ -68,7 +68,7 @@
 - [`inventory`](#inventory) — колонок: 7, индексов: 1
 - [`inventory_moves`](#inventory_moves) — колонок: 6, индексов: 1
 - [`item_transfers`](#item_transfers) — колонок: 8, индексов: 2
-- [`items`](#items) — колонок: 41, индексов: 1
+- [`items`](#items) — колонок: 42, индексов: 1
 - [`library_books`](#library_books) — колонок: 11, индексов: 0
 - [`library_cards`](#library_cards) — колонок: 3, индексов: 1
 - [`location_visits`](#location_visits) — колонок: 4, индексов: 2
@@ -1059,6 +1059,7 @@
 | `cure_poison` | INTEGER |  | 0 |  |
 | `regen` | INTEGER |  | 0 |  |
 | `cure_frostbite` | INTEGER |  | 0 |  |
+| `battle_dodge_pct` | INTEGER |  | 0 |  |
 | `market_ok` | INTEGER |  | 0 |  |
 | `plant_name` | TEXT |  | — |  |
 | `weapon_effect` | TEXT |  | — |  |

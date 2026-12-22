@@ -5384,6 +5384,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### dungeon.use.dodge_buff
+
+- ТЕКУЩИЙ RU: `"\n🛡 Уворот +{pct}% на весь бой."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\n🛡 Dodge +{pct}% for the whole fight."`
+- ✏️ НОВЫЙ EN:
+
+
 ### dungeon.use.eff
 
 - ТЕКУЩИЙ RU: `" (эффективность ×{mult}: {heal} HP вместо {base})"`

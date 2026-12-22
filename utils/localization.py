@@ -2071,6 +2071,7 @@ STRINGS = {
         "en": "❤️ HP is already full ({hp}/{hp_max}), no potion needed.\nUse it in a fight when you lose HP.",
     },
     "dungeon.use.frost_cured": {"ru": "\n🧊 Обморожение снято!", "en": "\n🧊 Frostbite cured!"},
+    "dungeon.use.dodge_buff": {"ru": "\n🛡 Уворот +{pct}% на весь бой.", "en": "\n🛡 Dodge +{pct}% for the whole fight."},
     "dungeon.use.eff": {
         "ru": " (эффективность ×{mult}: {heal} HP вместо {base})",
         "en": " (efficiency ×{mult}: {heal} HP instead of {base})",

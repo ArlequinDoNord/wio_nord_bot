@@ -1771,6 +1771,8 @@ async def init_db():
     await _ensure_column(conn, "dungeon_enemies", "frostbite_chance", "INTEGER DEFAULT 0")
     # items.cure_frostbite=1 — напиток снимает обморожение в бою подземелья.
     await _ensure_column(conn, "items", "cure_frostbite", "INTEGER DEFAULT 0")
+    # battle_dodge_pct — бафф уворота в %, действует на весь бой с тем врагом, против которого выпит.
+    await _ensure_column(conn, "items", "battle_dodge_pct", "INTEGER DEFAULT 0")
     # dungeons.rooms_map — число обычных комнат по этажам (JSON-массив, e.g. [9,8]).
     # Босс этажа встречается, когда room_number >= rooms_map[floor-1].
     await _ensure_column(conn, "dungeons", "rooms_map", "TEXT")
@@ -3755,7 +3757,7 @@ async def get_inventory_expiry(user_id: int, item_id: int):
 
 _ITEM_EFFECT_INT_COLS = ("ap_cost", "heal", "armor", "damage", "regen", "regen_turns",
                          "dodge_buff_pct", "dodge_bonus", "heal_bonus_pct", "cure_poison",
-                         "cure_frostbite", "crit_chance", "weapon_effect_dmg")
+                         "cure_frostbite", "crit_chance", "weapon_effect_dmg", "battle_dodge_pct")
 _ITEM_EFFECT_TEXT_COLS = ("drink_effect", "weapon_effect", "housing_type")
 
 
@@ -3773,7 +3775,8 @@ def item_is_battle_consumable(item) -> bool:
     from utils.helpers import row_get
     return bool(int(row_get(item, 'heal') or 0) > 0
                 or row_get(item, 'cure_poison')
-                or row_get(item, 'drink_effect'))
+                or row_get(item, 'drink_effect')
+                or int(row_get(item, 'battle_dodge_pct') or 0) > 0)
 
 
 async def item_is_recipe_ingredient(name: str) -> bool:
@@ -16734,6 +16737,41 @@ async def ensure_dungeon_reservoir_items():
             )
 
     await conn.commit()
+    return added
+
+
+async def ensure_knights_items():
+    """Предметы лавки рыцарей «Походный оплот РП»: бальзам (расходник, снимает обморожение,
+    уворот +% на бой) и ключ на вход в Ледяной куб. Создаются скрытыми (is_available = 0):
+    видны игрокам только когда откроется сама лавка."""
+    conn = await get_db()
+    added = False
+    cursor = await conn.execute(
+        "SELECT id FROM items WHERE name = ?", (config.KNIGHTS_BALSAM_NAME,))
+    row = await cursor.fetchone()
+    if row is None:
+        item_id = await add_item(
+            name=config.KNIGHTS_BALSAM_NAME,
+            description="Тёплый бальзам от рыцарей Покрова. В бою снимает обморожение "
+                        f"и даёт уворот +{config.KNIGHTS_BALSAM_DODGE_PCT}% на весь бой.",
+            price=config.KNIGHTS_BALSAM_PRICE, sell_price=0, rarity=2,
+            category="consumable", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0,
+        )
+        await update_item(item_id, drink_effect="none", cure_frostbite=1,
+                          battle_dodge_pct=config.KNIGHTS_BALSAM_DODGE_PCT, is_available=0)
+        added = True
+
+    cursor = await conn.execute(
+        "SELECT id FROM items WHERE name = ?", (config.KNIGHTS_KEY_NAME,))
+    if await cursor.fetchone() is None:
+        item_id = await add_item(
+            name=config.KNIGHTS_KEY_NAME,
+            description="Ключ на вход в Ледяной куб. Покупается в лавке рыцарей.",
+            price=config.KNIGHTS_KEY_PRICE, sell_price=0, rarity=2,
+            category="special", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0,
+        )
+        await update_item(item_id, is_available=0)
+        added = True
     return added
 
 

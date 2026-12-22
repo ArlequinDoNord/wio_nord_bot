@@ -33,7 +33,7 @@ from database.db import (
     ensure_glade_basic_only, ensure_fried_firewood_v1, ensure_kitchen_recipes_v2,
     ensure_processing_recipes, ensure_processing_book, ensure_bookshelf_item,
     ensure_cutting_items, ensure_cutting_recipes, ensure_snake_meat_v1, sync_career_ap_max,
-    ensure_cooked_base_dishes, retire_fried_fish_meat_recipes, ensure_cutting_book,
+    ensure_cooked_base_dishes, retire_fried_fish_meat_recipes, ensure_cutting_book, ensure_knights_items,
     ensure_mushroom_book, retire_fried_mushrooms, ensure_themed_books,
     ensure_forest_enemies, ensure_fishing_enemies, ensure_mollusk_items,
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
@@ -726,6 +726,7 @@ async def main():
     logger.info("Достижения (награды-уровни из ACHIEVEMENTS_DEF) проверены")
 
     await ensure_tourist_booklet()
+    await ensure_knights_items()
     await ensure_passport_item()
     logger.info("Буклет туриста (предмет и награда) проверены")
 

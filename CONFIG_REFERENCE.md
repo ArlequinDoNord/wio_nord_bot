@@ -7,7 +7,7 @@
 > (комментариям-разделителям `# ── … ──`). Длинные значения усечены `…`;
 > точное значение — в `config.py` по строке из первой колонки.
 
-Всего констант: **463**; разделов: **16**.
+Всего констант: **468**; разделов: **16**.
 
 ## Буклет туриста
 
@@ -118,355 +118,360 @@
 | `FIREWORKS_START` | `(2026, 12, 31, 23, 59)` | МСК | :293 |
 | `FIREWORKS_DURATION_HOURS` | `3` |  | :294 |
 | `CUBE_FACTION_KEY` | `'knights'` |  | :297 |
-| `FIRE_LAB_FORK_KEY` | `'city/fire_maze'` | развилка (вход/смерть/уход/финиш) | :300 |
-| `FIRE_LAB_WELL_KEY` | `'city/fire_well'` | Колодец | :301 |
-| `FIRE_LAB_TREE_KEY` | `'city/fire_tree'` | Древо Огня | :302 |
-| `FIRE_LAB_SCARECROW_BLIND_P` | `0.15` | Пугало: «сено в лицо» — ослепление | :307 |
-| `FIRE_LAB_APPLE_STUN_P` | `0.1` | Дитя Яблони: «яблочко» — оглушение | :308 |
-| `FIRE_LAB_CROW_BLIND_P` | `0.15` | Ворон: ослепление (как сова) | :309 |
-| `FIRE_LAB_HUB_SLOW_P` | `0.25` |  | :310 |
-| `FIRE_LAB_HUB_SLOW_ROUNDS` | `3` |  | :311 |
-| `FIRE_LAB_HUB_PLAYER_DODGE_PENALTY` | `35` |  | :312 |
-| `FIRE_LAB_HUB_ENEMY_DODGE_BONUS` | `10` |  | :313 |
-| `FIRE_LAB_BOSS_BURN_P` | `0.25` | Босс «Мистер Тыква»: поджиг игрока | :314 |
-| `FIRE_LAB_BOSS_BURN_DMG` | `2` | −HP/ход | :315 |
-| `FIRE_LAB_BOSS_BURN_ROUNDS` | `3` |  | :316 |
-| `FIRE_LAB_BOSS_MAX` | `2` | максимум встреч с боссом за заход | :317 |
-| `FIRE_LAB_ROOMS_MAX` | `25` | после 25 комнат-развилок выход автоматом | :318 |
-| `FIRE_LAB_TIER_MAX` | `10` | кап усилений | :321 |
-| `FIRE_LAB_TIER_HP_STEP` | `2` | +HP всем врагам за тир (1–4) | :322 |
-| `FIRE_LAB_TIER_HP_LAST` | `8` | 5-й тир: разово +8 (итого +16) | :323 |
-| `FIRE_LAB_TIER_HP_STEP_MID` | `4` | +HP всем врагам за тир (6–9) | :324 |
-| `FIRE_LAB_TIER_HP_10` | `16` | 10-й тир: разово +16 | :325 |
-| `FIRE_LAB_TIER_LOOT_STEP` | `0.02` | лут ×(1+2%) за тир (1–4, 6–9) | :326 |
-| `FIRE_LAB_RARE_MIN_RARITY` | `3` | редкий лут = предмет с полем редкости >= 3 («Редкий» и выше) | :327 |
-| `FIRE_LAB_RARE_TIER_BONUS` | `0.014` | редкий лут: +1.4 п.п. шанса за каждый тир (в долях) | :328 |
-| `FIRE_LAB_TIER_LOOT_LAST` | `0.1` | 5-й и 10-й тиры: ×(1+10%) | :329 |
-| `FIRE_LAB_WELL_MAX` | `3` | максимум посещений колодца за заход | :332 |
-| `FIRE_LAB_TREE_MAX` | `1` | древо — раз за заход | :333 |
-| `FIRE_LAB_ROOM_WEIGHTS` | `{(False, True): (('tree', 9), ('well', 6), ('enemy', 60)), (False, False): (('enemy', 65),), (True, True): (('tree', 9), ('well', 6), ('boss', 32), ('enemy', 41)), (True, False): (('boss', 32), ('e…` |  | :337 |
-| `FIRE_TREE_DMG_BONUS_PCT` | `15` | +15% урона | :346 |
-| `FIRE_TREE_REGEN_HP` | `1` | +1 HP после каждого удара игрока | :347 |
-| `FIRE_LAB_PATTERN_WELL` | `('L', 'L', 'S', 'S')` | ЛЛПП → Колодец (до 3) | :351 |
-| `FIRE_LAB_PATTERN_TREE` | `('L', 'L', 'S', 'S', 'R', 'R')` | ЛЛППНН → Древо Огня (1) | :352 |
-| `FIRE_LAB_WELL_FISH_TRIES` | `6` | попыток рыбалки за один визит в Колодец | :355 |
-| `FIRE_LAB_WELL_HEAL` | `50` | колодец: фиксированное лечение за визит, HP | :356 |
-| `FIRE_LAB_WELL_AP` | `10` | колодец: восстановление ОД за визит (не выше максимума) | :357 |
-| `FIRE_SET_REGEN_HP` | `1` | сет праздничной одежды+оружия: регенерация за ход в Лабиринте | :358 |
-| `FIRE_EXCHANGE_ENABLED` | `True` |  | :361 |
-| `FIRE_EXCHANGE_OFFERS` | `((FIRE_LAB_HAY_NAME, 3, FIRE_LAB_PIE_NAME, 1), (FIRE_LAB_BRANCH_NAME, 3, FIRE_LAB_CANDY_NAME, 1), (((FIRE_LAB_HAY_NAME, 15), (FIRE_LAB_BRANCH_NAME, 15)), 'Рецепт: Леденец из ягод', 1))` |  | :362 |
-| `FIRE_LAB_FISH_DELAY` | `(7, 15)` | колодец: поклёвка через N секунд (как на озере) | :370 |
-| `FIRE_LAB_NOBAIT_FIND_P` | `0.12` | колодец без наживки: шанс поднять что-то со дна (%/100) | :371 |
-| `FIRE_LAB_NOBAIT_FIND` | `((FIRE_WIRE_NAME, 35), (FIRE_LAB_HAY_NAME, 65))` | что поднимается без наживки (вес) | :372 |
-| `FIRE_LAB_FISH_OSETR_NAME` | `'Спектральная Латимерия'` | рыба 1 (rarity 2) | :377 |
-| `FIRE_LAB_FISH_SOUL_NAME` | `'Скелетная Арована'` | рыба 2 (rarity 3) | :378 |
-| `FIRE_LAB_FISH_CARP_NAME` | `'Пылающая Душа'` | рыба 3 (rarity 4, редкая) | :379 |
-| `FIRE_LAB_FISH_TABLE` | `((FIRE_LAB_FISH_OSETR_NAME, 60), (FIRE_LAB_FISH_SOUL_NAME, 25), (FIRE_LAB_FISH_CARP_NAME, 15))` | взвешенный выбор улова | :380 |
-| `FIRE_FISHER_ACH_KEY` | `'fire_fisher'` |  | :386 |
-| `FIRE_FISHER_THRESHOLD` | `3` |  | :387 |
-| `FIRE_FISHER_REWARD_NM` | `150` |  | :388 |
-| `FIRE_LAB_PIE_HEAL` | `15` |  | :390 |
-| `FIRE_LAB_CANDY_HEAL` | `12` |  | :391 |
-| `FIRE_PUMPKIN_NAME` | `'Тыква'` | плод; ингредиент пирога | :395 |
-| `FIRE_SUGAR_NAME` | `'Сахар'` | ингредиент пирога | :396 |
-| `FIRE_KEYS_DMG` | `2` |  | :397 |
-| `FIRE_KEYS_BLEED_P` | `15` |  | :398 |
-| `FIRE_KEYS_BLEED_DMG` | `2` |  | :399 |
-| `FIRE_CROWN_HEAL_BONUS_PCT` | `25` |  | :400 |
-| `FIRE_CLOAK_DODGE` | `5` |  | :401 |
-| `FIRE_GLOVES_DODGE` | `3` |  | :402 |
-| `FIRE_CANE_NAME` | `'Обжигающая трость'` | оружие: удар 3, поджог 20% | :403 |
-| `FIRE_CANE_DMG` | `3` |  | :404 |
-| `FIRE_CANE_BURN_P` | `20` |  | :405 |
-| `FIRE_CANE_BURN_DMG` | `2` |  | :406 |
-| `FIRE_CANE_BURN_ROUNDS` | `3` |  | :407 |
-| `FIRE_LANTERN_NAME` | `'Лампа Круговорота'` | награда за «Чтящего Предков» (Ф4б) | :408 |
-| `FIRE_MUSHROOM_NAME` | `'Огненный гриб'` | гриб леса; только пожертвование | :411 |
-| `FIRE_BERRY_NAME` | `'Горсть Пылающих ягод'` | ягода леса (прогалина); только пожертвование | :412 |
-| `FIRE_ORE_NAME` | `'Пламенная руда'` | добыча шахты; только пожертвование | :413 |
-| `FIRE_ORE_CHANCE` | `15` | % за один удар киркой | :414 |
-| `FIRE_TALISMAN_NAME` | `'Талисман памяти'` | награда за полное пожертвование: +1 регенерация за ход | :415 |
-| `FIRE_TALISMAN_REGEN` | `1` |  | :416 |
-| `FIRE_SPOILED_FOOD_NAME` | `'Испорченная еда'` | один предмет для любой испорченной съедобной еды | :417 |
-| `FIRE_TREE_DONATION` | `((FIRE_MUSHROOM_NAME, 2), (FIRE_BERRY_NAME, 2), (FIRE_ORE_NAME, 1))` |  | :419 |
-| `FIRE_DONATION_ONLY` | `(FIRE_MUSHROOM_NAME, FIRE_BERRY_NAME, FIRE_ORE_NAME)` |  | :425 |
-| `FIRE_AMBER_NAME` | `'Пламя Памяти'` | янтарь из Лампы (Ф4б), продам 100 НМ | :426 |
-| `FIRE_LANTERN_MEDIT_AP` | `20` | 🪔 медитация раз в сутки | :427 |
-| `FIRE_LANTERN_AMBER_DAYS` | `7` | янтарь раз в N суток | :428 |
-| `FIRE_PREDKI_NAME` | `'Предания предков'` |  | :431 |
-| `FIRE_PREDKI_HEAL` | `60` | +60 HP в бою | :432 |
-| `FIRE_PREDKI_REGEN` | `50` | регенерация: 50% от лечения | :433 |
-| `FIRE_PREDKI_REGEN_TURNS` | `4` | разлитая на 4 хода (нестандарт!) | :434 |
-| `FIRE_PREDKI_DODGE_PCT` | `5` | суточный баф: уворот +5% | :435 |
-| `FIRE_PREDKI_DODGE_HOURS` | `24` | длительность бафа (не продлевается) | :436 |
-| `CLAN_BUILDING_TYPES` | `{'house': {'name': 'Дом Клана', 'slots': 2, 'max_level': 2, 'days': 2, 'price_nm': 3000, 'required': {'Доска': 60, 'Бревна': 20, 'Железная руда': 15}}, 'manor': {'name': 'Клановое поместье', 'slots…` |  | :438 |
-| `CLAN_BUILDING_NO_RESOURCES_MULT` | `2` |  | :453 |
-| `CLAN_EXPANSION_TYPES` | `('kitchen', 'workbench', 'shower', 'garden', 'library', 'shop', 'tree')` |  | :455 |
-| `CLAN_EXPANSION_INFO` | `{'kitchen': {'name': 'Кухня', 'icon': '🍳', 'desc': 'Готовка по выученным рецептам; уровень задаёт доступные блюда.'}, 'workbench': {'name': 'Крафтовый стол', 'icon': '🛠', 'desc': 'Крафт снаряжения …` |  | :457 |
-| `FIRE_TREE_CLAN_MEDIT_AP` | `20` | 🧘 медитация у Древа (в доп. к домашней) | :481 |
-| `FIRE_TREE_CLAN_ESSENCE_NAME` | `'Эссенция Памяти'` |  | :482 |
-| `FIRE_TREE_CLAN_ESSENCE_DAYS` | `30` | раз в 30 дней (от установки/сбора) | :483 |
-| `FIRE_TREE_CLAN_ESSENCE_SELL` | `500` | продажа кристалла на скупке | :484 |
-| `CLAN_EXPANSION_UPGRADE` | `{2: {'nm': 1500, 'required': {'Доска': 20, 'Железная руда': 10}}, 3: {'nm': 4000, 'required': {'Доска': 50, 'Железная руда': 30}}, 4: {'nm': 9000, 'required': {'Доска': 100, 'Железная руда': 60}}}` |  | :486 |
-| `CLAN_SHOWER_AP_BY_LEVEL` | `{1: 25, 2: 50, 3: 75, 4: 100}` |  | :494 |
-| `CLAN_SHOWER_SOBER_MINUTES` | `{1: 60, 2: 120, 3: 180, 4: 240}` |  | :495 |
-| `CLAN_GARDEN_PLOTS` | `{1: 2, 2: 3, 3: 4, 4: 6}` |  | :497 |
-| `CLAN_SHOP_DAILY_LIMIT` | `3` |  | :498 |
-| `CLAN_SHOP_DISCOUNT` | `10` |  | :499 |
-| `BOT_TOKEN` | `os.getenv('BOT_TOKEN')` |  | :501 |
-| `ADMIN_IDS` | `[int(x) for x in os.getenv('ADMIN_IDS', '').split(',') if x.strip()]` |  | :502 |
-| `_news_raw` | `os.getenv('NEWS_CHAT_ID', '').strip()` |  | :505 |
-| `NEWS_CHAT_ID` | `int(_news_raw) if _news_raw.lstrip('-').isdigit() else None` |  | :506 |
-| `DB_PATH` | `os.getenv('DATABASE_PATH', 'database/nordmark.db')` |  | :509 |
-| `FSM_STORAGE_PATH` | `os.getenv('FSM_STORAGE_PATH', '').strip() or os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), 'fsm')` |  | :518 |
-| `REPORT_DAY_START_MINUTE` | `0` |  | :528 |
-| `RANKS` | `[('Рекрут', 0), ('Рядовой', 100), ('Ефрейтор', 350), ('Капрал', 500), ('Сержант', 850), ('Старший Сержант', 1500), ('Лейтенант', 2500), ('Старший Лейтенант', 4040), ('Капитан', 6000), ('Майор', 850…` |  | :530 |
-| `MAX_SELF_RANK_TROOPS` | `4040` |  | :551 |
-| `ACTIVITY_XP_DAILY_CAP` | `50` |  | :556 |
-| `ACTIVITY_XP_LIGHT_CUTOFF_RANK` | `'Старший Сержант'` |  | :559 |
-| `ACTIVITY_XP_MINE_ORE` | `4` | удачный удар киркой (руда, огненная руда) до Старшего Сержанта | :560 |
-| `ACTIVITY_XP_MINE_ORE_SENIOR` | `2` | то же с Старшего Сержанта и выше | :561 |
-| `ACTIVITY_XP_LOGGING_WOOD` | `4` | удачная рубка (бревно) до Старшего Сержанта, сильное | :562 |
-| `ACTIVITY_XP_LOGGING_WOOD_SENIOR` | `2` | то же с Старшего Сержанта и выше | :563 |
-| `ACTIVITY_XP_FOREST_FIND` | `1` | найденный гриб или ягода, лёгкое | :564 |
-| `ACTIVITY_XP_FISH_CATCH` | `1` | удачная поклёвка в озере и водохранилище, лёгкое | :565 |
-| `ACTIVITY_XP_DUNGEON_ENEMY` | `1` | обычный враг в подземелье, сильное | :566 |
-| `ACTIVITY_XP_DUNGEON_BOSS` | `2` | капитан или король в подземелье, сильное | :567 |
-| `ACTIVITY_XP_BEASTS` | `{'boar': (1, False), 'bear': (2, False), 'mollusk': (1, True), 'bat': (1, True), 'snake': (1, True), 'owl': (1, True)}` |  | :571 |
-| `AUTO_RANK_NAMES` | `('Рекрут', 'Рядовой', 'Ефрейтор', 'Капрал', 'Сержант', 'Старший Сержант', 'Лейтенант', 'Старший Лейтенант')` |  | :581 |
-| `AWARD_MAX_SHOP_DISCOUNT` | `40` |  | :588 |
-| `AWARD_MIN_REPORT_TAX` | `5` |  | :589 |
-| `REPORT_TAX_MIN_PERCENT` | `5` |  | :591 |
-| `PASSPORT_CATEGORY` | `'documents'` |  | :597 |
-| `RANK_STATUS_TAGS` | `{'Ефрейтор': 'pilot2', 'Старший Сержант': 'pilot1', 'Старший Лейтенант': 'veteran', 'Майор': 'master_pilot', 'Полковник': 'ace'}` |  | :599 |
-| `LEGIONER_ACCESS_CAP_ORDER` | `5` |  | :612 |
-| `RANK_DAMAGE_TIERS` | `{'ace': (4, 8), 'master_pilot': (3, 5), 'veteran': (2, 4), 'pilot1': (1, 3), 'pilot2': (1, 2), 'recruit': (1, 1), 'tourist': (0, 1)}` |  | :618 |
-| `RANK_CRIT_CHANCE` | `{'ace': 7.5, 'master_pilot': 6.0, 'veteran': 4.5, 'pilot1': 3.0, 'pilot2': 1.5, 'recruit': 0.0, 'tourist': 0.0}` |  | :636 |
-| `PILOT_CRIT_MULT` | `1.4` |  | :650 |
-| `PILOT_NO_WEAPON_DMG` | `(1, 1)` |  | :653 |
-| `DUEL_ZONE_LABELS` | `{'head': 'Голова', 'body': 'Тело', 'hands': 'Руки', 'legs': 'Ноги'}` |  | :660 |
-| `DUEL_ZONE_EMOJI` | `{'head': '🧠', 'body': '🫀', 'hands': '✊', 'legs': '🦵'}` |  | :666 |
-| `DUEL_AP_COST` | `15` | списывается с обоих при старте боя | :672 |
-| `DUEL_RATING_WIN` | `2` | рейтинг за победу | :673 |
-| `DUEL_RATING_LOSS` | `-3` | рейтинг за поражение | :674 |
-| `DUEL_RATING_DRAW` | `0` | рейтинг за ничью | :675 |
-| `DUEL_RATING_FORFEIT` | `-1` | рейтинг тому, кто покинул бой («Покинуть дуэль») | :676 |
-| `DUEL_RATING_FORFEIT_WIN` | `1` | рейтинг сопернику, если противник покинул бой (меньше чистой победы) | :677 |
-| `DUEL_MIN_DAMAGE` | `1` | минимум урона за попавший (не уклонённый) удар | :678 |
-| `DUEL_GUARD_REDUCTION` | `0.5` | доля урона, остающаяся при угаданной зоне защиты | :679 |
-| `DUEL_HEAL_BETWEEN` | `0` | восстановление HP между раундами (пока нет) | :680 |
-| `DUEL_CHALLENGE_TIMEOUT_SEC` | `120` | сколько живёт неотвеченный вызов | :681 |
-| `DUEL_STALE_SEC` | `1800` | зависшая дуэль авто-завершается как void | :682 |
-| `DUEL_GLOVES_NAME` | `'Дуэльные перчатки'` |  | :683 |
-| `DUEL_GLOVES_DAMAGE` | `7` |  | :684 |
-| `DUEL_GLOVES_PRICE` | `200` |  | :685 |
-| `DUEL_GLOVES_SELL` | `100` |  | :686 |
-| `DUEL_CLUB_CARD_NAME` | `'Клубная карта «Дом Дуэлей»'` |  | :687 |
-| `DUEL_CLUB_CARD_PRICE` | `150` |  | :688 |
-| `DUEL_CLUB_CARD_SELL` | `75` |  | :689 |
-| `DUEL_CLUB_CARD_DAYS` | `30` |  | :690 |
-| `DUEL_ACCESS_TAG` | `'pilot2'` |  | :693 |
-| `RARITY_LEVELS` | `{1: 'Обычный', 2: 'Качественный', 3: 'Редкий', 4: 'Шедевр', 5: 'Легендарный'}` |  | :695 |
-| `SALE_CONFIRM_MIN_RARITY` | `3` |  | :704 |
-| `RARITY_EMOJI` | `{1: '⬜', 2: '🟩', 3: '🟦', 4: '🟪', 5: '🟧'}` |  | :706 |
-| `ITEM_CATEGORIES` | `{'documents': 'Документы', 'weapon': 'Оружие', 'consumable': 'Расходники', 'building': 'Недвижимость', 'housing': 'Жильё', 'furniture': 'Мебель и расширения', 'seeds': 'Семена', 'equipment': 'Одежд…` |  | :714 |
-| `MARKET_LICENSE_SLOTS` | `2` | доп. слоты при активной лицензии | :739 |
-| `MARKET_LICENSE_DAYS` | `30` | срок действия лицензии (дней) | :740 |
-| `MARKET_LICENSE_PRICE` | `500` | цена лицензии в НМ | :741 |
-| `DUNGEON_HEAL_HARD_LIMIT` | `10` | после этого — ×1/2 | :758 |
-| `DUNGEON_HEAL_SOFT_MULT` | `2 / 3` |  | :759 |
-| `DUNGEON_HEAL_HARD_MULT` | `1 / 2` |  | :760 |
-| `ESCAPE_HP_BONUS` | `20` |  | :775 |
-| `DUNGEON_SMOKE_ESCAPE` | `95` |  | :776 |
-| `DUNGEON_SMOKE_MAX` | `2` |  | :777 |
-| `DUNGEON_ESCAPE_DRUNK_MULT` | `0.5` |  | :780 |
-| `AP_MAX` | `150` |  | :782 |
-| `AP_DAILY_RECOVERY` | `100` |  | :783 |
-| `AP_BONUS_FROM_CONSUMABLE` | `50` |  | :784 |
-| `AP_DAILY_RESTORE_LIMIT` | `150` |  | :789 |
-| `AP_EXHAUSTED_MINUTES` | `2880` | 2 суток | :790 |
-| `AP_EXHAUSTED_DAILY_RECOVERY` | `75` | суточное восстановление в «истощении» | :791 |
-| `AP_EXHAUSTED_MAX_AP` | `90` | максимум ОД в «истощении» | :792 |
-| `FIRE_LANTERN_EXHAUST_REDUCE_PCT` | `50` |  | :794 |
-| `SEAWEED_DAILY_LIMIT` | `6` |  | :797 |
-| `DIGESTIVE_UPSET_MINUTES` | `1440` | 24 часа | :798 |
-| `ALCOHOL_WEAK_DRUNK_LIMIT` | `3` |  | :803 |
-| `ALCOHOL_WEAK_VERY_DRUNK_LIMIT` | `6` |  | :804 |
-| `ALCOHOL_STRONG_DRUNK_LIMIT` | `1` |  | :806 |
-| `ALCOHOL_STRONG_VERY_DRUNK_LIMIT` | `2` |  | :807 |
-| `DRUNK_MINUTES` | `60` |  | :808 |
-| `VERY_DRUNK_MINUTES` | `360` | 6 часов | :809 |
-| `DRINK_EFFECT_LABELS` | `{'alcohol_weak': '🍺 Слабоалкогольный: 3 шт/сутки — «пьян», 6 — «очень пьян»', 'alcohol_strong': '🥃 Крепкий алкоголь: 1 шт — «пьян», 2 — «очень пьян»', 'indigestion': '🤢 Вызывает «несварение» на сут…` |  | :812 |
-| `SPECIAL_DEPT_CODE_MIN_LEN` | `4` |  | :823 |
-| `SPECIAL_DEPT_CODE_MAX_LEN` | `8` |  | :824 |
-| `SPECIAL_DEPT_ATTEMPTS_LIMIT` | `3` | ошибок кода подряд | :825 |
-| `SPECIAL_DEPT_BLOCK_MINUTES` | `1440` | бан на 24 часа после 3 ошибок | :826 |
-| `FISH_AP_COST` | `3` | стоимость одного заброса удочки | :829 |
-| `FISH_BAIT_SEAWEED_CHANCE` | `8` |  | :832 |
-| `RESERVOIR_AP_COST` | `5` |  | :837 |
-| `FISH_WEIGHTS` | `[{'key': 'small', 'label': 'Мелкая', 'mult': 1.0, 'chance': 40}, {'key': 'medium', 'label': 'Средняя', 'mult': 1.15, 'chance': 40}, {'key': 'large', 'label': 'Большая', 'mult': 1.25, 'chance': 20}]` |  | :842 |
-| `COOKED_DISH_SHELF_DAYS` | `10` |  | :850 |
-| `RAW_FOOD_SHELF_DAYS` | `4` |  | :851 |
-| `COOKED_NON_FOOD` | `('Малая настойка здоровья', 'Улучшенная настойка здоровья', 'Энергетик', 'Бутылочка с ядом', 'Пиво "Мерцание Севера"')` |  | :852 |
-| `FISH_UNIT_MULT` | `1.15` |  | :855 |
-| `FISH_TREASURY_SALE_MULT` | `0.35` |  | :859 |
-| `FISH_TREASURY_DAILY_LIMIT` | `500` |  | :865 |
-| `MEAT_TREASURY_DAILY_LIMIT` | `300` |  | :868 |
-| `SUBPRODUCT_TREASURY_DAILY_LIMIT` | `300` |  | :869 |
-| `DISH_TREASURY_DAILY_LIMIT` | `400` |  | :870 |
-| `FOREST_AP_COST` | `4` | запасной цена поиска, если у зоны нет ap_cost в БД | :873 |
-| `FOREST_WINTER_AP_SURCHARGE` | `1` | зимой (сезон winter) каждая активность в лесу дороже на 1 ОД | :874 |
-| `FOREST_RESULT_DELAY` | `(5, 10)` | результат поиска через 5–10 секунд | :877 |
-| `FOREST_SOLD_DAILY_LIMIT` | `250` |  | :882 |
-| `FOREST_ALLOW_TOURISTS` | `False` |  | :887 |
-| `FOREST_BOAR_PITY_TARGET` | `12` |  | :890 |
-| `FOREST_BOAR_CHANCE` | `4.0` |  | :894 |
-| `CALLSIGN_PRICE` | `500` |  | :896 |
-| `PILOT_BASE_HP` | `100` |  | :898 |
-| `FOREST_BOAR_HP` | `40` |  | :903 |
-| `FOREST_BOAR_DMG` | `(4, 7)` |  | :904 |
-| `FOREST_BOAR_DODGE` | `15` |  | :905 |
-| `FOREST_BOAR_LOSS_AP` | `10` |  | :907 |
-| `FOREST_BOAR_LOOT` | `[('Мясо кабана', 50), ('Шкура кабана', 20), ('Клык кабана', 10), ('', 20)]` |  | :909 |
-| `FOREST_WHITE_WOLF_HP` | `120` |  | :921 |
-| `FOREST_WHITE_WOLF_DMG` | `(7, 12)` |  | :922 |
-| `FOREST_WHITE_WOLF_DODGE` | `20` |  | :923 |
-| `FOREST_WHITE_WOLF_LOSS_AP` | `15` |  | :925 |
-| `FOREST_WHITE_WOLF_CHANCE` | `2.0` |  | :926 |
-| `FOREST_WHITE_WOLF_PITY_TARGET` | `36` |  | :929 |
-| `FOREST_WHITE_WOLF_BLEED_CHANCE` | `30` |  | :931 |
-| `FOREST_WHITE_WOLF_BLEED_DMG` | `3` |  | :932 |
-| `FOREST_WHITE_WOLF_AUTOWIN_HP` | `20` |  | :934 |
-| `FOREST_WHITE_WOLF_SMALL_BLESSING` | `'внимание севера'` |  | :936 |
-| `FOREST_WHITE_WOLF_BIG_BLESSING` | `'благословение севера'` |  | :937 |
-| `FOREST_BOAR_SEED` | `{'key': 'boar', 'spot': 'forest', 'name': 'Дикий кабан', 'hp': FOREST_BOAR_HP, 'dmg_min': FOREST_BOAR_DMG[0], 'dmg_max': FOREST_BOAR_DMG[1], 'dodge': FOREST_BOAR_DODGE, 'loss_ap': FOREST_BOAR_LOSS_…` |  | :944 |
-| `FOREST_WHITE_WOLF_SEED` | `{'key': 'white_wolf', 'spot': 'forest', 'name': 'Белый Волк Севера', 'hp': FOREST_WHITE_WOLF_HP, 'dmg_min': FOREST_WHITE_WOLF_DMG[0], 'dmg_max': FOREST_WHITE_WOLF_DMG[1], 'dodge': FOREST_WHITE_WOLF…` |  | :969 |
-| `FOREST_BERRY_BLUEBERRY` | `'Горсть черники'` |  | :997 |
-| `FOREST_BERRY_RASPBERRY` | `'Горсть малины'` |  | :998 |
-| `FOREST_BERRY_STRAWBERRY` | `'Горсть земляники'` |  | :999 |
-| `FOREST_BEAR_SKIN_NAME` | `'Шкура медведя'` |  | :1000 |
-| `FOREST_BEAR_MEAT_NAME` | `'Мясо медведя'` |  | :1001 |
-| `FOREST_BEAR_LOOT` | `((FOREST_BEAR_MEAT_NAME, 30), (FOREST_BEAR_SKIN_NAME, 50))` |  | :1003 |
-| `FOREST_BERRY_TABLE` | `{'glade': ((FOREST_BERRY_BLUEBERRY, 50),), 'clearing': ((FOREST_BERRY_BLUEBERRY, 40), (FOREST_BERRY_RASPBERRY, 25), (FOREST_BERRY_STRAWBERRY, 20), ('bear', 5), (FIRE_BERRY_NAME, 10))}` |  | :1006 |
-| `FOREST_BEAR_SEED` | `{'key': 'bear', 'spot': 'forest', 'name': 'Медведь', 'hp': round(FOREST_BOAR_HP * 1.5), 'dmg_min': round(FOREST_BOAR_DMG[0] * 1.5), 'dmg_max': round(FOREST_BOAR_DMG[1] * 1.5), 'dodge': FOREST_BOAR_…` |  | :1013 |
-| `CLAN_CAPE_NAME` | `'Клановая накидка'` |  | :1035 |
-| `CLAN_CAPE_DODGE` | `2` | +% уклонения, пока накидка надета | :1036 |
-| `MOLLUSK_SEED` | `{'key': 'mollusk', 'spot': 'reservoir', 'name': 'Мутировавший моллюск', 'hp': 24, 'dmg_min': 5, 'dmg_max': 9, 'dodge': 20, 'loss_ap': 12, 'chance': 4, 'pity_target': 0, 'reward_nm': 0, 'photo_key':…` |  | :1039 |
-| `MOLLUSK_ITEM_SEEDS` | `[('Мясо моллюска', 'Плотное мясо мутировавшего моллюска. В сыром виде есть нельзя — прожарь на кухне.', 120, 60, 2, 'resource', 0), ('Жемчужина', 'Редчайшая жемчужина из раковины мутировавшего молл…` |  | :1062 |
-| `MOLLUSK_ENEMY_DROPS` | `('Мясо моллюска', 'Жемчужина')` |  | :1074 |
-| `MINE_AP_COST` | `12` | стоимость одной попытки добычи | :1083 |
-| `MINE_BASE_CHANCE` | `60` | базовый шанс успеха без бонуса кирки (PLAN:432) | :1084 |
-| `MINE_PICKAXE_BONUS_BY_RANK` | `(5, 10, 20, 30)` |  | :1086 |
-| `MINE_CHANCE_CAP` | `90` | потолок шанса успеха | :1087 |
-| `MINE_RESULT_DELAY` | `(7, 15)` | результат добычи через 7–15 секунд | :1088 |
-| `MINE_REQUIRED_STATUS` | `'pilot2'` | вход в копь — с «Пилота 2 класса» | :1089 |
-| `MINE_GEM_CAP` | `1` | из самоцветов за бой выпадает не больше одного | :1090 |
-| `MINE_PICKAXE_NAME` | `'Кирка'` |  | :1091 |
-| `MINE_PICKAXE2_NAME` | `'Кирка второго ранга'` |  | :1093 |
-| `MINE_PICKAXE2_ACH_LEVEL` | `2` |  | :1094 |
-| `MINE_ORE_NAME` | `'Железная руда'` |  | :1095 |
-| `MINE_LEVEL2_ORE_TARGET` | `1000` |  | :1097 |
-| `MINE_COAL_NAME` | `'Уголь'` |  | :1100 |
-| `MINE_SALT_ORE_NAME` | `'Солевая руда'` |  | :1101 |
-| `SALT_ITEM_NAME` | `'Соль'` |  | :1103 |
-| `SALT_PACKS_PER_ORE` | `3` |  | :1104 |
-| `STATE_CONTRACT_XP_REWARD` | `10` |  | :1106 |
-| `MINE_DOLOMITE_NAME` | `'Доломит'` |  | :1107 |
-| `MINE_PYRITE_NAME` | `'Пирит'` |  | :1108 |
-| `MINE_ORE_WEIGHTS_BY_RANK` | `{1: {MINE_COAL_NAME: 26, MINE_ORE_NAME: 17, MINE_SALT_ORE_NAME: 12, MINE_DOLOMITE_NAME: 7, MINE_PYRITE_NAME: 3}, 2: {MINE_COAL_NAME: 20, MINE_ORE_NAME: 16, MINE_SALT_ORE_NAME: 18, MINE_DOLOMITE_NAM…` |  | :1109 |
-| `MINE_MARKET_ORES` | `(MINE_ORE_NAME, MINE_COAL_NAME, MINE_SALT_ORE_NAME, MINE_DOLOMITE_NAME, MINE_PYRITE_NAME)` |  | :1117 |
-| `MARKET_PACK_SIZES` | `{MINE_ORE_NAME: 5, MINE_COAL_NAME: 5, MINE_SALT_ORE_NAME: 5, MINE_DOLOMITE_NAME: 5, MINE_PYRITE_NAME: 5}` |  | :1119 |
-| `MINE_BAT_KEY` | `'bat'` |  | :1123 |
-| `MINE_BAT_SPOT` | `'iron'` |  | :1124 |
-| `MINE_BAT_CHANCE` | `7.0` |  | :1125 |
-| `MINE_BAT_PITY_TARGET` | `12` |  | :1126 |
-| `MINE_BAT_SEED` | `{'key': MINE_BAT_KEY, 'spot': MINE_BAT_SPOT, 'name': 'Летучая мышь', 'hp': 22, 'dmg_min': 3, 'dmg_max': 7, 'dodge': 35, 'loss_ap': 15, 'chance': MINE_BAT_CHANCE, 'pity_target': MINE_BAT_PITY_TARGET…` |  | :1131 |
-| `MINE_WORM_KEY` | `'worm'` |  | :1157 |
-| `MINE_WORM_SPOT` | `'deep'` |  | :1158 |
-| `MINE_WORM_CHANCE` | `8.0` |  | :1159 |
-| `MINE_WORM_SEED` | `{'key': MINE_WORM_KEY, 'spot': MINE_WORM_SPOT, 'name': 'Червь', 'hp': 44, 'dmg_min': 6, 'dmg_max': 14, 'dodge': 0, 'armor': 2, 'loss_ap': 20, 'chance': MINE_WORM_CHANCE, 'pity_target': 0, 'reward_n…` |  | :1160 |
-| `MINE_L3_ORE_TARGET` | `6000` | руды второго уровня, которые откроют третий уровень (стартовое значение) | :1187 |
-| `MINE_ITEM_SEEDS` | `[(MINE_PICKAXE2_NAME, 'Кирка второго ранга: закалённое полотно и удобная рукоять. Порода поддаётся заметно легче, а на втором уровне попытка стоит на 1 ОД меньше.', 450, 225, 2, 'mining', 0), (MINE…` |  | :1192 |
-| `MINE_SHOP_ITEMS` | `(MINE_PICKAXE_NAME, MINE_PICKAXE2_NAME)` |  | :1229 |
-| `MINE_L2_ORE_WEIGHTS` | `{'Жильный кварц': 32, 'Бокситы': 24, 'Марганцевая руда': 12, 'Хромит': 8, 'Медно-никелевая руда': 3, 'Самородный кобальт': 1}` |  | :1235 |
-| `MINE_L2_ITEM_SEEDS` | `[('Жильный кварц', 'Жильный кварц из глубоких штолен: чистый, нужен для электроники. Плавится с углем.', 50, 25, 2, 'resource', 0), ('Бокситы', 'Бокситовая руда: дешёвая и частая. Сама по себе почт…` |  | :1245 |
-| `MINE_L2_ORE_NAMES` | `tuple((seed[0] for seed in MINE_L2_ITEM_SEEDS))` |  | :1260 |
-| `MINE_ALL_ORE_NAMES` | `(MINE_ORE_NAME, MINE_COAL_NAME, MINE_SALT_ORE_NAME, MINE_DOLOMITE_NAME, MINE_PYRITE_NAME) + MINE_L2_ORE_NAMES` |  | :1261 |
-| `MINE_ENEMY_DROPS` | `('Изумруд', 'Рубин', 'Сапфир')` |  | :1265 |
-| `ON_HIT_EFFECTS` | `{'bleed': {'emoji': '🩸', 'title': 'Кровотечение', 'until_battle_end': True, 'params': (('chance', 'Шанс наложить, %', 'percent'), ('dmg', 'Урон, HP за ход', 'int')), 'hint': 'Раны сочатся кровью ка…` |  | :1274 |
-| `ON_HIT_KIND_ORDER` | `('bleed', 'poison', 'frostbite', 'state', 'lifesteal', 'armor_pierce')` |  | :1338 |
-| `ON_HIT_STATE_ROUNDS` | `{'оглушён': 3, 'ослеплён': 4}` |  | :1340 |
-| `CLAN_ROLES` | `{'leader': '👑 Глава клана', 'seneschal': '🛡 Сенешаль клана', 'banner': '🚩 Знаменосец клана', 'elder': '⭐ Старшина', 'member': '▪️ Пилот клана'}` |  | :1346 |
-| `CLAN_ROLE_ORDER` | `('leader', 'seneschal', 'banner', 'elder', 'member')` |  | :1353 |
-| `LOGGING_AP_COST` | `12` | стоимость одной попытки рубки | :1359 |
-| `LOGGING_BASE_CHANCE` | `35` | базовый шанс успеха без бонуса топора | :1360 |
-| `LOGGING_AXE_BONUS_PER_RANK` | `15` | надбавка к шансу за ступень топора | :1361 |
-| `LOGGING_CHANCE_CAP` | `90` | потолок шанса успеха | :1362 |
-| `GATHER_BAG_SIZE` | `100` |  | :1365 |
-| `LOGGING_AXE_SLIP_CHANCE` | `2` | шанс, что топор отскочит пилоту в плечо, % (целое — карточка мешка) | :1366 |
-| `ARM_HURT_ATTEMPTS` | `3` |  | :1368 |
-| `ARM_HURT_AP` | `3` |  | :1369 |
-| `ICE_COAT_RESOURCE_AP` | `1` |  | :1372 |
-| `LOGGING_RESULT_DELAY` | `(7, 15)` | результат рубки через 7–15 секунд | :1373 |
-| `LOGGING_AXE_NAME` | `'Топор'` |  | :1374 |
-| `LOGGING_WOOD_NAME` | `'Бревна'` |  | :1375 |
-| `LOGGING_PLANK_NAME` | `'Доска'` |  | :1381 |
-| `LOGGING_FIREWOOD_NAME` | `'Пак дров'` |  | :1382 |
-| `LOGGING_PLANK_YIELD` | `3` | досок из одного бревна | :1383 |
-| `LOGGING_PLANK_FEE` | `15` | НМ за распил одного бревна (в казну) | :1384 |
-| `LOGGING_FIREWOOD_YIELD` | `3` | паков дров из одного бревна | :1385 |
-| `LOGGING_FIREWOOD_AP_COST` | `4` | ОД за рубку дров из одного бревна | :1386 |
-| `ARTEL_QUEST_REP_MIN` | `50` | очков репутации артели, с которых открыто задание | :1390 |
-| `ARTEL_QUEST_COST` | `(('Грибные кубики', 20), ('Бутылка чистой воды', 3), ('Соль', 1))` |  | :1391 |
-| `ARTEL_SOUP_NAME` | `'Грибная похлёбка'` | блюдо; свиток его рецепта выдаётся за сдачу задания | :1392 |
-| `AXE_QUEST_REP_MIN` | `300` |  | :1395 |
-| `AXE_QUEST_COST` | `(('Жильный кварц', 2), ('Уголь', 2), ('Железная руда', 2), ('Пак дров', 1))` |  | :1396 |
-| `AXE_MASTER_NAME` | `'Топор Мастера Лесоруба'` |  | :1397 |
-| `AXE_MASTER_AP_BONUS` | `1` |  | :1398 |
-| `ARTEL_SOUP_ATTEMPTS` | `10` | попыток рубки деревьев с бафом после еды | :1399 |
-| `ARTEL_SOUP_AP_BONUS` | `2` | −ОД за попытку рубки деревьев во время баффа | :1400 |
-| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1404 |
-| `LOGGING_OWL_KEY` | `'owl'` |  | :1405 |
-| `LOGGING_SPOT` | `'logging'` |  | :1406 |
-| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1407 |
-| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1408 |
-| `LOGGING_OWL_CHANCE` | `3.0` |  | :1409 |
-| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1410 |
-| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1412 |
-| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1413 |
-| `LOGGING_OWL_FLEE_HP` | `20` |  | :1417 |
-| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1418 |
-| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1419 |
-| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1423 |
-| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1453 |
-| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1485 |
-| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1519 |
-| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1522 |
-| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1525 |
-| `REPORT_DAILY_LIMIT` | `3` |  | :1527 |
-| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1528 |
-| `NEWS_PUBLISH_BONUS` | `10` |  | :1532 |
-| `NEWS_PUBLISH_CAP` | `28` |  | :1533 |
-| `ROLE_SALARY_PAY_DAY` | `28` |  | :1536 |
-| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1541 |
-| `REPORT_MAX_TROOPS` | `1000000` |  | :1542 |
-| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1543 |
-| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1547 |
-| `REJECTED_REPORTS_PAGE` | `8` |  | :1548 |
-| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1551 |
-| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1552 |
-| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1553 |
-| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1558 |
-| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1559 |
-| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1560 |
-| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1563 |
-| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1566 |
-| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1569 |
-| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1572 |
-| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1573 |
-| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1576 |
-| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1577 |
-| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1582 |
+| `KNIGHTS_BALSAM_NAME` | `'Согревающий рыцарский бальзам'` |  | :299 |
+| `KNIGHTS_BALSAM_PRICE` | `30` |  | :300 |
+| `KNIGHTS_BALSAM_DODGE_PCT` | `3` | уворот +3% на весь бой (с врагом, против которого выпит) | :301 |
+| `KNIGHTS_KEY_NAME` | `'Ключ ледяного куба'` |  | :302 |
+| `KNIGHTS_KEY_PRICE` | `50` |  | :303 |
+| `FIRE_LAB_FORK_KEY` | `'city/fire_maze'` | развилка (вход/смерть/уход/финиш) | :306 |
+| `FIRE_LAB_WELL_KEY` | `'city/fire_well'` | Колодец | :307 |
+| `FIRE_LAB_TREE_KEY` | `'city/fire_tree'` | Древо Огня | :308 |
+| `FIRE_LAB_SCARECROW_BLIND_P` | `0.15` | Пугало: «сено в лицо» — ослепление | :313 |
+| `FIRE_LAB_APPLE_STUN_P` | `0.1` | Дитя Яблони: «яблочко» — оглушение | :314 |
+| `FIRE_LAB_CROW_BLIND_P` | `0.15` | Ворон: ослепление (как сова) | :315 |
+| `FIRE_LAB_HUB_SLOW_P` | `0.25` |  | :316 |
+| `FIRE_LAB_HUB_SLOW_ROUNDS` | `3` |  | :317 |
+| `FIRE_LAB_HUB_PLAYER_DODGE_PENALTY` | `35` |  | :318 |
+| `FIRE_LAB_HUB_ENEMY_DODGE_BONUS` | `10` |  | :319 |
+| `FIRE_LAB_BOSS_BURN_P` | `0.25` | Босс «Мистер Тыква»: поджиг игрока | :320 |
+| `FIRE_LAB_BOSS_BURN_DMG` | `2` | −HP/ход | :321 |
+| `FIRE_LAB_BOSS_BURN_ROUNDS` | `3` |  | :322 |
+| `FIRE_LAB_BOSS_MAX` | `2` | максимум встреч с боссом за заход | :323 |
+| `FIRE_LAB_ROOMS_MAX` | `25` | после 25 комнат-развилок выход автоматом | :324 |
+| `FIRE_LAB_TIER_MAX` | `10` | кап усилений | :327 |
+| `FIRE_LAB_TIER_HP_STEP` | `2` | +HP всем врагам за тир (1–4) | :328 |
+| `FIRE_LAB_TIER_HP_LAST` | `8` | 5-й тир: разово +8 (итого +16) | :329 |
+| `FIRE_LAB_TIER_HP_STEP_MID` | `4` | +HP всем врагам за тир (6–9) | :330 |
+| `FIRE_LAB_TIER_HP_10` | `16` | 10-й тир: разово +16 | :331 |
+| `FIRE_LAB_TIER_LOOT_STEP` | `0.02` | лут ×(1+2%) за тир (1–4, 6–9) | :332 |
+| `FIRE_LAB_RARE_MIN_RARITY` | `3` | редкий лут = предмет с полем редкости >= 3 («Редкий» и выше) | :333 |
+| `FIRE_LAB_RARE_TIER_BONUS` | `0.014` | редкий лут: +1.4 п.п. шанса за каждый тир (в долях) | :334 |
+| `FIRE_LAB_TIER_LOOT_LAST` | `0.1` | 5-й и 10-й тиры: ×(1+10%) | :335 |
+| `FIRE_LAB_WELL_MAX` | `3` | максимум посещений колодца за заход | :338 |
+| `FIRE_LAB_TREE_MAX` | `1` | древо — раз за заход | :339 |
+| `FIRE_LAB_ROOM_WEIGHTS` | `{(False, True): (('tree', 9), ('well', 6), ('enemy', 60)), (False, False): (('enemy', 65),), (True, True): (('tree', 9), ('well', 6), ('boss', 32), ('enemy', 41)), (True, False): (('boss', 32), ('e…` |  | :343 |
+| `FIRE_TREE_DMG_BONUS_PCT` | `15` | +15% урона | :352 |
+| `FIRE_TREE_REGEN_HP` | `1` | +1 HP после каждого удара игрока | :353 |
+| `FIRE_LAB_PATTERN_WELL` | `('L', 'L', 'S', 'S')` | ЛЛПП → Колодец (до 3) | :357 |
+| `FIRE_LAB_PATTERN_TREE` | `('L', 'L', 'S', 'S', 'R', 'R')` | ЛЛППНН → Древо Огня (1) | :358 |
+| `FIRE_LAB_WELL_FISH_TRIES` | `6` | попыток рыбалки за один визит в Колодец | :361 |
+| `FIRE_LAB_WELL_HEAL` | `50` | колодец: фиксированное лечение за визит, HP | :362 |
+| `FIRE_LAB_WELL_AP` | `10` | колодец: восстановление ОД за визит (не выше максимума) | :363 |
+| `FIRE_SET_REGEN_HP` | `1` | сет праздничной одежды+оружия: регенерация за ход в Лабиринте | :364 |
+| `FIRE_EXCHANGE_ENABLED` | `True` |  | :367 |
+| `FIRE_EXCHANGE_OFFERS` | `((FIRE_LAB_HAY_NAME, 3, FIRE_LAB_PIE_NAME, 1), (FIRE_LAB_BRANCH_NAME, 3, FIRE_LAB_CANDY_NAME, 1), (((FIRE_LAB_HAY_NAME, 15), (FIRE_LAB_BRANCH_NAME, 15)), 'Рецепт: Леденец из ягод', 1))` |  | :368 |
+| `FIRE_LAB_FISH_DELAY` | `(7, 15)` | колодец: поклёвка через N секунд (как на озере) | :376 |
+| `FIRE_LAB_NOBAIT_FIND_P` | `0.12` | колодец без наживки: шанс поднять что-то со дна (%/100) | :377 |
+| `FIRE_LAB_NOBAIT_FIND` | `((FIRE_WIRE_NAME, 35), (FIRE_LAB_HAY_NAME, 65))` | что поднимается без наживки (вес) | :378 |
+| `FIRE_LAB_FISH_OSETR_NAME` | `'Спектральная Латимерия'` | рыба 1 (rarity 2) | :383 |
+| `FIRE_LAB_FISH_SOUL_NAME` | `'Скелетная Арована'` | рыба 2 (rarity 3) | :384 |
+| `FIRE_LAB_FISH_CARP_NAME` | `'Пылающая Душа'` | рыба 3 (rarity 4, редкая) | :385 |
+| `FIRE_LAB_FISH_TABLE` | `((FIRE_LAB_FISH_OSETR_NAME, 60), (FIRE_LAB_FISH_SOUL_NAME, 25), (FIRE_LAB_FISH_CARP_NAME, 15))` | взвешенный выбор улова | :386 |
+| `FIRE_FISHER_ACH_KEY` | `'fire_fisher'` |  | :392 |
+| `FIRE_FISHER_THRESHOLD` | `3` |  | :393 |
+| `FIRE_FISHER_REWARD_NM` | `150` |  | :394 |
+| `FIRE_LAB_PIE_HEAL` | `15` |  | :396 |
+| `FIRE_LAB_CANDY_HEAL` | `12` |  | :397 |
+| `FIRE_PUMPKIN_NAME` | `'Тыква'` | плод; ингредиент пирога | :401 |
+| `FIRE_SUGAR_NAME` | `'Сахар'` | ингредиент пирога | :402 |
+| `FIRE_KEYS_DMG` | `2` |  | :403 |
+| `FIRE_KEYS_BLEED_P` | `15` |  | :404 |
+| `FIRE_KEYS_BLEED_DMG` | `2` |  | :405 |
+| `FIRE_CROWN_HEAL_BONUS_PCT` | `25` |  | :406 |
+| `FIRE_CLOAK_DODGE` | `5` |  | :407 |
+| `FIRE_GLOVES_DODGE` | `3` |  | :408 |
+| `FIRE_CANE_NAME` | `'Обжигающая трость'` | оружие: удар 3, поджог 20% | :409 |
+| `FIRE_CANE_DMG` | `3` |  | :410 |
+| `FIRE_CANE_BURN_P` | `20` |  | :411 |
+| `FIRE_CANE_BURN_DMG` | `2` |  | :412 |
+| `FIRE_CANE_BURN_ROUNDS` | `3` |  | :413 |
+| `FIRE_LANTERN_NAME` | `'Лампа Круговорота'` | награда за «Чтящего Предков» (Ф4б) | :414 |
+| `FIRE_MUSHROOM_NAME` | `'Огненный гриб'` | гриб леса; только пожертвование | :417 |
+| `FIRE_BERRY_NAME` | `'Горсть Пылающих ягод'` | ягода леса (прогалина); только пожертвование | :418 |
+| `FIRE_ORE_NAME` | `'Пламенная руда'` | добыча шахты; только пожертвование | :419 |
+| `FIRE_ORE_CHANCE` | `15` | % за один удар киркой | :420 |
+| `FIRE_TALISMAN_NAME` | `'Талисман памяти'` | награда за полное пожертвование: +1 регенерация за ход | :421 |
+| `FIRE_TALISMAN_REGEN` | `1` |  | :422 |
+| `FIRE_SPOILED_FOOD_NAME` | `'Испорченная еда'` | один предмет для любой испорченной съедобной еды | :423 |
+| `FIRE_TREE_DONATION` | `((FIRE_MUSHROOM_NAME, 2), (FIRE_BERRY_NAME, 2), (FIRE_ORE_NAME, 1))` |  | :425 |
+| `FIRE_DONATION_ONLY` | `(FIRE_MUSHROOM_NAME, FIRE_BERRY_NAME, FIRE_ORE_NAME)` |  | :431 |
+| `FIRE_AMBER_NAME` | `'Пламя Памяти'` | янтарь из Лампы (Ф4б), продам 100 НМ | :432 |
+| `FIRE_LANTERN_MEDIT_AP` | `20` | 🪔 медитация раз в сутки | :433 |
+| `FIRE_LANTERN_AMBER_DAYS` | `7` | янтарь раз в N суток | :434 |
+| `FIRE_PREDKI_NAME` | `'Предания предков'` |  | :437 |
+| `FIRE_PREDKI_HEAL` | `60` | +60 HP в бою | :438 |
+| `FIRE_PREDKI_REGEN` | `50` | регенерация: 50% от лечения | :439 |
+| `FIRE_PREDKI_REGEN_TURNS` | `4` | разлитая на 4 хода (нестандарт!) | :440 |
+| `FIRE_PREDKI_DODGE_PCT` | `5` | суточный баф: уворот +5% | :441 |
+| `FIRE_PREDKI_DODGE_HOURS` | `24` | длительность бафа (не продлевается) | :442 |
+| `CLAN_BUILDING_TYPES` | `{'house': {'name': 'Дом Клана', 'slots': 2, 'max_level': 2, 'days': 2, 'price_nm': 3000, 'required': {'Доска': 60, 'Бревна': 20, 'Железная руда': 15}}, 'manor': {'name': 'Клановое поместье', 'slots…` |  | :444 |
+| `CLAN_BUILDING_NO_RESOURCES_MULT` | `2` |  | :459 |
+| `CLAN_EXPANSION_TYPES` | `('kitchen', 'workbench', 'shower', 'garden', 'library', 'shop', 'tree')` |  | :461 |
+| `CLAN_EXPANSION_INFO` | `{'kitchen': {'name': 'Кухня', 'icon': '🍳', 'desc': 'Готовка по выученным рецептам; уровень задаёт доступные блюда.'}, 'workbench': {'name': 'Крафтовый стол', 'icon': '🛠', 'desc': 'Крафт снаряжения …` |  | :463 |
+| `FIRE_TREE_CLAN_MEDIT_AP` | `20` | 🧘 медитация у Древа (в доп. к домашней) | :487 |
+| `FIRE_TREE_CLAN_ESSENCE_NAME` | `'Эссенция Памяти'` |  | :488 |
+| `FIRE_TREE_CLAN_ESSENCE_DAYS` | `30` | раз в 30 дней (от установки/сбора) | :489 |
+| `FIRE_TREE_CLAN_ESSENCE_SELL` | `500` | продажа кристалла на скупке | :490 |
+| `CLAN_EXPANSION_UPGRADE` | `{2: {'nm': 1500, 'required': {'Доска': 20, 'Железная руда': 10}}, 3: {'nm': 4000, 'required': {'Доска': 50, 'Железная руда': 30}}, 4: {'nm': 9000, 'required': {'Доска': 100, 'Железная руда': 60}}}` |  | :492 |
+| `CLAN_SHOWER_AP_BY_LEVEL` | `{1: 25, 2: 50, 3: 75, 4: 100}` |  | :500 |
+| `CLAN_SHOWER_SOBER_MINUTES` | `{1: 60, 2: 120, 3: 180, 4: 240}` |  | :501 |
+| `CLAN_GARDEN_PLOTS` | `{1: 2, 2: 3, 3: 4, 4: 6}` |  | :503 |
+| `CLAN_SHOP_DAILY_LIMIT` | `3` |  | :504 |
+| `CLAN_SHOP_DISCOUNT` | `10` |  | :505 |
+| `BOT_TOKEN` | `os.getenv('BOT_TOKEN')` |  | :507 |
+| `ADMIN_IDS` | `[int(x) for x in os.getenv('ADMIN_IDS', '').split(',') if x.strip()]` |  | :508 |
+| `_news_raw` | `os.getenv('NEWS_CHAT_ID', '').strip()` |  | :511 |
+| `NEWS_CHAT_ID` | `int(_news_raw) if _news_raw.lstrip('-').isdigit() else None` |  | :512 |
+| `DB_PATH` | `os.getenv('DATABASE_PATH', 'database/nordmark.db')` |  | :515 |
+| `FSM_STORAGE_PATH` | `os.getenv('FSM_STORAGE_PATH', '').strip() or os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), 'fsm')` |  | :524 |
+| `REPORT_DAY_START_MINUTE` | `0` |  | :534 |
+| `RANKS` | `[('Рекрут', 0), ('Рядовой', 100), ('Ефрейтор', 350), ('Капрал', 500), ('Сержант', 850), ('Старший Сержант', 1500), ('Лейтенант', 2500), ('Старший Лейтенант', 4040), ('Капитан', 6000), ('Майор', 850…` |  | :536 |
+| `MAX_SELF_RANK_TROOPS` | `4040` |  | :557 |
+| `ACTIVITY_XP_DAILY_CAP` | `50` |  | :562 |
+| `ACTIVITY_XP_LIGHT_CUTOFF_RANK` | `'Старший Сержант'` |  | :565 |
+| `ACTIVITY_XP_MINE_ORE` | `4` | удачный удар киркой (руда, огненная руда) до Старшего Сержанта | :566 |
+| `ACTIVITY_XP_MINE_ORE_SENIOR` | `2` | то же с Старшего Сержанта и выше | :567 |
+| `ACTIVITY_XP_LOGGING_WOOD` | `4` | удачная рубка (бревно) до Старшего Сержанта, сильное | :568 |
+| `ACTIVITY_XP_LOGGING_WOOD_SENIOR` | `2` | то же с Старшего Сержанта и выше | :569 |
+| `ACTIVITY_XP_FOREST_FIND` | `1` | найденный гриб или ягода, лёгкое | :570 |
+| `ACTIVITY_XP_FISH_CATCH` | `1` | удачная поклёвка в озере и водохранилище, лёгкое | :571 |
+| `ACTIVITY_XP_DUNGEON_ENEMY` | `1` | обычный враг в подземелье, сильное | :572 |
+| `ACTIVITY_XP_DUNGEON_BOSS` | `2` | капитан или король в подземелье, сильное | :573 |
+| `ACTIVITY_XP_BEASTS` | `{'boar': (1, False), 'bear': (2, False), 'mollusk': (1, True), 'bat': (1, True), 'snake': (1, True), 'owl': (1, True)}` |  | :577 |
+| `AUTO_RANK_NAMES` | `('Рекрут', 'Рядовой', 'Ефрейтор', 'Капрал', 'Сержант', 'Старший Сержант', 'Лейтенант', 'Старший Лейтенант')` |  | :587 |
+| `AWARD_MAX_SHOP_DISCOUNT` | `40` |  | :594 |
+| `AWARD_MIN_REPORT_TAX` | `5` |  | :595 |
+| `REPORT_TAX_MIN_PERCENT` | `5` |  | :597 |
+| `PASSPORT_CATEGORY` | `'documents'` |  | :603 |
+| `RANK_STATUS_TAGS` | `{'Ефрейтор': 'pilot2', 'Старший Сержант': 'pilot1', 'Старший Лейтенант': 'veteran', 'Майор': 'master_pilot', 'Полковник': 'ace'}` |  | :605 |
+| `LEGIONER_ACCESS_CAP_ORDER` | `5` |  | :618 |
+| `RANK_DAMAGE_TIERS` | `{'ace': (4, 8), 'master_pilot': (3, 5), 'veteran': (2, 4), 'pilot1': (1, 3), 'pilot2': (1, 2), 'recruit': (1, 1), 'tourist': (0, 1)}` |  | :624 |
+| `RANK_CRIT_CHANCE` | `{'ace': 7.5, 'master_pilot': 6.0, 'veteran': 4.5, 'pilot1': 3.0, 'pilot2': 1.5, 'recruit': 0.0, 'tourist': 0.0}` |  | :642 |
+| `PILOT_CRIT_MULT` | `1.4` |  | :656 |
+| `PILOT_NO_WEAPON_DMG` | `(1, 1)` |  | :659 |
+| `DUEL_ZONE_LABELS` | `{'head': 'Голова', 'body': 'Тело', 'hands': 'Руки', 'legs': 'Ноги'}` |  | :666 |
+| `DUEL_ZONE_EMOJI` | `{'head': '🧠', 'body': '🫀', 'hands': '✊', 'legs': '🦵'}` |  | :672 |
+| `DUEL_AP_COST` | `15` | списывается с обоих при старте боя | :678 |
+| `DUEL_RATING_WIN` | `2` | рейтинг за победу | :679 |
+| `DUEL_RATING_LOSS` | `-3` | рейтинг за поражение | :680 |
+| `DUEL_RATING_DRAW` | `0` | рейтинг за ничью | :681 |
+| `DUEL_RATING_FORFEIT` | `-1` | рейтинг тому, кто покинул бой («Покинуть дуэль») | :682 |
+| `DUEL_RATING_FORFEIT_WIN` | `1` | рейтинг сопернику, если противник покинул бой (меньше чистой победы) | :683 |
+| `DUEL_MIN_DAMAGE` | `1` | минимум урона за попавший (не уклонённый) удар | :684 |
+| `DUEL_GUARD_REDUCTION` | `0.5` | доля урона, остающаяся при угаданной зоне защиты | :685 |
+| `DUEL_HEAL_BETWEEN` | `0` | восстановление HP между раундами (пока нет) | :686 |
+| `DUEL_CHALLENGE_TIMEOUT_SEC` | `120` | сколько живёт неотвеченный вызов | :687 |
+| `DUEL_STALE_SEC` | `1800` | зависшая дуэль авто-завершается как void | :688 |
+| `DUEL_GLOVES_NAME` | `'Дуэльные перчатки'` |  | :689 |
+| `DUEL_GLOVES_DAMAGE` | `7` |  | :690 |
+| `DUEL_GLOVES_PRICE` | `200` |  | :691 |
+| `DUEL_GLOVES_SELL` | `100` |  | :692 |
+| `DUEL_CLUB_CARD_NAME` | `'Клубная карта «Дом Дуэлей»'` |  | :693 |
+| `DUEL_CLUB_CARD_PRICE` | `150` |  | :694 |
+| `DUEL_CLUB_CARD_SELL` | `75` |  | :695 |
+| `DUEL_CLUB_CARD_DAYS` | `30` |  | :696 |
+| `DUEL_ACCESS_TAG` | `'pilot2'` |  | :699 |
+| `RARITY_LEVELS` | `{1: 'Обычный', 2: 'Качественный', 3: 'Редкий', 4: 'Шедевр', 5: 'Легендарный'}` |  | :701 |
+| `SALE_CONFIRM_MIN_RARITY` | `3` |  | :710 |
+| `RARITY_EMOJI` | `{1: '⬜', 2: '🟩', 3: '🟦', 4: '🟪', 5: '🟧'}` |  | :712 |
+| `ITEM_CATEGORIES` | `{'documents': 'Документы', 'weapon': 'Оружие', 'consumable': 'Расходники', 'building': 'Недвижимость', 'housing': 'Жильё', 'furniture': 'Мебель и расширения', 'seeds': 'Семена', 'equipment': 'Одежд…` |  | :720 |
+| `MARKET_LICENSE_SLOTS` | `2` | доп. слоты при активной лицензии | :745 |
+| `MARKET_LICENSE_DAYS` | `30` | срок действия лицензии (дней) | :746 |
+| `MARKET_LICENSE_PRICE` | `500` | цена лицензии в НМ | :747 |
+| `DUNGEON_HEAL_HARD_LIMIT` | `10` | после этого — ×1/2 | :764 |
+| `DUNGEON_HEAL_SOFT_MULT` | `2 / 3` |  | :765 |
+| `DUNGEON_HEAL_HARD_MULT` | `1 / 2` |  | :766 |
+| `ESCAPE_HP_BONUS` | `20` |  | :781 |
+| `DUNGEON_SMOKE_ESCAPE` | `95` |  | :782 |
+| `DUNGEON_SMOKE_MAX` | `2` |  | :783 |
+| `DUNGEON_ESCAPE_DRUNK_MULT` | `0.5` |  | :786 |
+| `AP_MAX` | `150` |  | :788 |
+| `AP_DAILY_RECOVERY` | `100` |  | :789 |
+| `AP_BONUS_FROM_CONSUMABLE` | `50` |  | :790 |
+| `AP_DAILY_RESTORE_LIMIT` | `150` |  | :795 |
+| `AP_EXHAUSTED_MINUTES` | `2880` | 2 суток | :796 |
+| `AP_EXHAUSTED_DAILY_RECOVERY` | `75` | суточное восстановление в «истощении» | :797 |
+| `AP_EXHAUSTED_MAX_AP` | `90` | максимум ОД в «истощении» | :798 |
+| `FIRE_LANTERN_EXHAUST_REDUCE_PCT` | `50` |  | :800 |
+| `SEAWEED_DAILY_LIMIT` | `6` |  | :803 |
+| `DIGESTIVE_UPSET_MINUTES` | `1440` | 24 часа | :804 |
+| `ALCOHOL_WEAK_DRUNK_LIMIT` | `3` |  | :809 |
+| `ALCOHOL_WEAK_VERY_DRUNK_LIMIT` | `6` |  | :810 |
+| `ALCOHOL_STRONG_DRUNK_LIMIT` | `1` |  | :812 |
+| `ALCOHOL_STRONG_VERY_DRUNK_LIMIT` | `2` |  | :813 |
+| `DRUNK_MINUTES` | `60` |  | :814 |
+| `VERY_DRUNK_MINUTES` | `360` | 6 часов | :815 |
+| `DRINK_EFFECT_LABELS` | `{'alcohol_weak': '🍺 Слабоалкогольный: 3 шт/сутки — «пьян», 6 — «очень пьян»', 'alcohol_strong': '🥃 Крепкий алкоголь: 1 шт — «пьян», 2 — «очень пьян»', 'indigestion': '🤢 Вызывает «несварение» на сут…` |  | :818 |
+| `SPECIAL_DEPT_CODE_MIN_LEN` | `4` |  | :829 |
+| `SPECIAL_DEPT_CODE_MAX_LEN` | `8` |  | :830 |
+| `SPECIAL_DEPT_ATTEMPTS_LIMIT` | `3` | ошибок кода подряд | :831 |
+| `SPECIAL_DEPT_BLOCK_MINUTES` | `1440` | бан на 24 часа после 3 ошибок | :832 |
+| `FISH_AP_COST` | `3` | стоимость одного заброса удочки | :835 |
+| `FISH_BAIT_SEAWEED_CHANCE` | `8` |  | :838 |
+| `RESERVOIR_AP_COST` | `5` |  | :843 |
+| `FISH_WEIGHTS` | `[{'key': 'small', 'label': 'Мелкая', 'mult': 1.0, 'chance': 40}, {'key': 'medium', 'label': 'Средняя', 'mult': 1.15, 'chance': 40}, {'key': 'large', 'label': 'Большая', 'mult': 1.25, 'chance': 20}]` |  | :848 |
+| `COOKED_DISH_SHELF_DAYS` | `10` |  | :856 |
+| `RAW_FOOD_SHELF_DAYS` | `4` |  | :857 |
+| `COOKED_NON_FOOD` | `('Малая настойка здоровья', 'Улучшенная настойка здоровья', 'Энергетик', 'Бутылочка с ядом', 'Пиво "Мерцание Севера"')` |  | :858 |
+| `FISH_UNIT_MULT` | `1.15` |  | :861 |
+| `FISH_TREASURY_SALE_MULT` | `0.35` |  | :865 |
+| `FISH_TREASURY_DAILY_LIMIT` | `500` |  | :871 |
+| `MEAT_TREASURY_DAILY_LIMIT` | `300` |  | :874 |
+| `SUBPRODUCT_TREASURY_DAILY_LIMIT` | `300` |  | :875 |
+| `DISH_TREASURY_DAILY_LIMIT` | `400` |  | :876 |
+| `FOREST_AP_COST` | `4` | запасной цена поиска, если у зоны нет ap_cost в БД | :879 |
+| `FOREST_WINTER_AP_SURCHARGE` | `1` | зимой (сезон winter) каждая активность в лесу дороже на 1 ОД | :880 |
+| `FOREST_RESULT_DELAY` | `(5, 10)` | результат поиска через 5–10 секунд | :883 |
+| `FOREST_SOLD_DAILY_LIMIT` | `250` |  | :888 |
+| `FOREST_ALLOW_TOURISTS` | `False` |  | :893 |
+| `FOREST_BOAR_PITY_TARGET` | `12` |  | :896 |
+| `FOREST_BOAR_CHANCE` | `4.0` |  | :900 |
+| `CALLSIGN_PRICE` | `500` |  | :902 |
+| `PILOT_BASE_HP` | `100` |  | :904 |
+| `FOREST_BOAR_HP` | `40` |  | :909 |
+| `FOREST_BOAR_DMG` | `(4, 7)` |  | :910 |
+| `FOREST_BOAR_DODGE` | `15` |  | :911 |
+| `FOREST_BOAR_LOSS_AP` | `10` |  | :913 |
+| `FOREST_BOAR_LOOT` | `[('Мясо кабана', 50), ('Шкура кабана', 20), ('Клык кабана', 10), ('', 20)]` |  | :915 |
+| `FOREST_WHITE_WOLF_HP` | `120` |  | :927 |
+| `FOREST_WHITE_WOLF_DMG` | `(7, 12)` |  | :928 |
+| `FOREST_WHITE_WOLF_DODGE` | `20` |  | :929 |
+| `FOREST_WHITE_WOLF_LOSS_AP` | `15` |  | :931 |
+| `FOREST_WHITE_WOLF_CHANCE` | `2.0` |  | :932 |
+| `FOREST_WHITE_WOLF_PITY_TARGET` | `36` |  | :935 |
+| `FOREST_WHITE_WOLF_BLEED_CHANCE` | `30` |  | :937 |
+| `FOREST_WHITE_WOLF_BLEED_DMG` | `3` |  | :938 |
+| `FOREST_WHITE_WOLF_AUTOWIN_HP` | `20` |  | :940 |
+| `FOREST_WHITE_WOLF_SMALL_BLESSING` | `'внимание севера'` |  | :942 |
+| `FOREST_WHITE_WOLF_BIG_BLESSING` | `'благословение севера'` |  | :943 |
+| `FOREST_BOAR_SEED` | `{'key': 'boar', 'spot': 'forest', 'name': 'Дикий кабан', 'hp': FOREST_BOAR_HP, 'dmg_min': FOREST_BOAR_DMG[0], 'dmg_max': FOREST_BOAR_DMG[1], 'dodge': FOREST_BOAR_DODGE, 'loss_ap': FOREST_BOAR_LOSS_…` |  | :950 |
+| `FOREST_WHITE_WOLF_SEED` | `{'key': 'white_wolf', 'spot': 'forest', 'name': 'Белый Волк Севера', 'hp': FOREST_WHITE_WOLF_HP, 'dmg_min': FOREST_WHITE_WOLF_DMG[0], 'dmg_max': FOREST_WHITE_WOLF_DMG[1], 'dodge': FOREST_WHITE_WOLF…` |  | :975 |
+| `FOREST_BERRY_BLUEBERRY` | `'Горсть черники'` |  | :1003 |
+| `FOREST_BERRY_RASPBERRY` | `'Горсть малины'` |  | :1004 |
+| `FOREST_BERRY_STRAWBERRY` | `'Горсть земляники'` |  | :1005 |
+| `FOREST_BEAR_SKIN_NAME` | `'Шкура медведя'` |  | :1006 |
+| `FOREST_BEAR_MEAT_NAME` | `'Мясо медведя'` |  | :1007 |
+| `FOREST_BEAR_LOOT` | `((FOREST_BEAR_MEAT_NAME, 30), (FOREST_BEAR_SKIN_NAME, 50))` |  | :1009 |
+| `FOREST_BERRY_TABLE` | `{'glade': ((FOREST_BERRY_BLUEBERRY, 50),), 'clearing': ((FOREST_BERRY_BLUEBERRY, 40), (FOREST_BERRY_RASPBERRY, 25), (FOREST_BERRY_STRAWBERRY, 20), ('bear', 5), (FIRE_BERRY_NAME, 10))}` |  | :1012 |
+| `FOREST_BEAR_SEED` | `{'key': 'bear', 'spot': 'forest', 'name': 'Медведь', 'hp': round(FOREST_BOAR_HP * 1.5), 'dmg_min': round(FOREST_BOAR_DMG[0] * 1.5), 'dmg_max': round(FOREST_BOAR_DMG[1] * 1.5), 'dodge': FOREST_BOAR_…` |  | :1019 |
+| `CLAN_CAPE_NAME` | `'Клановая накидка'` |  | :1041 |
+| `CLAN_CAPE_DODGE` | `2` | +% уклонения, пока накидка надета | :1042 |
+| `MOLLUSK_SEED` | `{'key': 'mollusk', 'spot': 'reservoir', 'name': 'Мутировавший моллюск', 'hp': 24, 'dmg_min': 5, 'dmg_max': 9, 'dodge': 20, 'loss_ap': 12, 'chance': 4, 'pity_target': 0, 'reward_nm': 0, 'photo_key':…` |  | :1045 |
+| `MOLLUSK_ITEM_SEEDS` | `[('Мясо моллюска', 'Плотное мясо мутировавшего моллюска. В сыром виде есть нельзя — прожарь на кухне.', 120, 60, 2, 'resource', 0), ('Жемчужина', 'Редчайшая жемчужина из раковины мутировавшего молл…` |  | :1068 |
+| `MOLLUSK_ENEMY_DROPS` | `('Мясо моллюска', 'Жемчужина')` |  | :1080 |
+| `MINE_AP_COST` | `12` | стоимость одной попытки добычи | :1089 |
+| `MINE_BASE_CHANCE` | `60` | базовый шанс успеха без бонуса кирки (PLAN:432) | :1090 |
+| `MINE_PICKAXE_BONUS_BY_RANK` | `(5, 10, 20, 30)` |  | :1092 |
+| `MINE_CHANCE_CAP` | `90` | потолок шанса успеха | :1093 |
+| `MINE_RESULT_DELAY` | `(7, 15)` | результат добычи через 7–15 секунд | :1094 |
+| `MINE_REQUIRED_STATUS` | `'pilot2'` | вход в копь — с «Пилота 2 класса» | :1095 |
+| `MINE_GEM_CAP` | `1` | из самоцветов за бой выпадает не больше одного | :1096 |
+| `MINE_PICKAXE_NAME` | `'Кирка'` |  | :1097 |
+| `MINE_PICKAXE2_NAME` | `'Кирка второго ранга'` |  | :1099 |
+| `MINE_PICKAXE2_ACH_LEVEL` | `2` |  | :1100 |
+| `MINE_ORE_NAME` | `'Железная руда'` |  | :1101 |
+| `MINE_LEVEL2_ORE_TARGET` | `1000` |  | :1103 |
+| `MINE_COAL_NAME` | `'Уголь'` |  | :1106 |
+| `MINE_SALT_ORE_NAME` | `'Солевая руда'` |  | :1107 |
+| `SALT_ITEM_NAME` | `'Соль'` |  | :1109 |
+| `SALT_PACKS_PER_ORE` | `3` |  | :1110 |
+| `STATE_CONTRACT_XP_REWARD` | `10` |  | :1112 |
+| `MINE_DOLOMITE_NAME` | `'Доломит'` |  | :1113 |
+| `MINE_PYRITE_NAME` | `'Пирит'` |  | :1114 |
+| `MINE_ORE_WEIGHTS_BY_RANK` | `{1: {MINE_COAL_NAME: 26, MINE_ORE_NAME: 17, MINE_SALT_ORE_NAME: 12, MINE_DOLOMITE_NAME: 7, MINE_PYRITE_NAME: 3}, 2: {MINE_COAL_NAME: 20, MINE_ORE_NAME: 16, MINE_SALT_ORE_NAME: 18, MINE_DOLOMITE_NAM…` |  | :1115 |
+| `MINE_MARKET_ORES` | `(MINE_ORE_NAME, MINE_COAL_NAME, MINE_SALT_ORE_NAME, MINE_DOLOMITE_NAME, MINE_PYRITE_NAME)` |  | :1123 |
+| `MARKET_PACK_SIZES` | `{MINE_ORE_NAME: 5, MINE_COAL_NAME: 5, MINE_SALT_ORE_NAME: 5, MINE_DOLOMITE_NAME: 5, MINE_PYRITE_NAME: 5}` |  | :1125 |
+| `MINE_BAT_KEY` | `'bat'` |  | :1129 |
+| `MINE_BAT_SPOT` | `'iron'` |  | :1130 |
+| `MINE_BAT_CHANCE` | `7.0` |  | :1131 |
+| `MINE_BAT_PITY_TARGET` | `12` |  | :1132 |
+| `MINE_BAT_SEED` | `{'key': MINE_BAT_KEY, 'spot': MINE_BAT_SPOT, 'name': 'Летучая мышь', 'hp': 22, 'dmg_min': 3, 'dmg_max': 7, 'dodge': 35, 'loss_ap': 15, 'chance': MINE_BAT_CHANCE, 'pity_target': MINE_BAT_PITY_TARGET…` |  | :1137 |
+| `MINE_WORM_KEY` | `'worm'` |  | :1163 |
+| `MINE_WORM_SPOT` | `'deep'` |  | :1164 |
+| `MINE_WORM_CHANCE` | `8.0` |  | :1165 |
+| `MINE_WORM_SEED` | `{'key': MINE_WORM_KEY, 'spot': MINE_WORM_SPOT, 'name': 'Червь', 'hp': 44, 'dmg_min': 6, 'dmg_max': 14, 'dodge': 0, 'armor': 2, 'loss_ap': 20, 'chance': MINE_WORM_CHANCE, 'pity_target': 0, 'reward_n…` |  | :1166 |
+| `MINE_L3_ORE_TARGET` | `6000` | руды второго уровня, которые откроют третий уровень (стартовое значение) | :1193 |
+| `MINE_ITEM_SEEDS` | `[(MINE_PICKAXE2_NAME, 'Кирка второго ранга: закалённое полотно и удобная рукоять. Порода поддаётся заметно легче, а на втором уровне попытка стоит на 1 ОД меньше.', 450, 225, 2, 'mining', 0), (MINE…` |  | :1198 |
+| `MINE_SHOP_ITEMS` | `(MINE_PICKAXE_NAME, MINE_PICKAXE2_NAME)` |  | :1235 |
+| `MINE_L2_ORE_WEIGHTS` | `{'Жильный кварц': 32, 'Бокситы': 24, 'Марганцевая руда': 12, 'Хромит': 8, 'Медно-никелевая руда': 3, 'Самородный кобальт': 1}` |  | :1241 |
+| `MINE_L2_ITEM_SEEDS` | `[('Жильный кварц', 'Жильный кварц из глубоких штолен: чистый, нужен для электроники. Плавится с углем.', 50, 25, 2, 'resource', 0), ('Бокситы', 'Бокситовая руда: дешёвая и частая. Сама по себе почт…` |  | :1251 |
+| `MINE_L2_ORE_NAMES` | `tuple((seed[0] for seed in MINE_L2_ITEM_SEEDS))` |  | :1266 |
+| `MINE_ALL_ORE_NAMES` | `(MINE_ORE_NAME, MINE_COAL_NAME, MINE_SALT_ORE_NAME, MINE_DOLOMITE_NAME, MINE_PYRITE_NAME) + MINE_L2_ORE_NAMES` |  | :1267 |
+| `MINE_ENEMY_DROPS` | `('Изумруд', 'Рубин', 'Сапфир')` |  | :1271 |
+| `ON_HIT_EFFECTS` | `{'bleed': {'emoji': '🩸', 'title': 'Кровотечение', 'until_battle_end': True, 'params': (('chance', 'Шанс наложить, %', 'percent'), ('dmg', 'Урон, HP за ход', 'int')), 'hint': 'Раны сочатся кровью ка…` |  | :1280 |
+| `ON_HIT_KIND_ORDER` | `('bleed', 'poison', 'frostbite', 'state', 'lifesteal', 'armor_pierce')` |  | :1344 |
+| `ON_HIT_STATE_ROUNDS` | `{'оглушён': 3, 'ослеплён': 4}` |  | :1346 |
+| `CLAN_ROLES` | `{'leader': '👑 Глава клана', 'seneschal': '🛡 Сенешаль клана', 'banner': '🚩 Знаменосец клана', 'elder': '⭐ Старшина', 'member': '▪️ Пилот клана'}` |  | :1352 |
+| `CLAN_ROLE_ORDER` | `('leader', 'seneschal', 'banner', 'elder', 'member')` |  | :1359 |
+| `LOGGING_AP_COST` | `12` | стоимость одной попытки рубки | :1365 |
+| `LOGGING_BASE_CHANCE` | `35` | базовый шанс успеха без бонуса топора | :1366 |
+| `LOGGING_AXE_BONUS_PER_RANK` | `15` | надбавка к шансу за ступень топора | :1367 |
+| `LOGGING_CHANCE_CAP` | `90` | потолок шанса успеха | :1368 |
+| `GATHER_BAG_SIZE` | `100` |  | :1371 |
+| `LOGGING_AXE_SLIP_CHANCE` | `2` | шанс, что топор отскочит пилоту в плечо, % (целое — карточка мешка) | :1372 |
+| `ARM_HURT_ATTEMPTS` | `3` |  | :1374 |
+| `ARM_HURT_AP` | `3` |  | :1375 |
+| `ICE_COAT_RESOURCE_AP` | `1` |  | :1378 |
+| `LOGGING_RESULT_DELAY` | `(7, 15)` | результат рубки через 7–15 секунд | :1379 |
+| `LOGGING_AXE_NAME` | `'Топор'` |  | :1380 |
+| `LOGGING_WOOD_NAME` | `'Бревна'` |  | :1381 |
+| `LOGGING_PLANK_NAME` | `'Доска'` |  | :1387 |
+| `LOGGING_FIREWOOD_NAME` | `'Пак дров'` |  | :1388 |
+| `LOGGING_PLANK_YIELD` | `3` | досок из одного бревна | :1389 |
+| `LOGGING_PLANK_FEE` | `15` | НМ за распил одного бревна (в казну) | :1390 |
+| `LOGGING_FIREWOOD_YIELD` | `3` | паков дров из одного бревна | :1391 |
+| `LOGGING_FIREWOOD_AP_COST` | `4` | ОД за рубку дров из одного бревна | :1392 |
+| `ARTEL_QUEST_REP_MIN` | `50` | очков репутации артели, с которых открыто задание | :1396 |
+| `ARTEL_QUEST_COST` | `(('Грибные кубики', 20), ('Бутылка чистой воды', 3), ('Соль', 1))` |  | :1397 |
+| `ARTEL_SOUP_NAME` | `'Грибная похлёбка'` | блюдо; свиток его рецепта выдаётся за сдачу задания | :1398 |
+| `AXE_QUEST_REP_MIN` | `300` |  | :1401 |
+| `AXE_QUEST_COST` | `(('Жильный кварц', 2), ('Уголь', 2), ('Железная руда', 2), ('Пак дров', 1))` |  | :1402 |
+| `AXE_MASTER_NAME` | `'Топор Мастера Лесоруба'` |  | :1403 |
+| `AXE_MASTER_AP_BONUS` | `1` |  | :1404 |
+| `ARTEL_SOUP_ATTEMPTS` | `10` | попыток рубки деревьев с бафом после еды | :1405 |
+| `ARTEL_SOUP_AP_BONUS` | `2` | −ОД за попытку рубки деревьев во время баффа | :1406 |
+| `LOGGING_SNAKE_KEY` | `'snake'` |  | :1410 |
+| `LOGGING_OWL_KEY` | `'owl'` |  | :1411 |
+| `LOGGING_SPOT` | `'logging'` |  | :1412 |
+| `LOGGING_SNAKE_CHANCE` | `8.0` |  | :1413 |
+| `LOGGING_SNAKE_PITY_TARGET` | `10` |  | :1414 |
+| `LOGGING_OWL_CHANCE` | `3.0` |  | :1415 |
+| `LOGGING_OWL_PITY_TARGET` | `24` |  | :1416 |
+| `LOGGING_SNAKE_POISON_CHANCE` | `30` |  | :1418 |
+| `LOGGING_SNAKE_POISON_DMG` | `2` |  | :1419 |
+| `LOGGING_OWL_FLEE_HP` | `20` |  | :1423 |
+| `LOGGING_OWL_BLIND_CHANCE` | `30` |  | :1424 |
+| `LOGGING_OWL_BLIND_ROUNDS` | `4` |  | :1425 |
+| `LOGGING_SNAKE_SEED` | `{'key': LOGGING_SNAKE_KEY, 'spot': LOGGING_SPOT, 'name': 'Лесная змея', 'hp': 30, 'dmg_min': 4, 'dmg_max': 8, 'dodge': 25, 'loss_ap': 10, 'chance': LOGGING_SNAKE_CHANCE, 'pity_target': LOGGING_SNAK…` |  | :1429 |
+| `LOGGING_OWL_SEED` | `{'key': LOGGING_OWL_KEY, 'spot': LOGGING_SPOT, 'name': 'Неясыть', 'hp': 90, 'dmg_min': 7, 'dmg_max': 12, 'dodge': 30, 'loss_ap': 15, 'chance': LOGGING_OWL_CHANCE, 'pity_target': LOGGING_OWL_PITY_TA…` |  | :1459 |
+| `LOGGING_ITEM_SEEDS` | `[(LOGGING_AXE_NAME, 'Крепкий лесорубский топор: без него к срубам не подпустят. Повышает шанс успешной рубки деревьев.', 300, 150, 1, 'mining', 0), (LOGGING_WOOD_NAME, 'Свежие срубленные брёвна из …` |  | :1491 |
+| `LOGGING_SHOP_ITEMS` | `(LOGGING_AXE_NAME,)` |  | :1525 |
+| `LOGGING_ENEMY_DROPS` | `('Змеиная кожа', 'Змеиный яд', 'Совиное перо')` |  | :1528 |
+| `LOGGING_MARKET_RESOURCES` | `(LOGGING_PLANK_NAME, LOGGING_FIREWOOD_NAME)` |  | :1531 |
+| `REPORT_DAILY_LIMIT` | `3` |  | :1533 |
+| `REPORT_AUTO_APPROVE_TROOPS` | `100` |  | :1534 |
+| `NEWS_PUBLISH_BONUS` | `10` |  | :1538 |
+| `NEWS_PUBLISH_CAP` | `28` |  | :1539 |
+| `ROLE_SALARY_PAY_DAY` | `28` |  | :1542 |
+| `REPORT_DAILY_PAY_CAP` | `4000` |  | :1547 |
+| `REPORT_MAX_TROOPS` | `1000000` |  | :1548 |
+| `REPORT_MAX_REGION` | `38` | 0 = Столица, 1..38 регионы | :1549 |
+| `REJECTED_REPORTS_FRESH_DAYS` | `7` |  | :1553 |
+| `REJECTED_REPORTS_PAGE` | `8` |  | :1554 |
+| `WALL_TEXT_MAX_LEN` | `40` | лимит символов на одно изречение | :1557 |
+| `WALL_FREE_PER_DAY` | `2` | бесплатных сообщений в сутки | :1558 |
+| `WALL_PAID_STEPS` | `[(3, 30), (3, 90), (3, 200)]` | далее платные ступени: (кол-во, цена НМ) | :1559 |
+| `WALL_REVIEW_TOTAL` | `11` | максимум сообщений в сутки (2 + 3+3+3) | :1564 |
+| `WALL_PAGE_SIZE` | `5` | постов на страницу стены | :1565 |
+| `WALL_ARCHIVE_PAGE_SIZE` | `8` | записей архива стены на страницу списка | :1566 |
+| `REPORT_ARCHIVE_PAGE` | `8` | отчётов на страницу архива МВД и в «Моих отчётах» | :1569 |
+| `POLL_MAX_DAYS` | `10` | максимум дней, сколько живёт опрос. Не закрыл | :1572 |
+| `POLL_VISIBLE` | `4` | сколько новейших опросов висит в меню голосования. | :1575 |
+| `POLL_ARCHIVE_DAYS_PER_PAGE` | `5` | дней (дат) архива опросов на страницу списка | :1578 |
+| `POLL_ARCHIVE_PER_DAY` | `6` | опросов под одним заголовком-днём | :1579 |
+| `REP_SPEECH_MAX_LEN` | `100` | лимит символов одного обращения | :1582 |
+| `REP_SPEECH_PER_DAY` | `2` | обращений в сутки от представителя | :1583 |
+| `AUTO_PROMOTE_MAX_TROOPS` | `4040` |  | :1588 |
 
 ## Снежки (зима)
 
@@ -490,65 +495,65 @@
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `FIRE_TREE_CLAN_REQ_LAMPS` | `5` | сколько чланов с Лампой нужно для получения Древа | :480 |
+| `FIRE_TREE_CLAN_REQ_LAMPS` | `5` | сколько чланов с Лампой нужно для получения Древа | :486 |
 
 ## Суточный цикл Нордхайма
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `REPORT_DAY_START_HOUR` | `10` |  | :527 |
+| `REPORT_DAY_START_HOUR` | `10` |  | :533 |
 
 ## КГБ и паспорта
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `PASSPORT_ITEM_NAME` | `'Паспорт Нордхайма'` |  | :596 |
+| `PASSPORT_ITEM_NAME` | `'Паспорт Нордхайма'` |  | :602 |
 
 ## Дом Дуэлей (PvP-арена)
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `DUEL_ZONES` | `('head', 'body', 'hands', 'legs')` |  | :659 |
+| `DUEL_ZONES` | `('head', 'body', 'hands', 'legs')` |  | :665 |
 
 ## Рынок: слоты продажи
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `MARKET_BASE_SLOTS` | `1` | слоты без лицензии | :738 |
+| `MARKET_BASE_SLOTS` | `1` | слоты без лицензии | :744 |
 
 ## Налог на недвижимость (НМ/мес)
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `HOUSING_TAX` | `{'municipal': 0, 'studio': 20, 'apartment': 35, 'improved': 60, 'mansion': 100}` |  | :744 |
+| `HOUSING_TAX` | `{'municipal': 0, 'studio': 20, 'apartment': 35, 'improved': 60, 'mansion': 100}` |  | :750 |
 
 ## Банк: лимит счёта туриста (НМ)
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `TOURIST_BALANCE_LIMIT` | `200` |  | :754 |
+| `TOURIST_BALANCE_LIMIT` | `200` |  | :760 |
 
 ## Данж: лимит хила (количество применений за забег)
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `DUNGEON_HEAL_SOFT_LIMIT` | `6` | после этого — ×2/3 | :757 |
+| `DUNGEON_HEAL_SOFT_LIMIT` | `6` | после этого — ×2/3 | :763 |
 
 ## Сброс протухших забегов подземелья
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `DUNGEON_RUN_STALE_SEC` | `3600` |  | :766 |
+| `DUNGEON_RUN_STALE_SEC` | `3600` |  | :772 |
 
 ## Данж: побег и дымовая шашка
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `ESCAPE_BASE_CHANCE` | `25` |  | :774 |
+| `ESCAPE_BASE_CHANCE` | `25` |  | :780 |
 
 ## Второй уровень копи (решения владельца, 2026-12-02)
 
 | Константа | Значение | Комментарий | config.py |
 |---|---|---|---|
-| `MINE_L2_AP_COST` | `14` | база попытки второго уровня; скидки: кирка 2, баф, достижение «Шахты» | :1232 |
+| `MINE_L2_AP_COST` | `14` | база попытки второго уровня; скидки: кирка 2, баф, достижение «Шахты» | :1238 |
 
