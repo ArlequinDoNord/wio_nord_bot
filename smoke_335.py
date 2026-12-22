@@ -38,7 +38,9 @@ async def run():
             print(f"  FAIL: {name} {extra}")
 
     await db.set_city_fireworks("FW_FID")
-    check("фейерверк записан", await db.get_city_fireworks() == "FW_FID")
+    check("фейерверк-фото записан", await db.get_city_fireworks() == ("photo", "FW_FID"))
+    await db.set_city_fireworks("GIF_FID", kind="animation")
+    check("фейерверк-гифка записана", await db.get_city_fireworks() == ("animation", "GIF_FID"))
     await db.set_city_fireworks(None)
     check("фейерверк очищен", await db.get_city_fireworks() is None)
 
@@ -81,6 +83,18 @@ async def run():
         db.fire_event_visible = lambda: False
         check("ивент и праздник не идут — обычная картинка Аркхольма",
               not isinstance(await st._city_photo(), str))
+
+        await db.set_city_fireworks("GIF_FID", kind="animation")
+        config.FIREWORKS_START = (2020, 1, 1, 0, 0)
+        config.FIREWORKS_DURATION_HOURS = 1000000
+        check("гифка в окне — тип animation", await st._city_media() == ("animation", "GIF_FID"))
+
+        config.FIREWORKS_START = (2020, 1, 1, 0, 0)
+        config.FIREWORKS_DURATION_HOURS = 0
+        config.NEWYEAR_EVENT_START = (2020, 1, 1, 0, 0)
+        config.NEWYEAR_EVENT_END = (2099, 1, 11, 0, 0)
+        check("после окна гифка уходит — праздничная картинка возвращается",
+              await st._city_media() == ("photo", "NY_CITY"))
     finally:
         config.FIREWORKS_START = orig_fw
         config.FIREWORKS_DURATION_HOURS = orig_hours

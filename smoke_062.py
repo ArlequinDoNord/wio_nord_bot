@@ -30,6 +30,7 @@ class FakeMessage:
     def __init__(self):
         self.sent = []
         self.photo = None
+        self.animation = None
 
     async def answer(self, *a, **kw):
         self.sent.append(("answer", a, kw))

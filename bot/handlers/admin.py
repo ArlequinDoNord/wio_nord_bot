@@ -10084,14 +10084,18 @@ async def loc_fireworks(callback: CallbackQuery, state: FSMContext):
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="❌ Отмена", callback_data="admin:locations")]
     ])
-    fid = await get_city_fireworks()
+    current = await get_city_fireworks()
     shown = ("сейчас показывается, окно фейерверка идёт" if fireworks_active()
              else "пока не показывается: окно 31.12 23:59 МСК, три часа")
     caption = (f"🎆 Фейерверк на главной картинке города — {shown}.\n"
-               f"Отправь фото или «-» чтобы убрать.")
-    if fid:
+               f"Отправь фото или гифку (анимацию) или «-» чтобы убрать.")
+    if current:
+        kind, fid = current
         try:
-            await callback.message.answer_photo(fid, caption=caption, reply_markup=kb)
+            if kind == "animation":
+                await callback.message.answer_animation(fid, caption=caption, reply_markup=kb)
+            else:
+                await callback.message.answer_photo(fid, caption=caption, reply_markup=kb)
             return
         except Exception:
             pass
@@ -10104,16 +10108,21 @@ async def loc_fireworks_save(message: Message, state: FSMContext):
         await state.clear()
         return
     from database.db import set_city_fireworks
+    kind = "photo"
+    file_id = None
     if message.photo:
         file_id = message.photo[-1].file_id
+    elif message.animation:
+        file_id, kind = message.animation.file_id, "animation"
     elif message.text and message.text.strip() in ("-", "—"):
         file_id = None
     else:
-        await message.answer("❌ Отправь именно фото (или «-» для очистки).")
+        await message.answer("❌ Отправь фото или гифку (или «-» для очистки). "
+                             "Гифку отправляй как анимацию, не как файл.")
         return
-    await set_city_fireworks(file_id)
+    await set_city_fireworks(file_id, kind=kind)
     await log_action(message.from_user.id, 'edit_location', None,
-                     f"city_fireworks={'file_id' if file_id else 'cleared'}")
+                     f"city_fireworks={kind if file_id else 'cleared'}")
     await state.clear()
     await message.answer("✅ Фейерверк на главной сохранён." if file_id
                          else "✅ Фейерверк на главной убран.")

@@ -104,9 +104,10 @@ async def _city_caption() -> str:
     return (f"{caption}\n\n{t('city.speech_title')}\n{speech['text']}")
 
 
-async def _city_photo(user_id: int | None = None):
-    """Картинка общего вида города: фейерверк (3 часа с 31.12 23:59), новогодняя (ивент или
-    предпросмотр хранителя), праздничная Круговорота (пока праздник идёт) или обычная."""
+async def _city_media(user_id: int | None = None):
+    """(тип, медиа) картинки общего вида города: фейерверк (гифка или фото, 3 часа с 31.12 23:59),
+    новогодняя (ивент или предпросмотр хранителя), праздничная Круговорота (пока праздник идёт)
+    или обычная. Тип: 'photo' или 'animation'."""
     if db.fireworks_active():
         fireworks = await db.get_city_fireworks()
         if fireworks:
@@ -115,15 +116,19 @@ async def _city_photo(user_id: int | None = None):
     if db.newyear_event_visible(preview):
         newyear = await db.get_city_newyear_photo()
         if newyear:
-            return newyear
+            return ("photo", newyear)
     if db.fire_event_visible():
         fire = await db.get_city_fire_photo()
         if fire:
-            return fire
+            return ("photo", fire)
     season_photo = await db.city_season_photo_now()
     if season_photo:
-        return season_photo
-    return FSInputFile(resolve_image("city/arkholm"))
+        return ("photo", season_photo)
+    return ("photo", FSInputFile(resolve_image("city/arkholm")))
+
+
+async def _city_photo(user_id: int | None = None):
+    return (await _city_media(user_id))[1]
 
 
 from utils.localization import btn_labels
@@ -132,18 +137,18 @@ from utils.localization import btn_labels
 @router.message(F.text.in_(btn_labels("btn.city")))
 async def show_city(message: Message, state: FSMContext):
     left_note = await _abandon_active_run_if_left(message.from_user.id, state)
-    city_view = await _city_photo(message.from_user.id)
+    kind, city_view = await _city_media(message.from_user.id)
     is_here_pilot = not await user_is_tourist(message.from_user.id)
     locations = await get_all_locations()
     if left_note:
         await message.answer(left_note)
-    await message.answer_photo(
-        photo=city_view,
-        caption=await _city_caption(),
-        reply_markup=city_keyboard(is_pilot=is_here_pilot, locations=locations,
-                                   event_visible=db.fire_event_visible(),
-                                   cube_visible=cube_visible_for(await db.newyear_preview_for(message.from_user.id)))
-    )
+    kb = city_keyboard(is_pilot=is_here_pilot, locations=locations,
+                       event_visible=db.fire_event_visible(),
+                       cube_visible=cube_visible_for(await db.newyear_preview_for(message.from_user.id)))
+    if kind == "animation":
+        await message.answer_animation(animation=city_view, caption=await _city_caption(), reply_markup=kb)
+    else:
+        await message.answer_photo(photo=city_view, caption=await _city_caption(), reply_markup=kb)
 
 
 @router.message(F.text.in_(btn_labels("btn.lang")))
@@ -188,7 +193,7 @@ async def city_menu_cb(callback: CallbackQuery, state: FSMContext):
     from bot.handlers.forest import deactivate_forest
     await deactivate_forest(callback.from_user.id)
     left_note = await _abandon_active_run_if_left(callback.from_user.id, state)
-    city_view = await _city_photo(callback.from_user.id)
+    kind, city_view = await _city_media(callback.from_user.id)
     is_here_pilot = not await user_is_tourist(callback.from_user.id)
     locations = await get_all_locations()
     if left_note:
@@ -196,17 +201,15 @@ async def city_menu_cb(callback: CallbackQuery, state: FSMContext):
     caption = await _city_caption()
     ev = db.fire_event_visible()
     cv = cube_visible_for(await db.newyear_preview_for(callback.from_user.id))
-    if callback.message.photo:
-        from aiogram.types import InputMediaPhoto
+    kb = city_keyboard(is_pilot=is_here_pilot, locations=locations, event_visible=ev, cube_visible=cv)
+    if callback.message.photo or callback.message.animation:
+        from aiogram.types import InputMediaPhoto, InputMediaAnimation
+        media_cls = InputMediaAnimation if kind == "animation" else InputMediaPhoto
         await callback.message.edit_media(
-            media=InputMediaPhoto(media=city_view, caption=caption),
-            reply_markup=city_keyboard(is_pilot=is_here_pilot, locations=locations,
-                                       event_visible=ev, cube_visible=cv)
+            media=media_cls(media=city_view, caption=caption),
+            reply_markup=kb
         )
+    elif kind == "animation":
+        await callback.message.answer_animation(animation=city_view, caption=caption, reply_markup=kb)
     else:
-        await callback.message.answer_photo(
-            photo=city_view,
-            caption=caption,
-            reply_markup=city_keyboard(is_pilot=is_here_pilot, locations=locations,
-                                       event_visible=ev, cube_visible=cv)
-        )
+        await callback.message.answer_photo(photo=city_view, caption=caption, reply_markup=kb)

@@ -10289,15 +10289,23 @@ def fireworks_active() -> bool:
     return start <= msk < end
 
 
-async def get_city_fireworks() -> str | None:
-    """file_id картинки фейерверка на главной (или None)."""
-    return await get_setting("city_fireworks")
+async def get_city_fireworks() -> tuple[str, str] | None:
+    """(тип, file_id) картинки фейерверка на главной: тип 'photo' или 'animation' (гифка)."""
+    raw = await get_setting("city_fireworks")
+    if not raw:
+        return None
+    if ":" not in raw:
+        return ("photo", raw)
+    kind, file_id = raw.split(":", 1)
+    if kind not in ("photo", "animation") or not file_id:
+        return None
+    return (kind, file_id)
 
 
-async def set_city_fireworks(file_id: str | None):
-    """Картинка фейерверка на главной (None — убрать)."""
+async def set_city_fireworks(file_id: str | None, kind: str = "photo"):
+    """Картинка фейерверка на главной (None — убрать). kind: 'photo' или 'animation' (гифка)."""
     if file_id:
-        await set_setting("city_fireworks", file_id)
+        await set_setting("city_fireworks", f"{kind}:{file_id}")
     else:
         conn = await get_db()
         await conn.execute("DELETE FROM settings WHERE key = ?", ("city_fireworks",))
