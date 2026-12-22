@@ -1093,6 +1093,15 @@ STRINGS = {
     "logging.btn.plank_all": {"ru": "🪚 Всё ({cnt})", "en": "🪚 All ({cnt})"},
     "logging.btn.fire_one": {"ru": "🪓 1 бревно ({cnt} дров)", "en": "🪓 1 log ({cnt} firewood)"},
     "logging.btn.fire_all": {"ru": "🪓 Всё ({cnt} дров)", "en": "🪓 All ({cnt} firewood)"},
+    "cube.knights.from": {"ru": "🛡 Рыцарь Покрова", "en": "🛡 Knight of the Cover"},
+    "cube.knights.intro": {
+        "ru": "Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. "
+              "Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. "
+              "С этого момента во вкладке праздника открыт «Походный оплот РП».",
+        "en": "Greetings, wanderer. I see you've decided to explore this mysterious cube. "
+              "We understand your curiosity, so allow us to help you a little and follow your progress. "
+              "From now on, the Field Bastion of the Cover is open in the festival tab.",
+    },
     "logging.btn.hit": {"ru": "⚔️ Ударить", "en": "⚔️ Strike"},
     "logging.btn.flee": {"ru": "🏃 Сбежать", "en": "🏃 Run away"},
     # Лес: зоны, вход и переходы (bot/handlers/forest.py).

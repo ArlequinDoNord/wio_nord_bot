@@ -4048,6 +4048,22 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.knights.from
+
+- ТЕКУЩИЙ RU: `"🛡 Рыцарь Покрова"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛡 Knight of the Cover"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.knights.intro
+
+- ТЕКУЩИЙ RU: `"Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. С этого момента во вкладке праздника открыт «Походный оплот РП»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Greetings, wanderer. I see you've decided to explore this mysterious cube. We understand your curiosity, so allow us to help you a little and follow your progress. From now on, the Field Bastion of the Cover is open in the festival tab."`
+- ✏️ НОВЫЙ EN:
+
+
 ### duel.accept.ap_now
 
 - ТЕКУЩИЙ RU: `"⛔ Дуэль не состоялась: у соперника не хватило ОД."`

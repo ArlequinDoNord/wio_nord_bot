@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **120**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **126**; индексов (включая автоиндексы PK/UNIQUE): **87**.
+Таблиц в схеме (после `init_db()`): **121**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **127**; индексов (включая автоиндексы PK/UNIQUE): **87**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -40,6 +40,7 @@
 - [`clans`](#clans) — колонок: 9, индексов: 0
 - [`combat_log`](#combat_log) — колонок: 18, индексов: 2
 - [`craft_log`](#craft_log) — колонок: 9, индексов: 1
+- [`cube_progress`](#cube_progress) — колонок: 3, индексов: 0
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -533,6 +534,16 @@
 Индексы:
 
 - `idx_craft_log_user` (origin: c): `user_id`, `created_at`
+
+## cube_progress
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `deaths` | INTEGER | да | 0 |  |
+| `intro_seen` | INTEGER | да | 0 |  |
+
+Индексов нет.
 
 ## daily_limits
 

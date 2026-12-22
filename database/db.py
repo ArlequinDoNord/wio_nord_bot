@@ -1650,6 +1650,10 @@ async def init_db():
     # входа в лес: опушка — самостоятельная картинка, задаётся админом отдельно.
     await _ensure_column(conn, "locations", "fire_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "newyear_photo", "TEXT DEFAULT NULL")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS cube_progress ("
+        "user_id INTEGER PRIMARY KEY, deaths INTEGER NOT NULL DEFAULT 0, "
+        "intro_seen INTEGER NOT NULL DEFAULT 0)")
     await _ensure_column(conn, "locations", "glade_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "clearing_photo", "TEXT DEFAULT NULL")
     # v0.32.0: отдельная картинка 1-го уровня шахт (Железная копь) — по аналогии
@@ -10257,6 +10261,62 @@ async def update_location_newyear_photo(location_id: int, file_id):
                        (file_id, location_id))
     await conn.commit()
     return True
+
+
+def fireworks_active() -> bool:
+    """Окно фейерверка на главной картинке города (FIREWORKS_START + длительность, МСК)."""
+    from utils.helpers import MOSCOW_TZ
+    from datetime import timedelta
+    msk = datetime.now(MOSCOW_TZ)
+    y, mo, d, hh, mm = config.FIREWORKS_START
+    start = msk.replace(year=y, month=mo, day=d, hour=hh, minute=mm, second=0, microsecond=0)
+    end = start + timedelta(hours=int(config.FIREWORKS_DURATION_HOURS or 0))
+    return start <= msk < end
+
+
+async def get_city_fireworks() -> str | None:
+    """file_id картинки фейерверка на главной (или None)."""
+    return await get_setting("city_fireworks")
+
+
+async def set_city_fireworks(file_id: str | None):
+    """Картинка фейерверка на главной (None — убрать)."""
+    if file_id:
+        await set_setting("city_fireworks", file_id)
+    else:
+        conn = await get_db()
+        await conn.execute("DELETE FROM settings WHERE key = ?", ("city_fireworks",))
+        await conn.commit()
+
+
+async def cube_on_death(user_id: int) -> bool:
+    """Учёт гибели в Ледяном кубе. True — это первая гибель, и рыцарь должен написать пилоту.
+
+    Фракция открывается один раз (intro_seen = 1), повторные гибели ничего не меняют.
+    """
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO cube_progress (user_id, deaths) VALUES (?, 1) "
+        "ON CONFLICT(user_id) DO UPDATE SET deaths = deaths + 1",
+        (user_id,))
+    cur = await conn.execute(
+        "SELECT intro_seen FROM cube_progress WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    first = not bool(row and row['intro_seen'])
+    if first:
+        await conn.execute(
+            "UPDATE cube_progress SET intro_seen = 1 WHERE user_id = ?", (user_id,))
+    await conn.commit()
+    return first
+
+
+async def cube_faction_open(user_id: int) -> bool:
+    """Открыта ли фракция «Рыцари Покрова» и магазин «Походный оплот РП» (после первой гибели)."""
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT intro_seen FROM cube_progress WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    return bool(row and row['intro_seen'])
 
 
 async def get_city_newyear_photo() -> str | None:

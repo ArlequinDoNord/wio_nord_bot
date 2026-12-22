@@ -103,8 +103,18 @@ async def _city_caption() -> str:
     return (f"{caption}\n\n{t('city.speech_title')}\n{speech['text']}")
 
 
-async def _city_photo():
-    """Картинка общего вида города: праздничная (только пока праздник идёт) или обычная."""
+async def _city_photo(user_id: int | None = None):
+    """Картинка общего вида города: фейерверк (3 часа с 31.12 23:59), новогодняя (ивент или
+    предпросмотр хранителя), праздничная Круговорота (пока праздник идёт) или обычная."""
+    if db.fireworks_active():
+        fireworks = await db.get_city_fireworks()
+        if fireworks:
+            return fireworks
+    preview = await db.newyear_preview_for(user_id) if user_id else False
+    if db.newyear_event_visible(preview):
+        newyear = await db.get_city_newyear_photo()
+        if newyear:
+            return newyear
     if db.fire_event_visible():
         fire = await db.get_city_fire_photo()
         if fire:
@@ -121,7 +131,7 @@ from utils.localization import btn_labels
 @router.message(F.text.in_(btn_labels("btn.city")))
 async def show_city(message: Message, state: FSMContext):
     left_note = await _abandon_active_run_if_left(message.from_user.id, state)
-    city_view = await _city_photo()
+    city_view = await _city_photo(message.from_user.id)
     is_here_pilot = not await user_is_tourist(message.from_user.id)
     locations = await get_all_locations()
     if left_note:
@@ -176,7 +186,7 @@ async def city_menu_cb(callback: CallbackQuery, state: FSMContext):
     from bot.handlers.forest import deactivate_forest
     await deactivate_forest(callback.from_user.id)
     left_note = await _abandon_active_run_if_left(callback.from_user.id, state)
-    city_view = await _city_photo()
+    city_view = await _city_photo(callback.from_user.id)
     is_here_pilot = not await user_is_tourist(callback.from_user.id)
     locations = await get_all_locations()
     if left_note:

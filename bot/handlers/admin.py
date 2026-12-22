@@ -311,6 +311,10 @@ class AdminCityPhoto(StatesGroup):
     photo = State()         # праздничная картинка общего вида города
 
 
+class AdminFireworks(StatesGroup):
+    photo = State()         # картинка фейерверка на главной картинке города
+
+
 class AdminCitySlotPhoto(StatesGroup):
     photo = State()         # картинка общего вида города для сезона и времени суток
 
@@ -6385,6 +6389,7 @@ async def admin_locations(callback: CallbackQuery):
         [InlineKeyboardButton(text="🏙 Картинка города по сезонам", callback_data="loc:city_seasons")],
         [InlineKeyboardButton(text="❄️ Снежная оборона (картинки)", callback_data="loc:snowdef")],
         [InlineKeyboardButton(text="🏙 Картинка города (праздник)", callback_data="loc:city_fire")],
+        [InlineKeyboardButton(text="🎆 Фейерверк на главной картинке города", callback_data="loc:fireworks")],
         [InlineKeyboardButton(text="🔙 В меню", callback_data="admin:menu")],
     ])
     await callback.message.edit_text("\n".join(lines), reply_markup=kb)
@@ -10065,6 +10070,53 @@ async def loc_city_fire(callback: CallbackQuery, state: FSMContext):
         except Exception:
             pass
     await callback.message.answer(caption + "\n\nСейчас своей картинки нет.", reply_markup=kb)
+
+
+@router.callback_query(F.data == "loc:fireworks")
+async def loc_fireworks(callback: CallbackQuery, state: FSMContext):
+    """Фейерверк: картинка на главной картинке города, только в окне FIREWORKS_START (3 часа)."""
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from database.db import fireworks_active, get_city_fireworks
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    await state.set_state(AdminFireworks.photo)
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="❌ Отмена", callback_data="admin:locations")]
+    ])
+    fid = await get_city_fireworks()
+    shown = ("сейчас показывается, окно фейерверка идёт" if fireworks_active()
+             else "пока не показывается: окно 31.12 23:59 МСК, три часа")
+    caption = (f"🎆 Фейерверк на главной картинке города — {shown}.\n"
+               f"Отправь фото или «-» чтобы убрать.")
+    if fid:
+        try:
+            await callback.message.answer_photo(fid, caption=caption, reply_markup=kb)
+            return
+        except Exception:
+            pass
+    await callback.message.answer(caption + "\n\nСейчас картинки нет.", reply_markup=kb)
+
+
+@router.message(AdminFireworks.photo)
+async def loc_fireworks_save(message: Message, state: FSMContext):
+    if not await has_permission(message.from_user.id, "can_manage_locations"):
+        await state.clear()
+        return
+    from database.db import set_city_fireworks
+    if message.photo:
+        file_id = message.photo[-1].file_id
+    elif message.text and message.text.strip() in ("-", "—"):
+        file_id = None
+    else:
+        await message.answer("❌ Отправь именно фото (или «-» для очистки).")
+        return
+    await set_city_fireworks(file_id)
+    await log_action(message.from_user.id, 'edit_location', None,
+                     f"city_fireworks={'file_id' if file_id else 'cleared'}")
+    await state.clear()
+    await message.answer("✅ Фейерверк на главной сохранён." if file_id
+                         else "✅ Фейерверк на главной убран.")
 
 
 @router.callback_query(F.data == "loc:city_seasons")
