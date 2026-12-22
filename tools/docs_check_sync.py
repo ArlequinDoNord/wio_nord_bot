@@ -230,6 +230,28 @@ def check_doc_encoding() -> bool:
     return True
 
 
+GAME_DESIGN_MAX_AGE_DAYS = 31
+
+
+def check_game_design_age() -> None:
+    """Напоминание (не блокирует): GAME_DESIGN.md обновляется раз в месяц по правилу AGENTS.md."""
+    doc = "GAME_DESIGN.md"
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%ct", "--", doc],
+            cwd=str(ROOT), capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return
+    if not out:
+        return
+    age_days = (time.time() - int(out)) / 86400
+    if age_days > GAME_DESIGN_MAX_AGE_DAYS:
+        print(f"[{doc}] WARN: последнее обновление {int(age_days)} дн. назад "
+              f"(порог {GAME_DESIGN_MAX_AGE_DAYS}). По AGENTS.md — обновить под прогресс и сделать docs-коммит.")
+        print("")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Проверка синхронизации автодоков.")
     parser.add_argument(
@@ -282,6 +304,7 @@ def main() -> int:
         issues += 1
     if not check_doc_encoding():
         issues += 1
+    check_game_design_age()
 
     if issues == 0:
         print("OK: все автосгенерированные доки синхронизированы")
