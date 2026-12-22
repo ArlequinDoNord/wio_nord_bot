@@ -1,9 +1,10 @@
 """Smoke v0.48.9: репутация артели — уровни, пределы, экран профиля.
 
 Проверяет:
-1. Уровни по очкам: враждебный от −50 (до 0), нейтральный 0..49, дружелюбие от 50,
-   товарищество от 300, превознесение от 2000.
-2. Очки не опускаются ниже −50; начисление меняет уровень и возвращает old_level.
+1. Уровни по очкам (v0.50.3): ненависть от −500, вражда от −300, недоверие от −150,
+   подозрительность от −50 (до 0), нейтральный 0..49, дружелюбие от 50, товарищество от 300,
+   дружба от 1000, поклонение от 3000, превознесение от 5000.
+2. Очки не опускаются ниже −500; начисление меняет уровень и возвращает old_level.
 3. Старт пилота — 0 очков, нейтральный уровень; reputation_next указывает на следующий порог.
 4. Вкладка «Репутация» в профиле: кнопка есть, текст показывает уровень и очки.
 5. Тексты уровней и вкладки есть в ru и en.
@@ -56,24 +57,40 @@ async def run():
         check("50 — дружелюбие", reputation_level(50) == "friendly")
         check("299 — дружелюбие", reputation_level(299) == "friendly")
         check("300 — товарищество", reputation_level(300) == "comrade")
-        check("1999 — товарищество", reputation_level(1999) == "comrade")
-        check("2000 — превознесение", reputation_level(2000) == "exalted")
+        check("999 — товарищество", reputation_level(999) == "comrade")
+        check("1000 — дружба", reputation_level(1000) == "friendship")
+        check("2999 — дружба", reputation_level(2999) == "friendship")
+        check("3000 — поклонение", reputation_level(3000) == "worship")
+        check("4999 — поклонение", reputation_level(4999) == "worship")
+        check("5000 — превознесение", reputation_level(5000) == "exalted")
+        check("−51 — недоверие (ниже подозрительности)", reputation_level(-51) == "distrust")
+        check("−149 — недоверие", reputation_level(-149) == "distrust")
+        check("−150 — недоверие", reputation_level(-150) == "distrust")
+        check("−151 — вражда", reputation_level(-151) == "enmity")
+        check("−299 — вражда", reputation_level(-299) == "enmity")
+        check("−300 — вражда", reputation_level(-300) == "enmity")
+        check("−500 — ненависть", reputation_level(-500) == "hatred")
 
         check("старт — 0 очков", await get_reputation(A, "artel") == 0)
         check("старт — нейтральный", reputation_level(await get_reputation(A, "artel")) == "neutral")
         check("до дружелюбия 50", reputation_next(0) == ("friendly", 50))
-        check("на максимуме следующего нет", reputation_next(2000) is None)
+        check("на максимуме следующего нет", reputation_next(5000) is None)
+        check("до дружбы 1000", reputation_next(300) == ("friendship", 1000))
 
         res = await add_reputation(A, "artel", ARTEL_REP_PER_LOG * 10)
         check("+20 очков за 10 брёвен", res["points"] == 20 and res["level"] == "neutral")
 
         res = await add_reputation(A, "artel", -200)
-        check("очки не ниже −50", res["points"] == -50)
-        check("уровень враждебный", res["level"] == "hostile" and res["old_level"] == "neutral")
+        check("20−200 = −180 → вражда", res["points"] == -180 and res["level"] == "enmity"
+              and res["old_level"] == "neutral")
 
-        res = await add_reputation(A, "artel", 50)
-        check("от −50 до 0 — нейтральный", res["points"] == 0 and res["level"] == "neutral"
-              and res["old_level"] == "hostile")
+        res = await add_reputation(A, "artel", -400)
+        check("очки не ниже −500", res["points"] == -500)
+        check("уровень ненависть", res["level"] == "hatred" and res["old_level"] == "enmity")
+
+        res = await add_reputation(A, "artel", 500)
+        check("от −500 до 0 — нейтральный", res["points"] == 0 and res["level"] == "neutral"
+              and res["old_level"] == "hatred")
 
         await add_reputation(A, "artel", 300)
         check("300 очков — товарищество", await get_reputation(A, "artel") == 300)
@@ -81,7 +98,7 @@ async def run():
         text, kb = await build_reputation_tab(A)
         check("вкладка показывает очки", "(300)" in text)
         check("вкладка показывает уровень", STRINGS["rep.level.comrade"]["ru"] in text)
-        check("вкладка показывает следующий порог", STRINGS["rep.level.exalted"]["ru"] in text)
+        check("вкладка показывает следующий порог", STRINGS["rep.level.friendship"]["ru"] in text)
         check("вкладка ведёт в профиль",
               kb.inline_keyboard[0][0].callback_data == "profile:open")
 

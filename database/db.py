@@ -9651,14 +9651,15 @@ async def throw_snowball(thrower_id: int, target_id: int, roll: float = None):
     return result
 
 
-REPUTATION_FLOOR = -50  # ниже не опускается: враждебный уровень — от −50 до 0
-REPUTATION_LEVELS = ((REPUTATION_FLOOR, "hostile"), (0, "neutral"), (50, "friendly"),
-                     (300, "comrade"), (2000, "exalted"))  # (порог очков, уровень), по возрастанию
+REPUTATION_FLOOR = -500  # ниже не опускается: ниже нуля — ненависть (−500) … подозрительность (−50)
+REPUTATION_LEVELS = ((REPUTATION_FLOOR, "hatred"), (-300, "enmity"), (-150, "distrust"),
+                     (-50, "hostile"), (0, "neutral"), (50, "friendly"), (300, "comrade"),
+                     (1000, "friendship"), (3000, "worship"), (5000, "exalted"))  # (порог очков, уровень), по возрастанию
 ARTEL_REP_PER_LOG = 2  # очков артели за распил одного бревна
 
 
 def reputation_level(points: int) -> str:
-    """Уровень репутации по очкам: hostile / neutral / friendly / comrade / exalted."""
+    """Уровень репутации по очкам: hatred … hostile / neutral / friendly / comrade / friendship / worship / exalted."""
     key = REPUTATION_LEVELS[0][1]
     for threshold, name in REPUTATION_LEVELS:
         if int(points or 0) >= threshold:
