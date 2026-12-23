@@ -7,7 +7,7 @@
 > (комментариям-разделителям `# ── … ──`). Длинные значения усечены `…`;
 > точное значение — в `config.py` по строке из первой колонки.
 
-Всего констант: **485**; разделов: **16**.
+Всего констант: **484**; разделов: **16**.
 
 ## Буклет туриста
 
@@ -123,9 +123,8 @@
 | `KNIGHTS_BALSAM_DODGE_PCT` | `3` | уворот +3% на весь бой (с врагом, против которого выпит) | :301 |
 | `KNIGHTS_KEY_NAME` | `'Ключ ледяного куба'` |  | :302 |
 | `KNIGHTS_KEY_PRICE` | `50` |  | :303 |
-| `KNIGHTS_REP_PER_NM` | `1` |  | :306 |
-| `KNIGHTS_SHOP_LEVELS` | `{KNIGHTS_BALSAM_NAME: 'neutral', KNIGHTS_KEY_NAME: 'friendly'}` |  | :307 |
-| `KNIGHTS_DISCOUNT_PCT` | `{'friendship': 5, 'worship': 10, 'exalted': 15}` |  | :312 |
+| `KNIGHTS_REP_PER_ENEMY` | `5` |  | :308 |
+| `KNIGHTS_SHOP_LEVELS` | `{KNIGHTS_BALSAM_NAME: 'neutral', KNIGHTS_KEY_NAME: 'neutral'}` |  | :309 |
 | `NEWYEAR_GIFT_ITEMS` | `(('Мандарин', 2), ('Шампанское Сияние Севера', 1), (KNIGHTS_KEY_NAME, 1), ('Звездочка для елки', 1))` |  | :315 |
 | `LOTTERY_TICKET_PRICE` | `35` |  | :324 |
 | `LOTTERY_FIRST_NUMBER` | `10001` |  | :325 |

@@ -1,11 +1,14 @@
-"""Smoke v0.51.5: A9 — репутация рыцарей в лавке куба: уровни товаров, скидки, очки за покупку.
+"""Smoke v0.51.5: A9 — репутация рыцарей в лавке куба.
 
 Проверяет:
-1. Товар с уровнем выше текущего — код locked, деньги и предмет не трогаются.
-2. Покупка по уровню начисляет очки рыцарей (KNIGHTS_REP_PER_NM × заплаченная цена).
-3. Скидка по уровню: при «Дружба» бальзам стоит 28 НМ (30 − 5%), при «Превознесение» — 25 НМ (−15%).
-4. knights_standing возвращает уровень и скидку; уровни ниже порога скидки не дают.
-5. Ключи уровней (rep.level.*) и новые тексты есть в STRINGS.
+1. Оба товара лавки открыты на нейтральном уровне (ключ открыт сразу).
+2. Покупка очков рыцарей не даёт: репутация после покупки не меняется.
+3. Товар с уровнем выше текущего — код locked, деньги и предмет не трогаются
+   (проверка на условном уровне через KNIGHTS_SHOP_LEVELS).
+4. Очки за победы в кубе (KNIGHTS_REP_PER_ENEMY через add_reputation) меняют уровень,
+   knights_level возвращает его.
+5. Скидок нет: цена на любом уровне — базовая.
+6. Тексты A9 есть в STRINGS (ru и en).
 
 Запуск: .venv\\Scripts\\python.exe smoke_347.py
 """
@@ -50,40 +53,37 @@ async def run():
     orig_start = config.NEWYEAR_EVENT_START
     orig_end = config.NEWYEAR_EVENT_END
     orig_en = config.NEWYEAR_EVENT_ENABLED
+    orig_levels = dict(config.KNIGHTS_SHOP_LEVELS)
     try:
         config.NEWYEAR_EVENT_ENABLED = True
         config.NEWYEAR_EVENT_START = (2020, 1, 1, 0, 0)
         config.NEWYEAR_EVENT_END = (2099, 1, 11, 0, 0)
         await db.cube_on_death(UID)
 
-        level, disc = await cube.knights_standing(UID)
-        check("старт: уровень neutral, скидки нет", level == "neutral" and disc == 0, f"{level} {disc}")
-        check("ключ (Дружелюбие) закрыт на нейтральном", await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME) == "locked")
+        check("старт: уровень neutral", await cube.knights_level(UID) == "neutral")
+        check("ключ открыт на нейтральном", await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME) == "ok")
+        check("бальзам открыт на нейтральном", await cube.buy_knights_item(UID, config.KNIGHTS_BALSAM_NAME) == "ok")
         user = await db.get_user(UID)
-        check("locked не списывает НМ", int(user["nordmarks"]) == 500)
+        check("покупки списали 80 НМ (500 → 420)", int(user["nordmarks"]) == 420)
+        check("покупка не даёт очков рыцарей", await db.get_reputation(UID, config.CUBE_FACTION_KEY) == 0)
 
-        check("бальзам (нейтральный) куплен за 30", await cube.buy_knights_item(UID, config.KNIGHTS_BALSAM_NAME) == "ok")
-        check("очки +30 за покупку", await db.get_reputation(UID, config.CUBE_FACTION_KEY) == 30)
+        config.KNIGHTS_SHOP_LEVELS[config.KNIGHTS_KEY_NAME] = "friendly"
+        check("товар выше уровня — locked", await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME) == "locked")
+        user = await db.get_user(UID)
+        check("locked не списывает НМ", int(user["nordmarks"]) == 420)
+        config.KNIGHTS_SHOP_LEVELS[config.KNIGHTS_KEY_NAME] = "neutral"
 
-        await db.add_reputation(UID, config.CUBE_FACTION_KEY, 1020)
-        level, disc = await cube.knights_standing(UID)
-        check("«Дружба» (1050 очков): скидка 5%", level == "friendship" and disc == 5, f"{level} {disc}")
-        check("ключ открыт на «Дружба»", await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME) == "ok")
-        check("ключ со скидкой 5%: 50 → 47 НМ", int(((await db.get_user(UID))["nordmarks"])) == 500 - 30 - 47)
-        check("очки +47 за ключ (1050 → 1097)", await db.get_reputation(UID, config.CUBE_FACTION_KEY) == 1097)
+        await db.add_reputation(UID, config.CUBE_FACTION_KEY, config.KNIGHTS_REP_PER_ENEMY * 10)
+        check("50 очков за 10 побед — «Дружелюбие»", await cube.knights_level(UID) == "friendly")
+        check("цена ключа без скидки на «Дружелюбии»", await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME) == "ok")
+        user = await db.get_user(UID)
+        check("ключ стоит 50 НМ (420 → 370)", int(user["nordmarks"]) == 370)
 
-        await db.add_reputation(UID, config.CUBE_FACTION_KEY, 3000 - 1097)
-        level, disc = await cube.knights_standing(UID)
-        check("«Поклонение»: скидка 10%", level == "worship" and disc == 10, f"{level} {disc}")
-        await db.add_reputation(UID, config.CUBE_FACTION_KEY, 5000 - 3000)
-        level, disc = await cube.knights_standing(UID)
-        check("«Превознесение»: скидка 15%", level == "exalted" and disc == 15, f"{level} {disc}")
-        before = int((await db.get_user(UID))["nordmarks"])
-        check("бальзам на «Превознесении» стоит 25", await cube.buy_knights_item(UID, config.KNIGHTS_BALSAM_NAME) == "ok")
-        check("списано 25 НМ", int((await db.get_user(UID))["nordmarks"]) == before - 25)
-
-        check("скидка не действует ниже «Дружба»", cube._item_price(30, 0) == 30)
-        check("цена со скидкой 15%: 30 → 25", cube._item_price(30, 15) == 25)
+        await db.add_reputation(UID, config.CUBE_FACTION_KEY, 5000)
+        check("«Превознесение» — цена без скидки", cube._shop_items()[0][1] == config.KNIGHTS_BALSAM_PRICE)
+        check("на «Превознесении» бальзам 30 НМ", await cube.buy_knights_item(UID, config.KNIGHTS_BALSAM_NAME) == "ok")
+        user = await db.get_user(UID)
+        check("списано 30 НМ (370 → 340)", int(user["nordmarks"]) == 340)
 
         config.NEWYEAR_EVENT_START = (2099, 12, 31, 23, 0)
         config.NEWYEAR_EVENT_END = (2100, 1, 11, 0, 0)
@@ -92,6 +92,8 @@ async def run():
         config.NEWYEAR_EVENT_START = orig_start
         config.NEWYEAR_EVENT_END = orig_end
         config.NEWYEAR_EVENT_ENABLED = orig_en
+        config.KNIGHTS_SHOP_LEVELS.clear()
+        config.KNIGHTS_SHOP_LEVELS.update(orig_levels)
 
     needed = ("cube.shop.rep", "cube.shop.locked", "cube.btn.locked", "cube.alert.locked")
     check("тексты A9 есть в STRINGS (ru и en)",
