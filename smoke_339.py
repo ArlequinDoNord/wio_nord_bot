@@ -70,6 +70,9 @@ async def run():
         check("бальзам в инвентаре", inv is not None and int(inv["quantity"]) == 1)
 
         code = await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME)
+        check("ключ закрыт, пока репутация ниже «Дружелюбие»", code == "locked", code)
+        await db.add_reputation(UID, config.CUBE_FACTION_KEY, 20)
+        code = await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME)
         check("ключ куплен за 50 НМ (70 → 20)", code == "ok", code)
         user = await db.get_user(UID)
         check("баланс 20 НМ", int(user["nordmarks"]) == 20)

@@ -34,18 +34,37 @@ def _shop_items() -> tuple:
     )
 
 
+def _level_rank(level: str) -> int:
+    return [key for _, key in db.REPUTATION_LEVELS].index(level)
+
+
+async def knights_standing(user_id: int) -> tuple[str, int]:
+    """Уровень репутации рыцарей пилота и скидка лавки по этому уровню (%)."""
+    level = db.reputation_level(await db.get_reputation(user_id, config.CUBE_FACTION_KEY))
+    return level, int(config.KNIGHTS_DISCOUNT_PCT.get(level, 0))
+
+
+def _item_price(base: int, discount: int) -> int:
+    return base * (100 - discount) // 100
+
+
 async def buy_knights_item(user_id: int, name: str) -> str:
     """Покупка товара лавки. Возвращает код: ok, closed, tourist, not_active, bad_item,
-    no_item, no_money."""
+    no_item, no_money, locked (уровень репутации ниже нужного)."""
     if not db.newyear_event_visible(await db.newyear_preview_for(user_id)):
         return "not_active"
     if await db.user_is_tourist(user_id):
         return "tourist"
     if not await db.cube_faction_open(user_id):
         return "closed"
-    price = dict(_shop_items()).get(name)
-    if price is None:
+    base = dict(_shop_items()).get(name)
+    if base is None:
         return "bad_item"
+    level, discount = await knights_standing(user_id)
+    needed = config.KNIGHTS_SHOP_LEVELS.get(name, "neutral")
+    if _level_rank(level) < _level_rank(needed):
+        return "locked"
+    price = _item_price(base, discount)
     item = await db.get_item_by_name(name)
     if not item:
         return "no_item"
@@ -54,6 +73,7 @@ async def buy_knights_item(user_id: int, name: str) -> str:
         return "no_money"
     await db.transfer_to_treasury(user_id, price, f"Лавка рыцарей: {name}")
     await db.add_inventory_item(user_id, item["id"], 1)
+    await db.add_reputation(user_id, config.CUBE_FACTION_KEY, price * config.KNIGHTS_REP_PER_NM)
     await db.log_activity(user_id, "cube", f"Лавка рыцарей: куплено «{name}» за {price} НМ")
     return "ok"
 
@@ -100,12 +120,25 @@ async def cube_shop_cb(cb: CallbackQuery):
 async def _render_shop(cb: CallbackQuery) -> None:
     user = await db.get_user(cb.from_user.id)
     balance = int(user["nordmarks"] or 0) if user else 0
-    lines = [_LT("cube.shop.head", balance=balance), _LT("cube.shop.intro"), ""]
+    level, discount = await knights_standing(cb.from_user.id)
+    level_name = _LT("rep.level." + level)
+    lines = [_LT("cube.shop.head", balance=balance), _LT("cube.shop.intro"),
+             _LT("cube.shop.rep", level=level_name), ""]
     rows = []
-    for idx, (name, price) in enumerate(_shop_items()):
+    for idx, (name, base) in enumerate(_shop_items()):
         item = await db.get_item_by_name(name)
         desc = (item["description"] or "") if item else ""
-        lines.append(f"{name} — {price} НМ\n{desc}")
+        needed = config.KNIGHTS_SHOP_LEVELS.get(name, "neutral")
+        if _level_rank(level) < _level_rank(needed):
+            lines.append(f"🔒 {name}\n" + _LT("cube.shop.locked", level=_LT("rep.level." + needed)))
+            rows.append([InlineKeyboardButton(
+                text=_LT("cube.btn.locked", name=name), callback_data=f"cube:buy:{idx}")])
+            continue
+        price = _item_price(base, discount)
+        if discount:
+            lines.append(f"{name} — {price} НМ (скидка {discount}%)\n{desc}")
+        else:
+            lines.append(f"{name} — {price} НМ\n{desc}")
         rows.append([InlineKeyboardButton(
             text=_LT("cube.btn.buy", name=name, price=price),
             callback_data=f"cube:buy:{idx}")])
@@ -130,6 +163,7 @@ async def cube_buy_cb(cb: CallbackQuery):
         "bad_item": _LT("cube.alert.bad_item"),
         "no_item": _LT("cube.alert.no_item"),
         "no_money": _LT("cube.alert.no_money"),
+        "locked": _LT("cube.alert.locked"),
     }
     await cb.answer(alerts.get(code, alerts["bad_item"]), show_alert=code != "ok")
     if code == "ok":

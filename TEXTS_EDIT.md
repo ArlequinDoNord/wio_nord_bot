@@ -4072,6 +4072,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.locked
+
+- ТЕКУЩИЙ RU: `"Товар откроется, когда вырастет репутация рыцарей."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The item unlocks as your knights' reputation grows."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.no_item
 
 - ТЕКУЩИЙ RU: `"Предмет не найден в каталоге. Сообщи хранителю."`
@@ -4117,6 +4125,14 @@
 - ТЕКУЩИЙ RU: `"Купить: {name} — {price} НМ"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Buy: {name} — {price} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.locked
+
+- ТЕКУЩИЙ RU: `"🔒 {name}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔒 {name}"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4173,6 +4189,22 @@
 - ТЕКУЩИЙ RU: `"Товары за нордмарки. Дальше лавка будет открывать новое с ростом репутации, пока здесь базовое."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Goods for nordmarks. The shop will unlock more with reputation; for now, the basics."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.shop.locked
+
+- ТЕКУЩИЙ RU: `"Откроется при уровне «{level}»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Unlocks at \"{level}\"."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.shop.rep
+
+- ТЕКУЩИЙ RU: `"Репутация рыцарей: {level}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Knights' reputation: {level}"`
 - ✏️ НОВЫЙ EN:
 
 

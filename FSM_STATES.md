@@ -772,8 +772,8 @@
 - `contracts:list`: `bot/handlers/dungeon.py:776`
 - `create:cancel`: `bot/handlers/create_skip.py:41`
 - `create:skip`: `bot/handlers/create_skip.py:30`
-- `cube:enter`: `bot/handlers/cube.py:69`
-- `cube:shop`: `bot/handlers/cube.py:85`
+- `cube:enter`: `bot/handlers/cube.py:89`
+- `cube:shop`: `bot/handlers/cube.py:105`
 - `del_item:back`: `bot/handlers/admin.py:1962`
 - `duel:card:buy`: `bot/handlers/duel.py:230`
 - `duel:help`: `bot/handlers/duel.py:219`
@@ -1095,7 +1095,7 @@
 - `contract:enter:\d+$`: `bot/handlers/dungeon.py:848`
 - `contract:enter:confirm:`: `bot/handlers/dungeon.py:888`
 - `contract:pick:`: `bot/handlers/dungeon.py:804`
-- `cube:buy:`: `bot/handlers/cube.py:116`
+- `cube:buy:`: `bot/handlers/cube.py:149`
 - `del_item:`: `bot/handlers/admin.py:1947`
 - `drinksel:`: `bot/handlers/admin.py:1579`
 - `duel:accept:`: `bot/handlers/duel.py:388`

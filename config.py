@@ -301,6 +301,15 @@ KNIGHTS_BALSAM_PRICE = 30
 KNIGHTS_BALSAM_DODGE_PCT = 3          # уворот +3% на весь бой (с врагом, против которого выпит)
 KNIGHTS_KEY_NAME = "Ключ ледяного куба"
 KNIGHTS_KEY_PRICE = 50
+# Репутация рыцарей (A9, предложение — владелец уточнит): очки за каждую НМ, потраченную в лавке,
+# и минимальный уровень (db.REPUTATION_LEVELS) для каждого товара. Пороги общие для фракций.
+KNIGHTS_REP_PER_NM = 1
+KNIGHTS_SHOP_LEVELS = {
+    KNIGHTS_BALSAM_NAME: "neutral",
+    KNIGHTS_KEY_NAME: "friendly",
+}
+# Скидка в лавке по уровню репутации, % (предложение; размеры владелец не назвал).
+KNIGHTS_DISCOUNT_PCT = {"friendship": 5, "worship": 10, "exalted": 15}
 # Подарок новогоднего ивента «🎁 Забрать подарок» (A1, решение владельца 2026-12-22):
 # один раз на пилота в окне ивента. (название предмета, количество).
 NEWYEAR_GIFT_ITEMS = (
