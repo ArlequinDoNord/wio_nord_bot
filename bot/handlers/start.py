@@ -9,6 +9,7 @@ from database.db import (add_user, get_user, ensure_base_status, user_is_tourist
                          get_latest_rep_speech, fire_event_visible)
 from keyboards.keyboards import main_menu_keyboard, main_menu_kb, city_keyboard
 from bot.handlers.cube import cube_visible_for
+from bot.handlers.newyear import gift_visible_for
 from utils.localization import t, btn_labels, nm_word
 from utils.permissions import is_admin
 from utils.helpers import resolve_image
@@ -144,7 +145,8 @@ async def show_city(message: Message, state: FSMContext):
         await message.answer(left_note)
     kb = city_keyboard(is_pilot=is_here_pilot, locations=locations,
                        event_visible=db.fire_event_visible(),
-                       cube_visible=cube_visible_for(await db.newyear_preview_for(message.from_user.id)))
+                       cube_visible=cube_visible_for(await db.newyear_preview_for(message.from_user.id)),
+                       gift_visible=await gift_visible_for(message.from_user.id))
     if kind == "animation":
         await message.answer_animation(animation=city_view, caption=await _city_caption(), reply_markup=kb)
     else:
@@ -201,7 +203,9 @@ async def city_menu_cb(callback: CallbackQuery, state: FSMContext):
     caption = await _city_caption()
     ev = db.fire_event_visible()
     cv = cube_visible_for(await db.newyear_preview_for(callback.from_user.id))
-    kb = city_keyboard(is_pilot=is_here_pilot, locations=locations, event_visible=ev, cube_visible=cv)
+    gift = await gift_visible_for(callback.from_user.id)
+    kb = city_keyboard(is_pilot=is_here_pilot, locations=locations, event_visible=ev, cube_visible=cv,
+                       gift_visible=gift)
     if callback.message.photo or callback.message.animation:
         from aiogram.types import InputMediaPhoto, InputMediaAnimation
         media_cls = InputMediaAnimation if kind == "animation" else InputMediaPhoto

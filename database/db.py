@@ -1654,6 +1654,9 @@ async def init_db():
         "CREATE TABLE IF NOT EXISTS cube_progress ("
         "user_id INTEGER PRIMARY KEY, deaths INTEGER NOT NULL DEFAULT 0, "
         "intro_seen INTEGER NOT NULL DEFAULT 0)")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS newyear_gifts ("
+        "user_id INTEGER PRIMARY KEY, claimed_at TEXT NOT NULL)")
     await _ensure_column(conn, "locations", "glade_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "clearing_photo", "TEXT DEFAULT NULL")
     # v0.32.0: отдельная картинка 1-го уровня шахт (Железная копь) — по аналогии
@@ -16792,6 +16795,61 @@ async def ensure_knights_items():
         await update_item(item_id, is_available=0)
         added = True
     return added
+
+
+async def ensure_newyear_gift_items():
+    """Предметы подарка новогоднего ивента, которых ещё нет в базе (мандарин, шампанское,
+    звёздочка для ёлки). Создаются скрытыми (is_available = 0). Ключ куба — ensure_knights_items."""
+    conn = await get_db()
+    descriptions = {
+        "Мандарин": ("Сочный новогодний мандарин. Эффект — в следующем обновлении праздника.", "consumable"),
+        "Шампанское Сияние Севера": ("Игристое к новому году. Эффект — в следующем обновлении праздника.",
+                                     "consumable"),
+        "Звездочка для елки": ("Навершие для новогодней ёлки. Нужно собрать с пятью елочными игрушками.",
+                               "special"),
+    }
+    added = False
+    for name, (desc, category) in descriptions.items():
+        cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (name,))
+        if await cursor.fetchone() is None:
+            item_id = await add_item(
+                name=name, description=desc, price=0, sell_price=0, rarity=2,
+                category=category, stock=-1, added_by=0, ap_cost=0, damage=0, heal=0,
+            )
+            await update_item(item_id, is_available=0)
+            added = True
+    return added
+
+
+async def newyear_gift_claimed(user_id: int) -> bool:
+    conn = await get_db()
+    cursor = await conn.execute("SELECT 1 FROM newyear_gifts WHERE user_id = ?", (user_id,))
+    return await cursor.fetchone() is not None
+
+
+async def claim_newyear_gift(user_id: int) -> list | None:
+    """Выдать подарок один раз: (название, количество) по каждой позиции или None, если уже получен
+    или предмета нет в базе. Запись в newyear_gifts ставится атомарно (INSERT OR IGNORE)."""
+    from datetime import datetime
+    conn = await get_db()
+    cursor = await conn.execute(
+        "INSERT OR IGNORE INTO newyear_gifts (user_id, claimed_at) VALUES (?, ?)",
+        (user_id, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+    await conn.commit()
+    if cursor.rowcount == 0:
+        return None
+    given = []
+    for name, qty in config.NEWYEAR_GIFT_ITEMS:
+        item = await get_item_by_name(name)
+        if not item:
+            await conn.execute("DELETE FROM newyear_gifts WHERE user_id = ?", (user_id,))
+            await conn.commit()
+            return None
+        await add_inventory_item(user_id, item["id"], qty)
+        given.append((name, qty))
+    await log_activity(user_id, "newyear_gift", "Подарок новогоднего ивента: " +
+                       ", ".join(f"«{n}» x{q}" for n, q in given))
+    return given
 
 
 async def ensure_dungeon_enemy_drops():

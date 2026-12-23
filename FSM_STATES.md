@@ -757,7 +757,7 @@
 - `city:countryside`: `bot/handlers/locations.py:302`
 - `city:dungeon`: `bot/handlers/dungeon.py:947`
 - `city:library`: `bot/handlers/library.py:82`
-- `city:menu`: `bot/handlers/start.py:190`
+- `city:menu`: `bot/handlers/start.py:192`
 - `city:pilots`: `bot/handlers/pilots.py:102`
 - `city:pilots:list`: `bot/handlers/pilots.py:131`
 - `city:quarter`: `bot/handlers/locations.py:264`

@@ -9728,6 +9728,46 @@
 - ✏️ НОВЫЙ EN:
 
 
+### newyear.gift.btn
+
+- ТЕКУЩИЙ RU: `"🎁 Забрать подарок"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎁 Claim gift"`
+- ✏️ НОВЫЙ EN:
+
+
+### newyear.gift.claimed
+
+- ТЕКУЩИЙ RU: `"Подарок уже получен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The gift is already claimed."`
+- ✏️ НОВЫЙ EN:
+
+
+### newyear.gift.done
+
+- ТЕКУЩИЙ RU: `"🎁 Подарок новогоднего ивента получен:\n{items}\n\nУдачного праздника!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎁 New Year gift received:\n{items}\n\nHappy holidays!"`
+- ✏️ НОВЫЙ EN:
+
+
+### newyear.gift.not_active
+
+- ТЕКУЩИЙ RU: `"Подарок доступен только во время новогоднего ивента."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The gift is only available during the New Year event."`
+- ✏️ НОВЫЙ EN:
+
+
+### newyear.gift.tourist
+
+- ТЕКУЩИЙ RU: `"Подарок доступен только пилотам."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The gift is for pilots only."`
+- ✏️ НОВЫЙ EN:
+
+
 ### notify.award
 
 - ТЕКУЩИЙ RU: `"🎖️ {who} награждён: {title}"`

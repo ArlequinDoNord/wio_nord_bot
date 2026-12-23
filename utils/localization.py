@@ -1126,6 +1126,13 @@ STRINGS = {
                            "en": "Item not found in the catalog. Tell the keeper."},
     "cube.alert.no_money": {"ru": "Не хватает нордмарок.", "en": "Not enough nordmarks."},
     "cube.alert.bought": {"ru": "Куплено: {name}.", "en": "Bought: {name}."},
+    "newyear.gift.btn": {"ru": "🎁 Забрать подарок", "en": "🎁 Claim gift"},
+    "newyear.gift.done": {"ru": "🎁 Подарок новогоднего ивента получен:\n{items}\n\nУдачного праздника!",
+                          "en": "🎁 New Year gift received:\n{items}\n\nHappy holidays!"},
+    "newyear.gift.claimed": {"ru": "Подарок уже получен.", "en": "The gift is already claimed."},
+    "newyear.gift.not_active": {"ru": "Подарок доступен только во время новогоднего ивента.",
+                                "en": "The gift is only available during the New Year event."},
+    "newyear.gift.tourist": {"ru": "Подарок доступен только пилотам.", "en": "The gift is for pilots only."},
     "cube.knights.intro": {
         "ru": "Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. "
               "Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. "

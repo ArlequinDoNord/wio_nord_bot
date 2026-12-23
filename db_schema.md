@@ -3,12 +3,12 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-22.
+> Дата генерации: 2026-12-23.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **121**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **127**; индексов (включая автоиндексы PK/UNIQUE): **87**.
+Таблиц в схеме (после `init_db()`): **122**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **128**; индексов (включая автоиндексы PK/UNIQUE): **87**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -80,6 +80,7 @@
 - [`mine_enemies`](#mine_enemies) — колонок: 26, индексов: 0
 - [`news_pub_paid`](#news_pub_paid) — колонок: 3, индексов: 1
 - [`news_releases`](#news_releases) — колонок: 8, индексов: 0
+- [`newyear_gifts`](#newyear_gifts) — колонок: 2, индексов: 0
 - [`nii_reports`](#nii_reports) — колонок: 7, индексов: 2
 - [`park_statues`](#park_statues) — колонок: 11, индексов: 0
 - [`passport_history`](#passport_history) — колонок: 7, индексов: 0
@@ -1305,6 +1306,15 @@
 | `author_name` | TEXT |  | '' |  |
 | `created_at` | TEXT | да | '' |  |
 | `edited` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## newyear_gifts
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `claimed_at` | TEXT | да | — |  |
 
 Индексов нет.
 
