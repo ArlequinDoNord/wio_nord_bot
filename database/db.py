@@ -16154,7 +16154,7 @@ ARMOR_SLOTS = ("head", "body", "hands", "legs", "pants")
 SMOKE_ITEM_NAME = "Дымовая шашка"
 EQUIPMENT_SLOT_LABELS = {
     "weapon": "Основное оружие",
-    "weapon_aux": "Вспомогательное оружие",
+    "weapon_aux": "Дальнобойное оружие",
     "head": "Голова",
     "body": "Тело",
     "hands": "Руки",
@@ -16169,7 +16169,7 @@ EQUIPMENT_SLOT_LABELS = {
     "clan_cape": "Клановая накидка",
 }
 # Слоты, которые сейчас заблокированы (откроются позже).
-EQUIPMENT_LOCKED_SLOTS = {"weapon_aux", "potion3"}
+EQUIPMENT_LOCKED_SLOTS = {"potion3"}
 
 
 def item_fits_slot(item, slot: str) -> bool:
@@ -16193,8 +16193,8 @@ def item_fits_slot(item, slot: str) -> bool:
     if slot == 'duel':
         # Дуэльное снаряжение — только в отдельный слот (в PvE не влияет).
         return category == 'duel_gear'
-    if slot in ('talisman', 'clan_cape'):
-        # Талисман и накидка — экипировка с явным equip_slot (строка Row или dict).
+    if slot in ('talisman', 'clan_cape', 'weapon_aux'):
+        # Талисман, накидка и дальнобойный слот (фейерверк) — экипировка с явным equip_slot.
         try:
             eq_slot = item['equip_slot']
         except (KeyError, IndexError, TypeError):
@@ -16864,6 +16864,36 @@ async def claim_newyear_gift(user_id: int) -> list | None:
     await log_activity(user_id, "newyear_gift", "Подарок новогоднего ивента: " +
                        ", ".join(f"«{n}» x{q}" for n, q in given))
     return given
+
+
+async def ensure_newyear_outfit_items():
+    """Комплекты «Ледяной Прецептор» и «Морозный Сенешаль», супер-глефа и фейерверк (A2).
+    Создаются скрытыми (is_available = 0): видны, когда откроется источник (лавка рыцарей, куб)."""
+    conn = await get_db()
+    added = False
+    for spec in config.NEWYEAR_OUTFIT_ITEMS:
+        cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (spec["name"],))
+        if await cursor.fetchone() is not None:
+            continue
+        is_weapon = spec["slot"] == "weapon"
+        is_aux = spec["slot"] == "weapon_aux"
+        item_id = await add_item(
+            name=spec["name"], description=f"Снаряжение новогоднего ивента ({spec['slot']}).",
+            price=0, sell_price=0, rarity=3,
+            category="weapon" if is_weapon else "equipment",
+            stock=-1, added_by=0, ap_cost=0, damage=int(spec.get("damage", 0)), heal=0,
+            armor=int(spec.get("armor", 0)),
+        )
+        fields = {"is_available": 0}
+        if not is_weapon:
+            fields["equip_slot"] = spec["slot"]
+        if spec.get("weapon_effect"):
+            fields["weapon_effect"] = spec["weapon_effect"]
+            fields["weapon_effect_chance"] = int(spec.get("weapon_effect_chance", 0))
+            fields["weapon_effect_dmg"] = int(spec.get("weapon_effect_dmg", 0))
+        await update_item(item_id, **fields)
+        added = True
+    return added
 
 
 async def ensure_newyear_event_items():
