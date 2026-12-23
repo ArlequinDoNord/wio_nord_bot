@@ -58,7 +58,14 @@ async def run():
         config.NEWYEAR_EVENT_ENABLED = True
         config.NEWYEAR_EVENT_START = (2020, 1, 1, 0, 0)
         config.NEWYEAR_EVENT_END = (2099, 1, 11, 0, 0)
+        from bot.handlers.profile import build_reputation_tab
+        text_before, _kb = await build_reputation_tab(UID)
+        check("до гибели строки рыцарей в репутации нет", "Рыцари" not in text_before and "Knights" not in text_before)
         await db.cube_on_death(UID)
+        text_after, _kb = await build_reputation_tab(UID)
+        check("после гибели строка рыцарей в репутации", "Рыцари Покрова" in text_after)
+        check("вступление магистра на входе — один раз", await db.cube_take_entry_intro(UID) is True)
+        check("повторный вход без вступления", await db.cube_take_entry_intro(UID) is False)
 
         check("старт: уровень neutral", await cube.knights_level(UID) == "neutral")
         check("ключ открыт на нейтральном", await cube.buy_knights_item(UID, config.KNIGHTS_KEY_NAME) == "ok")

@@ -583,7 +583,7 @@
 |---|---|---|
 | `waiting_photo` | `bot/handlers/profile.py:285` `set_photo` | `bot/handlers/profile.py:293` `process_photo` |
 | `waiting_about` | `bot/handlers/profile.py:306` `edit_about` | `bot/handlers/profile.py:314` `process_about` |
-| `waiting_callsign` | `bot/handlers/profile.py:853` `profile_callsign`<br>`bot/handlers/profile.py:865` `profile_callsign`<br>`bot/handlers/profile.py:988` `profile_callsign_buy` | `bot/handlers/profile.py:902` `profile_callsign_input` |
+| `waiting_callsign` | `bot/handlers/profile.py:857` `profile_callsign`<br>`bot/handlers/profile.py:869` `profile_callsign`<br>`bot/handlers/profile.py:992` `profile_callsign_buy` | `bot/handlers/profile.py:906` `profile_callsign_input` |
 
 ### `ReportSubmit` — `bot/handlers/reports.py`
 
@@ -773,7 +773,7 @@
 - `create:cancel`: `bot/handlers/create_skip.py:41`
 - `create:skip`: `bot/handlers/create_skip.py:30`
 - `cube:enter`: `bot/handlers/cube.py:82`
-- `cube:shop`: `bot/handlers/cube.py:98`
+- `cube:shop`: `bot/handlers/cube.py:100`
 - `del_item:back`: `bot/handlers/admin.py:1962`
 - `duel:card:buy`: `bot/handlers/duel.py:230`
 - `duel:help`: `bot/handlers/duel.py:219`
@@ -899,20 +899,20 @@
 - `pollarch:list`: `bot/handlers/poll_archive.py:125`
 - `prof:back`: `bot/handlers/profile.py:396`
 - `profile`: `bot/handlers/profile.py:274`
-- `profile:achievements`: `bot/handlers/profile.py:664`
+- `profile:achievements`: `bot/handlers/profile.py:668`
 - `profile:awards`: `bot/handlers/profile.py:610`
-- `profile:callsign`: `bot/handlers/profile.py:838`
-- `profile:callsign_buy`: `bot/handlers/profile.py:974`
-- `profile:callsign_cancel`: `bot/handlers/profile.py:894`
+- `profile:callsign`: `bot/handlers/profile.py:842`
+- `profile:callsign_buy`: `bot/handlers/profile.py:978`
+- `profile:callsign_cancel`: `bot/handlers/profile.py:898`
 - `profile:choose_status`: `bot/handlers/profile.py:332`
 - `profile:edit_about`: `bot/handlers/profile.py:303`
 - `profile:gender`: `bot/handlers/profile.py:372`
 - `profile:notify_toggle`: `bot/handlers/profile.py:403`
-- `profile:open`: `bot/handlers/profile.py:831`
+- `profile:open`: `bot/handlers/profile.py:835`
 - `profile:pilot_card`: `bot/handlers/profile.py:443`
 - `profile:public_toggle`: `bot/handlers/profile.py:423`
-- `profile:recipes`: `bot/handlers/profile.py:803`
-- `profile:reputation`: `bot/handlers/profile.py:657`
+- `profile:recipes`: `bot/handlers/profile.py:807`
+- `profile:reputation`: `bot/handlers/profile.py:661`
 - `profile:set_photo`: `bot/handlers/profile.py:282`
 - `recadm:book_done`: `bot/handlers/admin_recipes.py:990`
 - `recadm:books`: `bot/handlers/admin_recipes.py:569`
@@ -1095,7 +1095,7 @@
 - `contract:enter:\d+$`: `bot/handlers/dungeon.py:848`
 - `contract:enter:confirm:`: `bot/handlers/dungeon.py:888`
 - `contract:pick:`: `bot/handlers/dungeon.py:804`
-- `cube:buy:`: `bot/handlers/cube.py:138`
+- `cube:buy:`: `bot/handlers/cube.py:140`
 - `del_item:`: `bot/handlers/admin.py:1947`
 - `drinksel:`: `bot/handlers/admin.py:1579`
 - `duel:accept:`: `bot/handlers/duel.py:388`
@@ -1387,11 +1387,11 @@
 - `pollarch:days:\d+$`: `bot/handlers/poll_archive.py:154`
 - `prod:`: `bot/handlers/admin.py:1737`
 - `prof_sel_status:`: `bot/handlers/profile.py:357`
-- `profile:award:`: `bot/handlers/profile.py:672`
+- `profile:award:`: `bot/handlers/profile.py:676`
 - `profile:awards:(ach|awd)$`: `bot/handlers/profile.py:618`
 - `profile:gender_set:`: `bot/handlers/profile.py:385`
-- `profile:recipe:\d+$`: `bot/handlers/profile.py:818`
-- `profile:recipes:\d+$`: `bot/handlers/profile.py:810`
+- `profile:recipe:\d+$`: `bot/handlers/profile.py:822`
+- `profile:recipes:\d+$`: `bot/handlers/profile.py:814`
 - `rank_pick:`: `bot/handlers/admin.py:5899`
 - `rank_promote:`: `bot/handlers/admin.py:5858`
 - `rar:`: `bot/handlers/admin.py:1537`

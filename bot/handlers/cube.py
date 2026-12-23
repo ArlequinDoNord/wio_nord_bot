@@ -90,6 +90,8 @@ async def cube_enter_cb(cb: CallbackQuery):
         return
     await cb.answer()
     text = _LT("cube.entry.text")
+    if await db.cube_take_entry_intro(cb.from_user.id):
+        text = _LT("cube.knights.intro") + "\n\n" + text
     if not await db.cube_faction_open(cb.from_user.id):
         text += "\n\n" + _LT("cube.entry.shop_closed")
     await _paint(cb, text, await _entry_markup(cb.from_user.id))

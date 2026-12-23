@@ -40,7 +40,7 @@
 - [`clans`](#clans) — колонок: 9, индексов: 0
 - [`combat_log`](#combat_log) — колонок: 18, индексов: 2
 - [`craft_log`](#craft_log) — колонок: 9, индексов: 1
-- [`cube_progress`](#cube_progress) — колонок: 3, индексов: 0
+- [`cube_progress`](#cube_progress) — колонок: 4, индексов: 0
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -546,6 +546,7 @@
 | `user_id` | INTEGER |  | — | 1 |
 | `deaths` | INTEGER | да | 0 |  |
 | `intro_seen` | INTEGER | да | 0 |  |
+| `entry_intro_shown` | INTEGER | да | 0 |  |
 
 Индексов нет.
 

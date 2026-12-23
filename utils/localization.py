@@ -635,6 +635,7 @@ STRINGS = {
     "profile.reputation": {"ru": "🤝 Репутация", "en": "🤝 Reputation"},
     "rep.title": {"ru": "🤝 РЕПУТАЦИЯ", "en": "🤝 REPUTATION"},
     "rep.faction.artel": {"ru": "Артель", "en": "Artel"},
+    "rep.faction.knights": {"ru": "Рыцари Покрова", "en": "Knights of the Cover"},
     "rep.level.hostile": {"ru": "Подозрительность", "en": "Suspicion"},
     "rep.level.neutral": {"ru": "Нейтральный", "en": "Neutral"},
     "rep.level.friendly": {"ru": "Дружелюбие", "en": "Friendly"},

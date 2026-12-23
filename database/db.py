@@ -1654,6 +1654,7 @@ async def init_db():
         "CREATE TABLE IF NOT EXISTS cube_progress ("
         "user_id INTEGER PRIMARY KEY, deaths INTEGER NOT NULL DEFAULT 0, "
         "intro_seen INTEGER NOT NULL DEFAULT 0)")
+    await _ensure_column(conn, "cube_progress", "entry_intro_shown", "INTEGER NOT NULL DEFAULT 0")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS newyear_gifts ("
         "user_id INTEGER PRIMARY KEY, claimed_at TEXT NOT NULL)")
@@ -10355,6 +10356,18 @@ async def cube_faction_open(user_id: int) -> bool:
         "SELECT intro_seen FROM cube_progress WHERE user_id = ?", (user_id,))
     row = await cur.fetchone()
     return bool(row and row['intro_seen'])
+
+
+async def cube_take_entry_intro(user_id: int) -> bool:
+    """Вступление магистра на входе в куб: True один раз — при первом заходе на вход после открытия фракции."""
+    if not await cube_faction_open(user_id):
+        return False
+    conn = await get_db()
+    cur = await conn.execute(
+        "UPDATE cube_progress SET entry_intro_shown = 1 WHERE user_id = ? AND entry_intro_shown = 0",
+        (user_id,))
+    await conn.commit()
+    return cur.rowcount > 0
 
 
 async def get_city_newyear_photo() -> str | None:

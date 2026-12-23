@@ -637,9 +637,13 @@ REPUTATION_FACTION_KEYS = ("artel",)
 async def build_reputation_tab(user_id: int):
     """Вкладка «Репутация»: уровень и очки по фракциям. Возвращает (текст, клавиатура)."""
     from utils.localization import t
-    from database.db import get_reputation, reputation_level, reputation_next
+    from config import CUBE_FACTION_KEY
+    from database.db import cube_faction_open, get_reputation, reputation_level, reputation_next
     lines = [t("rep.title"), ""]
-    for faction in REPUTATION_FACTION_KEYS:
+    factions = list(REPUTATION_FACTION_KEYS)
+    if await cube_faction_open(user_id):
+        factions.append(CUBE_FACTION_KEY)
+    for faction in factions:
         points = await get_reputation(user_id, faction)
         level = reputation_level(points)
         lines.append(f"{t(f'rep.faction.{faction}')}: {t(f'rep.level.{level}')} ({points})")

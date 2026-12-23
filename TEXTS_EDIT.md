@@ -10392,6 +10392,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### rep.faction.knights
+
+- ТЕКУЩИЙ RU: `"Рыцари Покрова"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Knights of the Cover"`
+- ✏️ НОВЫЙ EN:
+
+
 ### rep.gain
 
 - ТЕКУЩИЙ RU: `"🤝 Репутация артели: +{gain} → «{level}»"`
