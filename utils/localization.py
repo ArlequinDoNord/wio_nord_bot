@@ -1133,6 +1133,18 @@ STRINGS = {
     "newyear.gift.not_active": {"ru": "Подарок доступен только во время новогоднего ивента.",
                                 "en": "The gift is only available during the New Year event."},
     "newyear.gift.tourist": {"ru": "Подарок доступен только пилотам.", "en": "The gift is for pilots only."},
+    "lottery.btn.city": {"ru": "🎟 Новогодняя лотерея", "en": "🎟 New Year lottery"},
+    "lottery.menu.head": {"ru": "🎟 НОВОГОДНЯЯ ЛОТЕРЕЯ\n\nБилет: {price} НМ. Номера присваиваются по порядку, тираж не ограничен.\nУ тебя НМ: {balance}.",
+                          "en": "🎟 NEW YEAR LOTTERY\n\nTicket: {price} NM. Numbers are assigned in order, no draw limit.\nYour NM: {balance}."},
+    "lottery.numbers.list": {"ru": "Твои билеты ({count}): {numbers}", "en": "Your tickets ({count}): {numbers}"},
+    "lottery.numbers.none": {"ru": "Билетов пока нет.", "en": "No tickets yet."},
+    "lottery.btn.buy1": {"ru": "🎟 Купить 1 билет — {price} НМ", "en": "🎟 Buy 1 ticket — {price} NM"},
+    "lottery.btn.buy5": {"ru": "🎟 Купить {qty} билетов — {price} НМ", "en": "🎟 Buy {qty} tickets — {price} NM"},
+    "lottery.alert.not_active": {"ru": "Лотерея доступна только во время новогоднего ивента.",
+                                 "en": "The lottery is only available during the New Year event."},
+    "lottery.alert.no_money": {"ru": "Не хватает нордмарок на билеты.", "en": "Not enough nordmarks for tickets."},
+    "lottery.alert.bad_qty": {"ru": "Нельзя купить такое количество билетов.", "en": "That ticket quantity is not allowed."},
+    "lottery.alert.bought": {"ru": "Куплены билеты: {numbers}", "en": "Tickets bought: {numbers}"},
     "cube.knights.intro": {
         "ru": "Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. "
               "Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. "

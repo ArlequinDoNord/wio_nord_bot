@@ -48,14 +48,15 @@
 | 35 | `admin_newyear_router` | `bot/handlers/admin_newyear.py` |
 | 36 | `cube_router` | `bot/handlers/cube.py` |
 | 37 | `newyear_router` | `bot/handlers/newyear.py` |
-| 38 | `admin_berries_router` | `bot/handlers/admin_berries.py` |
-| 39 | `create_skip_router` | `bot/handlers/create_skip.py` |
-| 40 | `fire_event_router` | `bot/handlers/fire_event.py` |
-| 41 | `nii_router` | `bot/handlers/nii.py` |
-| 42 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
-| 43 | `duel_router` | `bot/handlers/duel.py` |
-| 44 | `mvd_router` | `bot/handlers/mvd.py` |
-| 45 | `kgb_router` | `bot/handlers/kgb.py` |
+| 38 | `lottery_router` | `bot/handlers/lottery.py` |
+| 39 | `admin_berries_router` | `bot/handlers/admin_berries.py` |
+| 40 | `create_skip_router` | `bot/handlers/create_skip.py` |
+| 41 | `fire_event_router` | `bot/handlers/fire_event.py` |
+| 42 | `nii_router` | `bot/handlers/nii.py` |
+| 43 | `tourist_booklet_router` | `bot/handlers/tourist_booklet.py` |
+| 44 | `duel_router` | `bot/handlers/duel.py` |
+| 45 | `mvd_router` | `bot/handlers/mvd.py` |
+| 46 | `kgb_router` | `bot/handlers/kgb.py` |
 
 ## Сводка по модулям
 
@@ -98,6 +99,7 @@
 | `admin_newyear.py` | Админ-менеджер Новогоднего ивента «Ледяной куб» (ТЗ — PLAN.md, пакет «Новый год»). | `router` | 1 | 3 | `newyear:` | `NewYearPhotosAdmin` |
 | `cube.py` | Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md). | `router` | 0 | 3 | `cube:` | — |
 | `newyear.py` | Подарок новогоднего ивента «🎁 Забрать подарок» (A1, см. PLAN.md). | `router` | 0 | 1 | — | — |
+| `lottery.py` | Новогодняя лотерея (A4, см. PLAN.md): билеты за 35 НМ, номера по порядку. | `router` | 0 | 2 | `lottery:` | — |
 | `admin_berries.py` | Админ-редактор ягод леса по зонам (как грибы): шанс, добавить, убрать, создать. | `router` | 4 | 8 | `berry:` | `BerryAdmin` |
 | `create_skip.py` | Кнопки шагов создания: «⏭ Пропустить» и «❌ Отменить создание». | `router` | 0 | 2 | `create:` | — |
 | `fire_event.py` | Дни Пламенного Круговорота — праздничное событие (ТЗ — FIRE_EVENT.md). | `router` | 0 | 19 | `fireevent:` | — |
@@ -381,6 +383,13 @@
 
 - Роутеры: `router`
 - Хендлеры: message=0, callback_query=1
+
+### `lottery.py` — Новогодняя лотерея (A4, см. PLAN.md): билеты за 35 НМ, номера по порядку.
+
+- Роутеры: `router`
+- Хендлеры: message=0, callback_query=2
+- `F.data.startswith`: `lottery:buy:`
+- `F.data ==`: `lottery:menu`
 
 ### `admin_berries.py` — Админ-редактор ягод леса по зонам (как грибы): шанс, добавить, убрать, создать.
 

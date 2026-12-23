@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **122**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **128**; индексов (включая автоиндексы PK/UNIQUE): **87**.
+Таблиц в схеме (после `init_db()`): **123**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **129**; индексов (включая автоиндексы PK/UNIQUE): **87**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -74,6 +74,7 @@
 - [`location_visits`](#location_visits) — колонок: 4, индексов: 2
 - [`locations`](#locations) — колонок: 26, индексов: 1
 - [`logging_enemies`](#logging_enemies) — колонок: 26, индексов: 0
+- [`lottery_tickets`](#lottery_tickets) — колонок: 3, индексов: 0
 - [`market_contracts`](#market_contracts) — колонок: 12, индексов: 1
 - [`market_fish`](#market_fish) — колонок: 8, индексов: 1
 - [`market_items`](#market_items) — колонок: 7, индексов: 1
@@ -1192,6 +1193,16 @@
 | `crit_mult` | REAL |  | 1.5 |  |
 | `abilities` | TEXT |  | '[]' |  |
 | `on_hit_effects` | TEXT |  | NULL |  |
+
+Индексов нет.
+
+## lottery_tickets
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `number` | INTEGER |  | — | 1 |
+| `user_id` | INTEGER | да | — |  |
+| `bought_at` | TEXT | да | — |  |
 
 Индексов нет.
 

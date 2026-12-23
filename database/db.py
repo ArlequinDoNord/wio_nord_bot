@@ -1657,6 +1657,9 @@ async def init_db():
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS newyear_gifts ("
         "user_id INTEGER PRIMARY KEY, claimed_at TEXT NOT NULL)")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS lottery_tickets ("
+        "number INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, bought_at TEXT NOT NULL)")
     await _ensure_column(conn, "locations", "glade_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "clearing_photo", "TEXT DEFAULT NULL")
     # v0.32.0: отдельная картинка 1-го уровня шахт (Железная копь) — по аналогии
@@ -16850,6 +16853,80 @@ async def claim_newyear_gift(user_id: int) -> list | None:
     await log_activity(user_id, "newyear_gift", "Подарок новогоднего ивента: " +
                        ", ".join(f"«{n}» x{q}" for n, q in given))
     return given
+
+
+async def ensure_newyear_event_items():
+    """Заглушки праздничной рыбы и елочных игрушек (A11). Создаются скрытыми, названия
+    владелец поменяет позже. Рыба в водоёмах и рецепт сборки ёлки — отдельные шаги."""
+    conn = await get_db()
+    added = False
+    names = [(n, "Праздничная рыба (заглушка до утверждения названия).")
+             for n in config.NEWYEAR_FISH_NAMES]
+    names += [(n, "Елочная игрушка для новогодней ёлки (заглушка).")
+              for n in config.NEWYEAR_ORNAMENT_NAMES]
+    for name, desc in names:
+        cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (name,))
+        if await cursor.fetchone() is None:
+            item_id = await add_item(
+                name=name, description=desc, price=0, sell_price=0, rarity=2,
+                category="resource", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0,
+            )
+            await update_item(item_id, is_available=0)
+            added = True
+    return added
+
+
+async def lottery_buy(user_id: int, qty: int) -> tuple[str, list]:
+    """Купить qty билетов новогодней лотереи (номера — по порядку).
+    Возвращает (код, номера): ok, no_money, bad_qty."""
+    if qty < 1 or qty > config.LOTTERY_MAX_PER_BUY:
+        return "bad_qty", []
+    total = config.LOTTERY_TICKET_PRICE * qty
+    user = await get_user(user_id)
+    if not user or int(user["nordmarks"] or 0) < total:
+        return "no_money", []
+    await transfer_to_treasury(user_id, total, f"Новогодняя лотерея: {qty} билет(ов)")
+    conn = await get_db()
+    numbers = []
+    from datetime import datetime
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    for _ in range(qty):
+        cur = await conn.execute(
+            "SELECT COALESCE(MAX(number), ?) + 1 AS n FROM lottery_tickets",
+            (config.LOTTERY_FIRST_NUMBER - 1,))
+        number = int((await cur.fetchone())["n"])
+        await conn.execute(
+            "INSERT INTO lottery_tickets (number, user_id, bought_at) VALUES (?, ?, ?)",
+            (number, user_id, now))
+        numbers.append(number)
+    await conn.commit()
+    await log_activity(user_id, "lottery", f"Купил билеты лотереи: {', '.join(map(str, numbers))}")
+    return "ok", numbers
+
+
+async def lottery_user_numbers(user_id: int) -> list:
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT number FROM lottery_tickets WHERE user_id = ? ORDER BY number", (user_id,))
+    return [int(r["number"]) for r in await cur.fetchall()]
+
+
+async def lottery_sold_numbers() -> list:
+    """Все проданные номера (для розыгрыша и подсчёта)."""
+    conn = await get_db()
+    cur = await conn.execute("SELECT number FROM lottery_tickets ORDER BY number")
+    return [int(r["number"]) for r in await cur.fetchall()]
+
+
+async def lottery_draw(grand: int = 1, small: int = 2, rng=None) -> dict:
+    """Розыгрыш среди проданных номеров: {'grand': [...], 'small': [...]} без повторов.
+    Призы и правило «билет не выигрывает дважды» — решает владелец перед розыгрышем."""
+    import random
+    rng = rng or random
+    pool = await lottery_sold_numbers()
+    need = grand + small
+    picked = rng.sample(pool, min(need, len(pool)))
+    return {"grand": picked[:grand], "small": picked[grand:]}
 
 
 async def ensure_dungeon_enemy_drops():

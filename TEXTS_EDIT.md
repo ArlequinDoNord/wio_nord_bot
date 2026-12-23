@@ -9136,6 +9136,86 @@
 - ✏️ НОВЫЙ EN:
 
 
+### lottery.alert.bad_qty
+
+- ТЕКУЩИЙ RU: `"Нельзя купить такое количество билетов."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"That ticket quantity is not allowed."`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.alert.bought
+
+- ТЕКУЩИЙ RU: `"Куплены билеты: {numbers}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Tickets bought: {numbers}"`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.alert.no_money
+
+- ТЕКУЩИЙ RU: `"Не хватает нордмарок на билеты."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Not enough nordmarks for tickets."`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.alert.not_active
+
+- ТЕКУЩИЙ RU: `"Лотерея доступна только во время новогоднего ивента."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The lottery is only available during the New Year event."`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.btn.buy1
+
+- ТЕКУЩИЙ RU: `"🎟 Купить 1 билет — {price} НМ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎟 Buy 1 ticket — {price} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.btn.buy5
+
+- ТЕКУЩИЙ RU: `"🎟 Купить {qty} билетов — {price} НМ"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎟 Buy {qty} tickets — {price} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.btn.city
+
+- ТЕКУЩИЙ RU: `"🎟 Новогодняя лотерея"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎟 New Year lottery"`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.menu.head
+
+- ТЕКУЩИЙ RU: `"🎟 НОВОГОДНЯЯ ЛОТЕРЕЯ\n\nБилет: {price} НМ. Номера присваиваются по порядку, тираж не ограничен.\nУ тебя НМ: {balance}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎟 NEW YEAR LOTTERY\n\nTicket: {price} NM. Numbers are assigned in order, no draw limit.\nYour NM: {balance}."`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.numbers.list
+
+- ТЕКУЩИЙ RU: `"Твои билеты ({count}): {numbers}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Your tickets ({count}): {numbers}"`
+- ✏️ НОВЫЙ EN:
+
+
+### lottery.numbers.none
+
+- ТЕКУЩИЙ RU: `"Билетов пока нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No tickets yet."`
+- ✏️ НОВЫЙ EN:
+
+
 ### menu.choose
 
 - ТЕКУЩИЙ RU: `"Выберите действие:"`

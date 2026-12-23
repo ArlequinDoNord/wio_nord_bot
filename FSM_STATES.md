@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **321**.
+Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **323**.
 
 ## 1. Классы состояний по модулям
 
@@ -663,6 +663,7 @@
 | `loc:` | 29 | `loc:blocking:done`, `loc:blocking:none`, `loc:building_pick`, `loc:city_fire`, `loc:city_seasons`, `loc:create`, `loc:edit_pick`, `loc:fire_set`, `loc:fireworks`, `loc:fountain_seasons`, `loc:inner:artel`, `loc:inner:clearing`, `loc:inner:glade`, `loc:inner:logging`, `loc:lake_seasons`, `loc:mode:all`, `loc:mode:exact`, `loc:mode:min`, `loc:newyear_set`, `loc:photos`, `loc:photos:clear`, `loc:photos:clear_seasons`, `loc:set_blocking`, `loc:set_desc`, `loc:set_mode`, `loc:set_name`, `loc:set_status`, `loc:snowdef`, `loc:storage_set` |
 | `logsite:` | 2 | `logsite:back`, `logsite:enter` |
 | `lootonly:` | 2 | `lootonly:no`, `lootonly:yes` |
+| `lottery:` | 2 | `lottery:buy:1`, `lottery:buy:5` |
 | `marketok:` | 2 | `marketok:no`, `marketok:yes` |
 | `mkt:` | 4 | `mkt:confirm`, `mkt:contracts`, `mkt:mine`, `mkt:new` |
 | `mvd:` | 2 | `mvd:archive:0`, `mvd:menu` |
@@ -757,7 +758,7 @@
 - `city:countryside`: `bot/handlers/locations.py:302`
 - `city:dungeon`: `bot/handlers/dungeon.py:947`
 - `city:library`: `bot/handlers/library.py:82`
-- `city:menu`: `bot/handlers/start.py:192`
+- `city:menu`: `bot/handlers/start.py:194`
 - `city:pilots`: `bot/handlers/pilots.py:102`
 - `city:pilots:list`: `bot/handlers/pilots.py:131`
 - `city:quarter`: `bot/handlers/locations.py:264`
@@ -868,6 +869,7 @@
 - `loc:storage_set`: `bot/handlers/admin.py:10909`
 - `logsite:back`: `bot/handlers/logging_site.py:483`
 - `logsite:enter`: `bot/handlers/logging_site.py:434`
+- `lottery:menu`: `bot/handlers/lottery.py:59`
 - `mkt:confirm`: `bot/handlers/market_contracts.py:262`
 - `mkt:contracts`: `bot/handlers/market_contracts.py:57`
 - `mkt:mine`: `bot/handlers/market_contracts.py:81`
@@ -1343,6 +1345,7 @@
 - `logsite:mill:\d+$`: `bot/handlers/logging_site.py:639`
 - `logsite:plank:(1|all):\d+$`: `bot/handlers/logging_site.py:696`
 - `lootonly:`: `bot/handlers/admin.py:1799`
+- `lottery:buy:`: `bot/handlers/lottery.py:68`
 - `marketok:`: `bot/handlers/admin.py:1777`
 - `mine:battle:flee:\d+$`: `bot/handlers/mine.py:955`
 - `mine:battle:hit:\d+$`: `bot/handlers/mine.py:788`
