@@ -102,6 +102,24 @@ async def run():
         config.KNIGHTS_SHOP_LEVELS.clear()
         config.KNIGHTS_SHOP_LEVELS.update(orig_levels)
 
+    from bot.handlers import inventory
+    config.NEWYEAR_EVENT_ENABLED = True
+    config.NEWYEAR_EVENT_START = (2020, 1, 1, 0, 0)
+    config.NEWYEAR_EVENT_END = (2099, 1, 11, 0, 0)
+    text_on, _kb = await inventory._equipment_view(UID)
+    config.NEWYEAR_EVENT_START = (2099, 12, 31, 23, 0)
+    config.NEWYEAR_EVENT_END = (2100, 1, 11, 0, 0)
+    text_off, kb_off = await inventory._equipment_view(UID)
+    config.NEWYEAR_EVENT_ENABLED = orig_en
+    config.NEWYEAR_EVENT_START = orig_start
+    config.NEWYEAR_EVENT_END = orig_end
+    check("вне ивента: слот «Штаны» не виден", "Штаны" not in text_off)
+    check("вне ивента: «Дальнобойное» не виден", "Дальнобойное" not in text_off)
+    check("вне ивента: блокировка «Вспомогательное» как раньше",
+          "🔒 Вспомогательное: заблокировано" in text_off)
+    check("в ивенте: слот «Штаны» виден", "Штаны" in text_on)
+    check("в ивенте: «Дальнобойное» виден", "Дальнобойное" in text_on)
+
     from keyboards.keyboards import city_keyboard
     knights_btn = [b for r in city_keyboard(cube_visible=True).inline_keyboard for b in r
                    if b.callback_data == "cube:enter"]

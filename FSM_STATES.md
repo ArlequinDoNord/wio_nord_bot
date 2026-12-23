@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **324**.
+Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **325**.
 
 ## 1. Классы состояний по модулям
 
@@ -483,9 +483,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/inventory.py:1866` `inv_transfer_start` | `bot/handlers/inventory.py:1875` `inv_transfer_target` |
-| `amount` | `bot/handlers/inventory.py:1882` `inv_transfer_target` | `bot/handlers/inventory.py:1890` `inv_transfer_amount` |
-| `message` | `bot/handlers/inventory.py:1922` `inv_transfer_amount` | `bot/handlers/inventory.py:1931` `inv_transfer_message` |
+| `target` | `bot/handlers/inventory.py:1878` `inv_transfer_start` | `bot/handlers/inventory.py:1887` `inv_transfer_target` |
+| `amount` | `bot/handlers/inventory.py:1894` `inv_transfer_target` | `bot/handlers/inventory.py:1902` `inv_transfer_amount` |
+| `message` | `bot/handlers/inventory.py:1934` `inv_transfer_amount` | `bot/handlers/inventory.py:1943` `inv_transfer_message` |
 
 ### `KgbPassport` — `bot/handlers/kgb.py`
 
@@ -642,7 +642,7 @@
 | `enemy_field:` | 7 | `enemy_field:armor`, `enemy_field:attack`, `enemy_field:description`, `enemy_field:dodge`, `enemy_field:hp`, `enemy_field:image`, `enemy_field:reward_nm` |
 | `eqlock:` | 2 | `eqlock:potion3`, `eqlock:weapon_aux` |
 | `eqpart:` | 4 | `eqpart:body`, `eqpart:hands`, `eqpart:head`, `eqpart:legs` |
-| `eqslot:` | 4 | `eqslot:clan_cape`, `eqslot:duel`, `eqslot:smoke`, `eqslot:talisman` |
+| `eqslot:` | 5 | `eqslot:clan_cape`, `eqslot:duel`, `eqslot:smoke`, `eqslot:talisman`, `eqslot:weapon_aux` |
 | `field:` | 24 | `field:ap_cost`, `field:armor`, `field:category`, `field:damage`, `field:description`, `field:drink`, `field:heal`, `field:housing_slots`, `field:housing_type`, `field:is_available`, `field:loot_only`, `field:market_ok`, `field:name`, `field:photo`, `field:plant_name`, `field:price`, `field:rarity`, `field:regen`, `field:required_status`, `field:sell_price`, `field:stock`, `field:weapon_effect`, `field:weapon_effect_chance`, `field:weapon_effect_dmg` |
 | `field_req:` | 1 | `field_req:none` |
 | `fin:` | 3 | `fin:manual`, `fin:nord:add`, `fin:nord:sub` |
@@ -821,8 +821,8 @@
 - `hq:wingcmd`: `bot/handlers/hq.py:583`
 - `hq:wingcmd_send`: `bot/handlers/hq.py:719`
 - `hq:wings`: `bot/handlers/hq.py:1047`
-- `inventory:eq`: `bot/handlers/inventory.py:522`
-- `inventory:list`: `bot/handlers/inventory.py:616`
+- `inventory:eq`: `bot/handlers/inventory.py:534`
+- `inventory:list`: `bot/handlers/inventory.py:628`
 - `kgb:archive`: `bot/handlers/kgb.py:287`
 - `kgb:cancel`: `bot/handlers/kgb.py:519`
 - `kgb:confirm`: `bot/handlers/kgb.py:494`
@@ -1154,11 +1154,11 @@
 - `enemy:tog:`: `bot/handlers/admin.py:11572`
 - `enemy_drops:`: `bot/handlers/admin.py:7333`
 - `enemy_field:`: `bot/handlers/admin.py:6766`
-- `eqequip:[a-z0-9_]+:\d+$`: `bot/handlers/inventory.py:540`
-- `eqlock:[a-z0-9_]+$`: `bot/handlers/inventory.py:528`
+- `eqequip:[a-z0-9_]+:\d+$`: `bot/handlers/inventory.py:552`
+- `eqlock:[a-z0-9_]+$`: `bot/handlers/inventory.py:540`
 - `eqpart:`: `bot/handlers/admin.py:1657`
-- `eqslot:[a-z0-9_]+$`: `bot/handlers/inventory.py:533`
-- `equnequip:[a-z0-9_]+$`: `bot/handlers/inventory.py:572`
+- `eqslot:[a-z0-9_]+$`: `bot/handlers/inventory.py:545`
+- `equnequip:[a-z0-9_]+$`: `bot/handlers/inventory.py:584`
 - `f:`: `bot/handlers/dungeon.py:2334`; `bot/handlers/fishing.py:741`
 - `field:`: `bot/handlers/admin.py:2390`
 - `field:required_status`: `bot/handlers/admin.py:2104`
@@ -1191,8 +1191,8 @@
 - `fish:cast:\d+$`: `bot/handlers/fishing.py:656`
 - `fish:lake:\d+$`: `bot/handlers/fishing.py:583`
 - `fishbuy:`: `bot/handlers/shop.py:963`
-- `fishcatch:`: `bot/handlers/inventory.py:1488`
-- `fishgo:`: `bot/handlers/inventory.py:1739`
+- `fishcatch:`: `bot/handlers/inventory.py:1500`
+- `fishgo:`: `bot/handlers/inventory.py:1751`
 - `fishing:addfish:`: `bot/handlers/admin.py:8350`
 - `fishing:addlist:`: `bot/handlers/admin.py:8320`
 - `fishing:del:`: `bot/handlers/admin.py:8373`
@@ -1210,11 +1210,11 @@
 - `fishing_jx:new:`: `bot/handlers/admin.py:8103`
 - `fishing_jx:pick:`: `bot/handlers/admin.py:8055`
 - `fishing_jx:pool:`: `bot/handlers/admin.py:8026`
-- `fishmarket:`: `bot/handlers/inventory.py:1641`
+- `fishmarket:`: `bot/handlers/inventory.py:1653`
 - `fishoffer:`: `bot/handlers/shop.py:888`
-- `fishprice:`: `bot/handlers/inventory.py:1721`
-- `fishsell:`: `bot/handlers/inventory.py:1797`
-- `fishuse:`: `bot/handlers/inventory.py:1496`
+- `fishprice:`: `bot/handlers/inventory.py:1733`
+- `fishsell:`: `bot/handlers/inventory.py:1809`
+- `fishuse:`: `bot/handlers/inventory.py:1508`
 - `forest:add:`: `bot/handlers/admin.py:9147`
 - `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:505`
 - `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1304`
@@ -1272,27 +1272,27 @@
 - `hq:wingfarm:`: `bot/handlers/hq.py:463`
 - `hq:wingtake:`: `bot/handlers/hq.py:765`
 - `http`: `bot/handlers/library.py:362`
-- `inv_equip:`: `bot/handlers/inventory.py:855`
-- `inv_poison:`: `bot/handlers/inventory.py:993`
-- `inv_poison_do:`: `bot/handlers/inventory.py:1020`
-- `inv_sell:`: `bot/handlers/inventory.py:1047`
-- `inv_sell_ask:`: `bot/handlers/inventory.py:1186`
-- `inv_sell_keep1:`: `bot/handlers/inventory.py:1067`
-- `inv_sell_ok:`: `bot/handlers/inventory.py:1208`
-- `inv_sellall:`: `bot/handlers/inventory.py:1057`
-- `inv_sellmore:`: `bot/handlers/inventory.py:1320`
-- `inv_slot:`: `bot/handlers/inventory.py:909`
-- `inv_transfer:`: `bot/handlers/inventory.py:1838`
-- `inv_unequip:`: `bot/handlers/inventory.py:885`
-- `inv_unslot:`: `bot/handlers/inventory.py:947`
-- `inv_use:`: `bot/handlers/inventory.py:969`
-- `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:635`
-- `invitem:`: `bot/handlers/inventory.py:848`
+- `inv_equip:`: `bot/handlers/inventory.py:867`
+- `inv_poison:`: `bot/handlers/inventory.py:1005`
+- `inv_poison_do:`: `bot/handlers/inventory.py:1032`
+- `inv_sell:`: `bot/handlers/inventory.py:1059`
+- `inv_sell_ask:`: `bot/handlers/inventory.py:1198`
+- `inv_sell_keep1:`: `bot/handlers/inventory.py:1079`
+- `inv_sell_ok:`: `bot/handlers/inventory.py:1220`
+- `inv_sellall:`: `bot/handlers/inventory.py:1069`
+- `inv_sellmore:`: `bot/handlers/inventory.py:1332`
+- `inv_slot:`: `bot/handlers/inventory.py:921`
+- `inv_transfer:`: `bot/handlers/inventory.py:1850`
+- `inv_unequip:`: `bot/handlers/inventory.py:897`
+- `inv_unslot:`: `bot/handlers/inventory.py:959`
+- `inv_use:`: `bot/handlers/inventory.py:981`
+- `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:647`
+- `invitem:`: `bot/handlers/inventory.py:860`
 - `itembuy:`: `bot/handlers/shop.py:1109`
-- `itemgo:`: `bot/handlers/inventory.py:1424`
-- `itemmarket:`: `bot/handlers/inventory.py:1328`
+- `itemgo:`: `bot/handlers/inventory.py:1436`
+- `itemmarket:`: `bot/handlers/inventory.py:1340`
 - `itemoffer:`: `bot/handlers/shop.py:1041`
-- `itemprice:`: `bot/handlers/inventory.py:1413`
+- `itemprice:`: `bot/handlers/inventory.py:1425`
 - `j:`: `bot/handlers/dungeon.py:2398`; `bot/handlers/fishing.py:809`
 - `kgb:arch:`: `bot/handlers/kgb.py:296`
 - `kgb:archcard:`: `bot/handlers/kgb.py:325`
