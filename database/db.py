@@ -16896,6 +16896,37 @@ async def ensure_newyear_outfit_items():
     return added
 
 
+async def ensure_newyear_super_recipes():
+    """Ингредиенты (железный лёд, дроп босса) и рецепты секретного комплекта (A2).
+    Всё скрыто (is_available = 0): рецепты появятся у пилотов, когда откроется секретный комплект."""
+    conn = await get_db()
+    added = False
+    for name, desc in ((config.NEWYEAR_ICE_NAME, "Редкий лёд из шахты праздника (заглушка)."),
+                       (config.NEWYEAR_BOSS_DROP_NAME, "Дроп босса Ледяного куба (заглушка).")):
+        cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (name,))
+        if await cursor.fetchone() is None:
+            item_id = await add_item(name=name, description=desc, price=0, sell_price=0, rarity=3,
+                                     category="resource", stock=-1, added_by=0, ap_cost=0,
+                                     damage=0, heal=0)
+            await update_item(item_id, is_available=0)
+            added = True
+    for result, part_a, part_b, extra in config.NEWYEAR_SUPER_RECIPES:
+        cursor = await conn.execute("SELECT id FROM recipes WHERE name = ?", (result,))
+        if await cursor.fetchone() is not None:
+            continue
+        await conn.execute(
+            "INSERT INTO recipes (name, description, result_item_name, result_quantity, "
+            "required_expansion, required_level, ingredients, ap_cost, production_time, rarity, is_available) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (result, "Объединение элементов секретного комплекта «Облачение Первозданного Покрова».",
+             result, 1, "workbench", 3,
+             json.dumps([[part_a, 1], [part_b, 1], [extra, 1]], ensure_ascii=False),
+             5, 30, 4, 0))
+        added = True
+    await conn.commit()
+    return added
+
+
 async def newyear_super_set_unlocked(user_id: int) -> bool:
     """Секретный комплект открыт, если у пилота есть все 12 предметов двух полных комплектов
     (Ледяной Прецептор и Морозный Сенешаль) в инвентаре. Проверка текущего инвентаря."""

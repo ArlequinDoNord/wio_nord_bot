@@ -35,6 +35,7 @@ from database.db import (
     ensure_cutting_items, ensure_cutting_recipes, ensure_snake_meat_v1, sync_career_ap_max,
     ensure_cooked_base_dishes, retire_fried_fish_meat_recipes, ensure_cutting_book, ensure_knights_items,
     ensure_newyear_gift_items, ensure_newyear_event_items, ensure_newyear_outfit_items,
+    ensure_newyear_super_recipes,
     ensure_mushroom_book, retire_fried_mushrooms, ensure_themed_books,
     ensure_forest_enemies, ensure_fishing_enemies, ensure_mollusk_items,
     ensure_mine_items, ensure_mine_enemies, ensure_firelab_enemies,
@@ -734,6 +735,7 @@ async def main():
     await ensure_newyear_gift_items()
     await ensure_newyear_event_items()
     await ensure_newyear_outfit_items()
+    await ensure_newyear_super_recipes()
     await ensure_passport_item()
     logger.info("Буклет туриста (предмет и награда) проверены")
 
