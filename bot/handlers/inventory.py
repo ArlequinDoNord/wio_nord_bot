@@ -214,7 +214,7 @@ def inv_item_markup(item_id: int, category: str, can_use: bool = False, is_equip
 
 # ── Снаряжение: вкладка со слотами и списком подходящего из инвентаря ──
 
-_ARMOR_SLOT_EMOJI = {"head": "🪖", "body": "🦺", "hands": "🧤", "legs": "🥾"}
+_ARMOR_SLOT_EMOJI = {"head": "🪖", "body": "🦺", "hands": "🧤", "legs": "🥾", "pants": "👖"}
 
 
 def _slot_emoji(slot: str) -> str:
@@ -896,7 +896,7 @@ async def inv_unequip(callback: CallbackQuery):
         return
 
     eq = await get_equipment(user_id)
-    slot = next((s for s in ("weapon", "head", "body", "hands", "legs",
+    slot = next((s for s in ("weapon", "head", "body", "hands", "legs", "pants",
                              "potion1", "potion2") if eq.get(s) == item_id), None)
     if not slot:
         await callback.message.answer("❌ Этот предмет сейчас не надет.")

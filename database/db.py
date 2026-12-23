@@ -1319,7 +1319,7 @@ async def init_db():
     # Суммируются по всем надетым предметам — см. get_player_crit_chance.
     await _ensure_column(conn, "items", "crit_chance", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "items", "crit_mult", "REAL DEFAULT 0")
-    # Слот тела для предметов снаряжения: 'head' | 'body' | 'hands' | 'legs'
+    # Слот тела для предметов снаряжения: 'head' | 'body' | 'hands' | 'legs' (ботинки) | 'pants' (штаны)
     await _ensure_column(conn, "items", "equip_slot", "TEXT")
     await conn.execute("UPDATE items SET equip_slot = 'head' WHERE name = 'Лётный шлем' AND equip_slot IS NULL")
     await conn.execute("UPDATE items SET equip_slot = 'body' WHERE category = 'equipment' AND armor > 0 AND equip_slot IS NULL")
@@ -1660,6 +1660,15 @@ async def init_db():
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS lottery_tickets ("
         "number INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, bought_at TEXT NOT NULL)")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS newyear_enemies ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT, spot TEXT DEFAULT 'newyear', "
+        "name TEXT NOT NULL, hp INTEGER DEFAULT 30, dmg_min INTEGER DEFAULT 5, dmg_max INTEGER DEFAULT 9, "
+        "armor INTEGER DEFAULT 0, dodge INTEGER DEFAULT 0, loss_ap INTEGER DEFAULT 0, "
+        "bleed_chance INTEGER DEFAULT 0, bleed_dmg INTEGER DEFAULT 0, chance REAL DEFAULT 0, "
+        "pity_target INTEGER DEFAULT 0, reward_nm INTEGER DEFAULT 0, drops TEXT DEFAULT '[]', "
+        "description TEXT, image TEXT, photo_key TEXT, enabled INTEGER DEFAULT 1, "
+        "admin_tuned INTEGER DEFAULT 0)")
     await _ensure_column(conn, "locations", "glade_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "clearing_photo", "TEXT DEFAULT NULL")
     # v0.32.0: отдельная картинка 1-го уровня шахт (Железная копь) — по аналогии
@@ -2529,7 +2538,7 @@ async def purge_retired_items():
         except (ValueError, TypeError):
             continue
         changed = False
-        for slot in ("weapon", "armor", "weapon_aux", "head", "body", "hands", "legs",
+        for slot in ("weapon", "armor", "weapon_aux", "head", "body", "hands", "legs", "pants",
                      "potion1", "potion2", "potion3"):
             if eq.get(slot) in ids:
                 eq.pop(slot, None)
@@ -3308,7 +3317,7 @@ async def delete_item_completely(item_id: int):
         except (ValueError, TypeError):
             continue
         changed = False
-        for slot in ("weapon", "armor", "weapon_aux", "head", "body", "hands", "legs",
+        for slot in ("weapon", "armor", "weapon_aux", "head", "body", "hands", "legs", "pants",
                      "potion1", "potion2", "potion3"):
             if eq.get(slot) == item_id:
                 eq.pop(slot, None)
@@ -12773,7 +12782,7 @@ async def get_forest_mushroom_candidates():
 
 ENEMY_SOURCE_TABLES = {"forest": "forest_enemies", "fishing": "fishing_enemies",
                        "mine": "mine_enemies", "logging": "logging_enemies",
-                       "firelab": "firelab_enemies"}
+                       "firelab": "firelab_enemies", "newyear": "newyear_enemies"}
 
 # Поля врага, которые админ правит через бота.
 SOURCE_ENEMY_FIELDS = ("name", "hp", "dmg_min", "dmg_max", "dodge", "armor",
@@ -13685,7 +13694,8 @@ async def get_source_enemy_drops(source: str, enemy_id: int) -> list:
 
 
 ENEMY_PLACE_TITLES = {"forest": "лес", "fishing": "водоём", "mine": "Железная копь",
-                      "logging": "лесозаготовка", "firelab": "Огненный Лабиринт"}
+                      "logging": "лесозаготовка", "firelab": "Огненный Лабиринт",
+                      "newyear": "Новогодний ивент"}
 AREA_TITLES = {"glade": "опушка леса", "clearing": "прогалина леса"}
 WATER_TITLES = {"reservoir": "водохранилище"}
 
@@ -16139,7 +16149,7 @@ async def sync_user_identity(user_id: int, username: str, first_name: str, last_
 
 
 # Слоты снаряжения в users.equipment.
-ARMOR_SLOTS = ("head", "body", "hands", "legs")
+ARMOR_SLOTS = ("head", "body", "hands", "legs", "pants")
 # Дымовая шашка — расходник побега (отдельный слот, до DUNGEON_SMOKE_MAX за забег).
 SMOKE_ITEM_NAME = "Дымовая шашка"
 EQUIPMENT_SLOT_LABELS = {
@@ -16149,6 +16159,7 @@ EQUIPMENT_SLOT_LABELS = {
     "body": "Тело",
     "hands": "Руки",
     "legs": "Ноги",
+    "pants": "Штаны",
     "potion1": "Активный слот 1",
     "potion2": "Активный слот 2",
     "potion3": "Активный слот 3",

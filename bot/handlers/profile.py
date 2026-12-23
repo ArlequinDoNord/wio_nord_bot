@@ -116,7 +116,7 @@ async def _profile_caption(user_id: int, owner: bool = True):
         w = await get_item(eq['weapon'])
         if w:
             eq_lines.append(f"⚔️ Оружие: {w['name']} ({w['damage']} ур.)")
-    armor_parts = [('head', 'Голова'), ('body', 'Тело'), ('hands', 'Руки'), ('legs', 'Ноги')]
+    armor_parts = [('head', 'Голова'), ('body', 'Тело'), ('hands', 'Руки'), ('legs', 'Ноги'), ('pants', 'Штаны')]
     for slot, label in armor_parts:
         aid = eq.get(slot)
         if aid:

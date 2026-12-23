@@ -66,9 +66,9 @@ async def run():
 
     # ── 1. Таблицы и источники ──
     conn = await get_db()
-    check("источники врагов: лес, рыбалка, копи, лесозаготовка и Огн. лабиринт",
+    check("источники врагов: лес, рыбалка, копи, лесозаготовка, Огн. лабиринт и новогодний ивент",
           set(ENEMY_SOURCE_TABLES) == {"forest", "fishing", "mine", "logging",
-                                       "firelab"})
+                                       "firelab", "newyear"})
     check("forest_enemies — таблица создана",
           bool(await conn.execute("SELECT name FROM sqlite_master "
                                   "WHERE type='table' AND name='forest_enemies'")))
