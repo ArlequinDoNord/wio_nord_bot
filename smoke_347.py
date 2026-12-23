@@ -102,6 +102,12 @@ async def run():
         config.KNIGHTS_SHOP_LEVELS.clear()
         config.KNIGHTS_SHOP_LEVELS.update(orig_levels)
 
+    from keyboards.keyboards import city_keyboard
+    knights_btn = [b for r in city_keyboard(cube_visible=True).inline_keyboard for b in r
+                   if b.callback_data == "cube:enter"]
+    check("кнопка главной — «Рыцари Покрова»",
+          len(knights_btn) == 1 and knights_btn[0].text == "🛡 Рыцари Покрова", str(knights_btn))
+
     needed = ("cube.shop.rep", "cube.shop.locked", "cube.btn.locked", "cube.alert.locked")
     check("тексты A9 есть в STRINGS (ru и en)",
           all(k in STRINGS and "ru" in STRINGS[k] and "en" in STRINGS[k] for k in needed))

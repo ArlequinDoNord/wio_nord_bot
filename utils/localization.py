@@ -1112,6 +1112,7 @@ STRINGS = {
     },
     "cube.btn.shop": {"ru": "🛒 Походный оплот РП", "en": "🛒 Field Bastion of the Cover"},
     "cube.btn.back_entry": {"ru": "🔙 Назад", "en": "🔙 Back"},
+    "city.knights_tab": {"ru": "🛡 Рыцари Покрова", "en": "🛡 Knights of the Cover"},
     "cube.btn.buy": {"ru": "Купить: {name} — {price} НМ", "en": "Buy: {name} — {price} NM"},
     "cube.shop.head": {"ru": "🛒 Походный оплот РП\nТвой баланс: {balance} НМ",
                        "en": "🛒 Field Bastion of the Cover\nYour balance: {balance} NM"},

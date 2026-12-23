@@ -268,7 +268,7 @@ def city_keyboard(is_pilot: bool = True, locations: list = None,
             text="🪔 Дни Пламенного Круговорота", callback_data="fireevent:enter")])
     # Ледяной куб (Новогодний ивент): кнопка видна в окне ивента (для хранителя — в предпросмотре).
     if cube_visible:
-        buttons.append([InlineKeyboardButton(text="❄️ Ледяной куб", callback_data="cube:enter")])
+        buttons.append([InlineKeyboardButton(text=t("city.knights_tab"), callback_data="cube:enter")])
     # Подарок новогоднего ивента: пока не получен (решает вызывающий код, см. newyear.gift_visible_for).
     if gift_visible:
         buttons.append([InlineKeyboardButton(text=t("newyear.gift.btn"), callback_data="newyear:gift")])
