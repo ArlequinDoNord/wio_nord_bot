@@ -16871,7 +16871,7 @@ async def ensure_newyear_outfit_items():
     Создаются скрытыми (is_available = 0): видны, когда откроется источник (лавка рыцарей, куб)."""
     conn = await get_db()
     added = False
-    for spec in config.NEWYEAR_OUTFIT_ITEMS:
+    for spec in tuple(config.NEWYEAR_OUTFIT_ITEMS) + tuple(config.NEWYEAR_SUPER_SET_ITEMS):
         cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (spec["name"],))
         if await cursor.fetchone() is not None:
             continue
@@ -16894,6 +16894,19 @@ async def ensure_newyear_outfit_items():
         await update_item(item_id, **fields)
         added = True
     return added
+
+
+async def newyear_super_set_unlocked(user_id: int) -> bool:
+    """Секретный комплект открыт, если у пилота есть все 12 предметов двух полных комплектов
+    (Ледяной Прецептор и Морозный Сенешаль) в инвентаре. Проверка текущего инвентаря."""
+    names = tuple(config.NEWYEAR_PRECEPTOR_SET) + tuple(config.NEWYEAR_SENESCHAL_SET)
+    conn = await get_db()
+    marks = ",".join("?" * len(names))
+    cur = await conn.execute(
+        f"SELECT COUNT(DISTINCT it.name) AS n FROM inventory inv JOIN items it ON it.id = inv.item_id "
+        f"WHERE inv.user_id = ? AND inv.quantity > 0 AND it.name IN ({marks})",
+        (user_id, *names))
+    return int((await cur.fetchone())["n"]) == len(names)
 
 
 async def ensure_newyear_event_items():

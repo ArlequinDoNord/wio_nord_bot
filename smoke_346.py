@@ -66,8 +66,24 @@ async def run():
     check("посох — оглушение 10% (20)",
           staff is not None and staff["weapon_effect"] == "stun"
           and staff["weapon_effect_chance"] == 10 and staff["weapon_effect_dmg"] == 20)
-    glaive = items.get("Глефа Облачения Первозданного Покрова")
+    glaive = items.get("Глефа Первозданного Покрова")
     check("глефа — урон 5", glaive is not None and glaive["damage"] == 5)
+
+    for spec in config.NEWYEAR_SUPER_SET_ITEMS:
+        sitem = await db.get_item_by_name(spec["name"])
+        check(f"секретный «{spec['name']}» создан и скрыт",
+              sitem is not None and int(sitem["is_available"] or 0) == 0)
+
+    uid = 991346
+    await db.add_user(uid, "tester346", "Тест", "")
+    check("без комплектов секретный не открыт", await db.newyear_super_set_unlocked(uid) is False)
+    partial = config.NEWYEAR_PRECEPTOR_SET[:-1]
+    for name in partial:
+        await db.add_inventory_item(uid, (await db.get_item_by_name(name))["id"], 1)
+    check("почти полный комплект не открывает", await db.newyear_super_set_unlocked(uid) is False)
+    for name in config.NEWYEAR_PRECEPTOR_SET[-1:] + config.NEWYEAR_SENESCHAL_SET:
+        await db.add_inventory_item(uid, (await db.get_item_by_name(name))["id"], 1)
+    check("оба полных комплекта открывают секретный", await db.newyear_super_set_unlocked(uid) is True)
 
     check("слот weapon_aux открыт", "weapon_aux" not in db.EQUIPMENT_LOCKED_SLOTS)
     check("подпись weapon_aux — «Дальнобойное оружие»",
