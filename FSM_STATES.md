@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **327**.
+Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **334**.
 
 ## 1. Классы состояний по модулям
 
@@ -636,7 +636,7 @@
 | `clans:` | 4 | `clans:create_skip`, `clans:list:clan`, `clans:list:party`, `clans:noop` |
 | `contracts:` | 1 | `contracts:list` |
 | `create:` | 2 | `create:cancel`, `create:skip` |
-| `cube:` | 5 | `cube:enter`, `cube:fcreate`, `cube:forge`, `cube:paper`, `cube:shop` |
+| `cube:` | 12 | `cube:enter`, `cube:fcreate`, `cube:fight`, `cube:forge`, `cube:glade:berries`, `cube:glade:rest`, `cube:leave`, `cube:next`, `cube:paper`, `cube:room`, `cube:run`, `cube:shop` |
 | `duel:` | 5 | `duel:card:buy`, `duel:help`, `duel:list`, `duel:menu`, `duel:top` |
 | `dungeon:` | 6 | `dungeon:enemies`, `dungeon:exit`, `dungeon:exit:cancel`, `dungeon:exit:confirm`, `dungeon:photos`, `dungeon:photos:clear` |
 | `enemy_field:` | 7 | `enemy_field:armor`, `enemy_field:attack`, `enemy_field:description`, `enemy_field:dodge`, `enemy_field:hp`, `enemy_field:image`, `enemy_field:reward_nm` |
@@ -772,11 +772,17 @@
 - `contracts:list`: `bot/handlers/dungeon.py:837`
 - `create:cancel`: `bot/handlers/create_skip.py:41`
 - `create:skip`: `bot/handlers/create_skip.py:30`
-- `cube:enter`: `bot/handlers/cube.py:83`
-- `cube:fcreate`: `bot/handlers/cube.py:224`
-- `cube:forge`: `bot/handlers/cube.py:196`
-- `cube:paper`: `bot/handlers/cube.py:165`
-- `cube:shop`: `bot/handlers/cube.py:101`
+- `cube:enter`: `bot/handlers/cube.py:91`
+- `cube:fcreate`: `bot/handlers/cube.py:232`
+- `cube:fight`: `bot/handlers/cube.py:384`
+- `cube:forge`: `bot/handlers/cube.py:204`
+- `cube:glade:rest`: `bot/handlers/cube.py:471`
+- `cube:leave`: `bot/handlers/cube.py:449`
+- `cube:next`: `bot/handlers/cube.py:425`
+- `cube:paper`: `bot/handlers/cube.py:173`
+- `cube:room`: `bot/handlers/cube.py:371`
+- `cube:run`: `bot/handlers/cube.py:341`
+- `cube:shop`: `bot/handlers/cube.py:109`
 - `del_item:back`: `bot/handlers/admin.py:1962`
 - `duel:card:buy`: `bot/handlers/duel.py:230`
 - `duel:help`: `bot/handlers/duel.py:219`
@@ -1098,8 +1104,9 @@
 - `contract:enter:\d+$`: `bot/handlers/dungeon.py:909`
 - `contract:enter:confirm:`: `bot/handlers/dungeon.py:949`
 - `contract:pick:`: `bot/handlers/dungeon.py:865`
-- `cube:buy:`: `bot/handlers/cube.py:239`
-- `cube:fdep:`: `bot/handlers/cube.py:204`
+- `cube:buy:`: `bot/handlers/cube.py:486`
+- `cube:fdep:`: `bot/handlers/cube.py:212`
+- `cube_`: `bot/handlers/cube.py:333`; `bot/handlers/cube.py:390`; `bot/handlers/cube.py:431`
 - `del_item:`: `bot/handlers/admin.py:1947`
 - `drinksel:`: `bot/handlers/admin.py:1579`
 - `duel:accept:`: `bot/handlers/duel.py:388`

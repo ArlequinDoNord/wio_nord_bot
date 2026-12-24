@@ -1656,6 +1656,19 @@ async def init_db():
         "intro_seen INTEGER NOT NULL DEFAULT 0)")
     await _ensure_column(conn, "cube_progress", "entry_intro_shown", "INTEGER NOT NULL DEFAULT 0")
     await conn.execute(
+        "CREATE TABLE IF NOT EXISTS cube_pool ("
+        "code TEXT PRIMARY KEY, room_type TEXT NOT NULL)")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS cube_runs ("
+        "user_id INTEGER PRIMARY KEY, codes TEXT NOT NULL, types TEXT NOT NULL, pos INTEGER NOT NULL DEFAULT 0, "
+        "hp INTEGER NOT NULL, hp_max_delta INTEGER NOT NULL DEFAULT 0, armor_bonus INTEGER NOT NULL DEFAULT 0, "
+        "sub_boss_defeated INTEGER NOT NULL DEFAULT 0, normal_since_charge INTEGER NOT NULL DEFAULT 0, "
+        "enemy_key TEXT, enemy_hp INTEGER NOT NULL DEFAULT 0, glade_used INTEGER NOT NULL DEFAULT 0)")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS cube_daily ("
+        "user_id INTEGER NOT NULL, day TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, "
+        "free_used INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))")
+    await conn.execute(
         "CREATE TABLE IF NOT EXISTS newyear_forge_paper ("
         "user_id INTEGER PRIMARY KEY, granted_at TEXT NOT NULL)")
     await conn.execute(
@@ -10384,6 +10397,87 @@ async def cube_take_entry_intro(user_id: int) -> bool:
         (user_id,))
     await conn.commit()
     return cur.rowcount > 0
+
+
+async def ensure_cube_pool(pool: list) -> int:
+    """Пул комнат куба (коды и типы) — один раз, дальше не меняется. Возвращает число добавленных."""
+    conn = await get_db()
+    cur = await conn.execute("SELECT COUNT(*) AS c FROM cube_pool")
+    if int((await cur.fetchone())["c"]):
+        return 0
+    for room in pool:
+        await conn.execute("INSERT INTO cube_pool (code, room_type) VALUES (?, ?)",
+                           (room["code"], room["type"]))
+    await conn.commit()
+    return len(pool)
+
+
+async def cube_pool_rows() -> list:
+    conn = await get_db()
+    cur = await conn.execute("SELECT code, room_type FROM cube_pool ORDER BY code")
+    return [{"code": r["code"], "type": r["room_type"]} for r in await cur.fetchall()]
+
+
+def _cube_day() -> str:
+    from datetime import datetime, timedelta, timezone
+    return datetime.now(timezone(timedelta(hours=3))).date().isoformat()
+
+
+async def cube_take_attempt(user_id: int) -> str:
+    """Списывает попытку захода: ok, limit (5 в сутки исчерпаны) или no_key (нет ключа и бесплатного не осталось)."""
+    conn = await get_db()
+    day = _cube_day()
+    cur = await conn.execute(
+        "SELECT attempts, free_used FROM cube_daily WHERE user_id = ? AND day = ?", (user_id, day))
+    row = await cur.fetchone()
+    attempts = int(row["attempts"]) if row else 0
+    free_used = int(row["free_used"]) if row else 0
+    if attempts >= config.CUBE_ATTEMPTS_PER_DAY:
+        return "limit"
+    if free_used < config.CUBE_FREE_KEY_PER_DAY:
+        free_used += 1
+    else:
+        key = await get_item_by_name(config.KNIGHTS_KEY_NAME)
+        inv = await get_inventory_item(user_id, key["id"]) if key else None
+        if not inv or int(inv["quantity"] or 0) < 1:
+            return "no_key"
+        await remove_inventory_item(user_id, key["id"], 1)
+    await conn.execute(
+        "INSERT INTO cube_daily (user_id, day, attempts, free_used) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(user_id, day) DO UPDATE SET attempts = ?, free_used = ?",
+        (user_id, day, attempts + 1, free_used, attempts + 1, free_used))
+    await conn.commit()
+    return "ok"
+
+
+async def get_cube_run(user_id: int) -> dict | None:
+    conn = await get_db()
+    cur = await conn.execute("SELECT * FROM cube_runs WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    return dict(row) if row else None
+
+
+async def start_cube_run(user_id: int, codes: list, types: list, hp: int) -> None:
+    conn = await get_db()
+    await conn.execute(
+        "INSERT OR REPLACE INTO cube_runs (user_id, codes, types, pos, hp, hp_max_delta, armor_bonus, "
+        "sub_boss_defeated, normal_since_charge, enemy_key, enemy_hp, glade_used) "
+        "VALUES (?, ?, ?, 0, ?, 0, 0, 0, 0, NULL, 0, 0)",
+        (user_id, json.dumps(codes), json.dumps(types), hp))
+    await conn.commit()
+
+
+async def update_cube_run(user_id: int, **fields) -> None:
+    conn = await get_db()
+    sets = ", ".join(f"{k} = ?" for k in fields)
+    await conn.execute(f"UPDATE cube_runs SET {sets} WHERE user_id = ?", (*fields.values(), user_id))
+    await conn.commit()
+
+
+async def end_cube_run(user_id: int) -> None:
+    conn = await get_db()
+    await conn.execute("DELETE FROM cube_runs WHERE user_id = ?", (user_id,))
+    await conn.commit()
 
 
 async def get_city_newyear_photo() -> str | None:

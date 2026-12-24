@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **127**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **133**; индексов (включая автоиндексы PK/UNIQUE): **88**.
+Таблиц в схеме (после `init_db()`): **130**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **136**; индексов (включая автоиндексы PK/UNIQUE): **90**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -40,7 +40,10 @@
 - [`clans`](#clans) — колонок: 9, индексов: 0
 - [`combat_log`](#combat_log) — колонок: 18, индексов: 2
 - [`craft_log`](#craft_log) — колонок: 9, индексов: 1
+- [`cube_daily`](#cube_daily) — колонок: 4, индексов: 1
+- [`cube_pool`](#cube_pool) — колонок: 2, индексов: 1
 - [`cube_progress`](#cube_progress) — колонок: 4, индексов: 0
+- [`cube_runs`](#cube_runs) — колонок: 12, индексов: 0
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -542,6 +545,30 @@
 
 - `idx_craft_log_user` (origin: c): `user_id`, `created_at`
 
+## cube_daily
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `day` | TEXT | да | — | 2 |
+| `attempts` | INTEGER | да | 0 |  |
+| `free_used` | INTEGER | да | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_cube_daily_1` (UNIQUE, origin: pk): `user_id`, `day`
+
+## cube_pool
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `code` | TEXT |  | — | 1 |
+| `room_type` | TEXT | да | — |  |
+
+Индексы:
+
+- `sqlite_autoindex_cube_pool_1` (UNIQUE, origin: pk): `code`
+
 ## cube_progress
 
 | Колонка | Тип | NOT NULL | Default | PK |
@@ -550,6 +577,25 @@
 | `deaths` | INTEGER | да | 0 |  |
 | `intro_seen` | INTEGER | да | 0 |  |
 | `entry_intro_shown` | INTEGER | да | 0 |  |
+
+Индексов нет.
+
+## cube_runs
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `codes` | TEXT | да | — |  |
+| `types` | TEXT | да | — |  |
+| `pos` | INTEGER | да | 0 |  |
+| `hp` | INTEGER | да | — |  |
+| `hp_max_delta` | INTEGER | да | 0 |  |
+| `armor_bonus` | INTEGER | да | 0 |  |
+| `sub_boss_defeated` | INTEGER | да | 0 |  |
+| `normal_since_charge` | INTEGER | да | 0 |  |
+| `enemy_key` | TEXT |  | — |  |
+| `enemy_hp` | INTEGER | да | 0 |  |
+| `glade_used` | INTEGER | да | 0 |  |
 
 Индексов нет.
 

@@ -4096,6 +4096,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.attempts_out
+
+- ТЕКУЩИЙ RU: `"Попытки на сегодня закончились."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Today's attempts are used up."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.bad_item
 
 - ТЕКУЩИЙ RU: `"Такого товара нет."`
@@ -4160,6 +4168,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.glade_used
+
+- ТЕКУЩИЙ RU: `"На этой полянке ты уже отдыхал."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You have already rested on this glade."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.locked
 
 - ТЕКУЩИЙ RU: `"Товар откроется, когда вырастет репутация рыцарей."`
@@ -4176,11 +4192,27 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.no_key
+
+- ТЕКУЩИЙ RU: `"Нужен ключ ледяного куба или бесплатный заход на сегодня."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You need a Frozen Cube key or today's free entry."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.no_money
 
 - ТЕКУЩИЙ RU: `"Не хватает нордмарок."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Not enough nordmarks."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.no_run
+
+- ТЕКУЩИЙ RU: `"Сейчас ты не в кубе."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You are not inside the cube now."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4232,6 +4264,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.run_busy
+
+- ТЕКУЩИЙ RU: `"Ты уже внутри куба."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You are already inside the cube."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.tourist
 
 - ТЕКУЩИЙ RU: `"Ледяной куб — для пилотов."`
@@ -4264,6 +4304,22 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.enter_run
+
+- ТЕКУЩИЙ RU: `"🚪 Войти в куб"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Enter the cube"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.fight
+
+- ТЕКУЩИЙ RU: `"⚔️ Атаковать"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚔️ Attack"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.forge
 
 - ТЕКУЩИЙ RU: `"🔨 Кузня ордена"`
@@ -4288,11 +4344,43 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.glade_berries
+
+- ТЕКУЩИЙ RU: `"🍒 Собрать костянику"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍒 Gather snow cranberries"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.glade_rest
+
+- ТЕКУЩИЙ RU: `"😌 Умиротворение"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"😌 Calm"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.leave
+
+- ТЕКУЩИЙ RU: `"🚪 Покинуть куб"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Leave the cube"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.locked
 
 - ТЕКУЩИЙ RU: `"🔒 {name}"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🔒 {name}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.next
+
+- ТЕКУЩИЙ RU: `"➡️ Дальше"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"➡️ Onward"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4365,6 +4453,134 @@
 - ТЕКУЩИЙ RU: `"Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. С этого момента во вкладке праздника открыт «Походный оплот РП»."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Greetings, wanderer. I see you've decided to explore this mysterious cube. We understand your curiosity, so allow us to help you a little and follow your progress. From now on, the Field Bastion of the Cover is open in the festival tab."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.code_hidden
+
+- ТЕКУЩИЙ RU: `"скрыт"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"hidden"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.dodged
+
+- ТЕКУЩИЙ RU: `"Ты промахнулся."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You missed."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.empty
+
+- ТЕКУЩИЙ RU: `"Комната пуста."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The room is empty."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.enemy_appears
+
+- ТЕКУЩИЙ RU: `"Перед тобой {enemy}. Его здоровье: {ehp}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{enemy} stands before you. Its health: {ehp}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.enemy_dodged
+
+- ТЕКУЩИЙ RU: `"Враг уклонился."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The enemy dodged."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.enter_intro
+
+- ТЕКУЩИЙ RU: `"Ты входишь в куб. Заход — {total} комнат."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You enter the cube. The run is {total} rooms."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.glade
+
+- ТЕКУЩИЙ RU: `"Полянка со снежной костяникой. Можно передохнуть или собрать ягоды."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A glade with snow cranberries. You can rest or gather the berries."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.glade_berries_done
+
+- ТЕКУЩИЙ RU: `"Собрано горстей костяники: {n}. Награды за них появятся позже."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Snow cranberries gathered: {n}. Rewards for them come later."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.glade_rest_done
+
+- ТЕКУЩИЙ RU: `"Умиротворение: −{hp} к максимуму здоровья и +{armor} брони на весь заход."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Calm: −{hp} max health and +{armor} armor for this run."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.left
+
+- ТЕКУЩИЙ RU: `"Ты покидаешь куб. Заход окончен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You leave the cube. The run is over."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.lost
+
+- ТЕКУЩИЙ RU: `"Ты погиб в кубе. Заход окончен, ты возвращаешься ко входу."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You died in the cube. The run is over; you return to the entrance."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.room
+
+- ТЕКУЩИЙ RU: `"❄️ Ледяной куб · комната {num} из {total}\nКод: {code}\n❤️ {hp}/{hp_max} · 🛡 {armor}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ Frozen Cube · room {num} of {total}\nCode: {code}\n❤️ {hp}/{hp_max} · 🛡 {armor}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.round
+
+- ТЕКУЩИЙ RU: `"Ты наносишь {dmg} урона. Враг отвечает {edmg}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You deal {dmg} damage. The enemy hits back for {edmg}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.trap
+
+- ТЕКУЩИЙ RU: `"Ловушка! Ты теряешь {dmg} здоровья."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A trap! You lose {dmg} health."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.victory
+
+- ТЕКУЩИЙ RU: `"Заход пройден! Все {total} комнат позади."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Run complete! All {total} rooms are behind you."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.won
+
+- ТЕКУЩИЙ RU: `"{enemy} повержен. Очки рыцарей: +{rep}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{enemy} is down. Knights' reputation: +{rep}."`
 - ✏️ НОВЫЙ EN:
 
 
