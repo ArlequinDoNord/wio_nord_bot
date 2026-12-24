@@ -8,7 +8,7 @@
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **124**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **130**; индексов (включая автоиндексы PK/UNIQUE): **87**.
+Таблиц в схеме (после `init_db()`): **127**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **133**; индексов (включая автоиндексы PK/UNIQUE): **88**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -82,6 +82,9 @@
 - [`news_pub_paid`](#news_pub_paid) — колонок: 3, индексов: 1
 - [`news_releases`](#news_releases) — колонок: 8, индексов: 0
 - [`newyear_enemies`](#newyear_enemies) — колонок: 21, индексов: 0
+- [`newyear_forge_access`](#newyear_forge_access) — колонок: 2, индексов: 0
+- [`newyear_forge_deposits`](#newyear_forge_deposits) — колонок: 3, индексов: 1
+- [`newyear_forge_paper`](#newyear_forge_paper) — колонок: 2, индексов: 0
 - [`newyear_gifts`](#newyear_gifts) — колонок: 2, индексов: 0
 - [`nii_reports`](#nii_reports) — колонок: 7, индексов: 2
 - [`park_statues`](#park_statues) — колонок: 11, индексов: 0
@@ -1347,6 +1350,36 @@
 | `photo_key` | TEXT |  | — |  |
 | `enabled` | INTEGER |  | 1 |  |
 | `admin_tuned` | INTEGER |  | 0 |  |
+
+Индексов нет.
+
+## newyear_forge_access
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `opened_at` | TEXT | да | — |  |
+
+Индексов нет.
+
+## newyear_forge_deposits
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER | да | — | 1 |
+| `item_name` | TEXT | да | — | 2 |
+| `qty` | INTEGER | да | 0 |  |
+
+Индексы:
+
+- `sqlite_autoindex_newyear_forge_deposits_1` (UNIQUE, origin: pk): `user_id`, `item_name`
+
+## newyear_forge_paper
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `granted_at` | TEXT | да | — |  |
 
 Индексов нет.
 

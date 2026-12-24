@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **324**.
+Всего классов состояний: **67**; полей-состояний: **267**; уникальных `callback_data`: **327**.
 
 ## 1. Классы состояний по модулям
 
@@ -636,7 +636,7 @@
 | `clans:` | 4 | `clans:create_skip`, `clans:list:clan`, `clans:list:party`, `clans:noop` |
 | `contracts:` | 1 | `contracts:list` |
 | `create:` | 2 | `create:cancel`, `create:skip` |
-| `cube:` | 2 | `cube:enter`, `cube:shop` |
+| `cube:` | 5 | `cube:enter`, `cube:fcreate`, `cube:forge`, `cube:paper`, `cube:shop` |
 | `duel:` | 5 | `duel:card:buy`, `duel:help`, `duel:list`, `duel:menu`, `duel:top` |
 | `dungeon:` | 6 | `dungeon:enemies`, `dungeon:exit`, `dungeon:exit:cancel`, `dungeon:exit:confirm`, `dungeon:photos`, `dungeon:photos:clear` |
 | `enemy_field:` | 7 | `enemy_field:armor`, `enemy_field:attack`, `enemy_field:description`, `enemy_field:dodge`, `enemy_field:hp`, `enemy_field:image`, `enemy_field:reward_nm` |
@@ -773,6 +773,9 @@
 - `create:cancel`: `bot/handlers/create_skip.py:41`
 - `create:skip`: `bot/handlers/create_skip.py:30`
 - `cube:enter`: `bot/handlers/cube.py:82`
+- `cube:fcreate`: `bot/handlers/cube.py:223`
+- `cube:forge`: `bot/handlers/cube.py:195`
+- `cube:paper`: `bot/handlers/cube.py:164`
 - `cube:shop`: `bot/handlers/cube.py:100`
 - `del_item:back`: `bot/handlers/admin.py:1962`
 - `duel:card:buy`: `bot/handlers/duel.py:230`
@@ -1095,7 +1098,8 @@
 - `contract:enter:\d+$`: `bot/handlers/dungeon.py:848`
 - `contract:enter:confirm:`: `bot/handlers/dungeon.py:888`
 - `contract:pick:`: `bot/handlers/dungeon.py:804`
-- `cube:buy:`: `bot/handlers/cube.py:140`
+- `cube:buy:`: `bot/handlers/cube.py:238`
+- `cube:fdep:`: `bot/handlers/cube.py:203`
 - `del_item:`: `bot/handlers/admin.py:1947`
 - `drinksel:`: `bot/handlers/admin.py:1579`
 - `duel:accept:`: `bot/handlers/duel.py:388`

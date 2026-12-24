@@ -133,8 +133,106 @@ async def _render_shop(cb: CallbackQuery) -> None:
         rows.append([InlineKeyboardButton(
             text=_LT("cube.btn.buy", name=name, price=price),
             callback_data=f"cube:buy:{idx}")])
+    if await db.newyear_forge_has_access(cb.from_user.id):
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.forge"), callback_data="cube:forge")])
+    elif await _has_forge_paper(cb.from_user.id):
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.paper"), callback_data="cube:paper")])
     rows.append([InlineKeyboardButton(text=_LT("cube.btn.back_entry"), callback_data="cube:enter")])
     await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+async def _has_forge_paper(user_id: int) -> bool:
+    item = await db.get_item_by_name(config.NEWYEAR_FORGE_PAPER_NAME)
+    inv = await db.get_inventory_item(user_id, item["id"]) if item else None
+    return bool(inv and int(inv["quantity"] or 0) > 0)
+
+
+async def _forge_allowed(cb: CallbackQuery) -> bool:
+    uid = cb.from_user.id
+    if not cube_visible_for(await db.newyear_preview_for(uid)):
+        await cb.answer(_LT("cube.alert.not_active"), show_alert=True)
+        return False
+    if await db.user_is_tourist(uid):
+        await cb.answer(_LT("cube.alert.tourist"), show_alert=True)
+        return False
+    if not await db.newyear_forge_has_access(uid):
+        await cb.answer(_LT("cube.alert.forge_no_access"), show_alert=True)
+        return False
+    return True
+
+
+@router.callback_query(F.data == "cube:paper")
+async def cube_paper_cb(cb: CallbackQuery):
+    if not cube_visible_for(await db.newyear_preview_for(cb.from_user.id)):
+        await cb.answer(_LT("cube.alert.not_active"), show_alert=True)
+        return
+    code = await db.newyear_forge_use_paper(cb.from_user.id)
+    alerts = {
+        "ok": _LT("cube.alert.paper_used"),
+        "already": _LT("cube.alert.paper_already"),
+        "no_paper": _LT("cube.alert.paper_none"),
+    }
+    await cb.answer(alerts.get(code, alerts["no_paper"]), show_alert=code != "ok")
+    await _render_shop(cb)
+
+
+async def _render_forge(cb: CallbackQuery) -> None:
+    deposits = await db.newyear_forge_deposits(cb.from_user.id)
+    lines = [_LT("cube.forge.head"), _LT("cube.forge.intro"), ""]
+    rows = []
+    for idx, (name, need) in enumerate(config.NEWYEAR_FORGE_NEEDS):
+        have = deposits.get(name, 0)
+        lines.append(_LT("cube.forge.need_line", name=name, have=have, need=need))
+        if have < need:
+            rows.append([InlineKeyboardButton(
+                text=_LT("cube.btn.forge_deposit", name=name, have=have, need=need),
+                callback_data=f"cube:fdep:{idx}")])
+    rows.append([InlineKeyboardButton(text=_LT("cube.btn.forge_create"), callback_data="cube:fcreate")])
+    rows.append([InlineKeyboardButton(text=_LT("cube.btn.back_shop"), callback_data="cube:shop")])
+    await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data == "cube:forge")
+async def cube_forge_cb(cb: CallbackQuery):
+    if not await _forge_allowed(cb):
+        return
+    await cb.answer()
+    await _render_forge(cb)
+
+
+@router.callback_query(F.data.startswith("cube:fdep:"))
+async def cube_forge_deposit_cb(cb: CallbackQuery):
+    if not await _forge_allowed(cb):
+        return
+    try:
+        name = config.NEWYEAR_FORGE_NEEDS[int(cb.data.split(":")[2])][0]
+    except (ValueError, IndexError):
+        await cb.answer(_LT("cube.alert.bad_item"), show_alert=True)
+        return
+    code = await db.newyear_forge_deposit(cb.from_user.id, name)
+    alerts = {
+        "ok": _LT("cube.alert.deposit_ok", name=name),
+        "full": _LT("cube.alert.deposit_full"),
+        "none": _LT("cube.alert.deposit_none"),
+        "bad": _LT("cube.alert.bad_item"),
+    }
+    await cb.answer(alerts.get(code, alerts["bad"]), show_alert=code != "ok")
+    await _render_forge(cb)
+
+
+@router.callback_query(F.data == "cube:fcreate")
+async def cube_forge_create_cb(cb: CallbackQuery):
+    if not await _forge_allowed(cb):
+        return
+    code = await db.newyear_forge_create(cb.from_user.id)
+    alerts = {
+        "ok": _LT("cube.alert.forged"),
+        "not_ready": _LT("cube.alert.not_ready"),
+        "no_sets": _LT("cube.alert.no_sets"),
+        "no_access": _LT("cube.alert.forge_no_access"),
+    }
+    await cb.answer(alerts.get(code, alerts["not_ready"]), show_alert=code != "ok")
+    await _render_forge(cb)
 
 
 @router.callback_query(F.data.startswith("cube:buy:"))

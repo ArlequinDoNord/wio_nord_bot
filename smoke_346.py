@@ -93,21 +93,15 @@ async def run():
           firework is not None and db.item_fits_slot(firework, "weapon_aux") is True)
     check("фейерверк не подходит в weapon", firework is not None and db.item_fits_slot(firework, "weapon") is False)
 
-    check("рецепты секретного комплекта: первый запуск добавляет", await db.ensure_newyear_super_recipes() is True)
-    check("рецепты: повторный запуск ничего не добавляет", await db.ensure_newyear_super_recipes() is False)
+    check("кузня: первый запуск добавляет ингредиенты и бумагу", await db.ensure_newyear_forge_items() is True)
+    check("кузня: повторный запуск ничего не добавляет", await db.ensure_newyear_forge_items() is False)
     check("улучшенный посох создан",
           await db.get_item_by_name(config.NEWYEAR_IMPROVED_STAFF_NAME) is not None)
-    for result, part_a, part_b, extra in config.NEWYEAR_SUPER_RECIPES:
-        conn = await db.get_db()
-        cur = await conn.execute("SELECT ingredients, is_available, result_item_name FROM recipes WHERE name = ?",
-                                 (result,))
-        row = await cur.fetchone()
-        check(f"рецепт «{result}» скрыт", row is not None and int(row["is_available"] or 0) == 0)
-        if row:
-            import json as _json
-            ings = _json.loads(row["ingredients"])
-            check(f"рецепт «{result}» — три ингредиента", [n for n, _q in ings] == [part_a, part_b, extra])
-            check(f"рецепт «{result}» результат", row["result_item_name"] == result)
+    paper = await db.get_item_by_name(config.NEWYEAR_FORGE_PAPER_NAME)
+    check("бумага создана и скрыта", paper is not None and int(paper["is_available"] or 0) == 0)
+    for name, _need in config.NEWYEAR_FORGE_NEEDS:
+        ing = await db.get_item_by_name(name)
+        check(f"ингредиент «{name}» создан и скрыт", ing is not None and int(ing["is_available"] or 0) == 0)
 
     print(f"Smoke 346: {passed} passed, {failed} failed")
     return failed

@@ -4080,6 +4080,46 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.deposit_full
+
+- ТЕКУЩИЙ RU: `"Этого ингредиента уже достаточно."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"That is already enough."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.deposit_none
+
+- ТЕКУЩИЙ RU: `"Такого ингредиента нет в инвентаре."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No such ingredient in your inventory."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.deposit_ok
+
+- ТЕКУЩИЙ RU: `"Внесено: {name}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Deposited: {name}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.forge_no_access
+
+- ТЕКУЩИЙ RU: `"Сначала используй разрешение в лавке."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"First use the permit in the shop."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.forged
+
+- ТЕКУЩИЙ RU: `"Создано: «Облачение Первозданного Покрова»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Forged: the Raiment of the Primal Cover."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.locked
 
 - ТЕКУЩИЙ RU: `"Товар откроется, когда вырастет репутация рыцарей."`
@@ -4104,11 +4144,51 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.no_sets
+
+- ТЕКУЩИЙ RU: `"Нужны оба полных комплекта праздника."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You need both full festival sets."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.not_active
 
 - ТЕКУЩИЙ RU: `"Ледяной куб сейчас закрыт."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"The Frozen Cube is closed right now."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.not_ready
+
+- ТЕКУЩИЙ RU: `"Сначала внеси все ингредиенты."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Deposit all ingredients first."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.paper_already
+
+- ТЕКУЩИЙ RU: `"Кузня уже открыта."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The forge is already open."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.paper_none
+
+- ТЕКУЩИЙ RU: `"Разрешения нет. Его выдают за оба полных комплекта."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No permit. It is issued for both full sets."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.paper_used
+
+- ТЕКУЩИЙ RU: `"Разрешение принято. Кузня ордена открыта."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Permit accepted. The Order's forge is open."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4128,6 +4208,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.back_shop
+
+- ТЕКУЩИЙ RU: `"🔙 К лавке"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back to shop"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.buy
 
 - ТЕКУЩИЙ RU: `"Купить: {name} — {price} НМ"`
@@ -4136,11 +4224,43 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.forge
+
+- ТЕКУЩИЙ RU: `"🔨 Кузня ордена"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔨 Order's forge"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.forge_create
+
+- ТЕКУЩИЙ RU: `"⚒ Создать «Облачение Первозданного Покрова»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚒ Forge the Raiment of the Primal Cover"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.forge_deposit
+
+- ТЕКУЩИЙ RU: `"Внести: {name} ({have}/{need})"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Deposit: {name} ({have}/{need})"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.locked
 
 - ТЕКУЩИЙ RU: `"🔒 {name}"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🔒 {name}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.paper
+
+- ТЕКУЩИЙ RU: `"🧾 Использовать разрешение"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧾 Use the permit"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4165,6 +4285,30 @@
 - ТЕКУЩИЙ RU: `"❄️ Ледяной куб\n\nЗа ледяной стеной праздника стоит куб. Рыцари Покрова сторожат его вход."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"❄️ Frozen Cube\n\nBehind the festive ice wall stands a cube. The Knights of the Cover guard its entrance."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.forge.head
+
+- ТЕКУЩИЙ RU: `"🔨 Кузня ордена"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔨 Order's forge"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.forge.intro
+
+- ТЕКУЩИЙ RU: `"Для финального объединения внеси ингредиенты. Когда всё внесено и у тебя есть оба полных комплекта, создай «Облачение Первозданного Покрова». Элементы комплектов и ингредиенты при создании расходуются."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"For the final merge, deposit the ingredients. Once all are in and you have both full sets, forge the Raiment of the Primal Cover. The set pieces and ingredients are used up."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.forge.need_line
+
+- ТЕКУЩИЙ RU: `"{name}: {have} из {need}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{name}: {have} of {need}"`
 - ✏️ НОВЫЙ EN:
 
 

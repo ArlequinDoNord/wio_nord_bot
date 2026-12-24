@@ -1656,6 +1656,16 @@ async def init_db():
         "intro_seen INTEGER NOT NULL DEFAULT 0)")
     await _ensure_column(conn, "cube_progress", "entry_intro_shown", "INTEGER NOT NULL DEFAULT 0")
     await conn.execute(
+        "CREATE TABLE IF NOT EXISTS newyear_forge_paper ("
+        "user_id INTEGER PRIMARY KEY, granted_at TEXT NOT NULL)")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS newyear_forge_access ("
+        "user_id INTEGER PRIMARY KEY, opened_at TEXT NOT NULL)")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS newyear_forge_deposits ("
+        "user_id INTEGER NOT NULL, item_name TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, "
+        "PRIMARY KEY (user_id, item_name))")
+    await conn.execute(
         "CREATE TABLE IF NOT EXISTS newyear_gifts ("
         "user_id INTEGER PRIMARY KEY, claimed_at TEXT NOT NULL)")
     await conn.execute(
@@ -3402,6 +3412,8 @@ async def add_inventory_item(user_id: int, item_id: int, quantity: int = 1, expi
             if lvl:
                 await log_activity(user_id, "firelab",
                                    f"Достижение «{anm}» — набор собран")
+        if nm and (nm in config.NEWYEAR_PRECEPTOR_SET or nm in config.NEWYEAR_SENESCHAL_SET):
+            await newyear_forge_paper_check(user_id)
     except Exception:
         pass
 
@@ -16909,32 +16921,29 @@ async def ensure_newyear_outfit_items():
     return added
 
 
-async def ensure_newyear_super_recipes():
-    """Ингредиенты (железный лёд, дроп босса) и рецепты секретного комплекта (A2).
-    Всё скрыто (is_available = 0): рецепты появятся у пилотов, когда откроется секретный комплект."""
+async def ensure_newyear_forge_items():
+    """Ингредиенты кузни ордена и бумага-разрешение (A2, кузня 2026-12-24). Всё скрыто (is_available = 0).
+    Старые рецепты объединения (версия 0.51.0, скрытые) удаляются: кузня заменила их."""
     conn = await get_db()
     added = False
-    for name, desc in ((config.NEWYEAR_ICE_NAME, "Редкий лёд из шахты праздника (заглушка)."),
-                       (config.NEWYEAR_BOSS_DROP_NAME, "Дроп босса Ледяного куба (заглушка).")):
+    for name, desc, category, rarity in (
+            (config.NEWYEAR_ICE_NAME, "Редкий лёд из шахты праздника (заглушка).", "resource", 3),
+            (config.NEWYEAR_BOSS_DROP_NAME, "Дроп босса Ледяного куба (заглушка).", "resource", 3),
+            (config.NEWYEAR_FORGE_PAPER_NAME,
+             "Официальное разрешение рыцарей Покрова на вход в кузню ордена. Пропадает при использовании.",
+             "special", 3)):
         cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (name,))
         if await cursor.fetchone() is None:
-            item_id = await add_item(name=name, description=desc, price=0, sell_price=0, rarity=3,
-                                     category="resource", stock=-1, added_by=0, ap_cost=0,
+            item_id = await add_item(name=name, description=desc, price=0, sell_price=0, rarity=rarity,
+                                     category=category, stock=-1, added_by=0, ap_cost=0,
                                      damage=0, heal=0)
             await update_item(item_id, is_available=0)
             added = True
-    for result, part_a, part_b, extra in config.NEWYEAR_SUPER_RECIPES:
-        cursor = await conn.execute("SELECT id FROM recipes WHERE name = ?", (result,))
-        if await cursor.fetchone() is not None:
-            continue
-        await conn.execute(
-            "INSERT INTO recipes (name, description, result_item_name, result_quantity, "
-            "required_expansion, required_level, ingredients, ap_cost, production_time, rarity, is_available) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (result, "Объединение элементов секретного комплекта «Облачение Первозданного Покрова».",
-             result, 1, "workbench", 3,
-             json.dumps([[part_a, 1], [part_b, 1], [extra, 1]], ensure_ascii=False),
-             5, 30, 4, 0))
+    results = [config.NEWYEAR_SUPER_GLAIVE_NAME] + [spec["name"] for spec in config.NEWYEAR_SUPER_SET_ITEMS]
+    cur = await conn.execute(
+        "DELETE FROM recipes WHERE is_available = 0 AND result_item_name IN ({})".format(
+            ",".join("?" * len(results))), results)
+    if cur.rowcount:
         added = True
     await conn.commit()
     return added
@@ -16951,6 +16960,106 @@ async def newyear_super_set_unlocked(user_id: int) -> bool:
         f"WHERE inv.user_id = ? AND inv.quantity > 0 AND it.name IN ({marks})",
         (user_id, *names))
     return int((await cur.fetchone())["n"]) == len(names)
+
+
+async def newyear_forge_paper_check(user_id: int) -> bool:
+    """Бумага-разрешение в кузню: один раз, когда у пилота оба полных комплекта. True — выдана сейчас."""
+    if not await newyear_super_set_unlocked(user_id):
+        return False
+    conn = await get_db()
+    cur = await conn.execute(
+        "INSERT OR IGNORE INTO newyear_forge_paper (user_id, granted_at) VALUES (?, ?)",
+        (user_id, datetime.now().isoformat(timespec="seconds")))
+    await conn.commit()
+    if cur.rowcount <= 0:
+        return False
+    paper = await get_item_by_name(config.NEWYEAR_FORGE_PAPER_NAME)
+    if paper:
+        await add_inventory_item(user_id, paper["id"], 1)
+    return True
+
+
+async def newyear_forge_has_access(user_id: int) -> bool:
+    conn = await get_db()
+    cur = await conn.execute("SELECT 1 FROM newyear_forge_access WHERE user_id = ?", (user_id,))
+    return await cur.fetchone() is not None
+
+
+async def newyear_forge_use_paper(user_id: int) -> str:
+    """Использование бумаги: она пропадает, кузня открывается. Коды: ok, already, no_paper."""
+    if await newyear_forge_has_access(user_id):
+        return "already"
+    paper = await get_item_by_name(config.NEWYEAR_FORGE_PAPER_NAME)
+    if not paper or not await remove_inventory_item(user_id, paper["id"], 1):
+        return "no_paper"
+    conn = await get_db()
+    await conn.execute(
+        "INSERT OR IGNORE INTO newyear_forge_access (user_id, opened_at) VALUES (?, ?)",
+        (user_id, datetime.now().isoformat(timespec="seconds")))
+    await conn.commit()
+    return "ok"
+
+
+async def newyear_forge_deposits(user_id: int) -> dict:
+    conn = await get_db()
+    cur = await conn.execute(
+        "SELECT item_name, qty FROM newyear_forge_deposits WHERE user_id = ?", (user_id,))
+    return {row["item_name"]: int(row["qty"] or 0) for row in await cur.fetchall()}
+
+
+async def newyear_forge_deposit(user_id: int, name: str) -> str:
+    """Внести в кузню ингредиент из инвентаря (не больше нужного). Коды: ok, full, none, bad."""
+    needs = dict(config.NEWYEAR_FORGE_NEEDS)
+    if name not in needs:
+        return "bad"
+    have = (await newyear_forge_deposits(user_id)).get(name, 0)
+    remaining = needs[name] - have
+    if remaining <= 0:
+        return "full"
+    item = await get_item_by_name(name)
+    inv = await get_inventory_item(user_id, item["id"]) if item else None
+    take = min(int(inv["quantity"] or 0) if inv else 0, remaining)
+    if take <= 0:
+        return "none"
+    if not await remove_inventory_item(user_id, item["id"], take):
+        return "none"
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO newyear_forge_deposits (user_id, item_name, qty) VALUES (?, ?, ?) "
+        "ON CONFLICT(user_id, item_name) DO UPDATE SET qty = qty + excluded.qty",
+        (user_id, name, take))
+    await conn.commit()
+    return "ok"
+
+
+async def newyear_forge_create(user_id: int) -> str:
+    """Создание супер-комплекта: элементы обоих комплектов и ингредиенты расходуются, выдаётся весь
+    «Облачение Первозданного Покрова» вместе с глефой. Коды: ok, no_access, not_ready, no_sets."""
+    if not await newyear_forge_has_access(user_id):
+        return "no_access"
+    deposits = await newyear_forge_deposits(user_id)
+    if any(deposits.get(name, 0) < need for name, need in config.NEWYEAR_FORGE_NEEDS):
+        return "not_ready"
+    if not await newyear_super_set_unlocked(user_id):
+        return "no_sets"
+    set_items = {}
+    for name in tuple(config.NEWYEAR_PRECEPTOR_SET) + tuple(config.NEWYEAR_SENESCHAL_SET):
+        set_items[name] = await get_item_by_name(name)
+    for name, item in set_items.items():
+        inv = await get_inventory_item(user_id, item["id"]) if item else None
+        if not inv or int(inv["quantity"] or 0) < 1:
+            return "no_sets"
+    for name, item in set_items.items():
+        await remove_inventory_item(user_id, item["id"], 1)
+    conn = await get_db()
+    await conn.execute("DELETE FROM newyear_forge_deposits WHERE user_id = ?", (user_id,))
+    await conn.commit()
+    give = [spec["name"] for spec in config.NEWYEAR_SUPER_SET_ITEMS] + [config.NEWYEAR_SUPER_GLAIVE_NAME]
+    for name in give:
+        item = await get_item_by_name(name)
+        if item:
+            await add_inventory_item(user_id, item["id"], 1)
+    return "ok"
 
 
 async def ensure_newyear_event_items():
