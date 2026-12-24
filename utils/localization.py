@@ -908,6 +908,8 @@ STRINGS = {
         "en": "\n{emoji} {attack}: {enemy} is stunned for {ticks} turns (accuracy −{dmg}%), dodge −{dodge}%{bonus_txt}.",
     },
     "dungeon.btn.firework": {"ru": "🎆 Фейерверк ({qty})", "en": "🎆 Firework ({qty})"},
+    "boss.phase2.line": {"ru": "⚠️ {name} на последнем издыхании и звереет — вторая фаза!",
+                         "en": "⚠️ {name} is at its last breath and enrages — second phase!"},
     "dungeon.fight.firework": {"ru": "🎆 Фейерверк: дополнительный удар, −{dmg} HP врагу.",
                                "en": "🎆 Firework: an extra strike, −{dmg} HP to the enemy."},
     "dungeon.alert.no_firework": {"ru": "Фейерверка в слоте нет.", "en": "No firework in the slot."},

@@ -378,6 +378,10 @@ NEWYEAR_SUPER_GLAIVE_NAME = "Глефа Первозданного Покров�
 ELECTRIC_TICKS = 2
 ELECTRIC_BONUS_DMG = 2
 ELECTRIC_DODGE_DOWN = 5
+# Фазы главного босса (каркас, решение владельца 2026-12-24): вторая фаза, когда осталась последняя
+# треть здоровья — злее (урон × BOSS_PHASE2_DMG_MULT). Новые способности фазы — позже.
+BOSS_PHASE2_HP_PCT = 33
+BOSS_PHASE2_DMG_MULT = 1.5
 # Фейерверк — боевой расходник: дополнительный удар в свой ход, тратит один заряд из слота weapon_aux.
 NEWYEAR_FIREWORK_NAME = "Новогодний фейерверк"
 NEWYEAR_FIREWORK_DMG = 5

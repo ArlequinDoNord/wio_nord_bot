@@ -1032,6 +1032,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### boss.phase2.line
+
+- ТЕКУЩИЙ RU: `"⚠️ {name} на последнем издыхании и звереет — вторая фаза!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚠️ {name} is at its last breath and enrages — second phase!"`
+- ✏️ НОВЫЙ EN:
+
+
 ### btn.admin
 
 - ТЕКУЩИЙ RU: `"👑 Админ-панель"`

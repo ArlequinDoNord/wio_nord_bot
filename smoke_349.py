@@ -105,9 +105,11 @@ async def run():
     slot = await dungeon._firework_slot(UID)
     check("осталось 1 заряд", slot is not None and slot["quantity"] == 1)
 
+    check("фаза 2 босса — последняя треть здоровья", config.BOSS_PHASE2_HP_PCT == 33)
+    check("фаза 2 босса — урон умножается", config.BOSS_PHASE2_DMG_MULT > 1)
     for key in ("battle.weapon.label.electric", "battle.weapon.attack.electric", "battle.weapon.electric_bonus",
                 "battle.weapon.electric_applied", "dungeon.btn.firework", "dungeon.fight.firework",
-                "dungeon.alert.no_firework"):
+                "dungeon.alert.no_firework", "boss.phase2.line"):
         check(f"текст «{key}» ru и en", key in STRINGS and "ru" in STRINGS[key] and "en" in STRINGS[key])
 
     await db.close_db()

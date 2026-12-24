@@ -122,7 +122,8 @@ async def clear_dungeon_regen(state: FSMContext):
     они действуют только в своём бою.
     """
     await state.update_data(regen_amounts=None, enemy_stun_ticks=0, enemy_stun_penalty=0,
-                            enemy_dodge_down=0, enemy_dodge_down_ticks=0, enemy_dots=None)
+                            enemy_dodge_down=0, enemy_dodge_down_ticks=0, enemy_dots=None,
+                            boss_phase=1)
 
 
 class DungeonFSM(StatesGroup):
@@ -165,7 +166,8 @@ WEAPON_EFFECT_EMOJI = {
     "burn": "🔥",
     "electric": "⚡",
 }
-from config import (ELECTRIC_BONUS_DMG, ELECTRIC_DODGE_DOWN, ELECTRIC_TICKS,  # noqa: E402
+from config import (BOSS_PHASE2_DMG_MULT, BOSS_PHASE2_HP_PCT,  # noqa: E402
+                    ELECTRIC_BONUS_DMG, ELECTRIC_DODGE_DOWN, ELECTRIC_TICKS,
                     NEWYEAR_FIREWORK_DMG, NEWYEAR_FIREWORK_NAME)
 
 
@@ -1588,6 +1590,14 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot, f
     cf['dealt'] += hp_before_hit - current_enemy_hp
     await state.update_data(current_enemy_hp=current_enemy_hp, cfight=cf)
 
+    boss_phase = int(data.get('boss_phase', 1) or 1)
+    phase_just = False
+    if (enemy['is_boss'] and boss_phase == 1 and 0 < current_enemy_hp
+            and current_enemy_hp * 100 <= enemy['hp'] * BOSS_PHASE2_HP_PCT):
+        boss_phase = 2
+        phase_just = True
+        await state.update_data(boss_phase=2)
+
     # Тик яда врага сразу после удара игрока (единое правило для всех боёв).
     dot_battle = {'enemy_dots': dict((await state.get_data()).get('enemy_dots') or {}),
                   'hp': current_enemy_hp, 'dealt': cf['dealt']}
@@ -1618,6 +1628,8 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot, f
     regen_line = _LT("dungeon.fight.regen", healed=regen_healed) if regen_healed else ""
     text = fw_line + _LT("dungeon.fight.attack_head", regen=regen_line, enemy=enemy['name'],
                          attack=attack_line + "\n" + edot_note if edot_note else attack_line, bar=enemy_bar)
+    if phase_just:
+        text = _LT("boss.phase2.line", name=enemy['name']) + "\n" + text
 
     # Особые эффекты оружия: при попадании каждый эффект бросается отдельно (глефа — два),
     # поэтому может сработать и один, и оба сразу.
@@ -1706,6 +1718,8 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot, f
         dodge_line = _tr("battle.player.dodged", enemy=enemy['name'])
     else:
         reduced = eres['damage']
+        if boss_phase == 2 and enemy['is_boss'] and reduced > 0:
+            reduced = max(1, round(reduced * BOSS_PHASE2_DMG_MULT))
         if eres['armor_blocked']:
             blocked_line = "\n" + _tr("battle.armor_blocked", amount=eres['armor_blocked'])
         if eres['crit']:
