@@ -334,7 +334,8 @@ NEWYEAR_OUTFIT_ITEMS = (
     {"name": "Перчатки Ледяного Прецептора", "slot": "hands", "armor": 2},
     {"name": "Ботинки Ледяного Прецептора", "slot": "legs", "armor": 2},
     {"name": "Штаны Ледяного Прецептора", "slot": "pants", "armor": 3},
-    {"name": "Сабля Ледяного Прецептора", "slot": "weapon", "damage": 3},
+    {"name": "Сабля Ледяного Прецептора", "slot": "weapon", "damage": 3,
+     "weapon_effect": "electric", "weapon_effect_chance": 15, "weapon_effect_dmg": 20},
     {"name": "Шлем Морозного Сенешаля", "slot": "head", "armor": 3},
     {"name": "Куртка Морозного Сенешаля", "slot": "body", "armor": 4},
     {"name": "Перчатки Морозного Сенешаля", "slot": "hands", "armor": 3},
@@ -343,7 +344,8 @@ NEWYEAR_OUTFIT_ITEMS = (
     {"name": "Витой посох Морозного Сенешаля", "slot": "weapon", "damage": 4,
      "weapon_effect": "stun", "weapon_effect_chance": 10, "weapon_effect_dmg": 20},
     {"name": "Глефа Первозданного Покрова", "slot": "weapon", "damage": 5,
-     "weapon_effect": "stun", "weapon_effect_chance": 10, "weapon_effect_dmg": 20},
+     "weapon_effect": "stun", "weapon_effect_chance": 10, "weapon_effect_dmg": 20,
+     "weapon_effect2": "electric", "weapon_effect2_chance": 15, "weapon_effect2_dmg": 20},
     {"name": "Новогодний фейерверк", "slot": "weapon_aux", "damage": 5},
     {"name": "Улучшенный витой посох Морозного Сенешаля", "slot": "weapon", "damage": 5,
      "weapon_effect": "stun", "weapon_effect_chance": 10, "weapon_effect_dmg": 20},
@@ -370,6 +372,15 @@ NEWYEAR_FORGE_NEEDS = ((NEWYEAR_ICE_NAME, 6), (NEWYEAR_BOSS_DROP_NAME, 6))
 NEWYEAR_FORGE_PAPER_NAME = "Разрешение на доступ в кузницу ордена"
 NEWYEAR_IMPROVED_STAFF_NAME = "Улучшенный витой посох Морозного Сенешаля"
 NEWYEAR_SUPER_GLAIVE_NAME = "Глефа Первозданного Покрова"
+# Бой (решение владельца 2026-12-24). Электричество (сабля): при срабатывании шанса враг на
+# ELECTRIC_TICKS ходов теряет точность (weapon_effect_dmg %), получает ELECTRIC_BONUS_DMG урона
+# сразу и уворот врага снижен на ELECTRIC_DODGE_DOWN % на тот же срок.
+ELECTRIC_TICKS = 2
+ELECTRIC_BONUS_DMG = 2
+ELECTRIC_DODGE_DOWN = 5
+# Фейерверк — боевой расходник: дополнительный удар в свой ход, тратит один заряд из слота weapon_aux.
+NEWYEAR_FIREWORK_NAME = "Новогодний фейерверк"
+NEWYEAR_FIREWORK_DMG = 5
 NEWYEAR_PRECEPTOR_SET = ("Шлем Ледяного Прецептора", "Куртка Ледяного Прецептора",
                          "Перчатки Ледяного Прецептора", "Ботинки Ледяного Прецептора",
                          "Штаны Ледяного Прецептора", "Сабля Ледяного Прецептора")

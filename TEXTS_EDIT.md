@@ -808,6 +808,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### battle.weapon.attack.electric
+
+- ТЕКУЩИЙ RU: `"Разряд пробил врага"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A jolt of lightning hits the enemy"`
+- ✏️ НОВЫЙ EN:
+
+
 ### battle.weapon.attack.frostbite
 
 - ТЕКУЩИЙ RU: `"Ты оковал врага холодом — мороз сковывает его тело"`
@@ -848,6 +856,22 @@
 - ✏️ НОВЫЙ EN:
 
 
+### battle.weapon.electric_applied
+
+- ТЕКУЩИЙ RU: `"\n{emoji} {attack}: {enemy} оглушён на {ticks} хода (точность −{dmg}%), уворот −{dodge}%{bonus_txt}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"\n{emoji} {attack}: {enemy} is stunned for {ticks} turns (accuracy −{dmg}%), dodge −{dodge}%{bonus_txt}."`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.weapon.electric_bonus
+
+- ТЕКУЩИЙ RU: `", +{bonus} урона"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `", +{bonus} damage"`
+- ✏️ НОВЫЙ EN:
+
+
 ### battle.weapon.immune
 
 - ТЕКУЩИЙ RU: `"\n🛡 {enemy} невосприимчив к «{label}» — эффект не сработал."`
@@ -869,6 +893,14 @@
 - ТЕКУЩИЙ RU: `"поджиг"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"burning"`
+- ✏️ НОВЫЙ EN:
+
+
+### battle.weapon.label.electric
+
+- ТЕКУЩИЙ RU: `"электричество"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"electricity"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4912,6 +4944,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### dungeon.alert.no_firework
+
+- ТЕКУЩИЙ RU: `"Фейерверка в слоте нет."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No firework in the slot."`
+- ✏️ НОВЫЙ EN:
+
+
 ### dungeon.alert.stale_fight
 
 - ТЕКУЩИЙ RU: `"⚠️ Это устаревшая кнопка. Используй кнопки из последнего сообщения боя."`
@@ -5120,6 +5160,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### dungeon.btn.firework
+
+- ТЕКУЩИЙ RU: `"🎆 Фейерверк ({qty})"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎆 Firework ({qty})"`
+- ✏️ НОВЫЙ EN:
+
+
 ### dungeon.btn.yes_enter
 
 - ТЕКУЩИЙ RU: `"✅ Да, войти"`
@@ -5317,6 +5365,14 @@
 - ТЕКУЩИЙ RU: `"\n🛡️ Броня врага поглотила {n} урона!"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"\n🛡️ The enemy's armor absorbed {n} damage!"`
+- ✏️ НОВЫЙ EN:
+
+
+### dungeon.fight.firework
+
+- ТЕКУЩИЙ RU: `"🎆 Фейерверк: дополнительный удар, −{dmg} HP врагу."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎆 Firework: an extra strike, −{dmg} HP to the enemy."`
 - ✏️ НОВЫЙ EN:
 
 

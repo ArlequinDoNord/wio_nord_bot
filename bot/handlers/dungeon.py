@@ -159,7 +159,10 @@ WEAPON_EFFECT_EMOJI = {
     "frostbite": "🧊",
     "stun": "💫",
     "burn": "🔥",
+    "electric": "⚡",
 }
+from config import (ELECTRIC_BONUS_DMG, ELECTRIC_DODGE_DOWN, ELECTRIC_TICKS,  # noqa: E402
+                    NEWYEAR_FIREWORK_DMG, NEWYEAR_FIREWORK_NAME)
 
 
 def _weapon_label(kind: str) -> str:
@@ -172,6 +175,44 @@ def _weapon_attack(kind: str) -> str:
     """Строка атаки с эффектом (из utils/localization)."""
     from utils.localization import t
     return t(f"battle.weapon.attack.{kind}")
+
+
+def _weapon_effects(weapon) -> list:
+    """Эффекты оружия по порядку: [(вид, шанс %, значение)]. У глефы два, у остального — не больше одного."""
+    if not weapon:
+        return []
+    out = []
+    for kind_key, chance_key, dmg_key in (("weapon_effect", "weapon_effect_chance", "weapon_effect_dmg"),
+                                          ("weapon_effect2", "weapon_effect2_chance", "weapon_effect2_dmg")):
+        kind = weapon.get(kind_key)
+        if kind:
+            out.append((kind, int(weapon.get(chance_key) or 0), int(weapon.get(dmg_key) or 0)))
+    return out
+
+
+async def _firework_slot(user_id: int):
+    """Фейерверк в слоте дальнобойного оружия (weapon_aux) как боевой расходник, или None."""
+    from database.db import get_equipment, get_item, get_inventory_item
+    iid = (await get_equipment(user_id)).get('weapon_aux')
+    if not iid:
+        return None
+    item = await get_item(iid)
+    if not item or item['name'] != NEWYEAR_FIREWORK_NAME:
+        return None
+    inv = await get_inventory_item(user_id, iid)
+    qty = int(inv['quantity'] or 0) if inv else 0
+    if qty <= 0:
+        return None
+    return {'name': item['name'], 'quantity': qty, 'id': iid}
+
+
+async def _take_firework(user_id: int) -> bool:
+    """Списать один заряд фейерверка из слота. False — заряда нет."""
+    from database.db import remove_inventory_item
+    slot = await _firework_slot(user_id)
+    if not slot:
+        return False
+    return await remove_inventory_item(user_id, slot['id'], 1)
 
 # Рыба подземного водохранилища (после победы над Крысиным капитаном): веса.
 # Стоимость заброса — RESERVOIR_AP_COST из config (5 ОД, дороже озера).
@@ -607,6 +648,11 @@ def dungeon_combat_keyboard(enemy_id: int, slot_items: list = None, step: int = 
         [InlineKeyboardButton(text=_LT("dungeon.btn.attack"), callback_data=f"dungeon:attack:{enemy_id}:{step}")],
     ]
     for slot, row in (slot_items or []):
+        if slot == 'firework':
+            buttons.append([InlineKeyboardButton(
+                text=_LT("dungeon.btn.firework", qty=row['quantity']),
+                callback_data=f"dungeon:firework:{enemy_id}:{step}")])
+            continue
         buttons.append([InlineKeyboardButton(text=_slot_button_label(row), callback_data=f"dungeon:use_slot:{slot}:{step}")])
     buttons.append([InlineKeyboardButton(text=_LT("dungeon.btn.escape"), callback_data=f"dungeon:escape:{enemy_id}:{step}")])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
@@ -618,6 +664,11 @@ def dungeon_boss_keyboard(boss_id: int, slot_items: list = None, step: int = 0):
         [InlineKeyboardButton(text=_LT("dungeon.btn.attack"), callback_data=f"dungeon:attack:{boss_id}:{step}")],
     ]
     for slot, row in (slot_items or []):
+        if slot == 'firework':
+            buttons.append([InlineKeyboardButton(
+                text=_LT("dungeon.btn.firework", qty=row['quantity']),
+                callback_data=f"dungeon:firework:{boss_id}:{step}")])
+            continue
         buttons.append([InlineKeyboardButton(text=_slot_button_label(row), callback_data=f"dungeon:use_slot:{slot}:{step}")])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
@@ -628,7 +679,11 @@ async def _combat_slot_items(user_id: int, is_boss: bool = False):
     Дымовая шашка показывается только в бою с обычными врагами (не боссами):
     от боссов убежать нельзя, поэтому кнопка шашки там не нужна.
     """
-    return await get_equipment_slot_items(user_id, include_smoke=not is_boss)
+    items = await get_equipment_slot_items(user_id, include_smoke=not is_boss)
+    firework = await _firework_slot(user_id)
+    if firework:
+        items.append(('firework', firework))
+    return items
 
 
 def post_captain_keyboard(step: int = 0):
@@ -1393,8 +1448,13 @@ async def _enemy_defeated(callback, state, bot, run, enemy, player_hp):
         await answer_enemy_photo(callback.message, enemy, text, reply_markup=dungeon_main_keyboard(next_step))
 
 
+@router.callback_query(F.data.startswith("dungeon:firework:"))
+async def dungeon_firework(callback: CallbackQuery, state: FSMContext, bot: Bot):
+    await dungeon_attack(callback, state, bot, firework=True)
+
+
 @router.callback_query(F.data.startswith("dungeon:attack:"))
-async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
+async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot, firework: bool = False):
     await callback.answer()
     user_id = callback.from_user.id
     run = await get_active_run(user_id)
@@ -1493,7 +1553,12 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     enemy_row = enemy if isinstance(enemy, dict) else dict(enemy)
     if not enemy_row.get('dodge') and enemy_row.get('dodge_chance'):
         enemy_row['dodge'] = enemy_row['dodge_chance']
-    res = roll_pilot_damage(stats, enemy_row)
+    hit_row = enemy_row
+    if int(data.get('enemy_dodge_down_ticks', 0) or 0) > 0:
+        hit_row = dict(enemy_row)
+        hit_row['dodge'] = max(0, int(enemy_row.get('dodge') or 0)
+                               - int(data.get('enemy_dodge_down', 0) or 0))
+    res = roll_pilot_damage(stats, hit_row)
     damage_to_enemy = res['damage']
     # Достижения «Монстры» и «Глубины»: урон в подземельях прибавляется процентом.
     dungeon_dmg_pct = (await get_achievement_bonus(user_id, "monsters", "dmg_dungeon")
@@ -1503,6 +1568,16 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
     enemy_dodged = res['dodged']
     enemy_armor_line = (_LT("dungeon.fight.enemy_armor", n=res['armor_blocked'])
                         if res['armor_blocked'] else "")
+
+    fw_line = ""
+    if firework:
+        if not await _take_firework(user_id):
+            await callback.message.answer(_LT("dungeon.alert.no_firework"))
+            return
+        hp_before_fw = current_enemy_hp
+        current_enemy_hp = max(0, current_enemy_hp - NEWYEAR_FIREWORK_DMG)
+        cf['dealt'] += hp_before_fw - current_enemy_hp
+        fw_line = _LT("dungeon.fight.firework", dmg=hp_before_fw - current_enemy_hp) + "\n"
 
     hp_before_hit = current_enemy_hp
     current_enemy_hp = max(0, current_enemy_hp - damage_to_enemy)
@@ -1537,26 +1612,40 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
         crit_mark = _tt("battle.crit_mark") if res['crit'] else ""
         attack_line = _LT("dungeon.fight.hit", dmg=damage_to_enemy, crit=crit_mark, armor=enemy_armor_line)
     regen_line = _LT("dungeon.fight.regen", healed=regen_healed) if regen_healed else ""
-    text = _LT("dungeon.fight.attack_head", regen=regen_line, enemy=enemy['name'],
-               attack=attack_line + "\n" + edot_note if edot_note else attack_line, bar=enemy_bar)
+    text = fw_line + _LT("dungeon.fight.attack_head", regen=regen_line, enemy=enemy['name'],
+                         attack=attack_line + "\n" + edot_note if edot_note else attack_line, bar=enemy_bar)
 
-    # Особый эффект оружия: при попадании есть шанс наложить DoT/оглушение на врага.
+    # Особые эффекты оружия: при попадании каждый эффект бросается отдельно (глефа — два),
+    # поэтому может сработать и один, и оба сразу.
     weapon = await get_equipped_weapon(user_id)
-    weff = weapon.get('weapon_effect') if weapon else None
-    wch = int(weapon.get('weapon_effect_chance') or 0) if weapon else 0
-    wdmg = int(weapon.get('weapon_effect_dmg') or 0) if weapon else 0
-    if weff and not enemy_dodged:
+    if not enemy_dodged:
         from database.db import get_enemy_effect_resist
         resist = await get_enemy_effect_resist(enemy['id'])
-        if effects.is_immune(resist, weff):
-            if wch and wdmg and random.randint(1, 100) <= wch:
-                from utils.localization import t
-                text += t("battle.weapon.immune", enemy=enemy['name'], label=_weapon_label(weff))
-            wch = 0
-        else:
+        for weff, wch, wdmg in _weapon_effects(weapon):
+            if effects.is_immune(resist, weff):
+                if wch and wdmg and random.randint(1, 100) <= wch:
+                    from utils.localization import t
+                    text += t("battle.weapon.immune", enemy=enemy['name'], label=_weapon_label(weff))
+                continue
             wch = effects.effective_chance(wch, resist, weff)
-        if wch and wdmg and random.randint(1, 100) <= wch:
-            if weff == 'stun':
+            if not (wch and wdmg and random.randint(1, 100) <= wch):
+                continue
+            if weff == 'electric':
+                await state.update_data(enemy_stun_ticks=ELECTRIC_TICKS, enemy_stun_penalty=wdmg,
+                                        enemy_dodge_down=ELECTRIC_DODGE_DOWN,
+                                        enemy_dodge_down_ticks=ELECTRIC_TICKS)
+                bonus = ELECTRIC_BONUS_DMG if current_enemy_hp > ELECTRIC_BONUS_DMG else 0
+                if bonus:
+                    current_enemy_hp -= bonus
+                    cf['dealt'] += bonus
+                    await state.update_data(current_enemy_hp=current_enemy_hp, cfight=cf)
+                from utils.localization import t
+                bonus_txt = t("battle.weapon.electric_bonus", bonus=bonus) if bonus else ""
+                text += t("battle.weapon.electric_applied", emoji=WEAPON_EFFECT_EMOJI[weff],
+                          attack=_weapon_attack(weff), enemy=enemy['name'], dmg=wdmg,
+                          dodge=ELECTRIC_DODGE_DOWN, bonus_txt=bonus_txt, ticks=ELECTRIC_TICKS)
+                enemy_eff_just = True
+            elif weff == 'stun':
                 await state.update_data(enemy_stun_ticks=WEAPON_STUN_TICKS,
                                         enemy_stun_penalty=wdmg)
                 from utils.localization import t
@@ -1646,6 +1735,13 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot):
             await state.update_data(enemy_stun_ticks=0, enemy_stun_penalty=0)
         else:
             await state.update_data(enemy_stun_ticks=enemy_stun_ticks)
+    dodge_data = await state.get_data()
+    dodge_ticks = int(dodge_data.get('enemy_dodge_down_ticks', 0) or 0)
+    if dodge_ticks > 0:
+        dodge_ticks -= 1
+        await state.update_data(
+            enemy_dodge_down_ticks=dodge_ticks,
+            enemy_dodge_down=0 if dodge_ticks <= 0 else dodge_data.get('enemy_dodge_down', 0))
 
     # Строка HP пилота — во всех ветках, включая промах и уворот (иначе шкала пропадает).
     hp_note = f"\n❤️ {_hp_bar(player_hp, run['hp_max'])}"

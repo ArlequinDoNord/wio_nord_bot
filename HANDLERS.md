@@ -72,7 +72,7 @@
 | `market_contracts.py` | Меню контрактов на поставку (рынок → «📜 Контракты на поставку»). | `router` | 2 | 9 | `\d{1,4}$:`, `\d{1,7}$:`, `mkt:` | `ContractNew` |
 | `inventory.py` | Инвентарь: просмотр, использование расходников, продажа и передача предметов. | `router` | 4 | 31 | `eqequip:`, `eqlock:`, `eqslot:`, `equnequip:`, `fishcatch:`, `fishgo:`, `fishmarket:`, `fishprice:`, `fishsell:`, `fishuse:`, `inv_equip:`, `inv_poison:`, `inv_poison_do:`, `inv_sell:`, `inv_sell_ask:`, `inv_sell_keep1:`, `inv_sell_ok:`, `inv_sellall:`, `inv_sellmore:`, `inv_slot:`, `inv_transfer:`, `inv_unequip:`, `inv_unslot:`, `inv_use:`, `inventory:`, `invitem:`, `itemgo:`, `itemmarket:`, `itemprice:` | `TransferItem` |
 | `reports.py` | — | `router` | 9 | 5 | `\d+$:`, `\d{1,7}$:`, `report:` | `ReportSubmit` |
-| `dungeon.py` | — | `router` | 0 | 25 | `city:`, `contract:`, `contracts:`, `dungeon:`, `mollusk:`, `resv:` | `DungeonFSM` |
+| `dungeon.py` | — | `router` | 0 | 26 | `city:`, `contract:`, `contracts:`, `dungeon:`, `mollusk:`, `resv:` | `DungeonFSM` |
 | `pilots.py` | Ратуша: общественный центр города — голосование, пилоты, партии, речь представителя. | `router` | 0 | 5 | `city:`, `rathaus:`, `rathaus_prof:` | — |
 | `polls.py` | Голосование: показ активных опросов, участие в них и создание новых (Хранитель/Представитель). | `router` | 2 | 8 | `city:`, `vote:` | `PollCreate` |
 | `poll_archive.py` | Архив опросов Ратуши — раздел библиотеки «Опросы». | `router` | 0 | 3 | `pollarch:` | — |
@@ -189,9 +189,9 @@
 ### `dungeon.py` — —
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=25
+- Хендлеры: message=0, callback_query=26
 - FSM: `DungeonFSM`
-- `F.data.startswith`: `contract:enter:\d+$`, `contract:enter:confirm:`, `contract:pick:`, `dungeon:attack:`, `dungeon:continue:`, `dungeon:escape:`, `dungeon:use_slot:`, `mollusk:flee:\d+$`, `mollusk:hit:\d+$`, `resv:bait:\d+$`, `resv:bait:set:\d+:[a-z]+$`, `resv:cast:\d+$`, `resv:deeper:\d+$`, `resv:enter:\d+$`, `resv:eq:\d+$`, `resv:eqclear:[a-z0-9_]+:\d+$`, `resv:eqset:[a-z0-9_]+:\d+:\d+$`, `resv:eqslot:[a-z0-9_]+:\d+$`, `resv:menu:\d+$`
+- `F.data.startswith`: `contract:enter:\d+$`, `contract:enter:confirm:`, `contract:pick:`, `dungeon:attack:`, `dungeon:continue:`, `dungeon:escape:`, `dungeon:firework:`, `dungeon:use_slot:`, `mollusk:flee:\d+$`, `mollusk:hit:\d+$`, `resv:bait:\d+$`, `resv:bait:set:\d+:[a-z]+$`, `resv:cast:\d+$`, `resv:deeper:\d+$`, `resv:enter:\d+$`, `resv:eq:\d+$`, `resv:eqclear:[a-z0-9_]+:\d+$`, `resv:eqset:[a-z0-9_]+:\d+:\d+$`, `resv:eqslot:[a-z0-9_]+:\d+$`, `resv:menu:\d+$`
 - `F.data ==`: `city:dungeon`, `contracts:list`, `dungeon:exit`, `dungeon:exit:cancel`, `dungeon:exit:confirm`, `resv:recover`
 
 ### `pilots.py` — Ратуша: общественный центр города — голосование, пилоты, партии, речь представителя.

@@ -68,7 +68,7 @@
 - [`inventory`](#inventory) — колонок: 7, индексов: 1
 - [`inventory_moves`](#inventory_moves) — колонок: 6, индексов: 1
 - [`item_transfers`](#item_transfers) — колонок: 9, индексов: 2
-- [`items`](#items) — колонок: 42, индексов: 1
+- [`items`](#items) — колонок: 45, индексов: 1
 - [`library_books`](#library_books) — колонок: 11, индексов: 0
 - [`library_cards`](#library_cards) — колонок: 3, индексов: 1
 - [`location_visits`](#location_visits) — колонок: 4, индексов: 2
@@ -1074,6 +1074,9 @@
 | `weapon_effect` | TEXT |  | — |  |
 | `weapon_effect_chance` | INTEGER |  | 0 |  |
 | `weapon_effect_dmg` | INTEGER |  | 0 |  |
+| `weapon_effect2` | TEXT |  | — |  |
+| `weapon_effect2_chance` | INTEGER |  | 0 |  |
+| `weapon_effect2_dmg` | INTEGER |  | 0 |  |
 | `heal_bonus_pct` | INTEGER |  | 0 |  |
 | `dodge_bonus` | INTEGER |  | 0 |  |
 | `regen_turns` | INTEGER |  | 0 |  |

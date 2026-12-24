@@ -1828,6 +1828,10 @@ async def init_db():
     await _ensure_column(conn, "items", "weapon_effect", "TEXT")
     await _ensure_column(conn, "items", "weapon_effect_chance", "INTEGER DEFAULT 0")
     await _ensure_column(conn, "items", "weapon_effect_dmg", "INTEGER DEFAULT 0")
+    # Второй эффект оружия (глефа: оглушение + электричество, шанс у каждого свой; v0.51.x).
+    await _ensure_column(conn, "items", "weapon_effect2", "TEXT")
+    await _ensure_column(conn, "items", "weapon_effect2_chance", "INTEGER DEFAULT 0")
+    await _ensure_column(conn, "items", "weapon_effect2_dmg", "INTEGER DEFAULT 0")
     # v0.41.2 Огненный Лабиринт (Фаза 4): экип-бонусы лечения/уклонения.
     # heal_bonus_pct — % к лечению расходников; dodge_bonus — +пп к уклонению.
     await _ensure_column(conn, "items", "heal_bonus_pct", "INTEGER DEFAULT 0")
@@ -16898,7 +16902,10 @@ async def ensure_newyear_outfit_items():
     added = False
     for spec in tuple(config.NEWYEAR_OUTFIT_ITEMS) + tuple(config.NEWYEAR_SUPER_SET_ITEMS):
         cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (spec["name"],))
-        if await cursor.fetchone() is not None:
+        existing = await cursor.fetchone()
+        if existing is not None:
+            if spec.get("weapon_effect") or spec.get("weapon_effect2"):
+                await update_item(existing["id"], **_newyear_weapon_effect_fields(spec))
             continue
         is_weapon = spec["slot"] == "weapon"
         is_aux = spec["slot"] == "weapon_aux"
@@ -16912,13 +16919,24 @@ async def ensure_newyear_outfit_items():
         fields = {"is_available": 0}
         if not is_weapon:
             fields["equip_slot"] = spec["slot"]
-        if spec.get("weapon_effect"):
-            fields["weapon_effect"] = spec["weapon_effect"]
-            fields["weapon_effect_chance"] = int(spec.get("weapon_effect_chance", 0))
-            fields["weapon_effect_dmg"] = int(spec.get("weapon_effect_dmg", 0))
+        fields.update(_newyear_weapon_effect_fields(spec))
         await update_item(item_id, **fields)
         added = True
     return added
+
+
+def _newyear_weapon_effect_fields(spec: dict) -> dict:
+    """Поля эффектов оружия из спецификации предмета ивента (оба эффекта глефы)."""
+    fields = {}
+    if spec.get("weapon_effect"):
+        fields["weapon_effect"] = spec["weapon_effect"]
+        fields["weapon_effect_chance"] = int(spec.get("weapon_effect_chance", 0))
+        fields["weapon_effect_dmg"] = int(spec.get("weapon_effect_dmg", 0))
+    if spec.get("weapon_effect2"):
+        fields["weapon_effect2"] = spec["weapon_effect2"]
+        fields["weapon_effect2_chance"] = int(spec.get("weapon_effect2_chance", 0))
+        fields["weapon_effect2_dmg"] = int(spec.get("weapon_effect2_dmg", 0))
+    return fields
 
 
 async def ensure_newyear_forge_items():
@@ -16949,17 +16967,30 @@ async def ensure_newyear_forge_items():
     return added
 
 
-async def newyear_super_set_unlocked(user_id: int) -> bool:
-    """Секретный комплект открыт, если у пилота есть все 12 предметов двух полных комплектов
-    (Ледяной Прецептор и Морозный Сенешаль) в инвентаре. Проверка текущего инвентаря."""
-    names = tuple(config.NEWYEAR_PRECEPTOR_SET) + tuple(config.NEWYEAR_SENESCHAL_SET)
+def _newyear_staff_names() -> tuple:
+    """Посох Морозного Сенешаля и его улучшенная версия: в кузне берётся улучшенный, если он есть."""
+    return config.NEWYEAR_SENESCHAL_SET[-1], config.NEWYEAR_IMPROVED_STAFF_NAME
+
+
+async def _newyear_held_names(user_id: int, names: tuple) -> set:
     conn = await get_db()
     marks = ",".join("?" * len(names))
     cur = await conn.execute(
-        f"SELECT COUNT(DISTINCT it.name) AS n FROM inventory inv JOIN items it ON it.id = inv.item_id "
+        f"SELECT DISTINCT it.name AS name FROM inventory inv JOIN items it ON it.id = inv.item_id "
         f"WHERE inv.user_id = ? AND inv.quantity > 0 AND it.name IN ({marks})",
         (user_id, *names))
-    return int((await cur.fetchone())["n"]) == len(names)
+    return {row["name"] for row in await cur.fetchall()}
+
+
+async def newyear_super_set_unlocked(user_id: int) -> bool:
+    """Секретный комплект открыт, если у пилота есть оба полных комплекта (Ледяной Прецептор и
+    Морозный Сенешаль) в инвентаре. Посох можно заменить улучшенным. Проверка текущего инвентаря."""
+    staff, improved = _newyear_staff_names()
+    have = await _newyear_held_names(user_id, tuple(config.NEWYEAR_PRECEPTOR_SET)
+                                     + tuple(config.NEWYEAR_SENESCHAL_SET) + (improved,))
+    needed = [n for n in tuple(config.NEWYEAR_PRECEPTOR_SET) + tuple(config.NEWYEAR_SENESCHAL_SET)
+              if n != staff]
+    return all(n in have for n in needed) and (staff in have or improved in have)
 
 
 async def newyear_forge_paper_check(user_id: int) -> bool:
@@ -17042,14 +17073,17 @@ async def newyear_forge_create(user_id: int) -> str:
         return "not_ready"
     if not await newyear_super_set_unlocked(user_id):
         return "no_sets"
-    set_items = {}
-    for name in tuple(config.NEWYEAR_PRECEPTOR_SET) + tuple(config.NEWYEAR_SENESCHAL_SET):
-        set_items[name] = await get_item_by_name(name)
-    for name, item in set_items.items():
+    staff, improved = _newyear_staff_names()
+    held = await _newyear_held_names(user_id, (staff, improved))
+    staff_used = improved if improved in held else staff
+    consume = [n for n in tuple(config.NEWYEAR_PRECEPTOR_SET) + tuple(config.NEWYEAR_SENESCHAL_SET)
+               if n != staff] + [staff_used]
+    items = {name: await get_item_by_name(name) for name in consume}
+    for name, item in items.items():
         inv = await get_inventory_item(user_id, item["id"]) if item else None
         if not inv or int(inv["quantity"] or 0) < 1:
             return "no_sets"
-    for name, item in set_items.items():
+    for name, item in items.items():
         await remove_inventory_item(user_id, item["id"], 1)
     conn = await get_db()
     await conn.execute("DELETE FROM newyear_forge_deposits WHERE user_id = ?", (user_id,))

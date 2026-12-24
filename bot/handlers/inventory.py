@@ -338,10 +338,15 @@ async def _combat_summary_lines(user_id: int) -> list:
             "bleed": "🩸 кровотечение",
             "frostbite": "🧊 обморожение",
             "stun": "💫 оглушение",
+            "electric": "⚡ электричество",
         }
         label = labels.get(weff["key"], weff["key"])
         if weff["key"] == "stun":
             lines.append(f"   ⚔️ Эффект: {label} — −{weff['dmg']}% точности врага (2 хода)")
+        elif weff["key"] == "electric":
+            from config import ELECTRIC_DODGE_DOWN
+            lines.append(f"   ⚔️ Эффект: {label} — {weff['chance']}% шанс, −{weff['dmg']}% точности врага, "
+                         f"уворот врага −{ELECTRIC_DODGE_DOWN}% (2 хода)")
         else:
             lines.append(f"   ⚔️ Эффект: {label} — {weff['chance']}% шанс, −{weff['dmg']} HP/ход")
 
