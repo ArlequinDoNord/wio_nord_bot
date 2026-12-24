@@ -16853,6 +16853,32 @@ async def ensure_knights_items():
     return added
 
 
+CUBE_PLACEHOLDER_ENEMIES = (
+    ("cube_basic_1", "Заглушка куба: базовый 1", 30, 4, 7, 0),
+    ("cube_basic_2", "Заглушка куба: базовый 2", 35, 5, 8, 0),
+    ("cube_basic_3", "Заглушка куба: базовый 3", 40, 5, 9, 1),
+    ("cube_strong_1", "Заглушка куба: сильный 1", 55, 7, 11, 2),
+    ("cube_strong_2", "Заглушка куба: сильный 2", 65, 8, 13, 3),
+    ("cube_strong_3", "Заглушка куба: сильный 3", 75, 9, 15, 4),
+    ("cube_sub_boss", "Заглушка куба: саб-босс", 100, 9, 14, 3),
+    ("cube_boss", "Заглушка куба: главный босс", 140, 11, 18, 5),
+)
+
+
+async def ensure_cube_placeholder_enemies() -> int:
+    """Заглушки врагов ледяного куба (3 базовых, 3 сильных, саб-босс, главный босс).
+    Создаются скрытыми (enabled = 0), пока не утверждены. Идемпотентно."""
+    added = 0
+    for key, name, hp, dmg_min, dmg_max, armor in CUBE_PLACEHOLDER_ENEMIES:
+        if await get_source_enemy_by_key("newyear", key, "cube"):
+            continue
+        await add_source_enemy("newyear", key=key, spot="cube", name=name, hp=hp,
+                               dmg_min=dmg_min, dmg_max=dmg_max, armor=armor,
+                               description="Заглушка до утверждения владельца.", enabled=0)
+        added += 1
+    return added
+
+
 async def ensure_newyear_gift_items():
     """Предметы подарка новогоднего ивента, которых ещё нет в базе (мандарин, шампанское,
     звёздочка для ёлки). Создаются скрытыми (is_available = 0). Ключ куба — ensure_knights_items."""
