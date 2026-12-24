@@ -117,8 +117,12 @@ async def clear_dungeon_regen(state: FSMContext):
     забега и переносилась между боями. По решению владельца бой закончился —
     регенерация сгорает: недопитые тики в следующий бой НЕ переходят
     (иначе между боями пирог работал бы «накоплением»).
+
+    Заодно сбрасываются эффекты врага (оглушение, электричество, DoT от оружия):
+    они действуют только в своём бою.
     """
-    await state.update_data(regen_amounts=None)
+    await state.update_data(regen_amounts=None, enemy_stun_ticks=0, enemy_stun_penalty=0,
+                            enemy_dodge_down=0, enemy_dodge_down_ticks=0, enemy_dots=None)
 
 
 class DungeonFSM(StatesGroup):

@@ -280,6 +280,7 @@ async def _combat_stats(user_id: int) -> dict:
     base_crit = await get_pilot_crit_chance(user_id)
 
     weapon_effect = None
+    weapon_effect2 = None
     if weapon:
         eff = weapon['weapon_effect'] if 'weapon_effect' in weapon.keys() else None
         if eff:
@@ -287,6 +288,13 @@ async def _combat_stats(user_id: int) -> dict:
                 "key": eff,
                 "chance": int(weapon['weapon_effect_chance'] or 0),
                 "dmg": int(weapon['weapon_effect_dmg'] or 0),
+            }
+        eff2 = weapon['weapon_effect2'] if 'weapon_effect2' in weapon.keys() else None
+        if eff2:
+            weapon_effect2 = {
+                "key": eff2,
+                "chance": int(weapon['weapon_effect2_chance'] or 0),
+                "dmg": int(weapon['weapon_effect2_dmg'] or 0),
             }
 
     return {
@@ -305,6 +313,7 @@ async def _combat_stats(user_id: int) -> dict:
         "base_crit": base_crit,
         "total_crit": total_crit,
         "weapon_effect": weapon_effect,
+        "weapon_effect2": weapon_effect2,
         "states": info['states'],
     }
 
@@ -331,15 +340,16 @@ async def _combat_summary_lines(user_id: int) -> list:
         atk_line += f" ({', '.join(atk_src)})"
     lines.append(atk_line)
 
-    weff = s["weapon_effect"]
-    if weff:
-        labels = {
-            "poison": "☠️ отравление",
-            "bleed": "🩸 кровотечение",
-            "frostbite": "🧊 обморожение",
-            "stun": "💫 оглушение",
-            "electric": "⚡ электричество",
-        }
+    labels = {
+        "poison": "☠️ отравление",
+        "bleed": "🩸 кровотечение",
+        "frostbite": "🧊 обморожение",
+        "stun": "💫 оглушение",
+        "electric": "⚡ электричество",
+    }
+    for weff in (s.get("weapon_effect"), s.get("weapon_effect2")):
+        if not weff:
+            continue
         label = labels.get(weff["key"], weff["key"])
         if weff["key"] == "stun":
             lines.append(f"   ⚔️ Эффект: {label} — −{weff['dmg']}% точности врага (2 хода)")
