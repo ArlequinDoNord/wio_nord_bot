@@ -772,11 +772,11 @@
 - `contracts:list`: `bot/handlers/dungeon.py:837`
 - `create:cancel`: `bot/handlers/create_skip.py:41`
 - `create:skip`: `bot/handlers/create_skip.py:30`
-- `cube:enter`: `bot/handlers/cube.py:82`
-- `cube:fcreate`: `bot/handlers/cube.py:223`
-- `cube:forge`: `bot/handlers/cube.py:195`
-- `cube:paper`: `bot/handlers/cube.py:164`
-- `cube:shop`: `bot/handlers/cube.py:100`
+- `cube:enter`: `bot/handlers/cube.py:83`
+- `cube:fcreate`: `bot/handlers/cube.py:224`
+- `cube:forge`: `bot/handlers/cube.py:196`
+- `cube:paper`: `bot/handlers/cube.py:165`
+- `cube:shop`: `bot/handlers/cube.py:101`
 - `del_item:back`: `bot/handlers/admin.py:1962`
 - `duel:card:buy`: `bot/handlers/duel.py:230`
 - `duel:help`: `bot/handlers/duel.py:219`
@@ -1098,8 +1098,8 @@
 - `contract:enter:\d+$`: `bot/handlers/dungeon.py:909`
 - `contract:enter:confirm:`: `bot/handlers/dungeon.py:949`
 - `contract:pick:`: `bot/handlers/dungeon.py:865`
-- `cube:buy:`: `bot/handlers/cube.py:238`
-- `cube:fdep:`: `bot/handlers/cube.py:203`
+- `cube:buy:`: `bot/handlers/cube.py:239`
+- `cube:fdep:`: `bot/handlers/cube.py:204`
 - `del_item:`: `bot/handlers/admin.py:1947`
 - `drinksel:`: `bot/handlers/admin.py:1579`
 - `duel:accept:`: `bot/handlers/duel.py:388`

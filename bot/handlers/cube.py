@@ -31,6 +31,7 @@ def _shop_items() -> tuple:
     return (
         (config.KNIGHTS_BALSAM_NAME, config.KNIGHTS_BALSAM_PRICE),
         (config.KNIGHTS_KEY_NAME, config.KNIGHTS_KEY_PRICE),
+        (config.KNIGHTS_PROGRAMMATOR_NAME, config.CUBE_PROGRAMMATOR_PRICE),
     )
 
 

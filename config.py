@@ -306,10 +306,36 @@ KNIGHTS_KEY_PRICE = 50
 # KNIGHTS_REP_PER_ENEMY — очки за одного побеждённого врага куба (предложение, владелец уточнит).
 # KNIGHTS_SHOP_LEVELS — минимальный уровень репутации (db.REPUTATION_LEVELS) для каждого товара.
 KNIGHTS_REP_PER_ENEMY = 5
+KNIGHTS_PROGRAMMATOR_NAME = "Программатор ледяного куба"  # 300 НМ, с уровня «Дружба» (два символа кода видны)
 KNIGHTS_SHOP_LEVELS = {
     KNIGHTS_BALSAM_NAME: "neutral",
     KNIGHTS_KEY_NAME: "neutral",
+    KNIGHTS_PROGRAMMATOR_NAME: "friendship",
 }
+# Ледяной куб, забег (A5, решения владельца 2026-12-24). Пул 88 комнат, один заход — CUBE_RUN_ROOMS.
+# CUBE_POOL_COUNTS — число комнат каждого типа в пуле (сумма = 88).
+CUBE_POOL_COUNTS = {
+    "basic": 29,       # базовые враги
+    "special": 8,      # спец-комнаты
+    "strong": 19,      # сложные враги
+    "trap": 16,        # ловушки
+    "empty": 14,       # пустые
+    "sub_boss": 1,     # комната саб-босса Крампуса
+    "boss": 1,         # комната главного босса
+}
+CUBE_RUN_ROOMS = 30
+CUBE_CODE_LENGTH = 6                  # символов в коде: первый — буква, остальные — цифры
+CUBE_CODE_LETTERS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ"
+# Маска кода по очкам репутации рыцарей: (очки, сколько символов видно). Ниже первого порога номер не виден.
+CUBE_CODE_REVEAL = ((300, 1), (1000, 2), (3000, 3), (5000, 4))
+CUBE_PROGRAMMATOR_PRICE = 300         # НМ
+CUBE_PROGRAMMATOR_CHARGE_ROOMS = 4    # заряд: после стольких обычных комнат
+CUBE_GLADE_HP_COST = 25               # «умиротворение»: −максимум здоровья на забег
+CUBE_GLADE_ARMOR = 3                  # ...и +броня на забег
+CUBE_GLADE_BERRIES_MIN = 1            # «собрать костянику»: горстей от 1 до 3
+CUBE_GLADE_BERRIES_MAX = 3
+CUBE_ATTEMPTS_PER_DAY = 5
+CUBE_FREE_KEY_PER_DAY = 1
 # Подарок новогоднего ивента «🎁 Забрать подарок» (A1, решение владельца 2026-12-22):
 # один раз на пилота в окне ивента. (название предмета, количество).
 NEWYEAR_GIFT_ITEMS = (

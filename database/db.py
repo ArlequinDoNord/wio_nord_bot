@@ -16837,6 +16837,19 @@ async def ensure_knights_items():
         )
         await update_item(item_id, is_available=0)
         added = True
+
+    cursor = await conn.execute(
+        "SELECT id FROM items WHERE name = ?", (config.KNIGHTS_PROGRAMMATOR_NAME,))
+    if await cursor.fetchone() is None:
+        item_id = await add_item(
+            name=config.KNIGHTS_PROGRAMMATOR_NAME,
+            description="Программатор куба: заряжается после четырёх обычных комнат и вводит "
+                        "две последние цифры кода, чтобы попасть в нужную комнату.",
+            price=config.CUBE_PROGRAMMATOR_PRICE, sell_price=0, rarity=3,
+            category="special", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0,
+        )
+        await update_item(item_id, is_available=0)
+        added = True
     return added
 
 
