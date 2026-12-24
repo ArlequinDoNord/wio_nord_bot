@@ -11,7 +11,9 @@ import json
 import config
 import database.db as db
 from aiogram import Router, F
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, Message
 
 import utils.cube_run as cr
 from utils.combat_model import pilot_combat_stats, roll_enemy_damage, roll_pilot_damage
@@ -334,6 +336,8 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.fight"), callback_data="cube:fight")])
     else:
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
+        if int(run["normal_since_charge"]) >= config.CUBE_PROGRAMMATOR_CHARGE_ROOMS and await _has_programmator(uid):
+            rows.append([InlineKeyboardButton(text=_LT("cube.btn.programmator"), callback_data="cube:prog")])
     rows.append([InlineKeyboardButton(text=_LT("cube.btn.leave"), callback_data="cube:leave")])
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows))
 
@@ -446,6 +450,70 @@ async def cube_next_cb(cb: CallbackQuery):
     await _cube_room_view(cb, uid, run)
 
 
+class CubeProgrammator(StatesGroup):
+    code = State()
+
+
+async def _has_programmator(uid: int) -> bool:
+    item = await db.get_item_by_name(config.KNIGHTS_PROGRAMMATOR_NAME)
+    inv = await db.get_inventory_item(uid, item["id"]) if item else None
+    return bool(inv and int(inv["quantity"] or 0) > 0)
+
+
+@router.callback_query(F.data == "cube:prog")
+async def cube_prog_cb(cb: CallbackQuery, state: FSMContext):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run:
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    if not await _has_programmator(uid):
+        await cb.answer(_LT("cube.alert.no_programmator"), show_alert=True)
+        return
+    if int(run["normal_since_charge"]) < config.CUBE_PROGRAMMATOR_CHARGE_ROOMS:
+        await cb.answer(_LT("cube.alert.not_charged"), show_alert=True)
+        return
+    await state.set_state(CubeProgrammator.code)
+    await cb.answer()
+    await cb.message.answer(_LT("cube.prog.prompt"))
+
+
+@router.message(CubeProgrammator.code)
+async def cube_prog_input(message: Message, state: FSMContext):
+    uid = message.from_user.id
+    await state.clear()
+    text = (message.text or "").strip().upper()
+    run = await db.get_cube_run(uid)
+    if not run or int(run["normal_since_charge"]) < config.CUBE_PROGRAMMATOR_CHARGE_ROOMS \
+            or not await _has_programmator(uid):
+        await message.answer(_LT("cube.alert.no_run"))
+        return
+    if not cr.valid_code(text):
+        await message.answer(_LT("cube.prog.invalid"))
+        return
+    pool = await db.cube_pool_rows()
+    target = cr.find_room(pool, text)
+    if target is None:
+        await message.answer(_LT("cube.prog.not_found"))
+        return
+    if target["type"] == "boss":
+        await message.answer(_LT("cube.prog.boss"))
+        return
+    codes = json.loads(run["codes"])
+    types = json.loads(run["types"])
+    index = int(run["pos"])
+    codes[index], types[index] = target["code"], target["type"]
+    new_codes, new_types = cr.replan_tail(codes, types, index, pool, bool(run["sub_boss_defeated"]))
+    await db.update_cube_run(uid, codes=json.dumps(new_codes), types=json.dumps(new_types),
+                             enemy_key=None, enemy_hp=0, normal_since_charge=0)
+    await message.answer(
+        _LT("cube.prog.done", code=target["code"]),
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text=_LT("cube.btn.enter_room"), callback_data="cube:room")]]))
+
+
 @router.callback_query(F.data == "cube:leave")
 async def cube_leave_cb(cb: CallbackQuery):
     if not await _cube_guard(cb):
@@ -477,7 +545,16 @@ async def cube_glade_cb(cb: CallbackQuery):
         fields["hp"] = min(int(run["hp"]), int(stats["hp_max"]))
         notes.append(_LT("cube.run.glade_rest_done", hp=-effect["max_hp_delta"], armor=effect["armor_delta"]))
     else:
-        notes.append(_LT("cube.run.glade_berries_done", n=cr.glade_berries()))
+        n = cr.glade_berries()
+        berry = await db.get_item_by_name(config.CUBE_CRANBERRY_NAME)
+        if berry:
+            await db.add_inventory_item(uid, berry["id"], n)
+        notes.append(_LT("cube.run.glade_berries_done", n=n))
+        if cr.glade_essence_found():
+            essence = await db.get_item_by_name(config.CUBE_OTHERWORLD_ESSENCE_NAME)
+            if essence:
+                await db.add_inventory_item(uid, essence["id"], 1)
+                notes.append(_LT("cube.run.glade_essence"))
     await db.update_cube_run(uid, **fields)
     run.update(fields)
     await _cube_room_view(cb, uid, run, notes=notes)

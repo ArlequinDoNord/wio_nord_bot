@@ -403,6 +403,8 @@ BERRY_POWDER_SPECS = {
     "Паслён сладко-горький": {"powder": BERRY_POISON_POWDER_NAME, "min": 2, "max": 3, "essence_chance": 0, "kind": "toxic"},
     "Бересклет бородавчатый": {"powder": BERRY_POISON_POWDER_NAME, "min": 4, "max": 5, "essence_chance": 8,
                                "kind": "toxic", "essence": BERRY_POISON_ESSENCE_NAME},
+    config.CUBE_CRANBERRY_NAME: {"powder": config.CUBE_CRANBERRY_POWDER_NAME, "min": 1, "max": 2,
+                                 "essence_chance": 0, "kind": "edible"},
 }
 
 

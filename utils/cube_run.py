@@ -112,7 +112,7 @@ def build_run_types(rng: random.Random = None) -> list:
     return types
 
 
-def pick_run_codes(types: list, pool: list, rng: random.Random = None) -> list:
+def pick_run_codes(types: list, pool: list, rng: random.Random = None, exclude=()) -> list:
     """Коды комнат для заданного порядка типов. Одна комната в заходе не повторяется, пока хватает пула."""
     rng = rng or random.SystemRandom()
     by_type = {}
@@ -120,7 +120,7 @@ def pick_run_codes(types: list, pool: list, rng: random.Random = None) -> list:
         by_type.setdefault(room["type"], []).append(room["code"])
     for codes in by_type.values():
         rng.shuffle(codes)
-    used = set()
+    used = set(exclude)
     result = []
     for room_type in types:
         candidates = [c for c in by_type.get(room_type, []) if c not in used]
@@ -132,6 +132,51 @@ def pick_run_codes(types: list, pool: list, rng: random.Random = None) -> list:
         used.add(code)
         result.append(code)
     return result
+
+
+def valid_code(text: str) -> bool:
+    """Код введён в правильном формате: буква из алфавита кода и цифры."""
+    text = (text or "").strip().upper()
+    if len(text) != config.CUBE_CODE_LENGTH:
+        return False
+    return text[0] in config.CUBE_CODE_LETTERS and text[1:].isdigit()
+
+
+def build_tail_types(from_index: int, sub_boss_defeated: bool, rng: random.Random = None) -> list:
+    """Типы комнат после прыжка по программатору (индексы from_index+1 .. конец захода).
+
+    Саб-босс — в 17-й комнате, если его ещё не побеждали; главный босс — в 25-й, и только после победы
+    над саб-боссом. Остальное — случайно по весам фаз (без саб-босса и босса).
+    """
+    rng = rng or random.SystemRandom()
+    types = []
+    for index in range(from_index + 1, config.CUBE_RUN_ROOMS):
+        pos = index + 1
+        if pos == 17 and not sub_boss_defeated:
+            types.append("sub_boss")
+            continue
+        if pos == 25 and sub_boss_defeated:
+            types.append("boss")
+            continue
+        for first, last, weights in RUN_PHASES:
+            if first <= pos <= last:
+                names = [t for t, _ in weights]
+                values = [w for _, w in weights]
+                types.append(rng.choices(names, weights=values, k=1)[0])
+                break
+        else:
+            types.append("strong")
+    return types
+
+
+def replan_tail(codes: list, types: list, index: int, pool: list, sub_boss_defeated: bool,
+                rng: random.Random = None) -> tuple:
+    """Перестраивает хвост забега после комнаты index: новые типы и коды, без повторов с уже пройденными."""
+    tail_types = build_tail_types(index, sub_boss_defeated, rng)
+    head_codes = codes[:index + 1]
+    head_types = types[:index + 1]
+    tail_codes = pick_run_codes(tail_types, pool, rng, exclude=head_codes)
+    return head_codes + tail_codes, head_types + tail_types
 
 
 def enemy_key_for(room_type: str, rng: random.Random = None):
@@ -146,6 +191,12 @@ def enemy_key_for(room_type: str, rng: random.Random = None):
     if room_type == "boss":
         return "cube_boss"
     return None
+
+
+def glade_essence_found(rng: random.Random = None) -> bool:
+    """Потусторонняя эссенция при сборе костяники: супер-редкий шанс (CUBE_ESSENCE_CHANCE %)."""
+    rng = rng or random.SystemRandom()
+    return rng.random() * 100.0 < config.CUBE_ESSENCE_CHANCE
 
 
 def glade_berries(rng: random.Random = None) -> int:

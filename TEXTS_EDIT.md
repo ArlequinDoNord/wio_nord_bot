@@ -4514,9 +4514,17 @@
 
 ### cube.run.glade_berries_done
 
-- ТЕКУЩИЙ RU: `"Собрано горстей костяники: {n}. Награды за них появятся позже."`
+- ТЕКУЩИЙ RU: `"Собрано горстей снежной костяники: {n}."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Snow cranberries gathered: {n}. Rewards for them come later."`
+- ТЕКУЩИЙ EN: `"Snow cranberries gathered: {n}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.glade_essence
+
+- ТЕКУЩИЙ RU: `"В костянике мелькнула потусторонняя эссенция!"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"An otherworldly essence glints among the cranberries!"`
 - ✏️ НОВЫЙ EN:
 
 

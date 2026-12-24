@@ -333,6 +333,11 @@ CUBE_PROGRAMMATOR_CHARGE_ROOMS = 4    # заряд: после стольких 
 CUBE_GLADE_HP_COST = 25               # «умиротворение»: −максимум здоровья на забег
 CUBE_GLADE_ARMOR = 3                  # ...и +броня на забег
 CUBE_TRAP_DMG = 5                     # ловушка: плоский урон здоровью (предложение)
+# Снежная костяника — особая ягода полянки куба (решение владельца 2026-12-24): со своей переработкой.
+CUBE_CRANBERRY_NAME = "Снежная костяника"
+CUBE_CRANBERRY_POWDER_NAME = "Мерцающий костяной порошок"
+CUBE_OTHERWORLD_ESSENCE_NAME = "Потусторонняя эссенция"
+CUBE_ESSENCE_CHANCE = 1               # % за сбор костяники на полянке (супер-редкий шанс, предложение)
 CUBE_GLADE_BERRIES_MIN = 1            # «собрать костянику»: горстей от 1 до 3
 CUBE_GLADE_BERRIES_MAX = 3
 CUBE_ATTEMPTS_PER_DAY = 5

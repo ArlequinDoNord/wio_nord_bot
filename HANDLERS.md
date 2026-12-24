@@ -97,7 +97,7 @@
 | `admin_clanphotos.py` | Админ-менеджер картинок клан-холла (Фаза 8). | `router` | 3 | 7 | `clanhph:` | `ClanPhotosAdmin` |
 | `admin_firephotos.py` | Админ-менеджер картинок праздника «Пламенный Круговорот». | `router` | 1 | 2 | `fireph:` | `FirePhotosAdmin` |
 | `admin_newyear.py` | Админ-менеджер Новогоднего ивента «Ледяной куб» (ТЗ — PLAN.md, пакет «Новый год»). | `router` | 1 | 3 | `newyear:` | `NewYearPhotosAdmin` |
-| `cube.py` | Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md). | `router` | 0 | 13 | `cube:` | — |
+| `cube.py` | Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md). | `router` | 1 | 14 | `cube:` | `CubeProgrammator` |
 | `newyear.py` | Подарок новогоднего ивента «🎁 Забрать подарок» (A1, см. PLAN.md). | `router` | 0 | 1 | — | — |
 | `lottery.py` | Новогодняя лотерея (A4, см. PLAN.md): билеты за 35 НМ, номера по порядку. | `router` | 0 | 2 | `lottery:` | — |
 | `admin_berries.py` | Админ-редактор ягод леса по зонам (как грибы): шанс, добавить, убрать, создать. | `router` | 4 | 8 | `berry:` | `BerryAdmin` |
@@ -375,9 +375,10 @@
 ### `cube.py` — Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md).
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=13
+- Хендлеры: message=1, callback_query=14
+- FSM: `CubeProgrammator`
 - `F.data.startswith`: `cube:buy:`, `cube:fdep:`
-- `F.data ==`: `cube:enter`, `cube:fcreate`, `cube:fight`, `cube:forge`, `cube:leave`, `cube:next`, `cube:paper`, `cube:room`, `cube:run`, `cube:shop`
+- `F.data ==`: `cube:enter`, `cube:fcreate`, `cube:fight`, `cube:forge`, `cube:leave`, `cube:next`, `cube:paper`, `cube:prog`, `cube:room`, `cube:run`, `cube:shop`
 
 ### `newyear.py` — Подарок новогоднего ивента «🎁 Забрать подарок» (A1, см. PLAN.md).
 

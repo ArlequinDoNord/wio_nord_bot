@@ -16973,6 +16973,27 @@ async def ensure_cube_placeholder_enemies() -> int:
     return added
 
 
+async def ensure_cube_items() -> int:
+    """Ресурсы полянки куба: снежная костяника (ягода), мерцающий костяной порошок, потусторонняя эссенция.
+    Вне магазина и рынка (is_available = 0, market_ok = 0). Идемпотентно."""
+    added = 0
+    specs = (
+        (config.CUBE_CRANBERRY_NAME, "Снежная костяника с полянки куба. Идёт на мерцающий костяной порошок.",
+         "resource", 3),
+        (config.CUBE_CRANBERRY_POWDER_NAME, "Порошок из снежной костяники. Ингредиент праздничных рецептов.",
+         "resource", 3),
+        (config.CUBE_OTHERWORLD_ESSENCE_NAME, "Редчайшая эссенция с той стороны куба.", "resource", 4),
+    )
+    for name, desc, category, rarity in specs:
+        if await get_item_by_name(name):
+            continue
+        item_id = await add_item(name=name, description=desc, price=0, sell_price=0, rarity=rarity,
+                                 category=category, stock=-1, added_by=0, ap_cost=0, damage=0, heal=0)
+        await update_item(item_id, is_available=0, market_ok=0)
+        added += 1
+    return added
+
+
 async def ensure_newyear_gift_items():
     """Предметы подарка новогоднего ивента, которых ещё нет в базе (мандарин, шампанское,
     звёздочка для ёлки). Создаются скрытыми (is_available = 0). Ключ куба — ensure_knights_items."""
