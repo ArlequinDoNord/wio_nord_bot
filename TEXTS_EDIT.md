@@ -4208,6 +4208,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.no_programmator
+
+- ТЕКУЩИЙ RU: `"Нужен программатор из лавки рыцарей."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You need a programmator from the knights' shop."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.no_run
 
 - ТЕКУЩИЙ RU: `"Сейчас ты не в кубе."`
@@ -4229,6 +4237,14 @@
 - ТЕКУЩИЙ RU: `"Ледяной куб сейчас закрыт."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"The Frozen Cube is closed right now."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.not_charged
+
+- ТЕКУЩИЙ RU: `"Программатор ещё не заряжен: нужно четыре обычные комнаты."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The programmator is not charged yet: four ordinary rooms are needed."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4301,6 +4317,14 @@
 - ТЕКУЩИЙ RU: `"Купить: {name} — {price} НМ"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Buy: {name} — {price} NM"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.enter_room
+
+- ТЕКУЩИЙ RU: `"🚪 Войти в комнату"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Enter the room"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4392,6 +4416,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.programmator
+
+- ТЕКУЩИЙ RU: `"⌨️ Программатор"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⌨️ Programmator"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.shop
 
 - ТЕКУЩИЙ RU: `"🛒 Походный оплот РП"`
@@ -4453,6 +4485,46 @@
 - ТЕКУЩИЙ RU: `"Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. С этого момента во вкладке праздника открыт «Походный оплот РП»."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Greetings, wanderer. I see you've decided to explore this mysterious cube. We understand your curiosity, so allow us to help you a little and follow your progress. From now on, the Field Bastion of the Cover is open in the festival tab."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.prog.boss
+
+- ТЕКУЩИЙ RU: `"Через программатор к главному боссу не попасть. Заряд сохранён."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The programmator cannot lead to the main boss. The charge is kept."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.prog.done
+
+- ТЕКУЩИЙ RU: `"Программатор открыл комнату {code}. Заход продолжается отсюда."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The programmator opened room {code}. The run continues from here."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.prog.invalid
+
+- ТЕКУЩИЙ RU: `"Код не распознан. Нажми «Программатор» и попробуй снова."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The code was not recognized. Press «Programmator» and try again."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.prog.not_found
+
+- ТЕКУЩИЙ RU: `"Такой комнаты нет в кубе. Заряд сохранён."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"There is no such room in the cube. The charge is kept."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.prog.prompt
+
+- ТЕКУЩИЙ RU: `"Введи полный код комнаты (буква и пять цифр), например как на табличке. Одно сообщение."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Enter the full room code (a letter and five digits), in one message."`
 - ✏️ НОВЫЙ EN:
 
 
