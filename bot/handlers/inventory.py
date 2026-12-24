@@ -431,18 +431,11 @@ async def _equipment_view(user_id: int):
 
     lines = ["🛡️ СНАРЯЖЕНИЕ", "", "Нажми на слот — покажу подходящее из инвентаря."]
     lines += [""] + await _combat_summary_lines(user_id)
-    from database.db import newyear_event_visible, newyear_preview_for
-    newyear_on = newyear_event_visible(await newyear_preview_for(user_id))
     lines += ["", "▫️ ⚔️ ОРУЖИЕ"]
     lines.append("• " + slot_line('weapon'))
-    if newyear_on:
-        lines.append("• " + slot_line('weapon_aux'))
-    else:
-        lines.append("• 🔒 Вспомогательное: заблокировано")
+    lines.append("• " + slot_line('weapon_aux'))
     lines += ["", "▫️ 🛡️ ЗАЩИТА"]
     for s in ARMOR_SLOTS:
-        if s == 'pants' and not newyear_on:
-            continue
         lines.append("• " + slot_line(s))
     lines += ["", "▫️ 🧪 РАСХОДНИКИ"]
     for s in ('potion1', 'potion2'):
@@ -460,15 +453,9 @@ async def _equipment_view(user_id: int):
     rows = []
     rows.append([InlineKeyboardButton(text=slot_button('weapon'),
                                       callback_data=f"eqslot:weapon")])
-    if newyear_on:
-        rows.append([InlineKeyboardButton(text=slot_button('weapon_aux'),
-                                          callback_data="eqslot:weapon_aux")])
-    else:
-        rows.append([InlineKeyboardButton(text="🔒 Вспомогательное оружие — заблокировано",
-                                          callback_data="eqlock:weapon_aux")])
+    rows.append([InlineKeyboardButton(text=slot_button('weapon_aux'),
+                                      callback_data="eqslot:weapon_aux")])
     for s in ARMOR_SLOTS:
-        if s == 'pants' and not newyear_on:
-            continue
         rows.append([InlineKeyboardButton(text=slot_button(s),
                                           callback_data=f"eqslot:{s}")])
     for s in ('potion1', 'potion2'):

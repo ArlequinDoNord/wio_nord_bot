@@ -160,8 +160,8 @@ async def main():
         check("блок характеристик внутри вкладки", "⚡ БОЕВЫЕ ХАРАКТЕРИСТИКИ" in text)
         cbs = [b.callback_data for row in markup.inline_keyboard for b in row]
         check("кнопка слота оружия", "eqslot:weapon" in cbs)
-        check("заблокированные слоты помечены",
-              sum(1 for c in cbs if c.startswith("eqlock:")) == 2, cbs)
+        check("заблокированные слоты помечены (слот 3; вспомогательное открыто с v0.51)",
+              sum(1 for c in cbs if c.startswith("eqlock:")) == 1, cbs)
         check("возврат к категориям", "inventory:list" in cbs)
         check("на главной вкладке кнопки «К снаряжению» нет (она на экране слота)",
               "inventory:eq" not in cbs)

@@ -16167,7 +16167,7 @@ ARMOR_SLOTS = ("head", "body", "hands", "legs", "pants")
 SMOKE_ITEM_NAME = "Дымовая шашка"
 EQUIPMENT_SLOT_LABELS = {
     "weapon": "Основное оружие",
-    "weapon_aux": "Дальнобойное оружие",
+    "weapon_aux": "Вспомогательное оружие",
     "head": "Голова",
     "body": "Тело",
     "hands": "Руки",

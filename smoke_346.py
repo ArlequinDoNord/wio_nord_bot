@@ -4,7 +4,7 @@
 1. Все предметы NEWYEAR_OUTFIT_ITEMS создаются скрытыми (is_available = 0); повторный вызов ничего не добавляет.
 2. Одежда попадает в свой слот (шлем/куртка/перчатки/ботинки/штаны) и не в чужой.
 3. Сабля и посох — оружие (category weapon), урон из конфига; посох несёт оглушение (stun 10%, 20).
-4. Слот weapon_aux открыт (не в EQUIPMENT_LOCKED_SLOTS), подписан «Дальнобойное оружие»,
+4. Слот weapon_aux открыт (не в EQUIPMENT_LOCKED_SLOTS), подписан «Вспомогательное оружие»,
    фейерверк подходит в него.
 5. Глефа — оружие с уроном 5.
 
@@ -86,8 +86,8 @@ async def run():
     check("оба полных комплекта открывают секретный", await db.newyear_super_set_unlocked(uid) is True)
 
     check("слот weapon_aux открыт", "weapon_aux" not in db.EQUIPMENT_LOCKED_SLOTS)
-    check("подпись weapon_aux — «Дальнобойное оружие»",
-          db.EQUIPMENT_SLOT_LABELS.get("weapon_aux") == "Дальнобойное оружие")
+    check("подпись weapon_aux — «Вспомогательное оружие»",
+          db.EQUIPMENT_SLOT_LABELS.get("weapon_aux") == "Вспомогательное оружие")
     firework = items.get("Новогодний фейерверк")
     check("фейерверк подходит в weapon_aux",
           firework is not None and db.item_fits_slot(firework, "weapon_aux") is True)
