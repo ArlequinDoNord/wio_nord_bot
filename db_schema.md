@@ -43,7 +43,7 @@
 - [`cube_daily`](#cube_daily) — колонок: 4, индексов: 1
 - [`cube_pool`](#cube_pool) — колонок: 2, индексов: 1
 - [`cube_progress`](#cube_progress) — колонок: 4, индексов: 0
-- [`cube_runs`](#cube_runs) — колонок: 18, индексов: 0
+- [`cube_runs`](#cube_runs) — колонок: 20, индексов: 0
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -602,6 +602,8 @@
 | `forge_dmg` | INTEGER | да | 0 |  |
 | `tree_regen` | INTEGER | да | 0 |  |
 | `cave_dodge` | INTEGER | да | 0 |  |
+| `bars_left` | INTEGER | да | 0 |  |
+| `bars_cd` | INTEGER | да | 0 |  |
 
 Индексов нет.
 

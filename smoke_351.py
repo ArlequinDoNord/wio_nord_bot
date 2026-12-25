@@ -39,14 +39,14 @@ async def run():
     try:
         print("1. Создание заглушек")
         added = await db.ensure_cube_placeholder_enemies()
-        check("создано 8 врагов", added == 8, str(added))
+        check("создано 9 врагов", added == 9, str(added))
         keys = [k for k, *_ in db.CUBE_PLACEHOLDER_ENEMIES]
         rows = {}
         for key in keys:
             rows[key] = await db.get_source_enemy_by_key("newyear", key, "cube")
         check("все ключи найдены", all(rows[k] is not None for k in keys))
-        check("состав: 3 базовых, 3 сильных, саб-босс, босс",
-              [k.split("_")[1] for k in keys] == ["basic"] * 3 + ["strong"] * 3 + ["sub", "boss"])
+        check("состав: 3 базовых, 3 сильных, саб-босс, босс, барс",
+              [k.split("_")[1] for k in keys] == ["basic"] * 3 + ["strong"] * 3 + ["sub", "boss", "bars"])
 
         print("2. Скрытость")
         check("все заглушки выключены (enabled = 0)",

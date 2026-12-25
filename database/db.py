@@ -1664,7 +1664,8 @@ async def init_db():
         "hp INTEGER NOT NULL, hp_max_delta INTEGER NOT NULL DEFAULT 0, armor_bonus INTEGER NOT NULL DEFAULT 0, "
         "sub_boss_defeated INTEGER NOT NULL DEFAULT 0, normal_since_charge INTEGER NOT NULL DEFAULT 0, "
         "enemy_key TEXT, enemy_hp INTEGER NOT NULL DEFAULT 0, glade_used INTEGER NOT NULL DEFAULT 0)")
-    for column in ("forge_left", "tree_left", "cave_left", "forge_dmg", "tree_regen", "cave_dodge"):
+    for column in ("forge_left", "tree_left", "cave_left", "forge_dmg", "tree_regen", "cave_dodge",
+                   "bars_left", "bars_cd"):
         await _ensure_column(conn, "cube_runs", column, "INTEGER NOT NULL DEFAULT 0")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS cube_daily ("
@@ -16958,6 +16959,7 @@ CUBE_PLACEHOLDER_ENEMIES = (
     ("cube_strong_3", "Заглушка куба: сильный 3", 75, 9, 15, 4),
     ("cube_sub_boss", "Заглушка куба: саб-босс", 100, 9, 14, 3),
     ("cube_boss", "Заглушка куба: главный босс", 140, 11, 18, 5),
+    ("cube_bars", "Заглушка куба: снежный барс", 40, 4, 4, 0),
 )
 
 

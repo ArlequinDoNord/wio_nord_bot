@@ -7,6 +7,7 @@
 """
 
 import json
+import random
 
 import config
 import database.db as db
@@ -246,7 +247,7 @@ async def cube_forge_create_cb(cb: CallbackQuery):
     await _render_forge(cb)
 
 
-CUBE_ENEMY_TYPES = ("basic", "strong", "sub_boss", "boss")
+CUBE_ENEMY_TYPES = ("basic", "strong", "sub_boss", "boss", "bars")
 CUBE_NORMAL_TYPES = ("basic", "strong", "trap", "empty")
 CUBE_DONE = "done"
 CUBE_GLADE = "glade"
@@ -336,6 +337,9 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
         elif room_type == "secret":
             await db.update_cube_run(uid, enemy_key="secret")
             run["enemy_key"] = "secret"
+        elif room_type == "lake":
+            await db.update_cube_run(uid, enemy_key="lake")
+            run["enemy_key"] = "lake"
         elif room_type in config.CUBE_SPECIAL_KINDS:
             await db.update_cube_run(uid, enemy_key=CUBE_DONE)
             run["enemy_key"] = CUBE_DONE
@@ -361,6 +365,11 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
             rows.append([InlineKeyboardButton(text=_LT("cube.btn.glade_rest"), callback_data="cube:glade:rest"),
                          InlineKeyboardButton(text=_LT("cube.btn.glade_berries"),
                                               callback_data="cube:glade:berries")])
+    elif phase_key == "lake":
+        text += "\n" + _LT("cube.run.lake", cost=await _lake_cost(uid))
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.lake", cost=await _lake_cost(uid)),
+                                          callback_data="cube:lake")])
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
     elif phase_key == "secret":
         text += "\n" + _LT("cube.run.secret")
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.secret"), callback_data="cube:secret")])
@@ -456,8 +465,14 @@ async def cube_fight_cb(cb: CallbackQuery):
     fields = {"hp": hp, "enemy_hp": ehp}
     if ehp <= 0:
         fields["enemy_key"] = CUBE_DONE
-        if run["types"] and json.loads(run["types"])[int(run["pos"])] == "sub_boss":
+        room_type = json.loads(run["types"])[int(run["pos"])]
+        if room_type == "sub_boss":
             fields["sub_boss_defeated"] = 1
+        elif room_type == "bars":
+            fields["bars_left"] = config.CUBE_BARS_ROOMS
+            fields["bars_cd"] = 0
+            notes.append(_LT("cube.run.bars_joined", rooms=config.CUBE_BARS_ROOMS,
+                             heal=config.CUBE_BARS_HEAL, every=config.CUBE_BARS_HEAL_EVERY))
     await db.update_cube_run(uid, **fields)
     run.update(fields)
     await _cube_room_view(cb, uid, run, notes=notes)
@@ -480,6 +495,18 @@ async def cube_next_cb(cb: CallbackQuery):
     for column in ("forge_left", "tree_left", "cave_left"):
         if int(run.get(column) or 0) > 0:
             fields[column] = int(run[column]) - 1
+    notes = []
+    if int(run.get("bars_left") or 0) > 0:
+        fields["bars_left"] = int(run["bars_left"]) - 1
+        fields["bars_cd"] = int(run["bars_cd"]) + 1
+        if fields["bars_cd"] >= config.CUBE_BARS_HEAL_EVERY:
+            fields["bars_cd"] = 0
+            run.update(fields)
+            stats = await _cube_stats(uid, run)
+            fields["hp"] = min(int(stats["hp_max"]), int(run["hp"]) + config.CUBE_BARS_HEAL)
+            notes.append(_LT("cube.run.bars_heal", heal=config.CUBE_BARS_HEAL))
+        if fields["bars_left"] == 0:
+            notes.append(_LT("cube.run.bars_gone"))
     await cb.answer()
     if pos + 1 >= config.CUBE_RUN_ROOMS:
         await db.end_cube_run(uid)
@@ -487,7 +514,7 @@ async def cube_next_cb(cb: CallbackQuery):
         return
     await db.update_cube_run(uid, **fields)
     run.update(fields)
-    await _cube_room_view(cb, uid, run)
+    await _cube_room_view(cb, uid, run, notes=notes)
 
 
 class CubeProgrammator(StatesGroup):
@@ -587,6 +614,35 @@ async def cube_secret_input(message: Message, state: FSMContext):
         _LT("cube.secret.ok"),
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text=_LT("cube.btn.enter_room"), callback_data="cube:room")]]))
+
+
+async def _lake_cost(user_id: int) -> int:
+    return await db.resource_ap_cost(user_id, config.FISH_AP_COST)
+
+
+@router.callback_query(F.data == "cube:lake")
+async def cube_lake_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run or run["enemy_key"] != "lake":
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    if not await db.remove_ap(uid, await _lake_cost(uid), "cube_lake"):
+        await cb.answer(_LT("cube.alert.no_ap"), show_alert=True)
+        return
+    await cb.answer()
+    notes = []
+    if random.random() * 100.0 < config.CUBE_LAKE_CHANCE:
+        name = random.choice(config.NEWYEAR_FISH_NAMES)
+        item = await db.get_item_by_name(name)
+        if item:
+            await db.add_inventory_item(uid, item["id"], 1)
+        notes.append(_LT("cube.run.lake_catch", fish=name))
+    else:
+        notes.append(_LT("cube.run.lake_miss"))
+    await _cube_room_view(cb, uid, run, notes=notes)
 
 
 @router.callback_query(F.data == "cube:leave")

@@ -233,6 +233,8 @@ def enemy_key_for(room_type: str, rng: random.Random = None):
         return "cube_sub_boss"
     if room_type == "boss":
         return "cube_boss"
+    if room_type == "bars":
+        return "cube_bars"
     return None
 
 

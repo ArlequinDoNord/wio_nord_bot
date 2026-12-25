@@ -4184,6 +4184,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.no_ap
+
+- ТЕКУЩИЙ RU: `"Не хватает очков действий."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Not enough action points."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.no_item
 
 - ТЕКУЩИЙ RU: `"Предмет не найден в каталоге. Сообщи хранителю."`
@@ -4384,6 +4392,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.lake
+
+- ТЕКУЩИЙ RU: `"🎣 Забросить ({cost} ОД)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎣 Cast ({cost} AP)"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.leave
 
 - ТЕКУЩИЙ RU: `"🚪 Покинуть куб"`
@@ -4536,6 +4552,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.run.bars_gone
+
+- ТЕКУЩИЙ RU: `"Барс отстал: его срок вышел."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The leopard falls behind: its time is up."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.bars_heal
+
+- ТЕКУЩИЙ RU: `"Барс лечит тебя на {heal} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The leopard heals you for {heal} HP."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.bars_joined
+
+- ТЕКУЩИЙ RU: `"Снежный барс пошёл с тобой: {rooms} комнат, лечит {heal} HP каждые {every} комнаты."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A snow leopard joins you: {rooms} rooms, heals {heal} HP every {every} rooms."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.run.cave
 
 - ТЕКУЩИЙ RU: `"Пещера: уворот врагов −{dodge}% на {rooms} комнаты."`
@@ -4629,6 +4669,30 @@
 - ТЕКУЩИЙ RU: `"Умиротворение: −{hp} к максимуму здоровья и +{armor} брони на весь заход."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Calm: −{hp} max health and +{armor} armor for this run."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.lake
+
+- ТЕКУЩИЙ RU: `"Озеро под льдом. Заброс стоит {cost} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"An ice-bound lake. A cast costs {cost} AP."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.lake_catch
+
+- ТЕКУЩИЙ RU: `"Ты поймал: {fish}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You caught: {fish}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.lake_miss
+
+- ТЕКУЩИЙ RU: `"Пусто. Попробуешь ещё раз?"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Nothing. Try again?"`
 - ✏️ НОВЫЙ EN:
 
 
