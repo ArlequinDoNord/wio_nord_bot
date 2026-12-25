@@ -14,10 +14,18 @@ import config
 
 
 def generate_pool(rng: random.Random = None) -> list:
-    """Пул комнат: [{'code': 'А12345', 'type': 'basic'}, ...], коды уникальны."""
+    """Пул комнат: [{'code': 'А12345', 'type': 'basic'}, ...], коды уникальны.
+
+    Спец-комнаты в пуле — по одной каждого вида из CUBE_SPECIAL_KINDS (тип = вид).
+    """
     rng = rng or random.SystemRandom()
     types = []
     for room_type, count in config.CUBE_POOL_COUNTS.items():
+        if room_type == "special":
+            kinds = list(config.CUBE_SPECIAL_KINDS)
+            rng.shuffle(kinds)
+            types.extend(kinds[:count])
+            continue
         types.extend([room_type] * count)
     rng.shuffle(types)
     used = set()
@@ -123,15 +131,50 @@ def pick_run_codes(types: list, pool: list, rng: random.Random = None, exclude=(
     used = set(exclude)
     result = []
     for room_type in types:
-        candidates = [c for c in by_type.get(room_type, []) if c not in used]
+        if room_type == "special":
+            kinds = config.CUBE_SPECIAL_KINDS
+        else:
+            kinds = (room_type,)
+        candidates = [c for kind in kinds for c in by_type.get(kind, []) if c not in used]
         if not candidates:
-            candidates = by_type.get(room_type, [])
+            candidates = [c for kind in kinds for c in by_type.get(kind, [])]
         if not candidates:
             raise ValueError(f"в пуле нет комнат типа {room_type}")
+        if room_type == "special":
+            code = rng.choice(candidates)
+            used.add(code)
+            result.append(code)
+            continue
         code = candidates[0]
         used.add(code)
         result.append(code)
     return result
+
+
+def _by_reputation(table, reputation_points: int) -> int:
+    value = table[0][1]
+    for points, amount in table:
+        if reputation_points >= points:
+            value = amount
+    return value
+
+
+def buff_rooms_for(reputation_points: int) -> int:
+    """Сколько комнат действует бафф спец-комнаты: растёт с очками рыцарей."""
+    return _by_reputation(config.CUBE_BUFF_ROOMS_BY_REP, reputation_points)
+
+
+def buff_strength_bonus_for(reputation_points: int) -> int:
+    """Прибавка силы баффа спец-комнаты к базовому значению, по очкам рыцарей."""
+    return _by_reputation(config.CUBE_BUFF_STRENGTH_BY_REP, reputation_points)
+
+
+def secret_code_ok(text: str) -> bool:
+    """Код кодовой двери: ровно CUBE_SECRET_CODE_LENGTH символов. Сам код пока не задан — тогда всегда нет."""
+    text = (text or "").strip()
+    if len(text) != config.CUBE_SECRET_CODE_LENGTH or not text.isalnum():
+        return False
+    return config.CUBE_SECRET_CODE is not None and text.upper() == str(config.CUBE_SECRET_CODE).upper()
 
 
 def valid_code(text: str) -> bool:

@@ -4424,6 +4424,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.secret
+
+- ТЕКУЩИЙ RU: `"🔐 Ввести код"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔐 Enter the code"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.shop
 
 - ТЕКУЩИЙ RU: `"🛒 Походный оплот РП"`
@@ -4528,6 +4536,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.run.cave
+
+- ТЕКУЩИЙ RU: `"Пещера: уворот врагов −{dodge}% на {rooms} комнаты."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Cave: enemies' dodge −{dodge}% for {rooms} rooms."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.run.code_hidden
 
 - ТЕКУЩИЙ RU: `"скрыт"`
@@ -4573,6 +4589,14 @@
 - ТЕКУЩИЙ RU: `"Ты входишь в куб. Заход — {total} комнат."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"You enter the cube. The run is {total} rooms."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.forge
+
+- ТЕКУЩИЙ RU: `"Кузня: оружие заточено, +{dmg} урона на {rooms} комнаты."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Forge: weapon sharpened, +{dmg} damage for {rooms} rooms."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4640,11 +4664,35 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.run.secret
+
+- ТЕКУЩИЙ RU: `"Кодовая дверь. Чтобы открыть её, нужен код из букв и цифр."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A coded door. Opening it takes a code of letters and digits."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.stub
+
+- ТЕКУЩИЙ RU: `"Эта комната пока в разработке. Можно идти дальше."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"This room is still under construction. You can move on."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.run.trap
 
 - ТЕКУЩИЙ RU: `"Ловушка! Ты теряешь {dmg} здоровья."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"A trap! You lose {dmg} health."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.tree
+
+- ТЕКУЩИЙ RU: `"Древо: +{regen} здоровья за каждый ход боя, на {rooms} комнат."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Tree: +{regen} health per battle round for {rooms} rooms."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4661,6 +4709,30 @@
 - ТЕКУЩИЙ RU: `"{enemy} повержен. Очки рыцарей: +{rep}."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"{enemy} is down. Knights' reputation: +{rep}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.secret.bad
+
+- ТЕКУЩИЙ RU: `"Код не подошёл. Попробуй ещё раз: нажми «Ввести код»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Wrong code. Try again: press «Enter the code»."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.secret.ok
+
+- ТЕКУЩИЙ RU: `"Дверь открыта. Награда за код появится позже."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The door opens. The reward for the code comes later."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.secret.prompt
+
+- ТЕКУЩИЙ RU: `"Введи код из {n} символов (буквы и цифры) одним сообщением."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Enter the {n}-character code (letters and digits) in one message."`
 - ✏️ НОВЫЙ EN:
 
 

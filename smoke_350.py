@@ -40,7 +40,8 @@ def run():
     check("всего 88 комнат", len(pool) == 88 and sum(config.CUBE_POOL_COUNTS.values()) == 88, str(len(pool)))
     counts = {}
     for room in pool:
-        counts[room["type"]] = counts.get(room["type"], 0) + 1
+        kind = "special" if room["type"] in config.CUBE_SPECIAL_KINDS else room["type"]
+        counts[kind] = counts.get(kind, 0) + 1
     check("типы совпадают с CUBE_POOL_COUNTS", counts == config.CUBE_POOL_COUNTS, str(counts))
     codes = [r["code"] for r in pool]
     check("коды уникальны", len(set(codes)) == 88)

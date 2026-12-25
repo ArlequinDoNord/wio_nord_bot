@@ -3,7 +3,7 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-24.
+> Дата генерации: 2026-12-25.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
@@ -43,7 +43,7 @@
 - [`cube_daily`](#cube_daily) — колонок: 4, индексов: 1
 - [`cube_pool`](#cube_pool) — колонок: 2, индексов: 1
 - [`cube_progress`](#cube_progress) — колонок: 4, индексов: 0
-- [`cube_runs`](#cube_runs) — колонок: 12, индексов: 0
+- [`cube_runs`](#cube_runs) — колонок: 18, индексов: 0
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -596,6 +596,12 @@
 | `enemy_key` | TEXT |  | — |  |
 | `enemy_hp` | INTEGER | да | 0 |  |
 | `glade_used` | INTEGER | да | 0 |  |
+| `forge_left` | INTEGER | да | 0 |  |
+| `tree_left` | INTEGER | да | 0 |  |
+| `cave_left` | INTEGER | да | 0 |  |
+| `forge_dmg` | INTEGER | да | 0 |  |
+| `tree_regen` | INTEGER | да | 0 |  |
+| `cave_dodge` | INTEGER | да | 0 |  |
 
 Индексов нет.
 

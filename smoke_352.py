@@ -65,7 +65,9 @@ async def run():
         check("30 кодов", len(codes) == 30)
         check("коды уникальны", len(set(codes)) == 30)
         by_code = {r["code"]: r["type"] for r in rows}
-        check("типы кодов совпадают с порядком", all(by_code[c] == t for c, t in zip(codes, types)))
+        def _cls(kind):
+            return "special" if kind in config.CUBE_SPECIAL_KINDS else kind
+        check("типы кодов совпадают с порядком", all(_cls(by_code[c]) == t for c, t in zip(codes, types)))
 
         print("3. Попытки")
         check("первый заход бесплатный", await db.cube_take_attempt(UID) == "ok")

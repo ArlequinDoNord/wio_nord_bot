@@ -267,6 +267,8 @@ async def _cube_stats(uid: int, run: dict) -> dict:
     stats = await pilot_combat_stats(uid)
     stats["armor"] = int(stats.get("armor") or 0) + int(run["armor_bonus"])
     stats["hp_max"] = int(stats["hp_max"]) + int(run["hp_max_delta"])
+    if int(run.get("forge_left") or 0) > 0:
+        stats["weapon_damage"] = int(stats.get("weapon_damage") or 0) + int(run["forge_dmg"])
     return stats
 
 
@@ -308,9 +310,36 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
             await db.update_cube_run(uid, hp=hp, enemy_key=CUBE_DONE)
             run["hp"], run["enemy_key"] = hp, CUBE_DONE
             notes.append(_LT("cube.run.trap", dmg=config.CUBE_TRAP_DMG))
-        elif room_type == "special":
+        elif room_type == "glade":
             await db.update_cube_run(uid, enemy_key=CUBE_GLADE)
             run["enemy_key"] = CUBE_GLADE
+        elif room_type in ("forge", "tree", "cave"):
+            fields = {"enemy_key": CUBE_DONE}
+            rep = await db.get_reputation(uid, config.CUBE_FACTION_KEY)
+            # +1: выход из этой комнаты тоже уменьшает счётчик, а действовать должно на N следующих
+            rooms = cr.buff_rooms_for(rep)
+            bonus = cr.buff_strength_bonus_for(rep)
+            if room_type == "forge":
+                fields["forge_left"] = rooms + 1
+                fields["forge_dmg"] = config.CUBE_FORGE_DMG + bonus
+                notes.append(_LT("cube.run.forge", dmg=fields["forge_dmg"], rooms=rooms))
+            elif room_type == "tree":
+                fields["tree_left"] = rooms + 1
+                fields["tree_regen"] = config.CUBE_TREE_REGEN + bonus
+                notes.append(_LT("cube.run.tree", regen=fields["tree_regen"], rooms=rooms))
+            else:
+                fields["cave_left"] = rooms + 1
+                fields["cave_dodge"] = config.CUBE_CAVE_DODGE_DOWN + bonus
+                notes.append(_LT("cube.run.cave", dodge=fields["cave_dodge"], rooms=rooms))
+            await db.update_cube_run(uid, **fields)
+            run.update(fields)
+        elif room_type == "secret":
+            await db.update_cube_run(uid, enemy_key="secret")
+            run["enemy_key"] = "secret"
+        elif room_type in config.CUBE_SPECIAL_KINDS:
+            await db.update_cube_run(uid, enemy_key=CUBE_DONE)
+            run["enemy_key"] = CUBE_DONE
+            notes.append(_LT("cube.run.stub"))
         else:
             await db.update_cube_run(uid, enemy_key=CUBE_DONE)
             run["enemy_key"] = CUBE_DONE
@@ -332,6 +361,10 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
             rows.append([InlineKeyboardButton(text=_LT("cube.btn.glade_rest"), callback_data="cube:glade:rest"),
                          InlineKeyboardButton(text=_LT("cube.btn.glade_berries"),
                                               callback_data="cube:glade:berries")])
+    elif phase_key == "secret":
+        text += "\n" + _LT("cube.run.secret")
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.secret"), callback_data="cube:secret")])
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
     elif phase_key and phase_key.startswith("cube_") and int(run["enemy_hp"]) > 0:
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.fight"), callback_data="cube:fight")])
     else:
@@ -401,6 +434,8 @@ async def cube_fight_cb(cb: CallbackQuery):
     await cb.answer()
     stats = await _cube_stats(uid, run)
     notes = []
+    if int(run.get("cave_left") or 0) > 0:
+        enemy["dodge"] = max(0, int(enemy.get("dodge") or 0) - int(run["cave_dodge"]))
     pilot = roll_pilot_damage(stats, enemy)
     ehp = max(0, int(run["enemy_hp"]) - pilot["damage"])
     if pilot["dodged"]:
@@ -413,6 +448,8 @@ async def cube_fight_cb(cb: CallbackQuery):
             notes.append(_LT("cube.run.round", dmg=pilot["damage"], edmg=hit["damage"]))
         if hit["dodged"]:
             notes.append(_LT("cube.run.dodged"))
+        if int(run.get("tree_left") or 0) > 0 and hp > 0:
+            hp = min(int(stats["hp_max"]), hp + int(run["tree_regen"]))
     else:
         notes.append(_LT("cube.run.won", enemy=enemy["name"], rep=config.KNIGHTS_REP_PER_ENEMY))
         await db.add_reputation(uid, config.CUBE_FACTION_KEY, config.KNIGHTS_REP_PER_ENEMY)
@@ -440,6 +477,9 @@ async def cube_next_cb(cb: CallbackQuery):
     fields = {"pos": pos + 1, "enemy_key": None, "enemy_hp": 0}
     if types[pos] in CUBE_NORMAL_TYPES:
         fields["normal_since_charge"] = int(run["normal_since_charge"]) + 1
+    for column in ("forge_left", "tree_left", "cave_left"):
+        if int(run.get(column) or 0) > 0:
+            fields[column] = int(run[column]) - 1
     await cb.answer()
     if pos + 1 >= config.CUBE_RUN_ROOMS:
         await db.end_cube_run(uid)
@@ -510,6 +550,41 @@ async def cube_prog_input(message: Message, state: FSMContext):
                              enemy_key=None, enemy_hp=0, normal_since_charge=0)
     await message.answer(
         _LT("cube.prog.done", code=target["code"]),
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text=_LT("cube.btn.enter_room"), callback_data="cube:room")]]))
+
+
+class CubeSecret(StatesGroup):
+    code = State()
+
+
+@router.callback_query(F.data == "cube:secret")
+async def cube_secret_cb(cb: CallbackQuery, state: FSMContext):
+    if not await _cube_guard(cb):
+        return
+    run = await db.get_cube_run(cb.from_user.id)
+    if not run or run["enemy_key"] != "secret":
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    await state.set_state(CubeSecret.code)
+    await cb.answer()
+    await cb.message.answer(_LT("cube.secret.prompt", n=config.CUBE_SECRET_CODE_LENGTH))
+
+
+@router.message(CubeSecret.code)
+async def cube_secret_input(message: Message, state: FSMContext):
+    uid = message.from_user.id
+    await state.clear()
+    run = await db.get_cube_run(uid)
+    if not run or run["enemy_key"] != "secret":
+        await message.answer(_LT("cube.alert.no_run"))
+        return
+    if not cr.secret_code_ok(message.text or ""):
+        await message.answer(_LT("cube.secret.bad"))
+        return
+    await db.update_cube_run(uid, enemy_key=CUBE_DONE)
+    await message.answer(
+        _LT("cube.secret.ok"),
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text=_LT("cube.btn.enter_room"), callback_data="cube:room")]]))
 
