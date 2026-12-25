@@ -70,7 +70,9 @@ async def run():
         check("типы кодов совпадают с порядком", all(_cls(by_code[c]) == t for c, t in zip(codes, types)))
 
         print("3. Попытки")
-        check("первый заход бесплатный", await db.cube_take_attempt(UID) == "ok")
+        check("без 1000 очков первый заход без ключа — нет ключа", await db.cube_take_attempt(UID) == "no_key")
+        await db.add_reputation(UID, config.CUBE_FACTION_KEY, config.CUBE_FREE_KEY_MIN_REP)
+        check("с 1000 очков первый заход бесплатный", await db.cube_take_attempt(UID) == "ok")
         check("второй без ключа — нет ключа", await db.cube_take_attempt(UID) == "no_key")
         key = await db.get_item_by_name(config.KNIGHTS_KEY_NAME)
         if key is None:

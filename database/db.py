@@ -10437,7 +10437,8 @@ async def cube_take_attempt(user_id: int) -> str:
     free_used = int(row["free_used"]) if row else 0
     if attempts >= config.CUBE_ATTEMPTS_PER_DAY:
         return "limit"
-    if free_used < config.CUBE_FREE_KEY_PER_DAY:
+    rep = await get_reputation(user_id, config.CUBE_FACTION_KEY)
+    if free_used < config.CUBE_FREE_KEY_PER_DAY and rep >= config.CUBE_FREE_KEY_MIN_REP:
         free_used += 1
     else:
         key = await get_item_by_name(config.KNIGHTS_KEY_NAME)
