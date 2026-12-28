@@ -238,6 +238,21 @@ def enemy_key_for(room_type: str, rng: random.Random = None):
     return None
 
 
+def lake_catch(rng: random.Random = None):
+    """Результат заброса на озеро куба: название рыбы или None (пусто).
+
+    Сначала суперредкая (CUBE_LAKE_SUPER_CHANCE %), затем обычный улов (CUBE_LAKE_CHANCE %),
+    внутри улова — градации по весам NEWYEAR_FISH_TIER_WEIGHTS.
+    """
+    rng = rng or random.SystemRandom()
+    roll = rng.random() * 100.0
+    if roll < config.CUBE_LAKE_SUPER_CHANCE:
+        return config.NEWYEAR_FISH_SUPER
+    if roll < config.CUBE_LAKE_SUPER_CHANCE + config.CUBE_LAKE_CHANCE:
+        return rng.choices(config.NEWYEAR_FISH_NAMES, weights=config.NEWYEAR_FISH_TIER_WEIGHTS, k=1)[0]
+    return None
+
+
 def glade_essence_found(rng: random.Random = None) -> bool:
     """Потусторонняя эссенция при сборе костяники: супер-редкий шанс (CUBE_ESSENCE_CHANCE %)."""
     rng = rng or random.SystemRandom()

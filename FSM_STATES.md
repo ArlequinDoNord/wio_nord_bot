@@ -450,13 +450,13 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `code` | `bot/handlers/cube.py:545` `cube_prog_cb` | `bot/handlers/cube.py:551` `cube_prog_input` |
+| `code` | `bot/handlers/cube.py:544` `cube_prog_cb` | `bot/handlers/cube.py:550` `cube_prog_input` |
 
 ### `CubeSecret` — `bot/handlers/cube.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `code` | `bot/handlers/cube.py:596` `cube_secret_cb` | `bot/handlers/cube.py:602` `cube_secret_input` |
+| `code` | `bot/handlers/cube.py:595` `cube_secret_cb` | `bot/handlers/cube.py:601` `cube_secret_input` |
 
 ### `DungeonFSM` — `bot/handlers/dungeon.py`
 
@@ -784,20 +784,20 @@
 - `contracts:list`: `bot/handlers/dungeon.py:837`
 - `create:cancel`: `bot/handlers/create_skip.py:41`
 - `create:skip`: `bot/handlers/create_skip.py:30`
-- `cube:enter`: `bot/handlers/cube.py:94`
-- `cube:fcreate`: `bot/handlers/cube.py:235`
-- `cube:fight`: `bot/handlers/cube.py:430`
-- `cube:forge`: `bot/handlers/cube.py:207`
-- `cube:glade:rest`: `bot/handlers/cube.py:670`
-- `cube:lake`: `bot/handlers/cube.py:623`
-- `cube:leave`: `bot/handlers/cube.py:648`
-- `cube:next`: `bot/handlers/cube.py:481`
-- `cube:paper`: `bot/handlers/cube.py:176`
-- `cube:prog`: `bot/handlers/cube.py:530`
-- `cube:room`: `bot/handlers/cube.py:417`
-- `cube:run`: `bot/handlers/cube.py:387`
-- `cube:secret`: `bot/handlers/cube.py:588`
-- `cube:shop`: `bot/handlers/cube.py:112`
+- `cube:enter`: `bot/handlers/cube.py:93`
+- `cube:fcreate`: `bot/handlers/cube.py:234`
+- `cube:fight`: `bot/handlers/cube.py:429`
+- `cube:forge`: `bot/handlers/cube.py:206`
+- `cube:glade:rest`: `bot/handlers/cube.py:669`
+- `cube:lake`: `bot/handlers/cube.py:622`
+- `cube:leave`: `bot/handlers/cube.py:647`
+- `cube:next`: `bot/handlers/cube.py:480`
+- `cube:paper`: `bot/handlers/cube.py:175`
+- `cube:prog`: `bot/handlers/cube.py:529`
+- `cube:room`: `bot/handlers/cube.py:416`
+- `cube:run`: `bot/handlers/cube.py:386`
+- `cube:secret`: `bot/handlers/cube.py:587`
+- `cube:shop`: `bot/handlers/cube.py:111`
 - `del_item:back`: `bot/handlers/admin.py:1962`
 - `duel:card:buy`: `bot/handlers/duel.py:230`
 - `duel:help`: `bot/handlers/duel.py:219`
@@ -1119,9 +1119,9 @@
 - `contract:enter:\d+$`: `bot/handlers/dungeon.py:909`
 - `contract:enter:confirm:`: `bot/handlers/dungeon.py:949`
 - `contract:pick:`: `bot/handlers/dungeon.py:865`
-- `cube:buy:`: `bot/handlers/cube.py:694`
-- `cube:fdep:`: `bot/handlers/cube.py:215`
-- `cube_`: `bot/handlers/cube.py:377`; `bot/handlers/cube.py:436`; `bot/handlers/cube.py:487`
+- `cube:buy:`: `bot/handlers/cube.py:693`
+- `cube:fdep:`: `bot/handlers/cube.py:214`
+- `cube_`: `bot/handlers/cube.py:376`; `bot/handlers/cube.py:435`; `bot/handlers/cube.py:486`
 - `del_item:`: `bot/handlers/admin.py:1947`
 - `drinksel:`: `bot/handlers/admin.py:1579`
 - `duel:accept:`: `bot/handlers/duel.py:388`

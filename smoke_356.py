@@ -60,9 +60,25 @@ async def run():
         check("resource_ap_cost возвращает положительную цену", cost > 0, str(cost))
         check("шанс озера в процентах 0–100", 0 < config.CUBE_LAKE_CHANCE <= 100)
 
-        print("4. Заглушечные рыбы")
+        print("4. Рыбы озера")
+        import random
+        import utils.cube_run as cr_lake
         ok = True
-        for name in config.NEWYEAR_FISH_NAMES:
+        seen = {}
+        rng = random.Random(356)
+        for _ in range(20000):
+            got = cr_lake.lake_catch(rng)
+            seen[got] = seen.get(got, 0) + 1
+        check("суперредкая встречается около 1%", 0.5 <= seen.get(config.NEWYEAR_FISH_SUPER, 0) / 200 <= 2.0,
+              str(seen.get(config.NEWYEAR_FISH_SUPER)))
+        check("обычный улов около 50%",
+              0.45 <= sum(v for k, v in seen.items() if k in config.NEWYEAR_FISH_NAMES) / 20000 <= 0.55)
+        check("все три градации выпадают", all(seen.get(n, 0) > 0 for n in config.NEWYEAR_FISH_NAMES))
+        check("обычная рыба чаще редкой",
+              seen.get(config.NEWYEAR_FISH_NAMES[0], 0) > seen.get(config.NEWYEAR_FISH_NAMES[2], 0))
+        for old, new in config.NEWYEAR_FISH_RENAMES.items():
+            check(f"переименование «{old}» → «{new}» задано", new in config.NEWYEAR_FISH_NAMES)
+        for name in list(config.NEWYEAR_FISH_NAMES) + [config.NEWYEAR_FISH_SUPER]:
             item = await db.get_item_by_name(name)
             if item is None:
                 await db.ensure_newyear_event_items()

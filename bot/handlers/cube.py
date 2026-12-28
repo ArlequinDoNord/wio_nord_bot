@@ -7,7 +7,6 @@
 """
 
 import json
-import random
 
 import config
 import database.db as db
@@ -634,8 +633,8 @@ async def cube_lake_cb(cb: CallbackQuery):
         return
     await cb.answer()
     notes = []
-    if random.random() * 100.0 < config.CUBE_LAKE_CHANCE:
-        name = random.choice(config.NEWYEAR_FISH_NAMES)
+    name = cr.lake_catch()
+    if name:
         item = await db.get_item_by_name(name)
         if item:
             await db.add_inventory_item(uid, item["id"], 1)

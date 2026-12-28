@@ -17260,8 +17260,18 @@ async def ensure_newyear_event_items():
     владелец поменяет позже. Рыба в водоёмах и рецепт сборки ёлки — отдельные шаги."""
     conn = await get_db()
     added = False
-    names = [(n, "Праздничная рыба (заглушка до утверждения названия).")
+    for old, new in config.NEWYEAR_FISH_RENAMES.items():
+        cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (old,))
+        new_row = await conn.execute("SELECT id FROM items WHERE name = ?", (new,))
+        if await cursor.fetchone() is not None and await new_row.fetchone() is None:
+            await conn.execute("UPDATE items SET name = ?, description = ? WHERE name = ?",
+                               (new, "Рыба из озера ледяного куба. Описание уточнится.", old))
+            await conn.commit()
+            added = True
+    names = [(n, "Рыба из озера ледяного куба. Описание уточнится.")
              for n in config.NEWYEAR_FISH_NAMES]
+    names += [(config.NEWYEAR_FISH_SUPER,
+               "Суперредкая рыба куба. Нельзя съесть. Обменивается у Мастера железного льда (обмен не сделан).")]
     names += [(n, "Елочная игрушка для новогодней ёлки (заглушка).")
               for n in config.NEWYEAR_ORNAMENT_NAMES]
     for name, desc in names:
@@ -17271,7 +17281,8 @@ async def ensure_newyear_event_items():
                 name=name, description=desc, price=0, sell_price=0, rarity=2,
                 category="resource", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0,
             )
-            await update_item(item_id, is_available=0)
+            extra = {"market_ok": 0} if name == config.NEWYEAR_FISH_SUPER else {}
+            await update_item(item_id, is_available=0, **extra)
             added = True
     return added
 
