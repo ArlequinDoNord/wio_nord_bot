@@ -40,12 +40,14 @@ from database.db import (
     enemy_encounter_hit,
     get_location_by_key, location_glade_photo, location_clearing_photo, location_photo_for_tod,
     bump_achievement, get_achievement_bonus,
+    get_equipment_slot_items, remove_inventory_item, clear_equipment_slot, get_inventory_item,
 )
 from utils.helpers import (
     resolve_image, resolve_image_seasonal, season_key, time_of_day_key,
     plural_nordmark, item_local_photo,
 )
 from utils import onhit, enemy_dots
+from utils import battle_potions as bp
 from config import (
     FOREST_AP_COST, FOREST_WINTER_AP_SURCHARGE, FOREST_RESULT_DELAY, FOREST_ALLOW_TOURISTS, FOREST_SOLD_DAILY_LIMIT,
     FOREST_BOAR_PITY_TARGET, FOREST_BOAR_HP, FOREST_BOAR_DMG,
@@ -999,11 +1001,15 @@ def white_wolf_after_hit(hp: int, damage: int, autowin_hp: int) -> tuple:
     return hp, hp <= int(autowin_hp)
 
 
-def _battle_markup(token: str):
+def _battle_markup(token: str, potions: list = ()):
     rows = [
         [InlineKeyboardButton(text=_LT("forest.btn.hit"), callback_data=f"forest:battle:hit:{token}")],
-        [InlineKeyboardButton(text=_LT("forest.btn.flee"), callback_data=f"forest:battle:flee:{token}")],
     ]
+    for slot, row in potions:
+        rows.append([InlineKeyboardButton(
+            text=f"🧪 {row['name']} ×{row['quantity']}",
+            callback_data=f"forest:battle:potion:{slot}:{token}")])
+    rows.append([InlineKeyboardButton(text=_LT("forest.btn.flee"), callback_data=f"forest:battle:flee:{token}")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -1027,8 +1033,9 @@ async def _show_battle(callback: CallbackQuery, prefix: str = ""):
         + f"{max(0, player_hp)}/{battle['player_hp_max']}{effects_line}\n\n"
         + _LT("forest.battle.round", round=battle['round'])
     )
+    potions = await get_equipment_slot_items(callback.from_user.id)
     await _boar_paint(callback, text=text,
-                 kb=_battle_markup(battle['token']))
+                 kb=_battle_markup(battle['token'], potions))
 
 
 async def _log_forest_fight(user_id, battle: dict, outcome: str, loot: str | None = None):
@@ -1298,6 +1305,119 @@ async def forest_battle_hit(callback: CallbackQuery):
     await _show_battle(
         callback,
         prefix=f"{dot_note}{regen_note}{hit_line}{counter_line}{lifesteal_line}{proc_line}{round_note}"
+    )
+
+
+@router.callback_query(F.data.regexp(r"^forest:battle:potion(ok)?:potion[12]:\d+$"))
+async def forest_battle_potion(callback: CallbackQuery):
+    """Зелье в бою со зверем: тратит ход (зверь отвечает), ОД не тратит."""
+    if not await _forest_ok(callback):
+        return
+    user_id = callback.from_user.id
+    battle = FOREST_BATTLE.get(user_id)
+    if not battle:
+        await _show_area(callback, FOREST_HOME_AREA, prefix=_LT("forest.battle.stale"))
+        return
+    parts = callback.data.split(":")
+    confirmed = parts[2] == "potionok"
+    slot, token = parts[3], parts[4]
+    row = next((r for s, r in await get_equipment_slot_items(user_id) if s == slot), None)
+    if not row:
+        await callback.answer(_LT("dungeon.slot.empty"), show_alert=True)
+        return
+    heal = int(row['heal'] or 0)
+    if heal <= 0:
+        await callback.answer(_LT("cube.alert.slot_noeffect"), show_alert=True)
+        return
+    if not confirmed and not bp.can_heal(heal, battle['player_hp'], battle['player_hp_max']):
+        await callback.answer()
+        await callback.message.answer(
+            _LT("potion.run.full_warn", name=row['name']),
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                text=_LT("potion.btn.confirm"), callback_data=f"forest:battle:potionok:{slot}:{token}")]]))
+        return
+    if not await remove_inventory_item(user_id, row['id'], 1):
+        await callback.answer(_LT("dungeon.use.fail"), show_alert=True)
+        return
+    inv_after = await get_inventory_item(user_id, row['id'])
+    if not inv_after or (inv_after['quantity'] or 0) <= 0:
+        await clear_equipment_slot(user_id, slot)
+    await callback.answer()
+
+    healed = bp.heal_amount(heal, battle['player_hp'], battle['player_hp_max'])
+    battle['player_hp'] += healed
+    ap_gain = await bp.grant_water_ap(user_id, row['name'])
+    potion_line = _LT("potion.used", name=row['name'], heal=healed)
+    if ap_gain:
+        potion_line += _LT("potion.used.ap", ap=ap_gain)
+    potion_line += "\n\n"
+
+    dot_dmg, dot_lines = onhit.tick_dots(battle)
+    dot_note = "".join(f"{line}\n\n" for line in dot_lines)
+    if dot_dmg:
+        hp_before_dot = battle['player_hp']
+        battle['player_hp'] = max(0, battle['player_hp'] - dot_dmg)
+        battle['taken'] = battle.get('taken', 0) + hp_before_dot - battle['player_hp']
+
+    from utils.combat_model import pilot_combat_stats, roll_enemy_damage
+    stats = await pilot_combat_stats(user_id, onhit.battle_state_keys(battle))
+    eres = roll_enemy_damage(stats, {
+        'dmg_min': battle.get('dmg_min') or FOREST_BOAR_DMG[0],
+        'dmg_max': battle.get('dmg_max') or FOREST_BOAR_DMG[1],
+        'crit_chance': battle.get('crit_chance') or 0,
+        'crit_mult': battle.get('crit_mult') or 1.5,
+        'on_hit_effects': battle.get('on_hit_effects') or [],
+    })
+    boar_hit = 0 if eres['dodged'] else eres['damage']
+    if eres['dodged']:
+        counter_line = _LT("forest.counter.dodged")
+    else:
+        extra = ""
+        if eres['armor_blocked']:
+            extra += _LT("forest.counter.armor", amount=eres['armor_blocked'])
+        if eres['crit']:
+            extra += _LT("forest.hit.crit")
+        counter_line = _LT("forest.counter.hit", dmg=boar_hit, extra=extra)
+    hp_before_counter = battle['player_hp']
+    battle['player_hp'] -= boar_hit
+    battle['taken'] = battle.get('taken', 0) + hp_before_counter - max(0, battle['player_hp'])
+
+    emoji = battle.get('emoji') or "🐗"
+    if battle['player_hp'] <= 0:
+        prefix = f"{potion_line}{dot_note}{counter_line}"
+        if battle.get('is_white_wolf'):
+            await _white_wolf_defeat(callback, user_id, battle, big=False, prefix=prefix)
+            return
+        battle_area = battle.get('area') or FOREST_HOME_AREA
+        FOREST_BATTLE.pop(user_id, None)
+        onhit.unregister(user_id)
+        await _log_forest_fight(user_id, battle, "death")
+        removed = await remove_ap_or_floor(user_id, int(battle.get('loss_ap') or FOREST_BOAR_LOSS_AP))
+        await log_activity(user_id, "forest", f"Проиграл зверю в лесу (−{removed} ОД)")
+        text = (
+            _LT("forest.battle.title", emoji=emoji) + "\n\n"
+            + prefix
+            + _LT("forest.battle.faint")
+            + _LT("forest.battle.after", where=_LT("forest.where_loc." + battle_area), removed=removed)
+        )
+        await _glade_paint(callback, text=text,
+                     kb=await _result_markup(FOREST_TOKEN.get(user_id, ""), battle_area, user_id),
+                     area=battle_area)
+        return
+
+    proc_line = ""
+    if not eres['dodged']:
+        procs = onhit.roll_procs(battle.get('on_hit_effects') or [])
+        if procs:
+            proc_lines = onhit.apply_procs(user_id, battle, procs,
+                                           enemy_name=battle.get('boar_name') or "Зверь")
+            proc_line = "".join(f"{line}\n\n" for line in proc_lines)
+    round_note = "".join(f"{line}\n\n" for line in onhit.end_round(battle))
+
+    battle['round'] += 1
+    await _show_battle(
+        callback,
+        prefix=f"{potion_line}{dot_note}{counter_line}\n\n{proc_line}{round_note}"
     )
 
 

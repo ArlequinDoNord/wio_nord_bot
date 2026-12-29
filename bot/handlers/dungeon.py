@@ -5,7 +5,7 @@ import time
 import asyncio
 from utils.localization import t as _LT, t_user, nm_word
 from aiogram import Router, F, Bot
-from aiogram.types import Message, CallbackQuery, FSInputFile, InputMediaPhoto
+from aiogram.types import Message, CallbackQuery, FSInputFile, InputMediaPhoto, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import StatesGroup, State
 
@@ -51,6 +51,8 @@ from bot.handlers.fishing import (
 )
 from utils.notify import notify, player_display
 from utils import onhit
+from utils.battle_potions import scaled_heal
+from utils import battle_potions as bp
 from utils import enemy_dots as edot
 from utils import effects
 from config import (
@@ -319,12 +321,14 @@ def purge_mollusk_battle(now: float | None = None):
         onhit.unregister(uid)
 
 
-def _mollusk_markup(token: str):
-    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=_LT("mollusk.btn.hit"), callback_data=f"mollusk:hit:{token}")],
-        [InlineKeyboardButton(text=_LT("mollusk.btn.flee"), callback_data=f"mollusk:flee:{token}")],
-    ])
+def _mollusk_markup(token: str, potions: list = ()):
+    rows = [[InlineKeyboardButton(text=_LT("mollusk.btn.hit"), callback_data=f"mollusk:hit:{token}")]]
+    for slot, row in potions:
+        rows.append([InlineKeyboardButton(
+            text=f"🧪 {row['name']} ×{row['quantity']}",
+            callback_data=f"mollusk:potion:{slot}:{token}")])
+    rows.append([InlineKeyboardButton(text=_LT("mollusk.btn.flee"), callback_data=f"mollusk:flee:{token}")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 async def _mollusk_roll() -> dict | None:
@@ -364,7 +368,9 @@ async def _show_mollusk_battle(callback, prefix: str = ""):
         pbar=_hp_bar(battle['player_hp'], battle['player_hp_max']),
         effects=effects_line, round=battle['round'])
     photo_id, photo = await _mollusk_media(enemy)
-    await _resv_answer(callback.from_user.id, callback.message, text, _mollusk_markup(battle['token']),
+    potions = await get_equipment_slot_items(callback.from_user.id)
+    await _resv_answer(callback.from_user.id, callback.message, text,
+                       _mollusk_markup(battle['token'], potions),
                        photo=photo, photo_id=photo_id)
 
 
@@ -453,6 +459,105 @@ async def _reservoir_answer_result(callback, text, markup, enemy: dict | None = 
             await _resv_answer(user_id, callback.message, text, markup, photo=path)
             return
     await _resv_answer(user_id, callback.message, text, markup, photo=_reservoir_photo())
+
+
+@router.callback_query(F.data.regexp(r"^mollusk:potion(ok)?:potion[12]:\d+$"))
+async def mollusk_potion(callback: CallbackQuery, state: FSMContext):
+    """Зелье в бою с моллюском: тратит ход (моллюск отвечает), ОД не тратит."""
+    user_id = callback.from_user.id
+    battle = MOLLUSK_BATTLE.get(user_id)
+    parts = callback.data.split(":")
+    confirmed = parts[1] == "potionok"
+    slot, token = parts[2], parts[3]
+    if not battle or battle['token'] != token:
+        await callback.answer(_LT("mollusk.alert.stale"), show_alert=True)
+        return
+    if await state.get_state() != DungeonFSM.in_reservoir.state:
+        MOLLUSK_BATTLE.pop(user_id, None)
+        onhit.unregister(user_id)
+        await callback.answer(_LT("mollusk.alert.not_here"), show_alert=True)
+        return
+    row = next((r for s, r in await get_equipment_slot_items(user_id) if s == slot), None)
+    if not row:
+        await callback.answer(_LT("dungeon.slot.empty"), show_alert=True)
+        return
+    heal = int(row['heal'] or 0)
+    if heal <= 0:
+        await callback.answer(_LT("cube.alert.slot_noeffect"), show_alert=True)
+        return
+    if not confirmed and not bp.can_heal(heal, battle['player_hp'], battle['player_hp_max']):
+        await callback.answer()
+        await callback.message.answer(
+            _LT("potion.run.full_warn", name=row['name']),
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                text=_LT("potion.btn.confirm"),
+                callback_data=f"mollusk:potionok:{slot}:{battle['token']}")]]))
+        return
+    if not await remove_inventory_item(user_id, row['id'], 1):
+        await callback.answer(_LT("dungeon.use.fail"), show_alert=True)
+        return
+    inv_after = await get_inventory_item(user_id, row['id'])
+    if not inv_after or (inv_after['quantity'] or 0) <= 0:
+        await clear_equipment_slot(user_id, slot)
+    await callback.answer()
+
+    enemy = battle['enemy']
+    healed = bp.heal_amount(heal, battle['player_hp'], battle['player_hp_max'])
+    battle['player_hp'] += healed
+    ap_gain = await bp.grant_water_ap(user_id, row['name'])
+    potion_line = _LT("potion.used", name=row['name'], heal=healed)
+    if ap_gain:
+        potion_line += _LT("potion.used.ap", ap=ap_gain)
+    potion_line += "\n\n"
+
+    dot_dmg, dot_lines = onhit.tick_dots(battle)
+    dot_note = "".join(f"{line}\n\n" for line in dot_lines)
+    if dot_dmg:
+        hp_before_dot = battle['player_hp']
+        battle['player_hp'] = max(0, battle['player_hp'] - dot_dmg)
+        battle['taken'] = battle.get('taken', 0) + hp_before_dot - battle['player_hp']
+
+    from utils.combat_model import pilot_combat_stats, roll_enemy_damage
+    stats = await pilot_combat_stats(user_id, onhit.battle_state_keys(battle))
+    eres = roll_enemy_damage(stats, enemy)
+    dmg = 0 if eres['dodged'] else eres['damage']
+    hp_before_counter = battle['player_hp']
+    battle['player_hp'] -= dmg
+    battle['taken'] = battle.get('taken', 0) + hp_before_counter - max(0, battle['player_hp'])
+    if eres['dodged']:
+        counter_line = _LT("mollusk.counter.dodged")
+    else:
+        extra = ""
+        if eres['armor_blocked']:
+            extra += _LT("mollusk.counter.armor", amount=eres['armor_blocked'])
+        if eres['crit']:
+            extra += _LT("mollusk.hit.crit")
+        counter_line = _LT("mollusk.counter.hit", dmg=dmg, extra=extra)
+    if battle['player_hp'] <= 0:
+        MOLLUSK_BATTLE.pop(user_id, None)
+        onhit.unregister(user_id)
+        loss_ap = int(enemy.get('loss_ap') or 12)
+        removed = await remove_ap_or_floor(user_id, loss_ap)
+        await log_activity(user_id, "dungeon_reservoir", f"Проиграл моллюску (−{removed} ОД)")
+        await _log_mollusk_fight(user_id, battle, "death")
+        text = _LT("mollusk.defeat.counter", pre=potion_line + dot_note,
+                   counter=counter_line, removed=removed)
+        step = await dungeon_new_step(state)
+        await _reservoir_answer_result(callback, text, _reservoir_result_markup(step))
+        return
+
+    proc_line = ""
+    if not eres['dodged']:
+        procs = onhit.roll_procs(battle.get('on_hit_effects') or [])
+        if procs:
+            proc_lines = onhit.apply_procs(user_id, battle, procs,
+                                           enemy_name=enemy.get('name') or _LT("mollusk.default_short"))
+            proc_line = "".join(f"{line}\n\n" for line in proc_lines)
+    round_note = "".join(f"{line}\n\n" for line in onhit.end_round(battle))
+
+    battle['round'] += 1
+    await _show_mollusk_battle(
+        callback, prefix=f"{potion_line}{dot_note}{counter_line}\n\n{proc_line}{round_note}")
 
 
 @router.callback_query(F.data.regexp(r"^mollusk:hit:\d+$"))
@@ -1854,6 +1959,15 @@ async def battle_state_block_message(user_id: int):
 
 @router.callback_query(F.data.startswith("dungeon:use_slot:"))
 async def dungeon_use_slot(callback: CallbackQuery, state: FSMContext):
+    await _dungeon_use_slot_flow(callback, state, confirmed=False)
+
+
+@router.callback_query(F.data.startswith("dungeon:use_slotok:"))
+async def dungeon_use_slot_ok(callback: CallbackQuery, state: FSMContext):
+    await _dungeon_use_slot_flow(callback, state, confirmed=True)
+
+
+async def _dungeon_use_slot_flow(callback: CallbackQuery, state: FSMContext, confirmed: bool):
     await callback.answer()
     user_id = callback.from_user.id
     parts = callback.data.split(":")
@@ -1937,10 +2051,11 @@ async def dungeon_use_slot(callback: CallbackQuery, state: FSMContext):
 
     from utils.helpers import row_get
     is_drink = bool(row_get(item, 'drink_effect'))
-    if item['heal'] > 0 and run['hp'] >= run['hp_max'] and not is_drink:
+    if item['heal'] > 0 and run['hp'] >= run['hp_max'] and not is_drink and not confirmed:
         await callback.message.answer(
-            _LT("dungeon.use.full_hp", hp=run['hp'], hp_max=run['hp_max'])
-        )
+            _LT("potion.run.full_warn", name=item['name']),
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                text=_LT("potion.btn.confirm"), callback_data=f"dungeon:use_slotok:{slot}:{encoded_step}")]]))
         return
 
     ok = await remove_inventory_item(user_id, item['id'], 1)
@@ -1998,7 +2113,7 @@ async def dungeon_use_slot(callback: CallbackQuery, state: FSMContext):
                 await bump_achievement(user_id, "elixir", 1)
             from utils.states import get_heal_bonus_pct
             state_heal_pct = await get_heal_bonus_pct(user_id)
-            heal = max(1, round(item['heal'] * mult * (100 + ach_heal_pct + state_heal_pct) / 100))
+            heal = scaled_heal(item['heal'], mult, ach_heal_pct + state_heal_pct)
             new_hp = min(run['hp_max'], run['hp'] + heal)
             await update_run_hp(run['id'], new_hp)
             hp_note = f"\n❤️ {_hp_bar(new_hp, run['hp_max'])}"
@@ -2035,9 +2150,10 @@ async def dungeon_use_slot(callback: CallbackQuery, state: FSMContext):
             await bump_achievement(user_id, "elixir", 1)
         from utils.states import get_heal_bonus_pct
         state_heal_pct = await get_heal_bonus_pct(user_id)
-        heal = max(1, round(item['heal'] * mult * (100 + ach_heal_pct + state_heal_pct) / 100))
+        heal = scaled_heal(item['heal'], mult, ach_heal_pct + state_heal_pct)
         new_hp = min(run['hp_max'], run['hp'] + heal)
         await update_run_hp(run['id'], new_hp)
+        await bp.grant_water_ap(user_id, item['name'])
         eff = ""
         if mult < 1.0:
             eff = _LT("dungeon.use.eff", mult=f"{mult:.0%}", heal=heal, base=item['heal'])

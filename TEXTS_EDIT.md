@@ -4112,6 +4112,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.berries_no_ap
+
+- ТЕКУЩИЙ RU: `"На сбор костяники нужно {ap} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Gathering cranberries costs {ap} AP."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.bought
 
 - ТЕКУЩИЙ RU: `"Куплено: {name}."`
@@ -4152,6 +4160,30 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.firework_no_fight
+
+- ТЕКУЩИЙ RU: `"Фейерверк применяется только в бою."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The firework can only be used in a fight."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.flask_done
+
+- ТЕКУЩИЙ RU: `"В этом заходе склянку уже наполнили."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You already filled a flask in this run."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.flask_none
+
+- ТЕКУЩИЙ RU: `"Нет пустой склянки ОМС."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You have no empty OMS flask."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.forge_no_access
 
 - ТЕКУЩИЙ RU: `"Сначала используй разрешение в лавке."`
@@ -4181,6 +4213,30 @@
 - ТЕКУЩИЙ RU: `"Товар откроется, когда вырастет репутация рыцарей."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"The item unlocks as your knights' reputation grows."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.mine_done
+
+- ТЕКУЩИЙ RU: `"Попытки в этой комнате закончились."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No attempts left in this room."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.mine_no_ap
+
+- ТЕКУЩИЙ RU: `"Не хватает ОД на попытку ({ap})."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Not enough AP for an attempt ({ap})."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.mine_no_item
+
+- ТЕКУЩИЙ RU: `"Предмет «Железный лёд» не найден."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The iron ice item is missing."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4296,11 +4352,67 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.alert.sharpen_active
+
+- ТЕКУЩИЙ RU: `"Заточка ещё действует."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The sharpening is still active."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.sharpen_need_material
+
+- ТЕКУЩИЙ RU: `"Нужен жильный кварц x1."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You need 1 vein quartz."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.slot_gone
+
+- ТЕКУЩИЙ RU: `"Расходника больше нет в инвентаре."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"That consumable is gone from your inventory."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.slot_noeffect
+
+- ТЕКУЩИЙ RU: `"В кубе этот расходник не действует."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"This consumable does nothing in the cube."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.slot_none
+
+- ТЕКУЩИЙ RU: `"В этом слоте нет расходника."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No consumable in this slot."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.alert.tourist
 
 - ТЕКУЩИЙ RU: `"Ледяной куб — для пилотов."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"The Frozen Cube is for pilots."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.trade_locked
+
+- ТЕКУЩИЙ RU: `"Обмен открывается от «Дружбы» (1000 очков)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Trading opens at Friendship (1000 points)."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.alert.water_used
+
+- ТЕКУЩИЙ RU: `"Вода в этом заходе уже выпита."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You already drank the water in this run."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4344,11 +4456,27 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.exit_cube
+
+- ТЕКУЩИЙ RU: `"🚪 Выйти из куба"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Leave the cube"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.fight
 
 - ТЕКУЩИЙ RU: `"⚔️ Атаковать"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"⚔️ Attack"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.fill_flask
+
+- ТЕКУЩИЙ RU: `"🫙 Наполнить склянку ОМС водой"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🫙 Fill the OMS flask with water"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4416,6 +4544,22 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.btn.mine
+
+- ТЕКУЩИЙ RU: `"⛏ Отколоть кусок льда ({ap} ОД)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⛏ Chip off an ice chunk ({ap} AP)"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.move_outpost
+
+- ТЕКУЩИЙ RU: `"🏕 Переместиться в оплот"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏕 Move to the outpost"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.next
 
 - ТЕКУЩИЙ RU: `"➡️ Дальше"`
@@ -4442,9 +4586,25 @@
 
 ### cube.btn.secret
 
-- ТЕКУЩИЙ RU: `"🔐 Ввести код"`
+- ТЕКУЩИЙ RU: `"🔍 Осмотреть"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🔐 Enter the code"`
+- ТЕКУЩИЙ EN: `"🔍 Examine"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.sharpen_free
+
+- ТЕКУЩИЙ RU: `"🪨 Заточить (бесплатно, один раз)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🪨 Sharpen (free, once)"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.sharpen_paid
+
+- ТЕКУЩИЙ RU: `"🪨 Заточить ({material} x1)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🪨 Sharpen ({material} x1)"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4453,6 +4613,62 @@
 - ТЕКУЩИЙ RU: `"🛒 Походный оплот РП"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🛒 Field Bastion of the Cover"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.slot
+
+- ТЕКУЩИЙ RU: `"🧪 {name} x{qty}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧪 {name} x{qty}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.smith_enter
+
+- ТЕКУЩИЙ RU: `"🔨 Войти в кузницу"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔨 Enter the forge"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.smith_leave
+
+- ТЕКУЩИЙ RU: `"↩️ Уйти"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"↩️ Leave"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.trade
+
+- ТЕКУЩИЙ RU: `"🔁 Обмен"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔁 Trade"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.water
+
+- ТЕКУЩИЙ RU: `"💧 Выпить кристально чистой воды (+{heal} HP, +{ap} ОД, один раз)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"💧 Drink crystal-clear water (+{heal} HP, +{ap} AP, once)"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.choice.option
+
+- ТЕКУЩИЙ RU: `"№{num} · {code}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"No.{num} · {code}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.choice.title
+
+- ТЕКУЩИЙ RU: `"Выбери следующую комнату (№{num} из {total}). Кнопки — коды комнат, чем выше репутация, тем больше символов видно."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Pick the next room (No.{num} of {total}). Buttons show room codes; the higher your reputation, the more characters you see."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4512,6 +4728,38 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.master.intro
+
+- ТЕКУЩИЙ RU: `"{title} {name} стоит у наковальни. Войти в кузницу — по кнопке ниже."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{title} {name} stands by the anvil. Press below to enter the forge."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.mine.fail
+
+- ТЕКУЩИЙ RU: `"Лёд треснул, кусок не отвалился."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The ice cracked; no chunk came off."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.mine.got
+
+- ТЕКУЩИЙ RU: `"Кусок железного льда у тебя в руках."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You chipped out a chunk of iron ice."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.mine.got_named
+
+- ТЕКУЩИЙ RU: `"Кусок в руках: {name}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"You got: {name}."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.prog.boss
 
 - ТЕКУЩИЙ RU: `"Через программатор к главному боссу не попасть. Заряд сохранён."`
@@ -4536,6 +4784,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.prog.not_allowed
+
+- ТЕКУЩИЙ RU: `"Программатор не может вывести в эту комнату: боссы недоступны, а спец-комнаты открываются один раз (полянка и озеро — два)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The programmator can't send you there: bosses are unavailable, and special rooms open once (glade and lake twice)."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.prog.not_found
 
 - ТЕКУЩИЙ RU: `"Такой комнаты нет в кубе. Заряд сохранён."`
@@ -4549,6 +4805,22 @@
 - ТЕКУЩИЙ RU: `"Введи полный код комнаты (буква и пять цифр), например как на табличке. Одно сообщение."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Enter the full room code (a letter and five digits), in one message."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.prog.pull
+
+- ТЕКУЩИЙ RU: `"Чья-то злая воля притягивает тебя. Программатор сработал принудительно: ты оказываешься в комнате босса."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Someone's malice pulls you in. The programmator fires by force: you are dragged into the boss's room."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.bars_bleed
+
+- ТЕКУЩИЙ RU: `"Удар барса вскрыл рану: кровотечение на {turns} хода, −{dmg} HP за ход."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The leopard's strike opened a wound: bleeding for {turns} turns, −{dmg} HP per turn."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4568,6 +4840,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.run.bars_hit
+
+- ТЕКУЩИЙ RU: `"Снежный барс бьёт врага: −{dmg} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The snow leopard strikes the enemy: −{dmg} HP."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.run.bars_joined
 
 - ТЕКУЩИЙ RU: `"Снежный барс пошёл с тобой: {rooms} комнат, лечит {heal} HP каждые {every} комнаты."`
@@ -4576,11 +4856,27 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.run.bleed_tick
+
+- ТЕКУЩИЙ RU: `"Кровотечение врага: −{dmg} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Enemy bleeding: −{dmg} HP."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.run.cave
 
 - ТЕКУЩИЙ RU: `"Пещера: уворот врагов −{dodge}% на {rooms} комнаты."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Cave: enemies' dodge −{dodge}% for {rooms} rooms."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.cave_mine
+
+- ТЕКУЩИЙ RU: `"Пещера: можно добыть железный лёд или мерцающий кристалл мороза. Попыток осталось: {left}. Каждая попытка — {ap} ОД, шанс {chance}%."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The cave: you can mine iron ice or a shimmering frost crystal. Attempts left: {left}. Each attempt costs {ap} AP, {chance}% chance."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4629,6 +4925,30 @@
 - ТЕКУЩИЙ RU: `"Ты входишь в куб. Заход — {total} комнат."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"You enter the cube. The run is {total} rooms."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.final_room
+
+- ТЕКУЩИЙ RU: `"Куб истаивает из этой реальности. Приготовьтесь к перемещению к оплоту Рыцарей."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The cube is melting out of this reality. Prepare to be moved to the Knights' outpost."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.firework
+
+- ТЕКУЩИЙ RU: `"Фейерверк: +{dmg} урона в этот ход."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Firework: +{dmg} damage this turn."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.flask_done
+
+- ТЕКУЩИЙ RU: `"Склянка ОМС наполнена кристально чистой морозной водой: «{name}»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The OMS flask is filled with crystal-clear frost water: «{name}»."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4704,11 +5024,59 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.run.loadout
+
+- ТЕКУЩИЙ RU: `"В забег взято: {items}. Заменить нельзя до конца захода."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Taken into the run: {items}. Can't be changed until the run ends."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.loadout_none
+
+- ТЕКУЩИЙ RU: `"В слотах зелий пусто: в забег ничего не взято."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Potion slots were empty: nothing taken into the run."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.lose_contact
+
+- ТЕКУЩИЙ RU: `"Главный босс повержен. Куб начинает терять связь с этой реальностью..."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The main boss is down. The cube begins to lose its connection to this reality..."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.run.lost
 
 - ТЕКУЩИЙ RU: `"Ты погиб в кубе. Заход окончен, ты возвращаешься ко входу."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"You died in the cube. The run is over; you return to the entrance."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.master
+
+- ТЕКУЩИЙ RU: `"{title} {name} стоит у наковальни. Обмен пока в разработке, можно идти дальше."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{title} {name} stands by the anvil. Trading is still under construction; you can move on."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.mine
+
+- ТЕКУЩИЙ RU: `"Ледяной коридор. Попыток осталось: {left}. Каждая попытка — {ap} ОД, шанс {chance}%."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"An icy corridor. Attempts left: {left}. Each attempt costs {ap} AP, {chance}% chance."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.power_up
+
+- ТЕКУЩИЙ RU: `"Заход пройден. Сила куба увеличена: уровень {power}. Враги станут сильнее."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Run complete. The cube's power has grown: level {power}. Enemies are stronger now."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4733,6 +5101,30 @@
 - ТЕКУЩИЙ RU: `"Кодовая дверь. Чтобы открыть её, нужен код из букв и цифр."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"A coded door. Opening it takes a code of letters and digits."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.secret_look
+
+- ТЕКУЩИЙ RU: `"Мощная инкрустированная странными письменами дверь. Все усилия по её открытию не увенчались успехом."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"A massive door inlaid with strange writing. Every attempt to open it has failed."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.slot_hit
+
+- ТЕКУЩИЙ RU: `"Пока ты лечился, враг ударил: −{dmg} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"While you healed, the enemy hit you: −{dmg} HP."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.slot_used
+
+- ТЕКУЩИЙ RU: `"Использовано: {name}, +{heal} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Used {name}: +{heal} HP."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4765,6 +5157,14 @@
 - ТЕКУЩИЙ RU: `"Заход пройден! Все {total} комнат позади."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Run complete! All {total} rooms are behind you."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.water_done
+
+- ТЕКУЩИЙ RU: `"Кристально чистая вода: +{heal} HP и +{ap} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Crystal-clear water: +{heal} HP and +{ap} AP."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4829,6 +5229,54 @@
 - ТЕКУЩИЙ RU: `"Репутация рыцарей: {level}"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Knights' reputation: {level}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.smith.free_once
+
+- ТЕКУЩИЙ RU: `"У меня осталось немного материала, так что заточу твоё оружие бесплатно. В следующий раз без точильного камня не справлюсь: принеси к следующей встрече жильный кварц."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"I have some material left, so I'll sharpen your weapon for free. Next time I'll need a whetstone: bring vein quartz to our next meeting."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.smith.greet_high
+
+- ТЕКУЩИЙ RU: `"{title} {name}: «Приветствую соратника рыцарей.»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{title} {name}: «Greetings, companion of the knights.»"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.smith.greet_low
+
+- ТЕКУЩИЙ RU: `"{title} {name}: «А, пилот. Инструмент у тебя слабоват, помогу. Приходи, когда имя твоё у рыцарей станет весомее — тогда и разговор будет другой.»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{title} {name}: «Ah, a pilot. Your gear is weak, I'll help. Come back when the knights know your name better — the talk will be different then.»"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.smith.sharp_active
+
+- ТЕКУЩИЙ RU: `"Заточка действует, осталось боёв: {battles}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Sharpening is active, battles left: {battles}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.smith.sharpened
+
+- ТЕКУЩИЙ RU: `"Оружие заточено: +{dmg} урона на {battles} боёв."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Weapon sharpened: +{dmg} damage for {battles} battles."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.smith.trade_soon
+
+- ТЕКУЩИЙ RU: `"Обмен пока в разработке."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Trading is still under construction."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -10717,6 +11165,38 @@
 - ТЕКУЩИЙ RU: `"🎖 С тебя снята должность заместителя командира {wing}."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🎖 You've been removed as deputy commander of {wing}."`
+- ✏️ НОВЫЙ EN:
+
+
+### potion.btn.confirm
+
+- ТЕКУЩИЙ RU: `"⚠️ Всё равно применить"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚠️ Use it anyway"`
+- ✏️ НОВЫЙ EN:
+
+
+### potion.run.full_warn
+
+- ТЕКУЩИЙ RU: `"Здоровье уже полное. «{name}» будет потрачен впустую. Всё равно применить?"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Your HP is already full. «{name}» will be wasted. Use it anyway?"`
+- ✏️ НОВЫЙ EN:
+
+
+### potion.used
+
+- ТЕКУЩИЙ RU: `"🧪 «{name}»: +{heal} HP."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧪 «{name}»: +{heal} HP."`
+- ✏️ НОВЫЙ EN:
+
+
+### potion.used.ap
+
+- ТЕКУЩИЙ RU: `" +{ap} ОД."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `" +{ap} AP."`
 - ✏️ НОВЫЙ EN:
 
 

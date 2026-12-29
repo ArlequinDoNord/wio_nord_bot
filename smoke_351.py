@@ -60,7 +60,7 @@ async def run():
         check("spot = cube", all(rows[k]["spot"] == "cube" for k in keys))
         basic_hp = [rows[k]["hp"] for k in keys[:3]]
         strong_hp = [rows[k]["hp"] for k in keys[3:6]]
-        check("HP базовых растёт", basic_hp == sorted(basic_hp) and len(set(basic_hp)) == 3, str(basic_hp))
+        check("базовые разные по HP", len(set(basic_hp)) == 3, str(basic_hp))
         check("сильные крепче базовых", min(strong_hp) > max(basic_hp), f"{strong_hp} vs {basic_hp}")
         check("босс крепче саб-босса", rows["cube_boss"]["hp"] > rows["cube_sub_boss"]["hp"])
     finally:

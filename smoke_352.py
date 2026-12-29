@@ -45,29 +45,34 @@ async def run():
             print(f"  FAIL {name} {extra}")
 
     try:
-        print("1. Порядок комнат")
+        print("1. Пул и стартовая комната")
         rng = random.Random(352)
-        types = cr.build_run_types(rng)
-        check("30 комнат", len(types) == config.CUBE_RUN_ROOMS)
-        check("саб-босс в 17-й", types[16] == "sub_boss", types[16])
-        check("босс в 25-й", types[24] == "boss", types[24])
-        check("саб-босс раньше босса", types.index("sub_boss") < types.index("boss"))
-        check("главный босс один", types.count("boss") == 1)
-
-        print("2. Коды забега")
         pool = cr.generate_pool(random.Random(352))
         created = await db.ensure_cube_pool(pool)
         check("пул создан (88)", created == 88, str(created))
         again = await db.ensure_cube_pool(pool)
         check("повторно пул не создаётся", again == 0, str(again))
         rows = await db.cube_pool_rows()
-        codes = cr.pick_run_codes(types, rows, rng)
-        check("30 кодов", len(codes) == 30)
-        check("коды уникальны", len(set(codes)) == 30)
-        by_code = {r["code"]: r["type"] for r in rows}
-        def _cls(kind):
-            return "special" if kind in config.CUBE_SPECIAL_KINDS else kind
-        check("типы кодов совпадают с порядком", all(_cls(by_code[c]) == t for c, t in zip(codes, types)))
+        start = cr.draw_start(rows, rng)
+        check("старт из базового набора", start["type"] in ("basic", "empty"), str(start))
+
+        print("2. Кнопки выбора")
+        options = cr.draw_options(rows, {start["code"]}, 2, rng)
+        check("4 кнопки", len(options) == config.CUBE_OPTIONS, str(len(options)))
+        check("кнопки уникальны", len({o["code"] for o in options}) == len(options))
+        check("посещённая стартовая комната не выпадает", all(o["code"] != start["code"] for o in options))
+        boss17 = cr.draw_options(rows, set(), config.CUBE_SUB_BOSS_ROOM, rng)
+        check("перед 17-й все кнопки — одна комната саб-босса",
+              len({o["code"] for o in boss17}) == 1 and boss17[0]["type"] == "sub_boss")
+        boss25 = cr.draw_options(rows, set(), config.CUBE_BOSS_ROOM, rng)
+        check("перед 25-й все кнопки — одна комната босса",
+              len({o["code"] for o in boss25}) == 1 and boss25[0]["type"] == "boss")
+        check("без повтора босс не выпадает в обычных комнатах",
+              all(o["type"] not in ("sub_boss", "boss") for o in cr.draw_options(rows, set(), 5, rng)))
+        codes = [start["code"]]
+        types = [start["type"]]
+        check("код комнаты — 6 символов", len(start["code"]) == config.CUBE_CODE_LENGTH)
+        check("списки пути пустые на старте", len(types) == 1 and len(codes) == 1)
 
         print("3. Попытки")
         check("без 1000 очков первый заход без ключа — нет ключа", await db.cube_take_attempt(UID) == "no_key")

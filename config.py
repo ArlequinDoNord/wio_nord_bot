@@ -278,7 +278,7 @@ FIRE_EVENT_ENABLED = True
 FIRE_EVENT_START = (2026, 10, 30, 0, 0)   # МСК, ночь на пятницу 30.10
 FIRE_EVENT_DURATION_DAYS = 7              # до ~00:00 МСК 6.11 (т.е. весь 5.11)
 # Лабиринт (каркас): включает и кнопку города, и FSM лабиринта.
-FIRE_LAB_ENABLED = True
+FIRE_LAB_ENABLED = False
 FIRE_EVENT_LAB_FEE = 32                   # вход в лабиринт, НМ
 FIRE_EVENT_MAX_ENTRIES_DAY = 4            # максимум заходов за сутки
 FIRE_LAB_SESSION_TTL_SEC = 3600           # неактивность: сессия закрывается автоматически (1 ч)
@@ -307,10 +307,14 @@ KNIGHTS_KEY_PRICE = 50
 # KNIGHTS_SHOP_LEVELS — минимальный уровень репутации (db.REPUTATION_LEVELS) для каждого товара.
 KNIGHTS_REP_PER_ENEMY = 5
 KNIGHTS_PROGRAMMATOR_NAME = "Программатор ледяного куба"  # 300 НМ, с уровня «Дружба» (два символа кода видны)
+OMS_FLASK_NAME = "Склянка ОМС"                # пустая: особое морозостойкое стекло; не передаётся и не на рынке
+OMS_FLASK_PRICE = 75                          # НМ в лавке оплота
+OMS_WATER_FLASK_NAME = "Склянка кристально чистой морозной воды"   # наполненная у озера куба
 KNIGHTS_SHOP_LEVELS = {
     KNIGHTS_BALSAM_NAME: "neutral",
     KNIGHTS_KEY_NAME: "neutral",
     KNIGHTS_PROGRAMMATOR_NAME: "friendship",
+    OMS_FLASK_NAME: "worship",                # с «Поклонения» (3000 очков)
 }
 # Ледяной куб, забег (A5, решения владельца 2026-12-24). Пул 88 комнат, один заход — CUBE_RUN_ROOMS.
 # CUBE_POOL_COUNTS — число комнат каждого типа в пуле (сумма = 88).
@@ -324,6 +328,13 @@ CUBE_POOL_COUNTS = {
     "boss": 1,         # комната главного босса
 }
 CUBE_RUN_ROOMS = 30
+CUBE_OPTIONS = 4                      # кнопок выбора следующей комнаты
+CUBE_SUB_BOSS_ROOM = 17               # саб-босс Крампус: всегда в этой комнате (все кнопки перед ней — его код)
+CUBE_BOSS_ROOM = 25                   # главный босс: всегда в этой комнате
+CUBE_REPEAT_CHANCE = 2                # % за выбор: саб-босс (после 17) или главный босс (после 25) выпадает снова
+CUBE_POWER_STEP_PCT = 10              # сила куба: +% к HP и урону врагов за каждый пройденный заход
+CUBE_WATER_HEAL = 40                  # озеро: кристально чистая вода — HP, один раз за заход
+CUBE_WATER_AP = 10                    # ...и ОД за ту же воду
 CUBE_CODE_LENGTH = 6                  # символов в коде: первый — буква, остальные — цифры
 CUBE_CODE_LETTERS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ"
 # Маска кода по очкам репутации рыцарей: (очки, сколько символов видно). Ниже первого порога номер не виден.
@@ -344,6 +355,13 @@ CUBE_BUFF_ROOMS_BY_REP = ((0, 3), (1000, 4), (3000, 5), (5000, 7))
 CUBE_BUFF_STRENGTH_BY_REP = ((0, 0), (1000, 1), (3000, 2), (5000, 3))
 CUBE_CAVE_DODGE_DOWN = 5              # пещера: −5% уворота врагов (вариант из PLAN, владелец выбрал)
 CUBE_CAVE_ROOMS = 3
+CUBE_MASTER_TITLE = "Кузнец-Отшельник"  # мастер железного льда (имя утверждено 2026-12-29)
+CUBE_MASTER_NAME = "Хальвар Исенгар"
+CUBE_SHARPEN_DMG = 1                    # заточка: +урон оружия
+CUBE_SHARPEN_BATTLES = 3                # ...на столько боёв (очки рыцарей ниже «Дружбы»)
+CUBE_SHARPEN_BATTLES_IDEAL = 5          # ...идеальная заточка на столько боёв (от «Дружбы»)
+CUBE_SHARPEN_MATERIAL_NAME = "Жильный кварц"  # за каждую заточку после первой бесплатной (1 шт.)
+CUBE_SMITH_TIER_REP = 1000              # от этого порога (очки рыцарей, «Дружба»): обмен открыт, заточка идеальная, кузнец иначе говорит
 CUBE_BARS_ROOMS = 8                   # снежный барс: идёт с пилотом 8 комнат после победы
 CUBE_BARS_HEAL = 10                   # лечит 10 HP...
 CUBE_BARS_HEAL_EVERY = 3              # ...каждые 3 комнаты (предложение из PLAN)
@@ -357,6 +375,18 @@ CUBE_OTHERWORLD_ESSENCE_NAME = "Потусторонняя эссенция"
 CUBE_ESSENCE_CHANCE = 1               # % за сбор костяники на полянке (супер-редкий шанс, предложение)
 CUBE_GLADE_BERRIES_MIN = 1            # «собрать костянику»: горстей от 1 до 3
 CUBE_GLADE_BERRIES_MAX = 3
+CUBE_GLADE_BERRIES_AP = 10              # сбор костяники на полянке: ОД
+CUBE_CAVE_MINE_ATTEMPTS = 4             # пещера: попыток добычи (железный лёд или кристалл мороза)
+CUBE_CRYSTAL_NAME = "Мерцающий кристалл мороза"
+CUBE_CRYSTAL_CHANCE = 25                # % удачной попытки в пещере, которая даёт кристалл
+CUBE_BARS_DMG = 5                       # барс-союзник: урон врагу за один удар
+CUBE_BARS_ATTACK_EVERY = (3, 4)         # ...раз в 3 или 4 хода боя (выбирается случайно)
+CUBE_BARS_BLEED_CHANCE = 30             # % удара барса: кровотечение на врага
+CUBE_BARS_BLEED_TURNS = 3               # кровотечение длится столько ходов
+CUBE_BLEED_DMG = 2                      # урон кровотечения за ход
+CUBE_MINE_ATTEMPTS = 2                  # пустая комната — ледяной коридор: попыток отколоть кусок льда
+CUBE_MINE_AP = 15                       # ОД за попытку
+CUBE_MINE_CHANCE = 30                   # % удачной добычи за попытку (кусок железного льда)
 CUBE_ATTEMPTS_PER_DAY = 5
 CUBE_FREE_KEY_PER_DAY = 1             # бесплатный заход в день...
 CUBE_FREE_KEY_MIN_REP = 1000          # ...только при очках рыцарей от 1000 («Дружба», видны две цифры комнаты)

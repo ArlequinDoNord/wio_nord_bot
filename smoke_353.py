@@ -56,7 +56,7 @@ async def run():
     try:
         print("1. Ресурсы созданы")
         created = await db.ensure_cube_items()
-        check("создано 3 предмета", created == 3, str(created))
+        check("создано 4 предмета", created == 4, str(created))
         again = await db.ensure_cube_items()
         check("повторно ничего не создаётся", again == 0, str(again))
         names = (config.CUBE_CRANBERRY_NAME, config.CUBE_CRANBERRY_POWDER_NAME, config.CUBE_OTHERWORLD_ESSENCE_NAME)

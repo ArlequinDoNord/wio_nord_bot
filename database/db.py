@@ -1667,10 +1667,24 @@ async def init_db():
     for column in ("forge_left", "tree_left", "cave_left", "forge_dmg", "tree_regen", "cave_dodge",
                    "bars_left", "bars_cd"):
         await _ensure_column(conn, "cube_runs", column, "INTEGER NOT NULL DEFAULT 0")
+    await _ensure_column(conn, "cube_runs", "loadout", "TEXT NOT NULL DEFAULT '[]'")
+    await _ensure_column(conn, "cube_runs", "mine_left", "INTEGER NOT NULL DEFAULT 0")
+    await _ensure_column(conn, "cube_runs", "choices", "TEXT NOT NULL DEFAULT '[]'")
+    await _ensure_column(conn, "cube_runs", "water_used", "INTEGER NOT NULL DEFAULT 0")
+    await _ensure_column(conn, "cube_runs", "flask_filled", "INTEGER NOT NULL DEFAULT 0")
+    for column in ("bars_atk", "bars_next", "enemy_bleed"):
+        await _ensure_column(conn, "cube_runs", column, "INTEGER NOT NULL DEFAULT 0")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS cube_power ("
+        "user_id INTEGER PRIMARY KEY, power INTEGER NOT NULL DEFAULT 0)")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS cube_daily ("
         "user_id INTEGER NOT NULL, day TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, "
         "free_used INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))")
+    await conn.execute(
+        "CREATE TABLE IF NOT EXISTS cube_sharpen ("
+        "user_id INTEGER PRIMARY KEY, battles_left INTEGER NOT NULL DEFAULT 0, "
+        "power INTEGER NOT NULL DEFAULT 0, free_used INTEGER NOT NULL DEFAULT 0)")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS newyear_forge_paper ("
         "user_id INTEGER PRIMARY KEY, granted_at TEXT NOT NULL)")
@@ -3643,6 +3657,7 @@ async def log_combat_fight(*, user_id: int, source: str, outcome: str,
     Вызывать ПОСЛЕ того, как исход боя уже применён. Сбой записи не пробрасывается
     в вызывающий код: ошибка уходит в лог.
     """
+    await sharpen_tick(user_id)
     try:
         conn = await get_db()
         await conn.execute(
@@ -10461,13 +10476,37 @@ async def get_cube_run(user_id: int) -> dict | None:
     return dict(row) if row else None
 
 
-async def start_cube_run(user_id: int, codes: list, types: list, hp: int) -> None:
+async def in_dungeon_run(user_id: int) -> bool:
+    """Идёт ли забег в подземелье (крысы, Ледяной куб): слоты зелий в забеге не меняются."""
+    if await get_active_run(user_id):
+        return True
+    return await get_cube_run(user_id) is not None
+
+
+async def cube_loadout_snapshot(user_id: int) -> list:
+    """Расходники из слотов зелий, которые пилот берёт в забег: [{slot, id, name, heal}, ...].
+
+    Набор фиксируется при входе в куб и не меняется до конца забега (как запись в cube_runs.loadout).
+    """
+    result = []
+    for slot, row in await get_equipment_slot_items(user_id, include_smoke=False):
+        result.append({"slot": slot, "id": int(row["id"]), "name": row["name"], "heal": int(row["heal"] or 0)})
+    iid = (await get_equipment(user_id)).get("weapon_aux")
+    if iid:
+        firework = await get_item(iid)
+        if firework and firework["name"] == config.NEWYEAR_FIREWORK_NAME:
+            result.append({"slot": "firework", "id": int(firework["id"]), "name": firework["name"],
+                           "heal": 0, "dmg": config.NEWYEAR_FIREWORK_DMG})
+    return result
+
+
+async def start_cube_run(user_id: int, codes: list, types: list, hp: int, loadout: list = None) -> None:
     conn = await get_db()
     await conn.execute(
         "INSERT OR REPLACE INTO cube_runs (user_id, codes, types, pos, hp, hp_max_delta, armor_bonus, "
-        "sub_boss_defeated, normal_since_charge, enemy_key, enemy_hp, glade_used) "
-        "VALUES (?, ?, ?, 0, ?, 0, 0, 0, 0, NULL, 0, 0)",
-        (user_id, json.dumps(codes), json.dumps(types), hp))
+        "sub_boss_defeated, normal_since_charge, enemy_key, enemy_hp, glade_used, loadout) "
+        "VALUES (?, ?, ?, 0, ?, 0, 0, 0, 0, NULL, 0, 0, ?)",
+        (user_id, json.dumps(codes), json.dumps(types), hp, json.dumps(loadout or [])))
     await conn.commit()
 
 
@@ -10481,6 +10520,58 @@ async def update_cube_run(user_id: int, **fields) -> None:
 async def end_cube_run(user_id: int) -> None:
     conn = await get_db()
     await conn.execute("DELETE FROM cube_runs WHERE user_id = ?", (user_id,))
+    await conn.commit()
+
+
+async def get_cube_power(user_id: int) -> int:
+    """Сила куба пилота: сколько заходов пройдено до конца (усиливает врагов куба)."""
+    conn = await get_db()
+    cur = await conn.execute("SELECT power FROM cube_power WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    return int(row["power"]) if row else 0
+
+
+async def add_cube_power(user_id: int) -> int:
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO cube_power (user_id, power) VALUES (?, 1) "
+        "ON CONFLICT(user_id) DO UPDATE SET power = power + 1", (user_id,))
+    await conn.commit()
+    return await get_cube_power(user_id)
+
+
+async def get_sharpen(user_id: int) -> dict:
+    """Заточка оружия кузнеца: боёв осталось, прибавка к урону, использована ли бесплатная."""
+    conn = await get_db()
+    cur = await conn.execute("SELECT battles_left, power, free_used FROM cube_sharpen WHERE user_id = ?", (user_id,))
+    row = await cur.fetchone()
+    if not row:
+        return {"battles_left": 0, "power": 0, "free_used": 0}
+    return {"battles_left": int(row["battles_left"]), "power": int(row["power"]), "free_used": int(row["free_used"])}
+
+
+async def set_sharpen(user_id: int, battles: int, power: int) -> None:
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO cube_sharpen (user_id, battles_left, power, free_used) VALUES (?, ?, ?, 1) "
+        "ON CONFLICT(user_id) DO UPDATE SET battles_left = excluded.battles_left, power = excluded.power, "
+        "free_used = 1",
+        (user_id, battles, power))
+    await conn.commit()
+
+
+async def sharpen_power(user_id: int) -> int:
+    """Прибавка урона от заточки сейчас (0, если бои закончились)."""
+    s = await get_sharpen(user_id)
+    return s["power"] if s["battles_left"] > 0 else 0
+
+
+async def sharpen_tick(user_id: int) -> None:
+    """Один бой прошёл: заточка теряет один бой."""
+    conn = await get_db()
+    await conn.execute(
+        "UPDATE cube_sharpen SET battles_left = battles_left - 1 WHERE user_id = ? AND battles_left > 0",
+        (user_id,))
     await conn.commit()
 
 
@@ -14672,7 +14763,7 @@ KVP_OD_COST = 5  # стоимость прохождения препятств�
 # босса: её можно продать скупщику (sell_price), но нельзя ни отдать, ни выставить
 # на рынок. Проверка идёт по названию, а не по флагу loot_only: лут (кабан, моллюск)
 # игроками передаётся свободно.
-UNTRANSFERABLE_ITEMS = frozenset({KVP_CANE_NAME, config.PASSPORT_ITEM_NAME})
+UNTRANSFERABLE_ITEMS = frozenset({KVP_CANE_NAME, config.PASSPORT_ITEM_NAME, config.OMS_FLASK_NAME})
 
 # Враги курса: (name, hp, atk, reward, is_boss, drops, image, poison_chance, poison_dmg, dodge, description)
 KVP_ENEMIES = [
@@ -16948,33 +17039,68 @@ async def ensure_knights_items():
         )
         await update_item(item_id, is_available=0)
         added = True
+
+    cursor = await conn.execute(
+        "SELECT id FROM items WHERE name = ?", (config.OMS_FLASK_NAME,))
+    if await cursor.fetchone() is None:
+        item_id = await add_item(
+            name=config.OMS_FLASK_NAME,
+            description="Склянка из особого морозостойкого стекла. Наполняется водой у озера "
+                        "Ледяного куба; покупается в лавке рыцарей. Не передаётся и не продаётся.",
+            price=config.OMS_FLASK_PRICE, sell_price=0, rarity=2,
+            category="resource", stock=-1, added_by=0, ap_cost=0, damage=0, heal=0,
+        )
+        await update_item(item_id, is_available=0, market_ok=0)
+        added = True
+
+    cursor = await conn.execute(
+        "SELECT id FROM items WHERE name = ?", (config.OMS_WATER_FLASK_NAME,))
+    if await cursor.fetchone() is None:
+        item_id = await add_item(
+            name=config.OMS_WATER_FLASK_NAME,
+            description=f"Кристально чистая морозная вода из озера Ледяного куба. В бою: +{config.CUBE_WATER_HEAL} HP "
+                        f"и +{config.CUBE_WATER_AP} ОД. Склянка исчезает после применения.",
+            price=0, sell_price=0, rarity=3,
+            category="consumable", stock=-1, added_by=0, ap_cost=0, damage=0, heal=config.CUBE_WATER_HEAL,
+        )
+        await update_item(item_id, is_available=0)
+        added = True
     return added
 
 
+# Враги ледяного куба (решение владельца 2026-12-29): имена утверждены, статы — сильнее врагов
+# Огненного Круговорота (см. config.FIRELAB_*_HP/DMG/DODGE/ARMOR). Ключи не меняем, их ждёт код боя.
+# (ключ, имя, HP, урон мин, урон макс, броня, уклонение %)
 CUBE_PLACEHOLDER_ENEMIES = (
-    ("cube_basic_1", "Заглушка куба: базовый 1", 30, 4, 7, 0),
-    ("cube_basic_2", "Заглушка куба: базовый 2", 35, 5, 8, 0),
-    ("cube_basic_3", "Заглушка куба: базовый 3", 40, 5, 9, 1),
-    ("cube_strong_1", "Заглушка куба: сильный 1", 55, 7, 11, 2),
-    ("cube_strong_2", "Заглушка куба: сильный 2", 65, 8, 13, 3),
-    ("cube_strong_3", "Заглушка куба: сильный 3", 75, 9, 15, 4),
-    ("cube_sub_boss", "Заглушка куба: саб-босс", 100, 9, 14, 3),
-    ("cube_boss", "Заглушка куба: главный босс", 140, 11, 18, 5),
-    ("cube_bars", "Заглушка куба: снежный барс", 40, 4, 4, 0),
+    ("cube_basic_1", "Осколок Четвёртого Отражения", 34, 4, 6, 1, 12),
+    ("cube_basic_2", "Ледяной Сквозняк", 35, 3, 6, 1, 18),
+    ("cube_basic_3", "Хрустальный Лисоволк", 38, 4, 7, 1, 10),
+    ("cube_strong_1", "Сбившийся Хронометр", 55, 6, 10, 2, 12),
+    ("cube_strong_2", "Пленник Погонипа", 65, 7, 11, 3, 10),
+    ("cube_strong_3", "Йольский Кот", 60, 7, 12, 2, 22),
+    ("cube_sub_boss", "Крампус, Сборщик Долгов Севера", 110, 9, 14, 3, 8),
+    ("cube_boss", "Мятежный Магистр Покрова Торвальд Снелинд", 160, 11, 18, 5, 8),
+    ("cube_bars", "Снежный барс", 40, 4, 4, 0, 0),
 )
 
 
 async def ensure_cube_placeholder_enemies() -> int:
-    """Заглушки врагов ледяного куба (3 базовых, 3 сильных, саб-босс, главный босс).
-    Создаются скрытыми (enabled = 0), пока не утверждены. Идемпотентно."""
+    """Враги ледяного куба: создаёт скрытыми (enabled = 0) и обновляет статы и имена,
+    пока запись не правили в админке (admin_tuned = 0). Идемпотентно."""
     added = 0
-    for key, name, hp, dmg_min, dmg_max, armor in CUBE_PLACEHOLDER_ENEMIES:
-        if await get_source_enemy_by_key("newyear", key, "cube"):
-            continue
-        await add_source_enemy("newyear", key=key, spot="cube", name=name, hp=hp,
-                               dmg_min=dmg_min, dmg_max=dmg_max, armor=armor,
-                               description="Заглушка до утверждения владельца.", enabled=0)
-        added += 1
+    conn = await get_db()
+    for key, name, hp, dmg_min, dmg_max, armor, dodge in CUBE_PLACEHOLDER_ENEMIES:
+        row = await get_source_enemy_by_key("newyear", key, "cube")
+        if row is None:
+            await add_source_enemy("newyear", key=key, spot="cube", name=name, hp=hp,
+                                   dmg_min=dmg_min, dmg_max=dmg_max, armor=armor, dodge=dodge,
+                                   description="Заглушка до утверждения владельца.", enabled=0)
+            added += 1
+        elif not int(row["admin_tuned"] or 0):
+            await conn.execute(
+                "UPDATE newyear_enemies SET name = ?, hp = ?, dmg_min = ?, dmg_max = ?, armor = ?, dodge = ? "
+                "WHERE id = ?", (name, hp, dmg_min, dmg_max, armor, dodge, row["id"]))
+            await conn.commit()
     return added
 
 
@@ -16988,6 +17114,8 @@ async def ensure_cube_items() -> int:
         (config.CUBE_CRANBERRY_POWDER_NAME, "Порошок из снежной костяники. Ингредиент праздничных рецептов.",
          "resource", 3),
         (config.CUBE_OTHERWORLD_ESSENCE_NAME, "Редчайшая эссенция с той стороны куба.", "resource", 4),
+        (config.CUBE_CRYSTAL_NAME, "Кристалл, мерцающий холодом из пещеры куба. Идёт в крафт, обмен у кузнеца "
+                                   "и на амулет у древа.", "resource", 4),
     )
     for name, desc, category, rarity in specs:
         if await get_item_by_name(name):

@@ -40,11 +40,16 @@ def run():
     check("каждый вид ровно один", kinds_in_pool == sorted(config.CUBE_SPECIAL_KINDS))
 
     print("2. Спец-тип забега")
-    types = ["special"] * 12
-    codes = cr.pick_run_codes(types, pool, random.Random(1))
-    by_code = {r["code"]: r["type"] for r in pool}
-    check("все спец-комнаты из пула", all(by_code[c] in config.CUBE_SPECIAL_KINDS for c in codes))
-    check("без повторов внутри захода, пока хватает видов", len(set(codes[:8])) == 8)
+    seen = set()
+    kinds_drawn = []
+    for room_no in range(2, 10):
+        options = cr.draw_options(pool, seen, room_no, random.Random(room_no))
+        for option in options:
+            if option["type"] in config.CUBE_SPECIAL_KINDS:
+                kinds_drawn.append(option["code"])
+    check("спец-комнаты в кнопках из пула", all(
+        next(r["type"] for r in pool if r["code"] == c) in config.CUBE_SPECIAL_KINDS for c in kinds_drawn))
+
 
     print("3. Баффы растут с репутацией")
     check("0 очков — 3 комнаты", cr.buff_rooms_for(0) == 3)

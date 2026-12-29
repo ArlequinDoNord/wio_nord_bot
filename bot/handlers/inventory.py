@@ -13,7 +13,7 @@ from database.db import (
     get_inventory_expiry, get_all_users, add_treasury, remove_nordmarks,
     add_inventory_item, update_item, get_db,
     get_equipment, set_equipment_slot, clear_equipment_slot, log_activity, log_sale,
-    get_fish_catches, take_fish_catch, sell_one_fish_catch, get_active_run,
+    get_fish_catches, take_fish_catch, sell_one_fish_catch, get_active_run, in_dungeon_run,
     process_food_expiry, add_fish_offer, add_fish_catch, RAW_FISH_SHELF_SEC,
     place_item_offer,
     fish_sale_daily_left, add_fish_sale_amount, fish_sold_today, fish_treasury_left, is_water_fish_name, fish_inventory_to_catch,
@@ -924,8 +924,7 @@ async def inv_unequip(callback: CallbackQuery):
 async def inv_potion_slot(callback: CallbackQuery):
     await callback.answer()
     user_id = callback.from_user.id
-    run = await get_active_run(user_id)
-    if run:
+    if await in_dungeon_run(user_id):
         await callback.message.answer("⏳ Идёт забег в подземелье: менять активные слоты нельзя. "
                                       "Заготовь слоты до входа или в новом забеге.")
         return
@@ -962,8 +961,7 @@ async def inv_potion_slot(callback: CallbackQuery):
 async def inv_potion_unslot(callback: CallbackQuery):
     await callback.answer()
     user_id = callback.from_user.id
-    run = await get_active_run(user_id)
-    if run:
+    if await in_dungeon_run(user_id):
         await callback.message.answer("⏳ Идёт забег в подземелье: менять активные слоты нельзя. "
                                       "Заготовь слоты до входа или в новом забеге.")
         return

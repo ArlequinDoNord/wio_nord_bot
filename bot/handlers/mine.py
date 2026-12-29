@@ -30,11 +30,13 @@ from database.db import (
     remove_ap_or_floor, user_is_tourist, log_activity, log_combat_fight,
     get_location_by_key, location_photo_for_tod, location_mine_level_photo,
     bump_achievement, get_achievement_bonus,
+    get_equipment_slot_items, remove_inventory_item, clear_equipment_slot,
 )
 from utils.helpers import (
     resolve_image_seasonal, season_key, time_of_day_key, plural_nordmark,
 )
 from utils import onhit, enemy_dots
+from utils import battle_potions as bp
 from utils.mine_progress import l2_ore_left, add_l2_ore
 from config import (
     MINE_AP_COST, MINE_BASE_CHANCE, MINE_PICKAXE_BONUS_BY_RANK, MINE_CHANCE_CAP,
@@ -335,12 +337,16 @@ def _result_markup(token: str):
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def _battle_markup(token: str):
+def _battle_markup(token: str, potions: list = ()):
     from utils.localization import t as _tb
     rows = [
         [InlineKeyboardButton(text=_tb("mine.btn.hit"), callback_data=f"mine:battle:hit:{token}")],
-        [InlineKeyboardButton(text=_tb("mine.btn.flee"), callback_data=f"mine:battle:flee:{token}")],
     ]
+    for slot, row in potions:
+        rows.append([InlineKeyboardButton(
+            text=f"🧪 {row['name']} ×{row['quantity']}",
+            callback_data=f"mine:battle:potion:{slot}:{token}")])
+    rows.append([InlineKeyboardButton(text=_tb("mine.btn.flee"), callback_data=f"mine:battle:flee:{token}")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -771,7 +777,8 @@ async def _show_battle(callback: CallbackQuery, prefix: str = ""):
         + f"{max(0, player_hp)}/{battle['player_hp_max']}{effects_line}\n\n"
         + _ts("battle.round_note", round=battle['round'])
     )
-    await _enemy_paint(callback, text=text, kb=_battle_markup(battle['token']),
+    potions = await get_equipment_slot_items(callback.from_user.id)
+    await _enemy_paint(callback, text=text, kb=_battle_markup(battle['token'], potions),
                        image=(battle.get('bat') or {}).get('image'),
                        level=battle.get('level') or 1)
 
@@ -950,6 +957,113 @@ async def mine_battle_hit(callback: CallbackQuery):
 
     battle['round'] += 1
     await _show_battle(callback, prefix=f"{dot_note}{hit_line}{counter_line}{lifesteal_line}{proc_line}{round_note}")
+
+
+@router.callback_query(F.data.regexp(r"^mine:battle:potion(ok)?:potion[12]:\d+$"))
+async def mine_battle_potion(callback: CallbackQuery):
+    """Зелье в бою с мышью/червём: тратит ход (враг отвечает), ОД не тратит."""
+    if not await _mine_ok(callback):
+        return
+    user_id = callback.from_user.id
+    battle = MINE_BATTLE.get(user_id)
+    if not battle:
+        from utils.localization import t as _tx
+        await _level_paint(callback, text=_tx("mine.bat_expired"),
+                           kb=_level_markup(MINE_TOKEN.get(user_id, "")))
+        return
+    from utils.localization import t as _tp
+    parts = callback.data.split(":")
+    confirmed = parts[2] == "potionok"
+    slot, token = parts[3], parts[4]
+    row = next((r for s, r in await get_equipment_slot_items(user_id) if s == slot), None)
+    if not row:
+        await callback.answer(_tp("dungeon.slot.empty"), show_alert=True)
+        return
+    heal = int(row['heal'] or 0)
+    if heal <= 0:
+        await callback.answer(_tp("cube.alert.slot_noeffect"), show_alert=True)
+        return
+    if not confirmed and not bp.can_heal(heal, battle['player_hp'], battle['player_hp_max']):
+        await callback.answer()
+        await callback.message.answer(
+            _tp("potion.run.full_warn", name=row['name']),
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                text=_tp("potion.btn.confirm"), callback_data=f"mine:battle:potionok:{slot}:{token}")]]))
+        return
+    if not await remove_inventory_item(user_id, row['id'], 1):
+        await callback.answer(_tp("dungeon.use.fail"), show_alert=True)
+        return
+    inv_after = await get_inventory_item(user_id, row['id'])
+    if not inv_after or (inv_after['quantity'] or 0) <= 0:
+        await clear_equipment_slot(user_id, slot)
+    await callback.answer()
+
+    healed = bp.heal_amount(heal, battle['player_hp'], battle['player_hp_max'])
+    battle['player_hp'] += healed
+    ap_gain = await bp.grant_water_ap(user_id, row['name'])
+    potion_line = _tp("potion.used", name=row['name'], heal=healed)
+    if ap_gain:
+        potion_line += _tp("potion.used.ap", ap=ap_gain)
+    potion_line += "\n\n"
+    emoji = battle.get('emoji') or MINE_BAT_EMOJI
+    bat_img = (battle.get('bat') or {}).get('image')
+
+    dot_dmg, dot_lines = onhit.tick_dots(battle)
+    dot_note = "".join(f"{line}\n\n" for line in dot_lines)
+    if dot_dmg:
+        hp_before_dot = battle['player_hp']
+        battle['player_hp'] = max(0, battle['player_hp'] - dot_dmg)
+        battle['taken'] = battle.get('taken', 0) + hp_before_dot - battle['player_hp']
+
+    from utils.combat_model import pilot_combat_stats, roll_enemy_damage
+    from utils.localization import t as _tm
+    stats = await pilot_combat_stats(user_id, onhit.battle_state_keys(battle))
+    eres = roll_enemy_damage(stats, {
+        'dmg_min': battle.get('dmg_min') or MINE_BAT_SEED['dmg_min'],
+        'dmg_max': battle.get('dmg_max') or MINE_BAT_SEED['dmg_max'],
+        'on_hit_effects': battle.get('on_hit_effects') or [],
+    })
+    bat_hit = 0 if eres['dodged'] else eres['damage']
+    if eres['dodged']:
+        counter_line = _tm(_bkey(battle, "dodged"))
+    else:
+        extra = ""
+        if eres['armor_blocked']:
+            extra += _tm("battle.armor_absorbed_short", amount=eres['armor_blocked'])
+        if eres['crit']:
+            extra += _tm("battle.crit_short")
+        counter_line = _tm(_bkey(battle, "counter"), dmg=bat_hit, extra=extra)
+    hp_before_counter = battle['player_hp']
+    battle['player_hp'] -= bat_hit
+    battle['taken'] = battle.get('taken', 0) + hp_before_counter - max(0, battle['player_hp'])
+
+    if battle['player_hp'] <= 0:
+        MINE_BATTLE.pop(user_id, None)
+        onhit.unregister(user_id)
+        removed = await remove_ap_or_floor(user_id, int(battle.get('loss_ap') or MINE_BAT_SEED['loss_ap']))
+        await log_activity(user_id, "mine", f"Проиграл: {battle.get('bat_name') or 'враг'} (−{removed} ОД)")
+        await _log_mine_fight(user_id, battle, "death")
+        text = (
+            _tm(_bkey(battle, "title"), emoji=emoji) + "\n\n"
+            f"{potion_line}{dot_note}{counter_line}"
+            + _tm(_bkey(battle, "defeat"), removed=removed)
+        )
+        await _enemy_paint(callback, text=text,
+                           kb=await _battle_kb(battle, MINE_TOKEN.get(user_id, "")),
+                           image=bat_img, level=battle.get('level') or 1)
+        return
+
+    proc_line = ""
+    if not eres['dodged']:
+        procs = onhit.roll_procs(battle.get('on_hit_effects') or [])
+        if procs:
+            proc_lines = onhit.apply_procs(user_id, battle, procs,
+                                           enemy_name=battle.get('bat_name') or "Мышь")
+            proc_line = "".join(f"{line}\n\n" for line in proc_lines)
+    round_note = "".join(f"{line}\n\n" for line in onhit.end_round(battle))
+
+    battle['round'] += 1
+    await _show_battle(callback, prefix=f"{potion_line}{dot_note}{counter_line}\n\n{proc_line}{round_note}")
 
 
 @router.callback_query(F.data.regexp(r"^mine:battle:flee:\d+$"))

@@ -2,10 +2,13 @@
 """Ледяной куб: правила забега (A5, см. PLAN.md). Чистая логика без БД и Telegram.
 
 - пул из 88 комнат с уникальными кодами (первый символ — случайная буква, без связи с типом);
+- заход: стартовая комната из базового набора, дальше — выбор из CUBE_OPTIONS кнопок;
+- кнопки — случайные непосещённые комнаты, тип по весам фазы (ранние комнаты проще);
+- 17-я и 25-я комнаты — боссы: все кнопки перед ними ведут в одну и ту же комнату;
+- после 17-й и 25-й боссы могут выпасть снова с редким шансом (CUBE_REPEAT_CHANCE %);
 - маска кода по очкам репутации «Рыцарей Покрова» (300 / 1000 / 3000 / 5000 открывают символы);
-- программатор: заряд после обычных комнат, ввод двух последних цифр;
-- главный босс открывается случайно только после победы над саб-боссом в заходе;
-- полянка со снежной костяникой: умиротворение и сбор костяники.
+- программатор: заряд после обычных комнат, ввод полного кода (6 символов), прыжок — не в боссов;
+- полянка и озеро можно посетить дважды, остальные спец-комнаты — один раз.
 """
 
 import random
@@ -58,6 +61,11 @@ def masked_code(code: str, reputation_points: int):
     return code[:shown] + "*" * (len(code) - shown)
 
 
+def display_code(code: str, reputation_points: int) -> str:
+    """Код для кнопки выбора: маска, а при нулевой репутации — одни звёздочки."""
+    return masked_code(code, reputation_points) or "*" * config.CUBE_CODE_LENGTH
+
+
 def find_room(pool: list, code: str):
     """Комната по полному коду (для программатора — после ввода всех символов)."""
     for room in pool:
@@ -69,13 +77,6 @@ def find_room(pool: list, code: str):
 def programmator_ready(normal_rooms_since_charge: int) -> bool:
     """Программатор заряжен после стольких обычных комнат подряд."""
     return normal_rooms_since_charge >= config.CUBE_PROGRAMMATOR_CHARGE_ROOMS
-
-
-def boss_allowed(room_type: str, sub_boss_defeated: bool) -> bool:
-    """Главный босс — только после победы над саб-боссом в этом заходе."""
-    if room_type != "boss":
-        return True
-    return sub_boss_defeated
 
 
 def glade_rest_effect() -> dict:
@@ -93,80 +94,112 @@ RUN_PHASES = (
     (26, 30, (("strong", 70), ("special", 30))),
 )
 
+BOSS_TYPES = ("sub_boss", "boss")
+KINDS_TWICE = ("glade", "lake", "tree")
+AFTER_SUB_BOSS = ("glade", "bars", "secret")
 
-def build_run_types(rng: random.Random = None) -> list:
-    """Порядок типов комнат в заходе: 30 штук. Саб-босс — в 17-й, главный босс — в 25-й.
 
-    Главный босс всегда идёт после саб-босса, поэтому правило «победа над саб-боссом» выполняется
-    по построению. Веса по фазам — предложение (см. PLAN.md, A5.1), владелец уточнит.
+def phase_weights(room_no: int) -> tuple:
+    """Веса типов для комнаты с номером room_no (1-based). Саб-босс/босс сюда не попадают."""
+    for first, last, weights in RUN_PHASES:
+        if first <= room_no <= last:
+            return weights
+    return (("strong", 1),)
+
+
+def _weighted_type(room_no: int, rng: random.Random, allowed: tuple = None) -> str:
+    weights = [(t, w) for t, w in phase_weights(room_no) if allowed is None or t in allowed]
+    names = [t for t, _ in weights]
+    values = [w for _, w in weights]
+    return rng.choices(names, weights=values, k=1)[0]
+
+
+def _kinds_for(room_type: str) -> tuple:
+    return config.CUBE_SPECIAL_KINDS if room_type == "special" else (room_type,)
+
+
+def _visit_limit(room_type: str) -> int:
+    return 2 if room_type in KINDS_TWICE else 1
+
+
+def _counts(visited) -> dict:
+    """Сколько раз комната уже посещена: dict код→число, либо набор кодов (каждый — один раз)."""
+    return dict(visited) if isinstance(visited, dict) else {c: 1 for c in visited}
+
+
+def _pick_unvisited(pool: list, room_type: str, counts: dict, taken: set, rng: random.Random,
+                    late: bool = True):
+    kinds = _kinds_for(room_type)
+    candidates = [r for r in pool if r["type"] in kinds and r["code"] not in taken
+                  and counts.get(r["code"], 0) < _visit_limit(r["type"])
+                  and (late or r["type"] not in AFTER_SUB_BOSS)]
+    return rng.choice(candidates) if candidates else None
+
+
+def _boss_room(pool: list, boss_type: str):
+    return next((r for r in pool if r["type"] == boss_type), None)
+
+
+def draw_start(pool: list, rng: random.Random = None) -> dict:
+    """Стартовая комната захода: случайная из базового набора (базовый враг или пустая)."""
+    rng = rng or random.SystemRandom()
+    for _ in range(20):
+        room = _pick_unvisited(pool, _weighted_type(1, rng), {}, set(), rng, late=False)
+        if room:
+            return room
+    return next(r for r in pool if r["type"] in ("basic", "empty"))
+
+
+def draw_options(pool: list, visited: set, room_no: int, rng: random.Random = None) -> list:
+    """Варианты кнопок для комнаты room_no: [{'code', 'type'}, ...] длиной CUBE_OPTIONS.
+
+    room_no — номер следующей комнаты (1-based). Перед саб-боссом и главным боссом все кнопки
+    ведут в одну и ту же комнату босса. Посещённые комнаты не выпадают.
     """
     rng = rng or random.SystemRandom()
-    types = []
-    for pos in range(1, config.CUBE_RUN_ROOMS + 1):
-        if pos == 17:
-            types.append("sub_boss")
-            continue
-        if pos == 25:
-            types.append("boss")
-            continue
-        for first, last, weights in RUN_PHASES:
-            if first <= pos <= last:
-                names = [t for t, _ in weights]
-                values = [w for _, w in weights]
-                types.append(rng.choices(names, weights=values, k=1)[0])
+    counts = _counts(visited)
+    late = room_no > config.CUBE_SUB_BOSS_ROOM
+    forced = {config.CUBE_SUB_BOSS_ROOM: "sub_boss", config.CUBE_BOSS_ROOM: "boss"}
+    if room_no in forced:
+        room = _boss_room(pool, forced[room_no])
+        return [dict(room) for _ in range(config.CUBE_OPTIONS)]
+    options = []
+    taken = set()
+    for _ in range(config.CUBE_OPTIONS):
+        room = None
+        for _try in range(10):
+            room = _pick_unvisited(pool, _weighted_type(room_no, rng), counts, taken, rng, late=late)
+            if room:
                 break
-        else:
-            types.append("strong")
-    return types
+        if room is None:
+            room = next((r for r in pool if r["code"] not in taken and r["type"] not in BOSS_TYPES
+                         and counts.get(r["code"], 0) < _visit_limit(r["type"])
+                         and (late or r["type"] not in AFTER_SUB_BOSS)), None)
+        if room is None:
+            break
+        options.append(dict(room))
+        taken.add(room["code"])
+    if room_no > config.CUBE_SUB_BOSS_ROOM and options and rng.random() * 100.0 < config.CUBE_REPEAT_CHANCE:
+        options[0] = dict(_boss_room(pool, "sub_boss"))
+    if room_no > config.CUBE_BOSS_ROOM and len(options) > 1 and rng.random() * 100.0 < config.CUBE_REPEAT_CHANCE:
+        options[1] = dict(_boss_room(pool, "boss"))
+    return options
 
 
-def pick_run_codes(types: list, pool: list, rng: random.Random = None, exclude=()) -> list:
-    """Коды комнат для заданного порядка типов. Одна комната в заходе не повторяется, пока хватает пула."""
-    rng = rng or random.SystemRandom()
-    by_type = {}
-    for room in pool:
-        by_type.setdefault(room["type"], []).append(room["code"])
-    for codes in by_type.values():
-        rng.shuffle(codes)
-    used = set(exclude)
-    result = []
-    for room_type in types:
-        if room_type == "special":
-            kinds = config.CUBE_SPECIAL_KINDS
-        else:
-            kinds = (room_type,)
-        candidates = [c for kind in kinds for c in by_type.get(kind, []) if c not in used]
-        if not candidates:
-            candidates = [c for kind in kinds for c in by_type.get(kind, [])]
-        if not candidates:
-            raise ValueError(f"в пуле нет комнат типа {room_type}")
-        if room_type == "special":
-            code = rng.choice(candidates)
-            used.add(code)
-            result.append(code)
-            continue
-        code = candidates[0]
-        used.add(code)
-        result.append(code)
-    return result
+def jump_allowed(room_type: str, visits: int, room_no: int = 99) -> bool:
+    """Можно ли прыгнуть в комнату программатором: боссов нельзя, спец-комнаты — по числу посещений.
 
-
-def _by_reputation(table, reputation_points: int) -> int:
-    value = table[0][1]
-    for points, amount in table:
-        if reputation_points >= points:
-            value = amount
-    return value
-
-
-def buff_rooms_for(reputation_points: int) -> int:
-    """Сколько комнат действует бафф спец-комнаты: растёт с очками рыцарей."""
-    return _by_reputation(config.CUBE_BUFF_ROOMS_BY_REP, reputation_points)
-
-
-def buff_strength_bonus_for(reputation_points: int) -> int:
-    """Прибавка силы баффа спец-комнаты к базовому значению, по очкам рыцарей."""
-    return _by_reputation(config.CUBE_BUFF_STRENGTH_BY_REP, reputation_points)
+    Полянка, барс и кодовая дверь открываются только после саб-босса (room_no > 17).
+    """
+    if room_type in BOSS_TYPES:
+        return False
+    if room_type in AFTER_SUB_BOSS and room_no <= config.CUBE_SUB_BOSS_ROOM:
+        return False
+    if room_type in KINDS_TWICE:
+        return visits < 2
+    if room_type in config.CUBE_SPECIAL_KINDS:
+        return visits == 0
+    return True
 
 
 def secret_code_ok(text: str) -> bool:
@@ -183,43 +216,6 @@ def valid_code(text: str) -> bool:
     if len(text) != config.CUBE_CODE_LENGTH:
         return False
     return text[0] in config.CUBE_CODE_LETTERS and text[1:].isdigit()
-
-
-def build_tail_types(from_index: int, sub_boss_defeated: bool, rng: random.Random = None) -> list:
-    """Типы комнат после прыжка по программатору (индексы from_index+1 .. конец захода).
-
-    Саб-босс — в 17-й комнате, если его ещё не побеждали; главный босс — в 25-й, и только после победы
-    над саб-боссом. Остальное — случайно по весам фаз (без саб-босса и босса).
-    """
-    rng = rng or random.SystemRandom()
-    types = []
-    for index in range(from_index + 1, config.CUBE_RUN_ROOMS):
-        pos = index + 1
-        if pos == 17 and not sub_boss_defeated:
-            types.append("sub_boss")
-            continue
-        if pos == 25 and sub_boss_defeated:
-            types.append("boss")
-            continue
-        for first, last, weights in RUN_PHASES:
-            if first <= pos <= last:
-                names = [t for t, _ in weights]
-                values = [w for _, w in weights]
-                types.append(rng.choices(names, weights=values, k=1)[0])
-                break
-        else:
-            types.append("strong")
-    return types
-
-
-def replan_tail(codes: list, types: list, index: int, pool: list, sub_boss_defeated: bool,
-                rng: random.Random = None) -> tuple:
-    """Перестраивает хвост забега после комнаты index: новые типы и коды, без повторов с уже пройденными."""
-    tail_types = build_tail_types(index, sub_boss_defeated, rng)
-    head_codes = codes[:index + 1]
-    head_types = types[:index + 1]
-    tail_codes = pick_run_codes(tail_types, pool, rng, exclude=head_codes)
-    return head_codes + tail_codes, head_types + tail_types
 
 
 def enemy_key_for(room_type: str, rng: random.Random = None):
@@ -263,3 +259,45 @@ def glade_berries(rng: random.Random = None) -> int:
     """Сколько горстей костяники собрано на полянке (1–3)."""
     rng = rng or random.SystemRandom()
     return rng.randint(config.CUBE_GLADE_BERRIES_MIN, config.CUBE_GLADE_BERRIES_MAX)
+
+
+def bars_interval(rng: random.Random = None) -> int:
+    """Через сколько ходов барс бьёт: 3 или 4 (CUBE_BARS_ATTACK_EVERY)."""
+    rng = rng or random.SystemRandom()
+    return rng.choice(config.CUBE_BARS_ATTACK_EVERY)
+
+
+def bars_bleed(rng: random.Random = None) -> bool:
+    """Удар барса накладывает кровотечение на врага (CUBE_BARS_BLEED_CHANCE %)."""
+    rng = rng or random.SystemRandom()
+    return rng.random() * 100.0 < config.CUBE_BARS_BLEED_CHANCE
+
+
+def cave_crystal(rng: random.Random = None) -> bool:
+    """Удачная попытка в пещере даёт кристалл мороза, а не лёд (CUBE_CRYSTAL_CHANCE %)."""
+    rng = rng or random.SystemRandom()
+    return rng.random() * 100.0 < config.CUBE_CRYSTAL_CHANCE
+
+
+def mine_success(rng: random.Random = None) -> bool:
+    """Удачная попытка добычи льда в пустой комнате (CUBE_MINE_CHANCE %)."""
+    rng = rng or random.SystemRandom()
+    return rng.random() * 100.0 < config.CUBE_MINE_CHANCE
+
+
+def _by_reputation(table, reputation_points: int) -> int:
+    value = table[0][1]
+    for points, amount in table:
+        if reputation_points >= points:
+            value = amount
+    return value
+
+
+def buff_rooms_for(reputation_points: int) -> int:
+    """Сколько комнат действует бафф спец-комнаты: растёт с очками рыцарей."""
+    return _by_reputation(config.CUBE_BUFF_ROOMS_BY_REP, reputation_points)
+
+
+def buff_strength_bonus_for(reputation_points: int) -> int:
+    """Прибавка силы баффа спец-комнаты к базовому значению, по очкам рыцарей."""
+    return _by_reputation(config.CUBE_BUFF_STRENGTH_BY_REP, reputation_points)

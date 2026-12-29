@@ -16,6 +16,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, Message
 
 import utils.cube_run as cr
+from utils import battle_potions as bp
 from utils.combat_model import pilot_combat_stats, roll_enemy_damage, roll_pilot_damage
 from utils.localization import t as _LT
 
@@ -38,6 +39,7 @@ def _shop_items() -> tuple:
         (config.KNIGHTS_BALSAM_NAME, config.KNIGHTS_BALSAM_PRICE),
         (config.KNIGHTS_KEY_NAME, config.KNIGHTS_KEY_PRICE),
         (config.KNIGHTS_PROGRAMMATOR_NAME, config.CUBE_PROGRAMMATOR_PRICE),
+        (config.OMS_FLASK_NAME, config.OMS_FLASK_PRICE),
     )
 
 
@@ -250,6 +252,8 @@ CUBE_ENEMY_TYPES = ("basic", "strong", "sub_boss", "boss", "bars")
 CUBE_NORMAL_TYPES = ("basic", "strong", "trap", "empty")
 CUBE_DONE = "done"
 CUBE_GLADE = "glade"
+CUBE_MASTER = "master"
+CUBE_MINE = "mine"
 
 
 async def _cube_guard(cb: CallbackQuery) -> bool:
@@ -272,9 +276,17 @@ async def _cube_stats(uid: int, run: dict) -> dict:
     return stats
 
 
-async def _cube_enemy(key: str) -> dict | None:
+async def _cube_enemy(key: str, uid: int) -> dict | None:
     row = await db.get_source_enemy_by_key("newyear", key, "cube")
-    return dict(row) if row else None
+    if not row:
+        return None
+    enemy = dict(row)
+    mult = 1 + int(await db.get_cube_power(uid)) * config.CUBE_POWER_STEP_PCT / 100.0
+    if mult > 1:
+        enemy["hp"] = round(int(enemy["hp"]) * mult)
+        enemy["dmg_min"] = round(int(enemy["dmg_min"]) * mult)
+        enemy["dmg_max"] = round(int(enemy["dmg_max"]) * mult)
+    return enemy
 
 
 async def _cube_show_entry(cb: CallbackQuery, text: str = None) -> None:
@@ -300,7 +312,7 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
     if run["enemy_key"] is None:
         if room_type in CUBE_ENEMY_TYPES:
             key = cr.enemy_key_for(room_type)
-            enemy = await _cube_enemy(key)
+            enemy = await _cube_enemy(key, uid)
             ehp = int(enemy["hp"]) if enemy else 1
             await db.update_cube_run(uid, enemy_key=key, enemy_hp=ehp)
             run["enemy_key"], run["enemy_hp"] = key, ehp
@@ -331,6 +343,8 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
                 fields["cave_left"] = rooms + 1
                 fields["cave_dodge"] = config.CUBE_CAVE_DODGE_DOWN + bonus
                 notes.append(_LT("cube.run.cave", dodge=fields["cave_dodge"], rooms=rooms))
+                fields["enemy_key"] = CUBE_MINE
+                fields["mine_left"] = config.CUBE_CAVE_MINE_ATTEMPTS
             await db.update_cube_run(uid, **fields)
             run.update(fields)
         elif room_type == "secret":
@@ -339,10 +353,16 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
         elif room_type == "lake":
             await db.update_cube_run(uid, enemy_key="lake")
             run["enemy_key"] = "lake"
+        elif room_type == "master":
+            await db.update_cube_run(uid, enemy_key=CUBE_MASTER)
+            run["enemy_key"] = CUBE_MASTER
         elif room_type in config.CUBE_SPECIAL_KINDS:
             await db.update_cube_run(uid, enemy_key=CUBE_DONE)
             run["enemy_key"] = CUBE_DONE
             notes.append(_LT("cube.run.stub"))
+        elif room_type == "empty":
+            await db.update_cube_run(uid, enemy_key=CUBE_MINE, mine_left=config.CUBE_MINE_ATTEMPTS)
+            run["enemy_key"], run["mine_left"] = CUBE_MINE, config.CUBE_MINE_ATTEMPTS
         else:
             await db.update_cube_run(uid, enemy_key=CUBE_DONE)
             run["enemy_key"] = CUBE_DONE
@@ -368,17 +388,43 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
         text += "\n" + _LT("cube.run.lake", cost=await _lake_cost(uid))
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.lake", cost=await _lake_cost(uid)),
                                           callback_data="cube:lake")])
+        if not int(run.get("water_used") or 0):
+            rows.append([InlineKeyboardButton(text=_LT("cube.btn.water", heal=config.CUBE_WATER_HEAL,
+                                                       ap=config.CUBE_WATER_AP), callback_data="cube:water")])
+        if not int(run.get("flask_filled") or 0) and await _has_oms_flask(uid):
+            rows.append([InlineKeyboardButton(text=_LT("cube.btn.fill_flask"), callback_data="cube:flask")])
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
     elif phase_key == "secret":
         text += "\n" + _LT("cube.run.secret")
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.secret"), callback_data="cube:secret")])
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
+    elif phase_key == CUBE_MINE:
+        key = "cube.run.cave_mine" if room_type == "cave" else "cube.run.mine"
+        text += "\n" + _LT(key, left=int(run["mine_left"]), ap=config.CUBE_MINE_AP,
+                           chance=config.CUBE_MINE_CHANCE)
+        if int(run["mine_left"]) > 0:
+            rows.append([InlineKeyboardButton(text=_LT("cube.btn.mine", ap=config.CUBE_MINE_AP),
+                                              callback_data="cube:mine")])
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
+    elif phase_key == CUBE_MASTER:
+        text = "\n".join([text, "", _LT("cube.master.intro", title=config.CUBE_MASTER_TITLE,
+                                        name=config.CUBE_MASTER_NAME)])
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.smith_enter"), callback_data="cube:smith")])
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
     elif phase_key and phase_key.startswith("cube_") and int(run["enemy_hp"]) > 0:
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.fight"), callback_data="cube:fight")])
     else:
-        rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
-        if int(run["normal_since_charge"]) >= config.CUBE_PROGRAMMATOR_CHARGE_ROOMS and await _has_programmator(uid):
-            rows.append([InlineKeyboardButton(text=_LT("cube.btn.programmator"), callback_data="cube:prog")])
+        if int(run["pos"]) + 1 >= config.CUBE_RUN_ROOMS:
+            text += "\n" + _LT("cube.run.final_room")
+            rows.append([InlineKeyboardButton(text=_LT("cube.btn.move_outpost"), callback_data="cube:next")])
+        else:
+            rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
+    for item in json.loads(run.get("loadout") or "[]"):
+        inv = await db.get_inventory_item(uid, item["id"])
+        qty = int(inv["quantity"]) if inv else 0
+        if qty > 0:
+            rows.append([InlineKeyboardButton(text=_LT("cube.btn.slot", name=item["name"], qty=qty),
+                                              callback_data=f"cube:slot:{item['slot']}")])
     rows.append([InlineKeyboardButton(text=_LT("cube.btn.leave"), callback_data="cube:leave")])
     await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows))
 
@@ -404,13 +450,18 @@ async def cube_run_start_cb(cb: CallbackQuery):
     if not pool:
         await db.ensure_cube_pool(cr.generate_pool())
         pool = await db.cube_pool_rows()
-    types = cr.build_run_types()
-    codes = cr.pick_run_codes(types, pool)
+    first = cr.draw_start(pool)
     stats = await pilot_combat_stats(uid)
-    await db.start_cube_run(uid, codes, types, int(stats["hp_max"]))
+    loadout = await db.cube_loadout_snapshot(uid)
+    await db.start_cube_run(uid, [first["code"]], [first["type"]], int(stats["hp_max"]), loadout)
     await cb.answer()
     run = await db.get_cube_run(uid)
-    await _cube_room_view(cb, uid, run, notes=[_LT("cube.run.enter_intro", total=config.CUBE_RUN_ROOMS)])
+    notes = [_LT("cube.run.enter_intro", total=config.CUBE_RUN_ROOMS)]
+    if loadout:
+        notes.append(_LT("cube.run.loadout", items=", ".join(item["name"] for item in loadout)))
+    else:
+        notes.append(_LT("cube.run.loadout_none"))
+    await _cube_room_view(cb, uid, run, notes=notes)
 
 
 @router.callback_query(F.data == "cube:room")
@@ -435,19 +486,45 @@ async def cube_fight_cb(cb: CallbackQuery):
     if not run or not (run["enemy_key"] or "").startswith("cube_") or int(run["enemy_hp"]) <= 0:
         await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
         return
-    enemy = await _cube_enemy(run["enemy_key"])
+    enemy = await _cube_enemy(run["enemy_key"], uid)
     if not enemy:
         await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
         return
     await cb.answer()
+    await _cube_round(cb, uid, run, enemy)
+
+
+async def _cube_round(cb: CallbackQuery, uid: int, run: dict, enemy: dict, bonus_dmg: int = 0,
+                      notes: list = None) -> None:
+    notes = list(notes or [])
     stats = await _cube_stats(uid, run)
-    notes = []
     if int(run.get("cave_left") or 0) > 0:
         enemy["dodge"] = max(0, int(enemy.get("dodge") or 0) - int(run["cave_dodge"]))
     pilot = roll_pilot_damage(stats, enemy)
+    if bonus_dmg and not pilot["dodged"]:
+        pilot["damage"] += bonus_dmg
     ehp = max(0, int(run["enemy_hp"]) - pilot["damage"])
     if pilot["dodged"]:
         notes.append(_LT("cube.run.enemy_dodged"))
+    ally = {}
+    bleed_left = int(run.get("enemy_bleed") or 0)
+    if bleed_left > 0 and ehp > 0:
+        ehp = max(0, ehp - config.CUBE_BLEED_DMG)
+        bleed_left -= 1
+        notes.append(_LT("cube.run.bleed_tick", dmg=config.CUBE_BLEED_DMG))
+    if int(run.get("bars_left") or 0) > 0 and ehp > 0:
+        atk = int(run.get("bars_atk") or 0) + 1
+        nxt = int(run.get("bars_next") or 0) or cr.bars_interval()
+        if atk >= nxt:
+            ehp = max(0, ehp - config.CUBE_BARS_DMG)
+            notes.append(_LT("cube.run.bars_hit", dmg=config.CUBE_BARS_DMG))
+            if cr.bars_bleed():
+                bleed_left = config.CUBE_BARS_BLEED_TURNS
+                notes.append(_LT("cube.run.bars_bleed", turns=config.CUBE_BARS_BLEED_TURNS,
+                                 dmg=config.CUBE_BLEED_DMG))
+            atk, nxt = 0, cr.bars_interval()
+        ally["bars_atk"], ally["bars_next"] = atk, nxt
+    ally["enemy_bleed"] = bleed_left
     hp = int(run["hp"])
     if ehp > 0:
         hit = roll_enemy_damage(stats, enemy)
@@ -461,12 +538,18 @@ async def cube_fight_cb(cb: CallbackQuery):
     else:
         notes.append(_LT("cube.run.won", enemy=enemy["name"], rep=config.KNIGHTS_REP_PER_ENEMY))
         await db.add_reputation(uid, config.CUBE_FACTION_KEY, config.KNIGHTS_REP_PER_ENEMY)
-    fields = {"hp": hp, "enemy_hp": ehp}
+        await db.sharpen_tick(uid)
+    if hp <= 0:
+        await db.sharpen_tick(uid)
+    fields = {"hp": hp, "enemy_hp": ehp, **ally}
     if ehp <= 0:
         fields["enemy_key"] = CUBE_DONE
+        fields["enemy_bleed"] = 0
         room_type = json.loads(run["types"])[int(run["pos"])]
         if room_type == "sub_boss":
             fields["sub_boss_defeated"] = 1
+        elif room_type == "boss":
+            notes.append(_LT("cube.run.lose_contact"))
         elif room_type == "bars":
             fields["bars_left"] = config.CUBE_BARS_ROOMS
             fields["bars_cd"] = 0
@@ -475,6 +558,181 @@ async def cube_fight_cb(cb: CallbackQuery):
     await db.update_cube_run(uid, **fields)
     run.update(fields)
     await _cube_room_view(cb, uid, run, notes=notes)
+
+
+@router.callback_query(F.data.startswith("cube:slot:"))
+async def cube_slot_cb(cb: CallbackQuery):
+    await _cube_slot_flow(cb, confirmed=False)
+
+
+@router.callback_query(F.data.startswith("cube:slotok:"))
+async def cube_slot_ok_cb(cb: CallbackQuery):
+    await _cube_slot_flow(cb, confirmed=True)
+
+
+async def _cube_slot_flow(cb: CallbackQuery, confirmed: bool):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run:
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    slot = cb.data.split(":")[2]
+    item = next((i for i in json.loads(run["loadout"] or "[]") if i["slot"] == slot), None)
+    if not item:
+        await cb.answer(_LT("cube.alert.slot_none"), show_alert=True)
+        return
+    if item["slot"] == "firework":
+        fighting = (run["enemy_key"] or "").startswith("cube_") and int(run["enemy_hp"]) > 0
+        enemy = await _cube_enemy(run["enemy_key"], uid) if fighting else None
+        if not enemy:
+            await cb.answer(_LT("cube.alert.firework_no_fight"), show_alert=True)
+            return
+        if not await db.remove_inventory_item(uid, item["id"], 1):
+            await cb.answer(_LT("cube.alert.slot_gone"), show_alert=True)
+            return
+        await cb.answer()
+        await _cube_round(cb, uid, run, enemy, bonus_dmg=int(item["dmg"]),
+                          notes=[_LT("cube.run.firework", dmg=item["dmg"])])
+        return
+    if int(item["heal"]) <= 0:
+        await cb.answer(_LT("cube.alert.slot_noeffect"), show_alert=True)
+        return
+    stats = await _cube_stats(uid, run)
+    if not confirmed and not bp.can_heal(int(item["heal"]), int(run["hp"]), int(stats["hp_max"])):
+        await cb.answer()
+        await cb.message.answer(
+            _LT("potion.run.full_warn", name=item["name"]),
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                text=_LT("potion.btn.confirm"), callback_data=f"cube:slotok:{slot}")]]))
+        return
+    if not await db.remove_inventory_item(uid, item["id"], 1):
+        await cb.answer(_LT("cube.alert.slot_gone"), show_alert=True)
+        return
+    await cb.answer()
+    hp = int(run["hp"]) + bp.heal_amount(int(item["heal"]), int(run["hp"]), int(stats["hp_max"]))
+    await bp.grant_water_ap(uid, item["name"])
+    notes = [_LT("cube.run.slot_used", name=item["name"], heal=item["heal"])]
+    fighting = (run["enemy_key"] or "").startswith("cube_") and int(run["enemy_hp"]) > 0
+    enemy = await _cube_enemy(run["enemy_key"], uid) if fighting else None
+    if enemy:
+        hit = roll_enemy_damage(stats, enemy)
+        hp = max(0, hp - hit["damage"])
+        notes.append(_LT("cube.run.slot_hit", dmg=hit["damage"]))
+    if hp <= 0:
+        await _cube_lose(cb, uid)
+        return
+    await db.update_cube_run(uid, hp=hp)
+    run["hp"] = hp
+    await _cube_room_view(cb, uid, run, notes=notes)
+
+
+async def _smith_screen(cb: CallbackQuery, uid: int, notes: list = None) -> None:
+    rep = await db.get_reputation(uid, config.CUBE_FACTION_KEY)
+    high = rep >= config.CUBE_SMITH_TIER_REP
+    greet = _LT("cube.smith.greet_high" if high else "cube.smith.greet_low",
+                title=config.CUBE_MASTER_TITLE, name=config.CUBE_MASTER_NAME)
+    sharp = await db.get_sharpen(uid)
+    lines = [greet]
+    if not sharp["free_used"]:
+        lines.append(_LT("cube.smith.free_once"))
+    if sharp["battles_left"] > 0:
+        lines.append(_LT("cube.smith.sharp_active", battles=sharp["battles_left"]))
+    lines.extend(notes or [])
+    rows = []
+    if high:
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.trade"), callback_data="cube:trade")])
+    label = "cube.btn.sharpen_paid" if sharp["free_used"] else "cube.btn.sharpen_free"
+    rows.append([InlineKeyboardButton(text=_LT(label, material=config.CUBE_SHARPEN_MATERIAL_NAME),
+                                      callback_data="cube:sharpen")])
+    rows.append([InlineKeyboardButton(text=_LT("cube.btn.smith_leave"), callback_data="cube:room")])
+    await _paint(cb, "\n\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data == "cube:mine")
+async def cube_mine_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run or run["enemy_key"] != CUBE_MINE or int(run["mine_left"]) <= 0:
+        await cb.answer(_LT("cube.alert.mine_done"), show_alert=True)
+        return
+    ice = await db.get_item_by_name(config.NEWYEAR_ICE_NAME)
+    if not ice:
+        await cb.answer(_LT("cube.alert.mine_no_item"), show_alert=True)
+        return
+    if not await db.remove_ap(uid, config.CUBE_MINE_AP, "Ледяной куб: добыча льда"):
+        await cb.answer(_LT("cube.alert.mine_no_ap", ap=config.CUBE_MINE_AP), show_alert=True)
+        return
+    await cb.answer()
+    notes = []
+    if cr.mine_success():
+        item = ice
+        if json.loads(run["types"])[int(run["pos"])] == "cave" and cr.cave_crystal():
+            item = await db.get_item_by_name(config.CUBE_CRYSTAL_NAME) or ice
+        await db.add_inventory_item(uid, item["id"], 1)
+        notes.append(_LT("cube.mine.got_named", name=item["name"]))
+    else:
+        notes.append(_LT("cube.mine.fail"))
+    fields = {"mine_left": int(run["mine_left"]) - 1}
+    if fields["mine_left"] == 0:
+        fields["enemy_key"] = CUBE_DONE
+    await db.update_cube_run(uid, **fields)
+    run.update(fields)
+    await _cube_room_view(cb, uid, run, notes=notes)
+
+
+@router.callback_query(F.data == "cube:smith")
+async def cube_smith_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run or run["enemy_key"] != CUBE_MASTER:
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    await cb.answer()
+    await _smith_screen(cb, uid)
+
+
+@router.callback_query(F.data == "cube:trade")
+async def cube_trade_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    rep = await db.get_reputation(cb.from_user.id, config.CUBE_FACTION_KEY)
+    if rep < config.CUBE_SMITH_TIER_REP:
+        await cb.answer(_LT("cube.alert.trade_locked"), show_alert=True)
+        return
+    await cb.answer(_LT("cube.smith.trade_soon"), show_alert=True)
+
+
+@router.callback_query(F.data == "cube:sharpen")
+async def cube_sharpen_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run or run["enemy_key"] != CUBE_MASTER:
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    sharp = await db.get_sharpen(uid)
+    if sharp["battles_left"] > 0:
+        await cb.answer(_LT("cube.alert.sharpen_active"), show_alert=True)
+        return
+    if sharp["free_used"]:
+        material = await db.get_item_by_name(config.CUBE_SHARPEN_MATERIAL_NAME)
+        inv = await db.get_inventory_item(uid, material["id"]) if material else None
+        if not inv or int(inv["quantity"]) < 1:
+            await cb.answer(_LT("cube.alert.sharpen_need_material"), show_alert=True)
+            return
+        await db.remove_inventory_item(uid, material["id"], 1)
+    rep = await db.get_reputation(uid, config.CUBE_FACTION_KEY)
+    battles = config.CUBE_SHARPEN_BATTLES_IDEAL if rep >= config.CUBE_SMITH_TIER_REP else config.CUBE_SHARPEN_BATTLES
+    await db.set_sharpen(uid, battles, config.CUBE_SHARPEN_DMG)
+    await cb.answer()
+    await _smith_screen(cb, uid, notes=[_LT("cube.smith.sharpened", dmg=config.CUBE_SHARPEN_DMG, battles=battles)])
 
 
 @router.callback_query(F.data == "cube:next")
@@ -486,10 +744,49 @@ async def cube_next_cb(cb: CallbackQuery):
     if not run or (run["enemy_key"] or "").startswith("cube_") and int(run["enemy_hp"]) > 0:
         await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
         return
-    types = json.loads(run["types"])
+    await cb.answer()
+    if int(run["pos"]) + 1 >= config.CUBE_RUN_ROOMS:
+        await _cube_finish_run(cb, uid)
+        return
+    await _cube_show_choices(cb, uid, run)
+
+
+async def _cube_show_choices(cb: CallbackQuery, uid: int, run: dict) -> None:
+    if (run.get("choices") or "[]") == "[]":
+        pool = await db.cube_pool_rows()
+        path = json.loads(run["codes"])
+        visited = {c: path.count(c) for c in set(path)}
+        options = cr.draw_options(pool, visited, int(run["pos"]) + 2)
+        await db.update_cube_run(uid, choices=json.dumps(options))
+        run["choices"] = json.dumps(options)
+    options = json.loads(run["choices"])
+    rep = await db.get_reputation(uid, config.CUBE_FACTION_KEY)
+    number = int(run["pos"]) + 2
+    rows = []
+    for idx, option in enumerate(options):
+        rows.append([InlineKeyboardButton(
+            text=_LT("cube.choice.option", num=number, code=cr.display_code(option["code"], rep)),
+            callback_data=f"cube:pick:{idx}")])
+    if int(run["normal_since_charge"]) >= config.CUBE_PROGRAMMATOR_CHARGE_ROOMS and await _has_programmator(uid):
+        rows.append([InlineKeyboardButton(text=_LT("cube.btn.programmator"), callback_data="cube:prog")])
+    rows.append([InlineKeyboardButton(text=_LT("cube.btn.leave"), callback_data="cube:leave")])
+    await _paint(cb, _LT("cube.choice.title", num=number, total=config.CUBE_RUN_ROOMS),
+                 InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+async def _cube_advance(uid: int, run: dict, code: str, room_type: str, jump: bool = False) -> tuple:
+    """Переход в следующую комнату: дописывает путь захода, двигает счётчики. Возвращает (run, notes)."""
     pos = int(run["pos"])
-    fields = {"pos": pos + 1, "enemy_key": None, "enemy_hp": 0}
-    if types[pos] in CUBE_NORMAL_TYPES:
+    codes = json.loads(run["codes"])
+    types = json.loads(run["types"])
+    normal_left = types[pos] in CUBE_NORMAL_TYPES
+    codes.append(code)
+    types.append(room_type)
+    fields = {"pos": pos + 1, "enemy_key": None, "enemy_hp": 0, "choices": "[]",
+              "codes": json.dumps(codes), "types": json.dumps(types)}
+    if jump:
+        fields["normal_since_charge"] = 0
+    elif normal_left:
         fields["normal_since_charge"] = int(run["normal_since_charge"]) + 1
     for column in ("forge_left", "tree_left", "cave_left"):
         if int(run.get(column) or 0) > 0:
@@ -506,13 +803,35 @@ async def cube_next_cb(cb: CallbackQuery):
             notes.append(_LT("cube.run.bars_heal", heal=config.CUBE_BARS_HEAL))
         if fields["bars_left"] == 0:
             notes.append(_LT("cube.run.bars_gone"))
-    await cb.answer()
-    if pos + 1 >= config.CUBE_RUN_ROOMS:
-        await db.end_cube_run(uid)
-        await _cube_show_entry(cb, _LT("cube.run.victory", total=config.CUBE_RUN_ROOMS))
-        return
     await db.update_cube_run(uid, **fields)
     run.update(fields)
+    return run, notes
+
+
+async def _cube_finish_run(cb: CallbackQuery, uid: int) -> None:
+    power = await db.add_cube_power(uid)
+    await db.end_cube_run(uid)
+    text = _LT("cube.run.victory", total=config.CUBE_RUN_ROOMS) + "\n\n" + _LT("cube.run.power_up", power=power)
+    await _cube_show_entry(cb, text)
+
+
+@router.callback_query(F.data.startswith("cube:pick:"))
+async def cube_pick_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run or (run["enemy_key"] or "").startswith("cube_") and int(run["enemy_hp"]) > 0:
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    options = json.loads(run.get("choices") or "[]")
+    try:
+        option = options[int(cb.data.split(":")[2])]
+    except (ValueError, IndexError):
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    await cb.answer()
+    run, notes = await _cube_advance(uid, run, option["code"], option["type"])
     await _cube_room_view(cb, uid, run, notes=notes)
 
 
@@ -560,20 +879,24 @@ async def cube_prog_input(message: Message, state: FSMContext):
         await message.answer(_LT("cube.prog.invalid"))
         return
     pool = await db.cube_pool_rows()
+    codes = json.loads(run["codes"])
+    next_no = int(run["pos"]) + 2
+    forced = {config.CUBE_SUB_BOSS_ROOM: "sub_boss", config.CUBE_BOSS_ROOM: "boss"}
+    enter_kb = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=_LT("cube.btn.enter_room"), callback_data="cube:room")]])
+    if next_no in forced:
+        boss = next(r for r in pool if r["type"] == forced[next_no])
+        await _cube_advance(uid, run, boss["code"], boss["type"], jump=True)
+        await message.answer(_LT("cube.prog.pull"), reply_markup=enter_kb)
+        return
     target = cr.find_room(pool, text)
     if target is None:
         await message.answer(_LT("cube.prog.not_found"))
         return
-    if target["type"] == "boss":
-        await message.answer(_LT("cube.prog.boss"))
+    if not cr.jump_allowed(target["type"], codes.count(target["code"]), next_no):
+        await message.answer(_LT("cube.prog.not_allowed"))
         return
-    codes = json.loads(run["codes"])
-    types = json.loads(run["types"])
-    index = int(run["pos"])
-    codes[index], types[index] = target["code"], target["type"]
-    new_codes, new_types = cr.replan_tail(codes, types, index, pool, bool(run["sub_boss_defeated"]))
-    await db.update_cube_run(uid, codes=json.dumps(new_codes), types=json.dumps(new_types),
-                             enemy_key=None, enemy_hp=0, normal_since_charge=0)
+    await _cube_advance(uid, run, target["code"], target["type"], jump=True)
     await message.answer(
         _LT("cube.prog.done", code=target["code"]),
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
@@ -585,16 +908,73 @@ class CubeSecret(StatesGroup):
 
 
 @router.callback_query(F.data == "cube:secret")
-async def cube_secret_cb(cb: CallbackQuery, state: FSMContext):
+async def cube_secret_cb(cb: CallbackQuery):
     if not await _cube_guard(cb):
         return
-    run = await db.get_cube_run(cb.from_user.id)
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
     if not run or run["enemy_key"] != "secret":
         await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
         return
-    await state.set_state(CubeSecret.code)
     await cb.answer()
-    await cb.message.answer(_LT("cube.secret.prompt", n=config.CUBE_SECRET_CODE_LENGTH))
+    await _cube_room_view(cb, uid, run, notes=[_LT("cube.run.secret_look")])
+
+
+async def _has_oms_flask(user_id: int) -> bool:
+    item = await db.get_item_by_name(config.OMS_FLASK_NAME)
+    inv = await db.get_inventory_item(user_id, item["id"]) if item else None
+    return bool(inv and int(inv["quantity"] or 0) > 0)
+
+
+@router.callback_query(F.data == "cube:flask")
+async def cube_flask_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run or run["enemy_key"] != "lake":
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    if int(run.get("flask_filled") or 0):
+        await cb.answer(_LT("cube.alert.flask_done"), show_alert=True)
+        return
+    empty = await db.get_item_by_name(config.OMS_FLASK_NAME)
+    water = await db.get_item_by_name(config.OMS_WATER_FLASK_NAME)
+    if not empty or not water or not await _has_oms_flask(uid):
+        await cb.answer(_LT("cube.alert.flask_none"), show_alert=True)
+        return
+    if not await db.remove_inventory_item(uid, empty["id"], 1):
+        await cb.answer(_LT("cube.alert.flask_none"), show_alert=True)
+        return
+    await db.add_inventory_item(uid, water["id"], 1)
+    await db.update_cube_run(uid, flask_filled=1)
+    run["flask_filled"] = 1
+    await cb.answer()
+    await _cube_room_view(cb, uid, run, notes=[_LT("cube.run.flask_done", name=water["name"])])
+
+
+@router.callback_query(F.data == "cube:water")
+async def cube_water_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    uid = cb.from_user.id
+    run = await db.get_cube_run(uid)
+    if not run or run["enemy_key"] != "lake":
+        await cb.answer(_LT("cube.alert.no_run"), show_alert=True)
+        return
+    if int(run.get("water_used") or 0):
+        await cb.answer(_LT("cube.alert.water_used"), show_alert=True)
+        return
+    stats = await _cube_stats(uid, run)
+    gain, ap = bp.water_restore(int(run["hp"]), int(stats["hp_max"]))
+    hp = int(run["hp"]) + gain
+    await db.add_ap(uid, ap, "Ледяной куб: кристально чистая вода")
+    fields = {"hp": hp, "water_used": 1}
+    await db.update_cube_run(uid, **fields)
+    run.update(fields)
+    await cb.answer()
+    await _cube_room_view(cb, uid, run, notes=[_LT("cube.run.water_done", heal=config.CUBE_WATER_HEAL,
+                                                   ap=config.CUBE_WATER_AP)])
 
 
 @router.message(CubeSecret.code)
@@ -662,6 +1042,10 @@ async def cube_glade_cb(cb: CallbackQuery):
     run = await db.get_cube_run(uid)
     if not run or run["enemy_key"] != CUBE_GLADE or run["glade_used"]:
         await cb.answer(_LT("cube.alert.glade_used"), show_alert=True)
+        return
+    if cb.data == "cube:glade:berries" and not await db.remove_ap(
+            uid, config.CUBE_GLADE_BERRIES_AP, "Ледяной куб: сбор костяники"):
+        await cb.answer(_LT("cube.alert.berries_no_ap", ap=config.CUBE_GLADE_BERRIES_AP), show_alert=True)
         return
     await cb.answer()
     notes = []

@@ -1360,6 +1360,7 @@ async def _after_player_tick(cb, session, session_id: int, enemy, effects, playe
     conn = await db.get_db()
     # победа над врагом
     if int(enemy['hp']) <= 0:
+        await _sharpen_tick_session(session_id)
         await conn.execute("UPDATE fire_lab_sessions SET hp = ?, enemy_json = NULL, "
                            "effects_json = '{}' WHERE id = ?",
                            (int(session['hp']), session_id))
@@ -1497,7 +1498,16 @@ async def _after_player_tick(cb, session, session_id: int, enemy, effects, playe
     await _paint_battle(cb, session, enemy, log=player_log + "\n" + "\n".join(log_lines) + fx_end)
 
 
+async def _sharpen_tick_session(session_id: int) -> None:
+    conn = await db.get_db()
+    cur = await conn.execute("SELECT user_id FROM fire_lab_sessions WHERE id = ?", (session_id,))
+    row = await cur.fetchone()
+    if row:
+        await db.sharpen_tick(int(row["user_id"]))
+
+
 async def _player_death(cb, session_id: int):
+    await _sharpen_tick_session(session_id)
     await db.end_fire_lab_session(session_id, 'dead')
     await cb.answer(_LT("fire.alert.died"), show_alert=True)
     text = _LT("fire.died.text")

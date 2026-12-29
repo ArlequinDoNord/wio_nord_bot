@@ -72,7 +72,7 @@
 | `market_contracts.py` | Меню контрактов на поставку (рынок → «📜 Контракты на поставку»). | `router` | 2 | 9 | `\d{1,4}$:`, `\d{1,7}$:`, `mkt:` | `ContractNew` |
 | `inventory.py` | Инвентарь: просмотр, использование расходников, продажа и передача предметов. | `router` | 4 | 31 | `eqequip:`, `eqlock:`, `eqslot:`, `equnequip:`, `fishcatch:`, `fishgo:`, `fishmarket:`, `fishprice:`, `fishsell:`, `fishuse:`, `inv_equip:`, `inv_poison:`, `inv_poison_do:`, `inv_sell:`, `inv_sell_ask:`, `inv_sell_keep1:`, `inv_sell_ok:`, `inv_sellall:`, `inv_sellmore:`, `inv_slot:`, `inv_transfer:`, `inv_unequip:`, `inv_unslot:`, `inv_use:`, `inventory:`, `invitem:`, `itemgo:`, `itemmarket:`, `itemprice:` | `TransferItem` |
 | `reports.py` | — | `router` | 9 | 5 | `\d+$:`, `\d{1,7}$:`, `report:` | `ReportSubmit` |
-| `dungeon.py` | — | `router` | 0 | 26 | `city:`, `contract:`, `contracts:`, `dungeon:`, `mollusk:`, `resv:` | `DungeonFSM` |
+| `dungeon.py` | — | `router` | 0 | 28 | `city:`, `contract:`, `contracts:`, `dungeon:`, `mollusk:`, `resv:` | `DungeonFSM` |
 | `pilots.py` | Ратуша: общественный центр города — голосование, пилоты, партии, речь представителя. | `router` | 0 | 5 | `city:`, `rathaus:`, `rathaus_prof:` | — |
 | `polls.py` | Голосование: показ активных опросов, участие в них и создание новых (Хранитель/Представитель). | `router` | 2 | 8 | `city:`, `vote:` | `PollCreate` |
 | `poll_archive.py` | Архив опросов Ратуши — раздел библиотеки «Опросы». | `router` | 0 | 3 | `pollarch:` | — |
@@ -82,9 +82,9 @@
 | `locations.py` | Универсальные локации города: превью (всем) + вход (по доступу). | `router` | 0 | 6 | `city:`, `encounter:`, `location:` | — |
 | `park.py` | Городской парк Аркхольма: озеро (статика), фонтан и аллея статуй. | `router` | 7 | 15 | `park:` | `AdminStatue`, `AdminStatueEdit` |
 | `fishing.py` | Рыбалка на Озере в парке. | `router` | 0 | 5 | `fish:` | — |
-| `forest.py` | Лес на окраине: опушка и лесная поляна, сбор грибов и кабан. | `router` | 0 | 5 | `forest:` | — |
-| `mine.py` | Железная копи: ресурсная локация (v0.31.0). | `router` | 0 | 8 | `mine:` | — |
-| `logging_site.py` | Лесозаготовка: ресурсная локация в лесу (v0.37.0). | `router` | 0 | 15 | `logsite:` | — |
+| `forest.py` | Лес на окраине: опушка и лесная поляна, сбор грибов и кабан. | `router` | 0 | 6 | `forest:` | — |
+| `mine.py` | Железная копи: ресурсная локация (v0.31.0). | `router` | 0 | 9 | `mine:` | — |
+| `logging_site.py` | Лесозаготовка: ресурсная локация в лесу (v0.37.0). | `router` | 0 | 16 | `logsite:` | — |
 | `storage.py` | Городские склады: накопление выкупленных казной ресурсов. | `router` | 0 | 1 | `storage:` | — |
 | `housing.py` | Жильё пилота: комнаты-расширения (кухня/верстак/кадка/душевая), крафт и растение. | `router` | 1 | 27 | `housing:` | — |
 | `news.py` | Новости ГосСМИ: лента, публикация, управление выпусками, архив. | `router` | 6 | 9 | `news:` | `NewsWrite`, `NewsEdit` |
@@ -97,7 +97,7 @@
 | `admin_clanphotos.py` | Админ-менеджер картинок клан-холла (Фаза 8). | `router` | 3 | 7 | `clanhph:` | `ClanPhotosAdmin` |
 | `admin_firephotos.py` | Админ-менеджер картинок праздника «Пламенный Круговорот». | `router` | 1 | 2 | `fireph:` | `FirePhotosAdmin` |
 | `admin_newyear.py` | Админ-менеджер Новогоднего ивента «Ледяной куб» (ТЗ — PLAN.md, пакет «Новый год»). | `router` | 1 | 3 | `newyear:` | `NewYearPhotosAdmin` |
-| `cube.py` | Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md). | `router` | 2 | 16 | `cube:` | `CubeProgrammator`, `CubeSecret` |
+| `cube.py` | Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md). | `router` | 2 | 25 | `cube:` | `CubeProgrammator`, `CubeSecret` |
 | `newyear.py` | Подарок новогоднего ивента «🎁 Забрать подарок» (A1, см. PLAN.md). | `router` | 0 | 1 | — | — |
 | `lottery.py` | Новогодняя лотерея (A4, см. PLAN.md): билеты за 35 НМ, номера по порядку. | `router` | 0 | 2 | `lottery:` | — |
 | `admin_berries.py` | Админ-редактор ягод леса по зонам (как грибы): шанс, добавить, убрать, создать. | `router` | 4 | 8 | `berry:` | `BerryAdmin` |
@@ -189,9 +189,9 @@
 ### `dungeon.py` — —
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=26
+- Хендлеры: message=0, callback_query=28
 - FSM: `DungeonFSM`
-- `F.data.startswith`: `contract:enter:\d+$`, `contract:enter:confirm:`, `contract:pick:`, `dungeon:attack:`, `dungeon:continue:`, `dungeon:escape:`, `dungeon:firework:`, `dungeon:use_slot:`, `mollusk:flee:\d+$`, `mollusk:hit:\d+$`, `resv:bait:\d+$`, `resv:bait:set:\d+:[a-z]+$`, `resv:cast:\d+$`, `resv:deeper:\d+$`, `resv:enter:\d+$`, `resv:eq:\d+$`, `resv:eqclear:[a-z0-9_]+:\d+$`, `resv:eqset:[a-z0-9_]+:\d+:\d+$`, `resv:eqslot:[a-z0-9_]+:\d+$`, `resv:menu:\d+$`
+- `F.data.startswith`: `contract:enter:\d+$`, `contract:enter:confirm:`, `contract:pick:`, `dungeon:attack:`, `dungeon:continue:`, `dungeon:escape:`, `dungeon:firework:`, `dungeon:use_slot:`, `dungeon:use_slotok:`, `mollusk:flee:\d+$`, `mollusk:hit:\d+$`, `mollusk:potion(ok)?:potion[12]:\d+$`, `resv:bait:\d+$`, `resv:bait:set:\d+:[a-z]+$`, `resv:cast:\d+$`, `resv:deeper:\d+$`, `resv:enter:\d+$`, `resv:eq:\d+$`, `resv:eqclear:[a-z0-9_]+:\d+$`, `resv:eqset:[a-z0-9_]+:\d+:\d+$`, `resv:eqslot:[a-z0-9_]+:\d+$`, `resv:menu:\d+$`
 - `F.data ==`: `city:dungeon`, `contracts:list`, `dungeon:exit`, `dungeon:exit:cancel`, `dungeon:exit:confirm`, `resv:recover`
 
 ### `pilots.py` — Ратуша: общественный центр города — голосование, пилоты, партии, речь представителя.
@@ -263,20 +263,20 @@
 ### `forest.py` — Лес на окраине: опушка и лесная поляна, сбор грибов и кабан.
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=5
-- `F.data.startswith`: `forest:area:\d+:(glade|clearing)$`, `forest:battle:flee:\d+$`, `forest:battle:hit:\d+$`, `forest:berry:\d+:(glade|clearing)$`, `forest:cast:\d+(?::(glade|clearing))?$`
+- Хендлеры: message=0, callback_query=6
+- `F.data.startswith`: `forest:area:\d+:(glade|clearing)$`, `forest:battle:flee:\d+$`, `forest:battle:hit:\d+$`, `forest:battle:potion(ok)?:potion[12]:\d+$`, `forest:berry:\d+:(glade|clearing)$`, `forest:cast:\d+(?::(glade|clearing))?$`
 
 ### `mine.py` — Железная копи: ресурсная локация (v0.31.0).
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=8
-- `F.data.startswith`: `mine:battle:flee:\d+$`, `mine:battle:hit:\d+$`, `mine:deeper:\d+$`, `mine:dig2:\d+$`, `mine:dig:\d+$`, `mine:l3:\d+$`, `mine:level:\d+$`, `mine:menu:\d+$`
+- Хендлеры: message=0, callback_query=9
+- `F.data.startswith`: `mine:battle:flee:\d+$`, `mine:battle:hit:\d+$`, `mine:battle:potion(ok)?:potion[12]:\d+$`, `mine:deeper:\d+$`, `mine:dig2:\d+$`, `mine:dig:\d+$`, `mine:l3:\d+$`, `mine:level:\d+$`, `mine:menu:\d+$`
 
 ### `logging_site.py` — Лесозаготовка: ресурсная локация в лесу (v0.37.0).
 
 - Роутеры: `router`
-- Хендлеры: message=0, callback_query=15
-- `F.data.startswith`: `logsite:artel:\d+$`, `logsite:artel_accept:\d+$`, `logsite:artel_turn:\d+$`, `logsite:axe:\d+$`, `logsite:axe_accept:\d+$`, `logsite:axe_turn:\d+$`, `logsite:battle:flee:\d+$`, `logsite:battle:hit:\d+$`, `logsite:chop:\d+$`, `logsite:fire:(1|all):\d+$`, `logsite:menu:\d+$`, `logsite:mill:\d+$`, `logsite:plank:(1|all):\d+$`
+- Хендлеры: message=0, callback_query=16
+- `F.data.startswith`: `logsite:artel:\d+$`, `logsite:artel_accept:\d+$`, `logsite:artel_turn:\d+$`, `logsite:axe:\d+$`, `logsite:axe_accept:\d+$`, `logsite:axe_turn:\d+$`, `logsite:battle:flee:\d+$`, `logsite:battle:hit:\d+$`, `logsite:battle:potion(ok)?:potion[12]:\d+$`, `logsite:chop:\d+$`, `logsite:fire:(1|all):\d+$`, `logsite:menu:\d+$`, `logsite:mill:\d+$`, `logsite:plank:(1|all):\d+$`
 - `F.data ==`: `logsite:back`, `logsite:enter`
 
 ### `storage.py` — Городские склады: накопление выкупленных казной ресурсов.
@@ -375,10 +375,10 @@
 ### `cube.py` — Ледяной куб — вход и лавка рыцарей «Походный оплот РП» (этап 1, см. PLAN.md).
 
 - Роутеры: `router`
-- Хендлеры: message=2, callback_query=16
+- Хендлеры: message=2, callback_query=25
 - FSM: `CubeProgrammator`, `CubeSecret`
-- `F.data.startswith`: `cube:buy:`, `cube:fdep:`
-- `F.data ==`: `cube:enter`, `cube:fcreate`, `cube:fight`, `cube:forge`, `cube:lake`, `cube:leave`, `cube:next`, `cube:paper`, `cube:prog`, `cube:room`, `cube:run`, `cube:secret`, `cube:shop`
+- `F.data.startswith`: `cube:buy:`, `cube:fdep:`, `cube:pick:`, `cube:slot:`, `cube:slotok:`
+- `F.data ==`: `cube:enter`, `cube:fcreate`, `cube:fight`, `cube:flask`, `cube:forge`, `cube:lake`, `cube:leave`, `cube:mine`, `cube:next`, `cube:paper`, `cube:prog`, `cube:room`, `cube:run`, `cube:secret`, `cube:sharpen`, `cube:shop`, `cube:smith`, `cube:trade`, `cube:water`
 
 ### `newyear.py` — Подарок новогоднего ивента «🎁 Забрать подарок» (A1, см. PLAN.md).
 

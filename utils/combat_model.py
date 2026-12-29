@@ -28,10 +28,11 @@ async def pilot_combat_stats(user_id: int, battle_states: list = None) -> dict:
     from database.db import (get_award_bonus, get_pilot_base_damage,
                              get_player_armor_with_bonus, get_player_crit_mult,
                              get_player_dodge, get_player_weapon_damage,
-                             get_player_crit_chance, get_accessory_bonus)
+                             get_player_crit_chance, get_accessory_bonus,
+                             sharpen_power)
     acc = await get_accessory_bonus(user_id)
 
-    weapon_damage = await get_player_weapon_damage(user_id)
+    weapon_damage = await get_player_weapon_damage(user_id) + await sharpen_power(user_id)
     state_info = await get_state_info(user_id)
     mult = combat_multipliers(state_info['names'])
     if battle_states:

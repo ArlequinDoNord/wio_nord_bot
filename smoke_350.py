@@ -84,10 +84,11 @@ def run():
     check("уровень «Дружба» = 1000 очков", dict((k, p) for p, k in db.REPUTATION_LEVELS).get("friendship") == 1000)
 
     print("6. Порядок босса")
-    check("главный босс закрыт без саб-босса", not cr.boss_allowed("boss", False))
-    check("главный босс открыт после саб-босса", cr.boss_allowed("boss", True))
-    check("саб-босс доступен всегда", cr.boss_allowed("sub_boss", False))
-    check("обычная комната доступна всегда", cr.boss_allowed("basic", False))
+    check("главный босс недоступен для прыжка", not cr.jump_allowed("boss", 0))
+    check("саб-босс недоступен для прыжка", not cr.jump_allowed("sub_boss", 0))
+    check("обычная комната доступна для прыжка", cr.jump_allowed("basic", 0))
+    check("спец-комната один раз", cr.jump_allowed("forge", 0) and not cr.jump_allowed("forge", 1))
+    check("полянка и озеро — два раза", cr.jump_allowed("glade", 1) and not cr.jump_allowed("lake", 2))
 
     print("7. Полянка")
     eff = cr.glade_rest_effect()

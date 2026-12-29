@@ -3,12 +3,12 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-28.
+> Дата генерации: 2026-12-29.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **130**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **136**; индексов (включая автоиндексы PK/UNIQUE): **90**.
+Таблиц в схеме (после `init_db()`): **132**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **138**; индексов (включая автоиндексы PK/UNIQUE): **90**.
 
 Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
@@ -42,8 +42,10 @@
 - [`craft_log`](#craft_log) — колонок: 9, индексов: 1
 - [`cube_daily`](#cube_daily) — колонок: 4, индексов: 1
 - [`cube_pool`](#cube_pool) — колонок: 2, индексов: 1
+- [`cube_power`](#cube_power) — колонок: 2, индексов: 0
 - [`cube_progress`](#cube_progress) — колонок: 4, индексов: 0
-- [`cube_runs`](#cube_runs) — колонок: 20, индексов: 0
+- [`cube_runs`](#cube_runs) — колонок: 28, индексов: 0
+- [`cube_sharpen`](#cube_sharpen) — колонок: 4, индексов: 0
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
 - [`dungeon_enemies`](#dungeon_enemies) — колонок: 27, индексов: 0
@@ -569,6 +571,15 @@
 
 - `sqlite_autoindex_cube_pool_1` (UNIQUE, origin: pk): `code`
 
+## cube_power
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `power` | INTEGER | да | 0 |  |
+
+Индексов нет.
+
 ## cube_progress
 
 | Колонка | Тип | NOT NULL | Default | PK |
@@ -604,6 +615,25 @@
 | `cave_dodge` | INTEGER | да | 0 |  |
 | `bars_left` | INTEGER | да | 0 |  |
 | `bars_cd` | INTEGER | да | 0 |  |
+| `loadout` | TEXT | да | '[]' |  |
+| `mine_left` | INTEGER | да | 0 |  |
+| `choices` | TEXT | да | '[]' |  |
+| `water_used` | INTEGER | да | 0 |  |
+| `flask_filled` | INTEGER | да | 0 |  |
+| `bars_atk` | INTEGER | да | 0 |  |
+| `bars_next` | INTEGER | да | 0 |  |
+| `enemy_bleed` | INTEGER | да | 0 |  |
+
+Индексов нет.
+
+## cube_sharpen
+
+| Колонка | Тип | NOT NULL | Default | PK |
+|---|---|---|---|---|
+| `user_id` | INTEGER |  | — | 1 |
+| `battles_left` | INTEGER | да | 0 |  |
+| `power` | INTEGER | да | 0 |  |
+| `free_used` | INTEGER | да | 0 |  |
 
 Индексов нет.
 

@@ -24,7 +24,7 @@ from config import (
     DUEL_MIN_DAMAGE, DUEL_RATING_FORFEIT, DUEL_RATING_FORFEIT_WIN,
     DUEL_CLUB_CARD_NAME, DUEL_CLUB_CARD_PRICE, DUEL_ACCESS_TAG,
 )
-from database.db import ap_cost_active
+from database.db import ap_cost_active, sharpen_tick
 from database.db import (
     get_user, get_item_by_name, add_inventory_item, remove_nordmarks,
     has_duel_club_card, get_user_duel_stats, get_active_duel, get_duel,
@@ -460,6 +460,8 @@ async def duel_leave(callback: CallbackQuery):
         return
     opp = _other(duel, uid)
     DUEL_PICK.pop(uid, None)
+    await sharpen_tick(uid)
+    await sharpen_tick(opp)
     await finish_duel(duel['id'], opp, DUEL_RATING_FORFEIT_WIN)
     await apply_duel_result(uid, DUEL_RATING_FORFEIT, 'loss')
     await apply_duel_result(opp, DUEL_RATING_FORFEIT_WIN, 'win')
@@ -646,6 +648,8 @@ def _round_log(duel, strike_ch, strike_op, as_challenger: bool) -> str:
 
 
 async def _finish_battle(callback: CallbackQuery, duel, ch_hp: int, op_hp: int):
+    await sharpen_tick(duel['challenger_id'])
+    await sharpen_tick(duel['opponent_id'])
     if ch_hp <= 0 and op_hp <= 0:
         winner, result_ch, result_op, delta_ch, delta_op = (
             None, 'draw', 'draw', DUEL_RATING_DRAW, DUEL_RATING_DRAW)

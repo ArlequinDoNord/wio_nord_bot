@@ -6,7 +6,7 @@
 > Назначение: единый обзор всех `StatesGroup`, где они ставятся и где ловятся,
 > а также реестр `callback_data` — чтобы не допускать конфликтов меню/хендлеров.
 
-Всего классов состояний: **69**; полей-состояний: **269**; уникальных `callback_data`: **337**.
+Всего классов состояний: **69**; полей-состояний: **269**; уникальных `callback_data`: **343**.
 
 ## 1. Классы состояний по модулям
 
@@ -450,23 +450,23 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `code` | `bot/handlers/cube.py:544` `cube_prog_cb` | `bot/handlers/cube.py:550` `cube_prog_input` |
+| `code` | `bot/handlers/cube.py:863` `cube_prog_cb` | `bot/handlers/cube.py:869` `cube_prog_input` |
 
 ### `CubeSecret` — `bot/handlers/cube.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `code` | `bot/handlers/cube.py:595` `cube_secret_cb` | `bot/handlers/cube.py:601` `cube_secret_input` |
+| `code` | — | `bot/handlers/cube.py:981` `cube_secret_input` |
 
 ### `DungeonFSM` — `bot/handlers/dungeon.py`
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `in_dungeon` | `bot/handlers/dungeon.py:1003` `contract_enter_confirm`<br>`bot/handlers/dungeon.py:1074` `post_captain_menu`<br>`bot/handlers/dungeon.py:2601` `resv_deeper` | — |
+| `in_dungeon` | `bot/handlers/dungeon.py:1108` `contract_enter_confirm`<br>`bot/handlers/dungeon.py:1179` `post_captain_menu`<br>`bot/handlers/dungeon.py:2717` `resv_deeper` | — |
 | `in_combat` | — | — |
-| `in_boss` | `bot/handlers/dungeon.py:2235` `show_boss` | — |
-| `confirm_enter` | `bot/handlers/dungeon.py:938` `contract_enter` | — |
-| `in_reservoir` | `bot/handlers/dungeon.py:2257` `resv_enter`<br>`bot/handlers/dungeon.py:2272` `resv_menu`<br>`bot/handlers/dungeon.py:2332` `resv_bait_set` | — |
+| `in_boss` | `bot/handlers/dungeon.py:2351` `show_boss` | — |
+| `confirm_enter` | `bot/handlers/dungeon.py:1043` `contract_enter` | — |
+| `in_reservoir` | `bot/handlers/dungeon.py:2373` `resv_enter`<br>`bot/handlers/dungeon.py:2388` `resv_menu`<br>`bot/handlers/dungeon.py:2448` `resv_bait_set` | — |
 
 ### `HqOrder` — `bot/handlers/hq.py`
 
@@ -495,9 +495,9 @@
 
 | Состояние | Ставится (`set_state`) | Ловится (хендлер) |
 |---|---|---|
-| `target` | `bot/handlers/inventory.py:1880` `inv_transfer_start` | `bot/handlers/inventory.py:1889` `inv_transfer_target` |
-| `amount` | `bot/handlers/inventory.py:1896` `inv_transfer_target` | `bot/handlers/inventory.py:1904` `inv_transfer_amount` |
-| `message` | `bot/handlers/inventory.py:1936` `inv_transfer_amount` | `bot/handlers/inventory.py:1945` `inv_transfer_message` |
+| `target` | `bot/handlers/inventory.py:1878` `inv_transfer_start` | `bot/handlers/inventory.py:1887` `inv_transfer_target` |
+| `amount` | `bot/handlers/inventory.py:1894` `inv_transfer_target` | `bot/handlers/inventory.py:1902` `inv_transfer_amount` |
+| `message` | `bot/handlers/inventory.py:1934` `inv_transfer_amount` | `bot/handlers/inventory.py:1943` `inv_transfer_message` |
 
 ### `KgbPassport` — `bot/handlers/kgb.py`
 
@@ -648,7 +648,7 @@
 | `clans:` | 4 | `clans:create_skip`, `clans:list:clan`, `clans:list:party`, `clans:noop` |
 | `contracts:` | 1 | `contracts:list` |
 | `create:` | 2 | `create:cancel`, `create:skip` |
-| `cube:` | 15 | `cube:enter`, `cube:fcreate`, `cube:fight`, `cube:forge`, `cube:glade:berries`, `cube:glade:rest`, `cube:lake`, `cube:leave`, `cube:next`, `cube:paper`, `cube:prog`, `cube:room`, `cube:run`, `cube:secret`, `cube:shop` |
+| `cube:` | 21 | `cube:enter`, `cube:fcreate`, `cube:fight`, `cube:flask`, `cube:forge`, `cube:glade:berries`, `cube:glade:rest`, `cube:lake`, `cube:leave`, `cube:mine`, `cube:next`, `cube:paper`, `cube:prog`, `cube:room`, `cube:run`, `cube:secret`, `cube:sharpen`, `cube:shop`, `cube:smith`, `cube:trade`, `cube:water` |
 | `duel:` | 5 | `duel:card:buy`, `duel:help`, `duel:list`, `duel:menu`, `duel:top` |
 | `dungeon:` | 6 | `dungeon:enemies`, `dungeon:exit`, `dungeon:exit:cancel`, `dungeon:exit:confirm`, `dungeon:photos`, `dungeon:photos:clear` |
 | `enemy_field:` | 7 | `enemy_field:armor`, `enemy_field:attack`, `enemy_field:description`, `enemy_field:dodge`, `enemy_field:hp`, `enemy_field:image`, `enemy_field:reward_nm` |
@@ -768,7 +768,7 @@
 - `city:business`: `bot/handlers/locations.py:282`
 - `city:clans`: `bot/handlers/clans.py:97`
 - `city:countryside`: `bot/handlers/locations.py:302`
-- `city:dungeon`: `bot/handlers/dungeon.py:1008`
+- `city:dungeon`: `bot/handlers/dungeon.py:1113`
 - `city:library`: `bot/handlers/library.py:82`
 - `city:menu`: `bot/handlers/start.py:194`
 - `city:pilots`: `bot/handlers/pilots.py:102`
@@ -781,32 +781,39 @@
 - `clans:create_skip`: `bot/handlers/clans.py:898`
 - `clans:noop`: `bot/handlers/clans.py:684`
 - `clanshopadm:menu`: `bot/handlers/admin_shop_clan.py:103`
-- `contracts:list`: `bot/handlers/dungeon.py:837`
+- `contracts:list`: `bot/handlers/dungeon.py:942`
 - `create:cancel`: `bot/handlers/create_skip.py:41`
 - `create:skip`: `bot/handlers/create_skip.py:30`
-- `cube:enter`: `bot/handlers/cube.py:93`
-- `cube:fcreate`: `bot/handlers/cube.py:234`
-- `cube:fight`: `bot/handlers/cube.py:429`
-- `cube:forge`: `bot/handlers/cube.py:206`
-- `cube:glade:rest`: `bot/handlers/cube.py:669`
-- `cube:lake`: `bot/handlers/cube.py:622`
-- `cube:leave`: `bot/handlers/cube.py:647`
-- `cube:next`: `bot/handlers/cube.py:480`
-- `cube:paper`: `bot/handlers/cube.py:175`
-- `cube:prog`: `bot/handlers/cube.py:529`
-- `cube:room`: `bot/handlers/cube.py:416`
-- `cube:run`: `bot/handlers/cube.py:386`
-- `cube:secret`: `bot/handlers/cube.py:587`
-- `cube:shop`: `bot/handlers/cube.py:111`
+- `cube:enter`: `bot/handlers/cube.py:95`
+- `cube:fcreate`: `bot/handlers/cube.py:236`
+- `cube:fight`: `bot/handlers/cube.py:480`
+- `cube:flask`: `bot/handlers/cube.py:929`
+- `cube:forge`: `bot/handlers/cube.py:208`
+- `cube:glade:berries`: `bot/handlers/cube.py:1046`
+- `cube:glade:rest`: `bot/handlers/cube.py:1053`
+- `cube:lake`: `bot/handlers/cube.py:1002`
+- `cube:leave`: `bot/handlers/cube.py:1027`
+- `cube:mine`: `bot/handlers/cube.py:653`
+- `cube:next`: `bot/handlers/cube.py:738`
+- `cube:paper`: `bot/handlers/cube.py:177`
+- `cube:prog`: `bot/handlers/cube.py:848`
+- `cube:room`: `bot/handlers/cube.py:467`
+- `cube:run`: `bot/handlers/cube.py:432`
+- `cube:secret`: `bot/handlers/cube.py:910`
+- `cube:sharpen`: `bot/handlers/cube.py:711`
+- `cube:shop`: `bot/handlers/cube.py:113`
+- `cube:smith`: `bot/handlers/cube.py:687`
+- `cube:trade`: `bot/handlers/cube.py:700`
+- `cube:water`: `bot/handlers/cube.py:956`
 - `del_item:back`: `bot/handlers/admin.py:1962`
 - `duel:card:buy`: `bot/handlers/duel.py:230`
 - `duel:help`: `bot/handlers/duel.py:219`
 - `duel:list`: `bot/handlers/duel.py:262`
 - `duel:menu`: `bot/handlers/duel.py:213`
 - `duel:top`: `bot/handlers/duel.py:282`
-- `dungeon:exit`: `bot/handlers/dungeon.py:2736`
-- `dungeon:exit:cancel`: `bot/handlers/dungeon.py:2817`
-- `dungeon:exit:confirm`: `bot/handlers/dungeon.py:2779`
+- `dungeon:exit`: `bot/handlers/dungeon.py:2852`
+- `dungeon:exit:cancel`: `bot/handlers/dungeon.py:2933`
+- `dungeon:exit:confirm`: `bot/handlers/dungeon.py:2895`
 - `dungeon:photos`: `bot/handlers/admin.py:6482`
 - `dungeon:photos:clear`: `bot/handlers/admin.py:6526`
 - `enemy:fi`: `bot/handlers/admin.py:11329`
@@ -891,8 +898,8 @@
 - `loc:snowdef`: `bot/handlers/admin.py:10315`
 - `loc:storage_clear`: `bot/handlers/admin.py:10948`
 - `loc:storage_set`: `bot/handlers/admin.py:10910`
-- `logsite:back`: `bot/handlers/logging_site.py:483`
-- `logsite:enter`: `bot/handlers/logging_site.py:434`
+- `logsite:back`: `bot/handlers/logging_site.py:489`
+- `logsite:enter`: `bot/handlers/logging_site.py:440`
 - `lottery:menu`: `bot/handlers/lottery.py:59`
 - `mkt:confirm`: `bot/handlers/market_contracts.py:262`
 - `mkt:contracts`: `bot/handlers/market_contracts.py:57`
@@ -962,7 +969,7 @@
 - `report:menu`: `bot/handlers/reports.py:52`
 - `report:my_reports`: `bot/handlers/reports.py:404`
 - `report:submit`: `bot/handlers/reports.py:62`
-- `resv:recover`: `bot/handlers/dungeon.py:2549`
+- `resv:recover`: `bot/handlers/dungeon.py:2665`
 - `salary:choose`: `bot/handlers/admin.py:6297`
 - `salary:pay`: `bot/handlers/admin.py:6309`
 - `shop:catalog`: `bot/handlers/shop.py:276`
@@ -1116,30 +1123,34 @@
 - `clanshopadm:it:`: `bot/handlers/admin_shop_clan.py:257`
 - `clanshopadm:show:`: `bot/handlers/admin_shop_clan.py:383`
 - `confirm_del_photo:`: `bot/handlers/admin.py:926`
-- `contract:enter:\d+$`: `bot/handlers/dungeon.py:909`
-- `contract:enter:confirm:`: `bot/handlers/dungeon.py:949`
-- `contract:pick:`: `bot/handlers/dungeon.py:865`
-- `cube:buy:`: `bot/handlers/cube.py:693`
-- `cube:fdep:`: `bot/handlers/cube.py:214`
-- `cube_`: `bot/handlers/cube.py:376`; `bot/handlers/cube.py:435`; `bot/handlers/cube.py:486`
+- `contract:enter:\d+$`: `bot/handlers/dungeon.py:1014`
+- `contract:enter:confirm:`: `bot/handlers/dungeon.py:1054`
+- `contract:pick:`: `bot/handlers/dungeon.py:970`
+- `cube:buy:`: `bot/handlers/cube.py:1077`
+- `cube:fdep:`: `bot/handlers/cube.py:216`
+- `cube:pick:`: `bot/handlers/cube.py:818`
+- `cube:slot:`: `bot/handlers/cube.py:563`
+- `cube:slotok:`: `bot/handlers/cube.py:568`
+- `cube_`: `bot/handlers/cube.py:414`; `bot/handlers/cube.py:486`; `bot/handlers/cube.py:587`; `bot/handlers/cube.py:617`; `bot/handlers/cube.py:744`; `bot/handlers/cube.py:824`
 - `del_item:`: `bot/handlers/admin.py:1947`
 - `drinksel:`: `bot/handlers/admin.py:1579`
 - `duel:accept:`: `bot/handlers/duel.py:388`
-- `duel:atk:`: `bot/handlers/duel.py:525`
+- `duel:atk:`: `bot/handlers/duel.py:527`
 - `duel:cancel:`: `bot/handlers/duel.py:362`
 - `duel:decline:`: `bot/handlers/duel.py:374`
-- `duel:def:`: `bot/handlers/duel.py:540`
+- `duel:def:`: `bot/handlers/duel.py:542`
 - `duel:invite:`: `bot/handlers/duel.py:300`
 - `duel:leave:`: `bot/handlers/duel.py:447`
-- `dungeon:attack:`: `bot/handlers/dungeon.py:1462`
-- `dungeon:continue:`: `bot/handlers/dungeon.py:1237`
+- `dungeon:attack:`: `bot/handlers/dungeon.py:1567`
+- `dungeon:continue:`: `bot/handlers/dungeon.py:1342`
 - `dungeon:edit:`: `bot/handlers/admin.py:6419`
 - `dungeon:enemies`: `bot/handlers/admin.py:6717`
 - `dungeon:enemy:`: `bot/handlers/admin.py:6753`
-- `dungeon:escape:`: `bot/handlers/dungeon.py:2161`
-- `dungeon:firework:`: `bot/handlers/dungeon.py:1457`
+- `dungeon:escape:`: `bot/handlers/dungeon.py:2277`
+- `dungeon:firework:`: `bot/handlers/dungeon.py:1562`
 - `dungeon:photo_set:`: `bot/handlers/admin.py:6491`
-- `dungeon:use_slot:`: `bot/handlers/dungeon.py:1855`
+- `dungeon:use_slot:`: `bot/handlers/dungeon.py:1960`
+- `dungeon:use_slotok:`: `bot/handlers/dungeon.py:1965`
 - `eddrop:`: `bot/handlers/admin.py:7439`
 - `eddrop_del:`: `bot/handlers/admin.py:7525`
 - `eddrop_desc:`: `bot/handlers/admin.py:7597`
@@ -1186,7 +1197,7 @@
 - `eqpart:`: `bot/handlers/admin.py:1657`
 - `eqslot:[a-z0-9_]+$`: `bot/handlers/inventory.py:547`
 - `equnequip:[a-z0-9_]+$`: `bot/handlers/inventory.py:586`
-- `f:`: `bot/handlers/dungeon.py:2448`; `bot/handlers/fishing.py:741`
+- `f:`: `bot/handlers/dungeon.py:2564`; `bot/handlers/fishing.py:741`
 - `field:`: `bot/handlers/admin.py:2390`
 - `field:required_status`: `bot/handlers/admin.py:2104`
 - `field_req:`: `bot/handlers/admin.py:2137`
@@ -1218,8 +1229,8 @@
 - `fish:cast:\d+$`: `bot/handlers/fishing.py:656`
 - `fish:lake:\d+$`: `bot/handlers/fishing.py:583`
 - `fishbuy:`: `bot/handlers/shop.py:963`
-- `fishcatch:`: `bot/handlers/inventory.py:1502`
-- `fishgo:`: `bot/handlers/inventory.py:1753`
+- `fishcatch:`: `bot/handlers/inventory.py:1500`
+- `fishgo:`: `bot/handlers/inventory.py:1751`
 - `fishing:addfish:`: `bot/handlers/admin.py:8350`
 - `fishing:addlist:`: `bot/handlers/admin.py:8320`
 - `fishing:del:`: `bot/handlers/admin.py:8373`
@@ -1237,18 +1248,19 @@
 - `fishing_jx:new:`: `bot/handlers/admin.py:8103`
 - `fishing_jx:pick:`: `bot/handlers/admin.py:8055`
 - `fishing_jx:pool:`: `bot/handlers/admin.py:8026`
-- `fishmarket:`: `bot/handlers/inventory.py:1655`
+- `fishmarket:`: `bot/handlers/inventory.py:1653`
 - `fishoffer:`: `bot/handlers/shop.py:888`
-- `fishprice:`: `bot/handlers/inventory.py:1735`
-- `fishsell:`: `bot/handlers/inventory.py:1811`
-- `fishuse:`: `bot/handlers/inventory.py:1510`
+- `fishprice:`: `bot/handlers/inventory.py:1733`
+- `fishsell:`: `bot/handlers/inventory.py:1809`
+- `fishuse:`: `bot/handlers/inventory.py:1508`
 - `forest:add:`: `bot/handlers/admin.py:9147`
-- `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:505`
-- `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1304`
-- `forest:battle:hit:\d+$`: `bot/handlers/forest.py:1086`
-- `forest:berry:\d+:(glade|clearing)$`: `bot/handlers/forest.py:783`
+- `forest:area:\d+:(glade|clearing)$`: `bot/handlers/forest.py:507`
+- `forest:battle:flee:\d+$`: `bot/handlers/forest.py:1424`
+- `forest:battle:hit:\d+$`: `bot/handlers/forest.py:1093`
+- `forest:battle:potion(ok)?:potion[12]:\d+$`: `bot/handlers/forest.py:1311`
+- `forest:berry:\d+:(glade|clearing)$`: `bot/handlers/forest.py:785`
 - `forest:card:`: `bot/handlers/admin.py:9061`
-- `forest:cast:\d+(?::(glade|clearing))?$`: `bot/handlers/forest.py:589`
+- `forest:cast:\d+(?::(glade|clearing))?$`: `bot/handlers/forest.py:591`
 - `forest:del:`: `bot/handlers/admin.py:9166`
 - `forest:eseason:(glade|clearing):(all|winter|spring|summer|autumn)$`: `bot/handlers/admin.py:8773`
 - `forest:kind:`: `bot/handlers/admin.py:9075`
@@ -1300,27 +1312,27 @@
 - `hq:wingtake:`: `bot/handlers/hq.py:765`
 - `http`: `bot/handlers/library.py:362`
 - `inv_equip:`: `bot/handlers/inventory.py:869`
-- `inv_poison:`: `bot/handlers/inventory.py:1007`
-- `inv_poison_do:`: `bot/handlers/inventory.py:1034`
-- `inv_sell:`: `bot/handlers/inventory.py:1061`
-- `inv_sell_ask:`: `bot/handlers/inventory.py:1200`
-- `inv_sell_keep1:`: `bot/handlers/inventory.py:1081`
-- `inv_sell_ok:`: `bot/handlers/inventory.py:1222`
-- `inv_sellall:`: `bot/handlers/inventory.py:1071`
-- `inv_sellmore:`: `bot/handlers/inventory.py:1334`
+- `inv_poison:`: `bot/handlers/inventory.py:1005`
+- `inv_poison_do:`: `bot/handlers/inventory.py:1032`
+- `inv_sell:`: `bot/handlers/inventory.py:1059`
+- `inv_sell_ask:`: `bot/handlers/inventory.py:1198`
+- `inv_sell_keep1:`: `bot/handlers/inventory.py:1079`
+- `inv_sell_ok:`: `bot/handlers/inventory.py:1220`
+- `inv_sellall:`: `bot/handlers/inventory.py:1069`
+- `inv_sellmore:`: `bot/handlers/inventory.py:1332`
 - `inv_slot:`: `bot/handlers/inventory.py:923`
-- `inv_transfer:`: `bot/handlers/inventory.py:1852`
+- `inv_transfer:`: `bot/handlers/inventory.py:1850`
 - `inv_unequip:`: `bot/handlers/inventory.py:899`
-- `inv_unslot:`: `bot/handlers/inventory.py:961`
-- `inv_use:`: `bot/handlers/inventory.py:983`
+- `inv_unslot:`: `bot/handlers/inventory.py:960`
+- `inv_use:`: `bot/handlers/inventory.py:981`
 - `inventory:cat:[^:]+$`: `bot/handlers/inventory.py:649`
 - `invitem:`: `bot/handlers/inventory.py:862`
 - `itembuy:`: `bot/handlers/shop.py:1109`
-- `itemgo:`: `bot/handlers/inventory.py:1438`
-- `itemmarket:`: `bot/handlers/inventory.py:1342`
+- `itemgo:`: `bot/handlers/inventory.py:1436`
+- `itemmarket:`: `bot/handlers/inventory.py:1340`
 - `itemoffer:`: `bot/handlers/shop.py:1041`
-- `itemprice:`: `bot/handlers/inventory.py:1427`
-- `j:`: `bot/handlers/dungeon.py:2512`; `bot/handlers/fishing.py:809`
+- `itemprice:`: `bot/handlers/inventory.py:1425`
+- `j:`: `bot/handlers/dungeon.py:2628`; `bot/handlers/fishing.py:809`
 - `kgb:arch:`: `bot/handlers/kgb.py:296`
 - `kgb:archcard:`: `bot/handlers/kgb.py:325`
 - `kgb:go:`: `bot/handlers/kgb.py:376`
@@ -1358,37 +1370,40 @@
 - `location:enter:`: `bot/handlers/locations.py:125`
 - `location:preview:`: `bot/handlers/locations.py:43`
 - `locstat:`: `bot/handlers/admin.py:6066`
-- `logsite:artel:\d+$`: `bot/handlers/logging_site.py:770`
-- `logsite:artel_accept:\d+$`: `bot/handlers/logging_site.py:798`
-- `logsite:artel_turn:\d+$`: `bot/handlers/logging_site.py:829`
-- `logsite:axe:\d+$`: `bot/handlers/logging_site.py:845`
-- `logsite:axe_accept:\d+$`: `bot/handlers/logging_site.py:872`
-- `logsite:axe_turn:\d+$`: `bot/handlers/logging_site.py:904`
-- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1298`
-- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:1071`
-- `logsite:chop:\d+$`: `bot/handlers/logging_site.py:491`
-- `logsite:fire:(1|all):\d+$`: `bot/handlers/logging_site.py:920`
-- `logsite:menu:\d+$`: `bot/handlers/logging_site.py:476`
-- `logsite:mill:\d+$`: `bot/handlers/logging_site.py:639`
-- `logsite:plank:(1|all):\d+$`: `bot/handlers/logging_site.py:696`
+- `logsite:artel:\d+$`: `bot/handlers/logging_site.py:776`
+- `logsite:artel_accept:\d+$`: `bot/handlers/logging_site.py:804`
+- `logsite:artel_turn:\d+$`: `bot/handlers/logging_site.py:835`
+- `logsite:axe:\d+$`: `bot/handlers/logging_site.py:851`
+- `logsite:axe_accept:\d+$`: `bot/handlers/logging_site.py:878`
+- `logsite:axe_turn:\d+$`: `bot/handlers/logging_site.py:910`
+- `logsite:battle:flee:\d+$`: `bot/handlers/logging_site.py:1399`
+- `logsite:battle:hit:\d+$`: `bot/handlers/logging_site.py:1078`
+- `logsite:battle:potion(ok)?:potion[12]:\d+$`: `bot/handlers/logging_site.py:1305`
+- `logsite:chop:\d+$`: `bot/handlers/logging_site.py:497`
+- `logsite:fire:(1|all):\d+$`: `bot/handlers/logging_site.py:926`
+- `logsite:menu:\d+$`: `bot/handlers/logging_site.py:482`
+- `logsite:mill:\d+$`: `bot/handlers/logging_site.py:645`
+- `logsite:plank:(1|all):\d+$`: `bot/handlers/logging_site.py:702`
 - `lootonly:`: `bot/handlers/admin.py:1799`
 - `lottery:buy:`: `bot/handlers/lottery.py:68`
 - `marketok:`: `bot/handlers/admin.py:1777`
-- `mine:battle:flee:\d+$`: `bot/handlers/mine.py:955`
-- `mine:battle:hit:\d+$`: `bot/handlers/mine.py:788`
-- `mine:deeper:\d+$`: `bot/handlers/mine.py:462`
-- `mine:dig2:\d+$`: `bot/handlers/mine.py:499`
-- `mine:dig:\d+$`: `bot/handlers/mine.py:575`
-- `mine:l3:\d+$`: `bot/handlers/mine.py:481`
-- `mine:level:\d+$`: `bot/handlers/mine.py:396`
-- `mine:menu:\d+$`: `bot/handlers/mine.py:389`
+- `mine:battle:flee:\d+$`: `bot/handlers/mine.py:1069`
+- `mine:battle:hit:\d+$`: `bot/handlers/mine.py:795`
+- `mine:battle:potion(ok)?:potion[12]:\d+$`: `bot/handlers/mine.py:962`
+- `mine:deeper:\d+$`: `bot/handlers/mine.py:468`
+- `mine:dig2:\d+$`: `bot/handlers/mine.py:505`
+- `mine:dig:\d+$`: `bot/handlers/mine.py:581`
+- `mine:l3:\d+$`: `bot/handlers/mine.py:487`
+- `mine:level:\d+$`: `bot/handlers/mine.py:402`
+- `mine:menu:\d+$`: `bot/handlers/mine.py:395`
 - `mkt:cancel:\d+$`: `bot/handlers/market_contracts.py:148`
 - `mkt:close:\d+$`: `bot/handlers/market_contracts.py:137`
 - `mkt:newcat:[^:]+:\d+$`: `bot/handlers/market_contracts.py:178`
 - `mkt:pick:\d+$`: `bot/handlers/market_contracts.py:206`
 - `mkt:view:\d+$`: `bot/handlers/market_contracts.py:103`
-- `mollusk:flee:\d+$`: `bot/handlers/dungeon.py:585`
-- `mollusk:hit:\d+$`: `bot/handlers/dungeon.py:458`
+- `mollusk:flee:\d+$`: `bot/handlers/dungeon.py:690`
+- `mollusk:hit:\d+$`: `bot/handlers/dungeon.py:563`
+- `mollusk:potion(ok)?:potion[12]:\d+$`: `bot/handlers/dungeon.py:464`
 - `mvd:arch:`: `bot/handlers/mvd.py:95`
 - `mvd:archive:`: `bot/handlers/mvd.py:45`
 - `news:(?:off|(?:dis)?allow:-?\d+|chat:-?\d+:-?\d+|topic:-?\d+:-?\d+)$`: `bot/handlers/admin.py:3575`
@@ -1463,16 +1478,16 @@
 - `rep_rej_view:`: `bot/handlers/admin.py:5203`
 - `report:my:`: `bot/handlers/reports.py:399`
 - `report:view:`: `bot/handlers/reports.py:411`
-- `resv:bait:\d+$`: `bot/handlers/dungeon.py:2276`
-- `resv:bait:set:\d+:[a-z]+$`: `bot/handlers/dungeon.py:2317`
-- `resv:cast:\d+$`: `bot/handlers/dungeon.py:2336`
-- `resv:deeper:\d+$`: `bot/handlers/dungeon.py:2578`
-- `resv:enter:\d+$`: `bot/handlers/dungeon.py:2238`
-- `resv:eq:\d+$`: `bot/handlers/dungeon.py:2611`
-- `resv:eqclear:[a-z0-9_]+:\d+$`: `bot/handlers/dungeon.py:2713`
-- `resv:eqset:[a-z0-9_]+:\d+:\d+$`: `bot/handlers/dungeon.py:2690`
-- `resv:eqslot:[a-z0-9_]+:\d+$`: `bot/handlers/dungeon.py:2644`
-- `resv:menu:\d+$`: `bot/handlers/dungeon.py:2262`
+- `resv:bait:\d+$`: `bot/handlers/dungeon.py:2392`
+- `resv:bait:set:\d+:[a-z]+$`: `bot/handlers/dungeon.py:2433`
+- `resv:cast:\d+$`: `bot/handlers/dungeon.py:2452`
+- `resv:deeper:\d+$`: `bot/handlers/dungeon.py:2694`
+- `resv:enter:\d+$`: `bot/handlers/dungeon.py:2354`
+- `resv:eq:\d+$`: `bot/handlers/dungeon.py:2727`
+- `resv:eqclear:[a-z0-9_]+:\d+$`: `bot/handlers/dungeon.py:2829`
+- `resv:eqset:[a-z0-9_]+:\d+:\d+$`: `bot/handlers/dungeon.py:2806`
+- `resv:eqslot:[a-z0-9_]+:\d+$`: `bot/handlers/dungeon.py:2760`
+- `resv:menu:\d+$`: `bot/handlers/dungeon.py:2378`
 - `roldo:`: `bot/handlers/admin.py:3401`
 - `role:`: `bot/handlers/admin.py:3488`
 - `rolop:`: `bot/handlers/admin.py:3439`
@@ -1510,7 +1525,7 @@
 - `wall:page:\d+$`: `bot/handlers/wall.py:159`
 - `weff:`: `bot/handlers/admin.py:1670`
 - `wing_set:`: `bot/handlers/admin.py:901`
-- `Испорченн`: `bot/handlers/dungeon.py:2068`
+- `Испорченн`: `bot/handlers/dungeon.py:2184`
 - `⛔`: `bot/handlers/wall.py:179`
 
 ## 4. ⚠️ Возможные конфликты
