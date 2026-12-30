@@ -40,7 +40,7 @@ def _shop_items() -> tuple:
         (config.KNIGHTS_KEY_NAME, config.KNIGHTS_KEY_PRICE),
         (config.KNIGHTS_PROGRAMMATOR_NAME, config.CUBE_PROGRAMMATOR_PRICE),
         (config.OMS_FLASK_NAME, config.OMS_FLASK_PRICE),
-    )
+    ) + tuple(config.PRECEPTOR_SHOP_PRICES)
 
 
 def _level_rank(level: str) -> int:
@@ -545,6 +545,20 @@ async def _cube_round(cb: CallbackQuery, uid: int, run: dict, enemy: dict, bonus
     if ehp <= 0:
         fields["enemy_key"] = CUBE_DONE
         fields["enemy_bleed"] = 0
+        from utils import cube_loot
+        got = []
+        for name, qty, once in cube_loot.roll_loot(run["enemy_key"]):
+            if once and await db.cube_unique_claimed(uid, name):
+                continue
+            item = await db.get_item_by_name(name)
+            if not item:
+                continue
+            await db.add_inventory_item(uid, item["id"], qty)
+            if once:
+                await db.cube_unique_mark(uid, name)
+            got.append(name)
+        if got:
+            notes.append(_LT("cube.run.loot_got", items=", ".join(f"«{n}»" for n in got)))
         room_type = json.loads(run["types"])[int(run["pos"])]
         if room_type == "sub_boss":
             fields["sub_boss_defeated"] = 1
@@ -594,7 +608,7 @@ async def _cube_slot_flow(cb: CallbackQuery, confirmed: bool):
             return
         await cb.answer()
         await _cube_round(cb, uid, run, enemy, bonus_dmg=int(item["dmg"]),
-                          notes=[_LT("cube.run.firework", dmg=item["dmg"])])
+                          notes=[_LT("cube.run.firework", name=item["name"], dmg=item["dmg"])])
         return
     if int(item["heal"]) <= 0:
         await cb.answer(_LT("cube.alert.slot_noeffect"), show_alert=True)

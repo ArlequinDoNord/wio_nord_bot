@@ -10493,10 +10493,10 @@ async def cube_loadout_snapshot(user_id: int) -> list:
         result.append({"slot": slot, "id": int(row["id"]), "name": row["name"], "heal": int(row["heal"] or 0)})
     iid = (await get_equipment(user_id)).get("weapon_aux")
     if iid:
-        firework = await get_item(iid)
-        if firework and firework["name"] == config.NEWYEAR_FIREWORK_NAME:
-            result.append({"slot": "firework", "id": int(firework["id"]), "name": firework["name"],
-                           "heal": 0, "dmg": config.NEWYEAR_FIREWORK_DMG})
+        aux = await get_item(iid)
+        if aux and aux["name"] in config.NEWYEAR_AUX_CONSUMABLES:
+            result.append({"slot": "firework", "id": int(aux["id"]), "name": aux["name"],
+                           "heal": 0, "dmg": config.NEWYEAR_AUX_CONSUMABLES[aux["name"]]})
     return result
 
 
@@ -17125,6 +17125,79 @@ async def ensure_cube_items() -> int:
         await update_item(item_id, is_available=0, market_ok=0)
         added += 1
     return added
+
+
+async def ensure_cube_loot_items() -> int:
+    """Предметы лута врагов куба, которых ещё нет в базе (игрушки, осколки, детали, сфера, игла, лопатка).
+    Создаются скрытыми (is_available = 0). Уже существующие предметы (ключ, руда, костяника, сет) не трогает."""
+    conn = await get_db()
+    specs = [
+        ("Снежный мандарин", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Морозный колокольчик", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Застывший огонёк", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Искрящаяся сосулька", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Парящий ворон", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Башня оплота", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Снежный пик", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Маленький осколок изначального льда", "resource", "Осколок льда, из которого родилось всё, что стоит в Покрове."),
+        ("Страница древней книги", "resource", "Пожелтевшая страница, исписанная неизвестным шрифтом."),
+        ("Бутылёк с чернилами", "resource", "Чернила, которые не высыхают."),
+        ("Писчее перо", "resource", "Перо с тяжёлым наконечником."),
+        ("Кусок пушистой искрящейся шерсти", "resource", "Шерсть йольского кота, искрит в темноте."),
+        ("Коготь", "resource", "Коготь йольского кота."),
+        ("Главная шестерня", "resource", "Деталь сбившегося хронометра."),
+        ("Древняя пружина", "resource", "Деталь сбившегося хронометра."),
+        ("Ёмкость с густым маслом", "resource", "Деталь сбившегося хронометра."),
+        ("Управляющий контур", "resource", "Деталь сбившегося хронометра."),
+        ("Древняя батарея", "resource", "Деталь сбившегося хронометра."),
+        ("Морозная пыль севера", "resource", "Пыль, которую оставляют враги куба."),
+        ("Странная нить", "resource", "Нить неизвестного происхождения."),
+        ("Обрывок страницы", "resource", "Кусок страницы из куба."),
+        ("Долговой мешок", "resource", "Мешок Крампуса, полный долговых расписок."),
+        ("Эссенция расслоения", "resource", "Редкая эссенция, которую отдал Мятежный Магистр."),
+        ("Загадочная сфера непонятной природы", "special", "Загадочная сфера тёмного льда. Непонятно, зачем она нужна."),
+    ]
+    added = 0
+    for name, category, desc in specs:
+        cursor = await conn.execute("SELECT id FROM items WHERE name = ?", (name,))
+        if await cursor.fetchone() is None:
+            item_id = await add_item(name=name, description=desc, price=0, sell_price=0, rarity=2,
+                                     category=category, stock=-1, added_by=0, ap_cost=0, damage=0, heal=0)
+            await update_item(item_id, is_available=0)
+            added += 1
+    cursor = await conn.execute("SELECT id FROM items WHERE name = ?", ("Саперная лопатка специальная",))
+    if await cursor.fetchone() is None:
+        item_id = await add_item(name="Саперная лопатка специальная", description="СЛС: урон 4, без бонусов.",
+                                 price=0, sell_price=0, rarity=2, category="weapon", stock=-1, added_by=0,
+                                 ap_cost=0, damage=4, heal=0)
+        await update_item(item_id, is_available=0)
+        added += 1
+    cursor = await conn.execute("SELECT id FROM items WHERE name = ?", ("Игла признания",))
+    if await cursor.fetchone() is None:
+        item_id = await add_item(name="Игла признания",
+                                 description="Метательный кинжал для вспомогательного слота. Урон 3, без эффектов, тратится.",
+                                 price=0, sell_price=0, rarity=3, category="equipment", stock=-1, added_by=0,
+                                 ap_cost=0, damage=3, heal=0)
+        await update_item(item_id, is_available=0, equip_slot="weapon_aux")
+        added += 1
+    return added
+
+
+async def cube_unique_claimed(user_id: int, item_name: str) -> bool:
+    """Был ли предмет «один раз на пилота» уже выдан (таблица cube_unique_drops)."""
+    conn = await get_db()
+    await conn.execute("CREATE TABLE IF NOT EXISTS cube_unique_drops (user_id INTEGER NOT NULL, "
+                       "item_name TEXT NOT NULL, PRIMARY KEY (user_id, item_name))")
+    cursor = await conn.execute("SELECT 1 FROM cube_unique_drops WHERE user_id = ? AND item_name = ?",
+                                (user_id, item_name))
+    return await cursor.fetchone() is not None
+
+
+async def cube_unique_mark(user_id: int, item_name: str):
+    conn = await get_db()
+    await conn.execute("INSERT OR IGNORE INTO cube_unique_drops (user_id, item_name) VALUES (?, ?)",
+                       (user_id, item_name))
+    await conn.commit()
 
 
 async def ensure_newyear_gift_items():

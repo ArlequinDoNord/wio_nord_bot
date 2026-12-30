@@ -3,14 +3,14 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2026-12-29.
+> Дата генерации: 2026-12-30.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
 
-Таблиц в схеме (после `init_db()`): **132**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **138**; индексов (включая автоиндексы PK/UNIQUE): **90**.
+Таблиц в схеме (после `init_db()`): **132**; уникальных `CREATE TABLE IF NOT EXISTS` в `database/db.py`: **139**; индексов (включая автоиндексы PK/UNIQUE): **90**.
 
-Не входят в `init_db()` (6): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
+Не входят в `init_db()` (7): создаются отдельными функциями `database/db.py` при старте, в схеме временной базы их нет: `cube_unique_drops`, `fines`, `fire_cook_crafts`, `fire_souvenirs`, `fire_tree_ledger`, `fire_tree_talisman`, `forest_berry_zone`.
 
 ## Таблицы
 

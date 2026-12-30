@@ -170,7 +170,7 @@ WEAPON_EFFECT_EMOJI = {
 }
 from config import (BOSS_PHASE2_DMG_MULT, BOSS_PHASE2_HP_PCT,  # noqa: E402
                     ELECTRIC_BONUS_DMG, ELECTRIC_DODGE_DOWN, ELECTRIC_TICKS,
-                    NEWYEAR_FIREWORK_DMG, NEWYEAR_FIREWORK_NAME)
+                    NEWYEAR_AUX_CONSUMABLES)
 
 
 def _weapon_label(kind: str) -> str:
@@ -205,13 +205,13 @@ async def _firework_slot(user_id: int):
     if not iid:
         return None
     item = await get_item(iid)
-    if not item or item['name'] != NEWYEAR_FIREWORK_NAME:
+    if not item or item['name'] not in NEWYEAR_AUX_CONSUMABLES:
         return None
     inv = await get_inventory_item(user_id, iid)
     qty = int(inv['quantity'] or 0) if inv else 0
     if qty <= 0:
         return None
-    return {'name': item['name'], 'quantity': qty, 'id': iid}
+    return {'name': item['name'], 'quantity': qty, 'id': iid, 'dmg': NEWYEAR_AUX_CONSUMABLES[item['name']]}
 
 
 async def _take_firework(user_id: int) -> bool:
@@ -761,7 +761,7 @@ def dungeon_combat_keyboard(enemy_id: int, slot_items: list = None, step: int = 
     for slot, row in (slot_items or []):
         if slot == 'firework':
             buttons.append([InlineKeyboardButton(
-                text=_LT("dungeon.btn.firework", qty=row['quantity']),
+                text=_LT("dungeon.btn.firework", name=row['name'], qty=row['quantity']),
                 callback_data=f"dungeon:firework:{enemy_id}:{step}")])
             continue
         buttons.append([InlineKeyboardButton(text=_slot_button_label(row), callback_data=f"dungeon:use_slot:{slot}:{step}")])
@@ -777,7 +777,7 @@ def dungeon_boss_keyboard(boss_id: int, slot_items: list = None, step: int = 0):
     for slot, row in (slot_items or []):
         if slot == 'firework':
             buttons.append([InlineKeyboardButton(
-                text=_LT("dungeon.btn.firework", qty=row['quantity']),
+                text=_LT("dungeon.btn.firework", name=row['name'], qty=row['quantity']),
                 callback_data=f"dungeon:firework:{boss_id}:{step}")])
             continue
         buttons.append([InlineKeyboardButton(text=_slot_button_label(row), callback_data=f"dungeon:use_slot:{slot}:{step}")])
@@ -1682,13 +1682,15 @@ async def dungeon_attack(callback: CallbackQuery, state: FSMContext, bot: Bot, f
 
     fw_line = ""
     if firework:
+        firework_slot = await _firework_slot(user_id)
+        firework_name, firework_dmg = (firework_slot['name'], firework_slot['dmg']) if firework_slot else ("", 0)
         if not await _take_firework(user_id):
             await callback.message.answer(_LT("dungeon.alert.no_firework"))
             return
         hp_before_fw = current_enemy_hp
-        current_enemy_hp = max(0, current_enemy_hp - NEWYEAR_FIREWORK_DMG)
+        current_enemy_hp = max(0, current_enemy_hp - firework_dmg)
         cf['dealt'] += hp_before_fw - current_enemy_hp
-        fw_line = _LT("dungeon.fight.firework", dmg=hp_before_fw - current_enemy_hp) + "\n"
+        fw_line = _LT("dungeon.fight.firework", name=firework_name, dmg=hp_before_fw - current_enemy_hp) + "\n"
 
     hp_before_hit = current_enemy_hp
     current_enemy_hp = max(0, current_enemy_hp - damage_to_enemy)

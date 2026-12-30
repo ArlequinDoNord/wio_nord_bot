@@ -4938,9 +4938,9 @@
 
 ### cube.run.firework
 
-- ТЕКУЩИЙ RU: `"Фейерверк: +{dmg} урона в этот ход."`
+- ТЕКУЩИЙ RU: `"{name}: +{dmg} урона в этот ход."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Firework: +{dmg} damage this turn."`
+- ТЕКУЩИЙ EN: `"{name}: +{dmg} damage this turn."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -5037,6 +5037,14 @@
 - ТЕКУЩИЙ RU: `"В слотах зелий пусто: в забег ничего не взято."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"Potion slots were empty: nothing taken into the run."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.loot_got
+
+- ТЕКУЩИЙ RU: `"Добыча: {items}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Loot: {items}."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -6050,9 +6058,9 @@
 
 ### dungeon.btn.firework
 
-- ТЕКУЩИЙ RU: `"🎆 Фейерверк ({qty})"`
+- ТЕКУЩИЙ RU: `"🎆 {name} ({qty})"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🎆 Firework ({qty})"`
+- ТЕКУЩИЙ EN: `"🎆 {name} ({qty})"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -6258,9 +6266,9 @@
 
 ### dungeon.fight.firework
 
-- ТЕКУЩИЙ RU: `"🎆 Фейерверк: дополнительный удар, −{dmg} HP врагу."`
+- ТЕКУЩИЙ RU: `"🎆 {name}: дополнительный удар, −{dmg} HP врагу."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🎆 Firework: an extra strike, −{dmg} HP to the enemy."`
+- ТЕКУЩИЙ EN: `"🎆 {name}: an extra strike, −{dmg} HP to the enemy."`
 - ✏️ НОВЫЙ EN:
 
 

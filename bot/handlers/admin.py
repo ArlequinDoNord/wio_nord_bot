@@ -11229,6 +11229,8 @@ def _enemy_loc_title(src: str, loc: str) -> str:
         return ENEMY_SOURCE_TITLES[ENEMY_SRC_LOGGING]
     if src == ENEMY_SRC_FIRELAB:
         return ENEMY_SOURCE_TITLES[ENEMY_SRC_FIRELAB]
+    if src == ENEMY_SRC_NEWYEAR and loc == "cube":
+        return "❄️ Ледяной куб"
     if src == ENEMY_SRC_NEWYEAR:
         return ENEMY_SOURCE_TITLES[ENEMY_SRC_NEWYEAR]
     return FISHING_SPOT_TITLES.get(loc, f"🎣 Рыбалка: {loc}")
@@ -11278,11 +11280,16 @@ async def _admin_enemies_root(callback: CallbackQuery):
     rows.append([InlineKeyboardButton(
         text="🎃 Огненный Круговорот",
         callback_data=_enemy_list_cb(ENEMY_SRC_FIRELAB, 'firelab'))])
-    newyear_enemies = await get_source_enemies(ENEMY_SRC_NEWYEAR)
-    lines.append(f"\n❄️ Новогодний ивент — врагов: {len(newyear_enemies)}")
+    newyear_enemies = await get_source_enemies(ENEMY_SRC_NEWYEAR, spot='newyear')
+    lines.append(f"\n🎄 Новогодний ивент — врагов: {len(newyear_enemies)}")
     rows.append([InlineKeyboardButton(
-        text="❄️ Новогодний ивент",
+        text="🎄 Новогодний ивент",
         callback_data=_enemy_list_cb(ENEMY_SRC_NEWYEAR, 'newyear'))])
+    cube_enemies = await get_source_enemies(ENEMY_SRC_NEWYEAR, spot='cube')
+    lines.append(f"\n❄️ Ледяной куб — врагов: {len(cube_enemies)}")
+    rows.append([InlineKeyboardButton(
+        text="❄️ Ледяной куб",
+        callback_data=_enemy_list_cb(ENEMY_SRC_NEWYEAR, 'cube'))])
     rows.append([InlineKeyboardButton(text="🔙 В админ-панель", callback_data="admin:menu")])
     await callback.message.edit_text("".join(lines),
                                      reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
