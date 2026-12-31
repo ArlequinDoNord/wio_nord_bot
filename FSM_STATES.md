@@ -900,7 +900,7 @@
 - `loc:storage_set`: `bot/handlers/admin.py:10910`
 - `logsite:back`: `bot/handlers/logging_site.py:489`
 - `logsite:enter`: `bot/handlers/logging_site.py:440`
-- `lottery:menu`: `bot/handlers/lottery.py:59`
+- `lottery:menu`: `bot/handlers/lottery.py:81`
 - `mkt:confirm`: `bot/handlers/market_contracts.py:262`
 - `mkt:contracts`: `bot/handlers/market_contracts.py:57`
 - `mkt:mine`: `bot/handlers/market_contracts.py:81`
@@ -1385,7 +1385,7 @@
 - `logsite:mill:\d+$`: `bot/handlers/logging_site.py:645`
 - `logsite:plank:(1|all):\d+$`: `bot/handlers/logging_site.py:702`
 - `lootonly:`: `bot/handlers/admin.py:1799`
-- `lottery:buy:`: `bot/handlers/lottery.py:68`
+- `lottery:buy:`: `bot/handlers/lottery.py:90`
 - `marketok:`: `bot/handlers/admin.py:1777`
 - `mine:battle:flee:\d+$`: `bot/handlers/mine.py:1069`
 - `mine:battle:hit:\d+$`: `bot/handlers/mine.py:795`

@@ -1355,6 +1355,8 @@ STRINGS = {
     "newyear.gift.not_active": {"ru": "Подарок доступен только во время новогоднего ивента.",
                                 "en": "The gift is only available during the New Year event."},
     "newyear.gift.tourist": {"ru": "Подарок доступен только пилотам.", "en": "The gift is for pilots only."},
+    "lottery.notify.win": {"ru": "🎟 Розыгрыш новогодней лотереи! Твой билет №{number} выиграл {prize} НМ — деньги уже на балансе. В следующих розыгрышах ты не участвуешь.",
+                           "en": "🎟 New Year lottery draw! Your ticket #{number} won {prize} NM — the money is already on your balance. You don't take part in the next draws."},
     "lottery.btn.city": {"ru": "🎟 Новогодняя лотерея", "en": "🎟 New Year lottery"},
     "lottery.menu.head": {"ru": "🎟 НОВОГОДНЯЯ ЛОТЕРЕЯ\n\nБилет: {price} НМ. Номера присваиваются по порядку, тираж не ограничен.\nУ тебя НМ: {balance}.",
                           "en": "🎟 NEW YEAR LOTTERY\n\nTicket: {price} NM. Numbers are assigned in order, no draw limit.\nYour NM: {balance}."},

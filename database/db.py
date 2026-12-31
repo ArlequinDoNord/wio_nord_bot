@@ -1702,6 +1702,9 @@ async def init_db():
         "CREATE TABLE IF NOT EXISTS lottery_tickets ("
         "number INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, bought_at TEXT NOT NULL)")
     await conn.execute(
+        "CREATE TABLE IF NOT EXISTS lottery_winners ("
+        "user_id INTEGER PRIMARY KEY, number INTEGER NOT NULL, prize INTEGER NOT NULL, draw_at TEXT NOT NULL)")
+    await conn.execute(
         "CREATE TABLE IF NOT EXISTS newyear_enemies ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT, spot TEXT DEFAULT 'newyear', "
         "name TEXT NOT NULL, hp INTEGER DEFAULT 30, dmg_min INTEGER DEFAULT 5, dmg_max INTEGER DEFAULT 9, "
@@ -17530,15 +17533,41 @@ async def lottery_sold_numbers() -> list:
     return [int(r["number"]) for r in await cur.fetchall()]
 
 
-async def lottery_draw(grand: int = 1, small: int = 2, rng=None) -> dict:
-    """Розыгрыш среди проданных номеров: {'grand': [...], 'small': [...]} без повторов.
-    Призы и правило «билет не выигрывает дважды» — решает владелец перед розыгрышем."""
+async def lottery_draw_done() -> bool:
+    """Розыгрыш уже проведён (есть хотя бы один победитель в lottery_winners)."""
+    conn = await get_db()
+    cursor = await conn.execute("SELECT 1 FROM lottery_winners LIMIT 1")
+    return await cursor.fetchone() is not None
+
+
+async def lottery_draw(prizes=None, rng=None) -> list:
+    """Розыгрыш среди билетов пилотов, которые ещё не выигрывали: [(номер, user_id, приз)].
+
+    Призы разыгрываются по порядку (от крупного к мелкому). Выигравший пилот выбывает из этого
+    и всех следующих розыгрышей вместе со всеми своими билетами. Победители пишутся в lottery_winners.
+    """
     import random
+    from datetime import datetime, timezone
     rng = rng or random
-    pool = await lottery_sold_numbers()
-    need = grand + small
-    picked = rng.sample(pool, min(need, len(pool)))
-    return {"grand": picked[:grand], "small": picked[grand:]}
+    prizes = list(config.LOTTERY_PRIZES if prizes is None else prizes)
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT number, user_id FROM lottery_tickets "
+        "WHERE user_id NOT IN (SELECT user_id FROM lottery_winners) ORDER BY number")
+    tickets = [(int(r["number"]), int(r["user_id"])) for r in await cursor.fetchall()]
+    result = []
+    draw_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    for prize in prizes:
+        if not tickets:
+            break
+        number, uid = rng.choice(tickets)
+        result.append((number, uid, prize))
+        tickets = [(n, u) for n, u in tickets if u != uid]
+        await conn.execute(
+            "INSERT INTO lottery_winners (user_id, number, prize, draw_at) VALUES (?, ?, ?, ?)",
+            (uid, number, prize, draw_at))
+    await conn.commit()
+    return result
 
 
 async def ensure_dungeon_enemy_drops():

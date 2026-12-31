@@ -334,6 +334,23 @@ async def _catchup_daily_core(bot: Bot, now: datetime = None) -> bool:
         return False
 
 
+async def lottery_draw_job(bot: Bot):
+    """Розыгрыш новогодней лотереи в LOTTERY_DRAW_AT_MSK. Если бот был выключен в это время —
+    проводит сразу при старте (run_lottery_draw защищён от повтора)."""
+    from bot.handlers.lottery import run_lottery_draw
+    from config import LOTTERY_DRAW_AT_MSK
+    target = datetime(*LOTTERY_DRAW_AT_MSK, tzinfo=MSK)
+    wait = (target - datetime.now(MSK)).total_seconds()
+    if wait > 0:
+        logger.info(f"Лотерея: розыгрыш в {target:%d.%m %H:%M} МСК, через {wait / 3600:.1f} ч")
+        await asyncio.sleep(wait)
+    try:
+        winners = await run_lottery_draw(bot)
+        logger.info(f"Лотерея: розыгрыш проведён, победителей {len(winners)}")
+    except Exception as e:
+        logger.error(f"Ошибка розыгрыша лотереи: {e}", exc_info=True)
+
+
 async def scheduled_jobs(bot: Bot):
     await _catchup_daily_core(bot)
     while True:
@@ -892,6 +909,7 @@ async def main():
         logger.warning(f"Оповещение о новой версии не отправлено: {e}")
 
     job_task = asyncio.create_task(scheduled_jobs(bot))
+    lottery_task = asyncio.create_task(lottery_draw_job(bot))
 
     try:
         await dp.start_polling(bot, skip_updates=True)

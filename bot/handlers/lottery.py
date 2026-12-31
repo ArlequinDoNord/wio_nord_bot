@@ -2,8 +2,10 @@
 """Новогодняя лотерея (A4, см. PLAN.md): билеты за 35 НМ, номера по порядку.
 
 Кнопка «🎟 Новогодняя лотерея» в городе видна пилотам в окне ивента (хранителю — в предпросмотре).
-Деньги уходят в казну. Розыгрыш в конце праздника — отдельным шагом (db.lottery_draw).
+Деньги за билеты уходят в казну, призы розыгрыша (10.01, run_lottery_draw) выплачиваются из неё.
 """
+
+import logging
 
 import config
 import database.db as db
@@ -13,8 +15,28 @@ from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardBut
 from utils.localization import t as _LT
 
 router = Router()
+logger = logging.getLogger(__name__)
 
 _SHOW_LAST = 20
+
+
+async def run_lottery_draw(bot) -> list:
+    """Проводит розыгрыш один раз: призы выплачиваются из казны, победителям уходит сообщение.
+    Повторный вызов — пусто. Приз, который казна не смогла выплатить, в логе (ключ не теряется)."""
+    from utils.notify import notify_user_t
+    if await db.lottery_draw_done():
+        return []
+    winners = await db.lottery_draw()
+    for number, uid, prize in winners:
+        paid = await db.pay_player_from_treasury(uid, prize, "lottery_prize", f"Лотерея: билет №{number}")
+        if not paid:
+            logger.error(f"Лотерея: казна не выплатила приз {prize} НМ (билет №{number}, пилот {uid})")
+            continue
+        try:
+            await notify_user_t(bot, uid, "lottery.notify.win", number=number, prize=prize)
+        except Exception:
+            pass
+    return winners
 
 
 async def lottery_visible_for(user_id: int) -> bool:

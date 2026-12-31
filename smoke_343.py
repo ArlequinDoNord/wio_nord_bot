@@ -79,10 +79,10 @@ async def run():
 
     sold = await db.lottery_sold_numbers()
     check("продано 4 номера", len(sold) == 4, f"sold={sold}")
-    draw = await db.lottery_draw(grand=1, small=2, rng=random.Random(7))
-    picked = draw["grand"] + draw["small"]
+    draw = await db.lottery_draw(prizes=(1500, 1000, 500), rng=random.Random(7))
+    picked = [n for n, _, _ in draw]
     check("розыгрыш — только проданные номера", set(picked) <= set(sold))
-    check("розыгрыш — без повторов", len(set(picked)) == len(picked) == 3)
+    check("один пилот с билетами — один выигрыш за розыгрыш", len(draw) == 1, f"draw={draw}")
 
     orig_visible = db.newyear_event_visible
     try:

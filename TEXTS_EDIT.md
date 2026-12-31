@@ -10336,6 +10336,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### lottery.notify.win
+
+- ТЕКУЩИЙ RU: `"🎟 Розыгрыш новогодней лотереи! Твой билет №{number} выиграл {prize} НМ — деньги уже на балансе. В следующих розыгрышах ты не участвуешь."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎟 New Year lottery draw! Your ticket #{number} won {prize} NM — the money is already on your balance. You don't take part in the next draws."`
+- ✏️ НОВЫЙ EN:
+
+
 ### lottery.numbers.list
 
 - ТЕКУЩИЙ RU: `"Твои билеты ({count}): {numbers}"`
