@@ -351,6 +351,24 @@ async def lottery_draw_job(bot: Bot):
         logger.error(f"Ошибка розыгрыша лотереи: {e}", exc_info=True)
 
 
+async def newyear_start_job(bot: Bot):
+    """Оповещение в общий чат в момент старта зимнего ивента (NEWYEAR_EVENT_START, МСК)."""
+    from config import NEWYEAR_EVENT_START, NEWYEAR_EVENT_ENABLED
+    from utils.notify import notify_newyear_start
+    if not NEWYEAR_EVENT_ENABLED:
+        return
+    target = datetime(*NEWYEAR_EVENT_START, tzinfo=MSK)
+    wait = (target - datetime.now(MSK)).total_seconds()
+    if wait > 0:
+        logger.info(f"Новогодний ивент: оповещение в {target:%d.%m %H:%M} МСК, через {wait / 3600:.1f} ч")
+        await asyncio.sleep(wait)
+    try:
+        if await notify_newyear_start(bot):
+            logger.info("Новогодний ивент: оповещение отправлено в общий чат")
+    except Exception as e:
+        logger.error(f"Ошибка оповещения о старте ивента: {e}", exc_info=True)
+
+
 async def scheduled_jobs(bot: Bot):
     await _catchup_daily_core(bot)
     while True:
@@ -910,6 +928,7 @@ async def main():
 
     job_task = asyncio.create_task(scheduled_jobs(bot))
     lottery_task = asyncio.create_task(lottery_draw_job(bot))
+    newyear_task = asyncio.create_task(newyear_start_job(bot))
 
     try:
         await dp.start_polling(bot, skip_updates=True)

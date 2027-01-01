@@ -114,8 +114,8 @@ async def run():
     from keyboards.keyboards import city_keyboard
     knights_btn = [b for r in city_keyboard(cube_visible=True).inline_keyboard for b in r
                    if b.callback_data == "cube:enter"]
-    check("кнопка главной — «Рыцари Покрова»",
-          len(knights_btn) == 1 and knights_btn[0].text == "🛡 Рыцари Покрова", str(knights_btn))
+    check("кнопка главной — «❄️ Морозная Аномалия»",
+          len(knights_btn) == 1 and knights_btn[0].text == "❄️ Морозная Аномалия", str(knights_btn))
 
     needed = ("cube.shop.rep", "cube.shop.locked", "cube.btn.locked", "cube.alert.locked")
     check("тексты A9 есть в STRINGS (ru и en)",

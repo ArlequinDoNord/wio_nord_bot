@@ -7,31 +7,76 @@
 """
 
 import json
+import os
 
 import config
 import database.db as db
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, Message
+from aiogram.types import (CallbackQuery, FSInputFile, InlineKeyboardMarkup, InlineKeyboardButton,
+                           InputMediaPhoto, Message)
 
 import utils.cube_run as cr
+import utils.onhit as onhit
 from utils import battle_potions as bp
 from utils.combat_model import pilot_combat_stats, roll_enemy_damage, roll_pilot_damage
+from utils.helpers import resolve_image
 from utils.localization import t as _LT
 
 router = Router()
+
+CAPTION_LIMIT = 1024
 
 
 def cube_visible_for(preview: bool) -> bool:
     return db.newyear_event_visible(preview)
 
 
-async def _paint(cb: CallbackQuery, text: str, kb: InlineKeyboardMarkup) -> None:
+async def _paint(cb: CallbackQuery, text: str, kb: InlineKeyboardMarkup,
+                 photo_id: str = None, media_path: str = None) -> None:
+    """Окно куба: текст или фото с подписью. Правит сообщение на месте, если тип совпадает
+    (текст↔текст, фото↔фото); иначе шлёт новое сообщение и убирает старое."""
+    msg = cb.message
+    has_photo = bool(getattr(msg, "photo", None))
+    want_photo = bool(photo_id or media_path)
+    media = photo_id or (FSInputFile(media_path) if media_path else None)
+    caption = text if len(text) <= CAPTION_LIMIT else text[:CAPTION_LIMIT - 1] + "…"
     try:
-        await cb.message.edit_text(text, reply_markup=kb)
+        if want_photo and has_photo:
+            await msg.edit_media(InputMediaPhoto(media=media, caption=caption), reply_markup=kb)
+            return
+        if not want_photo and not has_photo:
+            await msg.edit_text(text, reply_markup=kb)
+            return
     except Exception:
-        await cb.message.answer(text, reply_markup=kb)
+        pass
+    if want_photo:
+        try:
+            await msg.answer_photo(media, caption=caption, reply_markup=kb)
+        except Exception:
+            await msg.answer(text, reply_markup=kb)
+    else:
+        await msg.answer(text, reply_markup=kb)
+    try:
+        await msg.delete()
+    except Exception:
+        pass
+
+
+async def _paint_scene(cb: CallbackQuery, kind: str, text: str, kb: InlineKeyboardMarkup) -> None:
+    """Экран входа или лавки с картинкой, если админ её задал (иначе — обычный текст)."""
+    photo = await db.cube_photo_now(kind, await db.newyear_preview_for(cb.from_user.id))
+    if not photo or len(text) > 1024:
+        await _paint(cb, text, kb)
+        return
+    if cb.message.photo:
+        try:
+            await cb.message.edit_media(InputMediaPhoto(media=photo, caption=text), reply_markup=kb)
+            return
+        except Exception:
+            pass
+    await cb.message.answer_photo(photo, caption=text, reply_markup=kb)
 
 
 def _shop_items() -> tuple:
@@ -107,7 +152,7 @@ async def cube_enter_cb(cb: CallbackQuery):
         text = _LT("cube.knights.intro") + "\n\n" + text
     if not await db.cube_faction_open(cb.from_user.id):
         text += "\n\n" + _LT("cube.entry.shop_closed")
-    await _paint(cb, text, await _entry_markup(cb.from_user.id))
+    await _paint_scene(cb, "cube_entry", text, await _entry_markup(cb.from_user.id))
 
 
 @router.callback_query(F.data == "cube:shop")
@@ -151,7 +196,7 @@ async def _render_shop(cb: CallbackQuery) -> None:
     elif await _has_forge_paper(cb.from_user.id):
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.paper"), callback_data="cube:paper")])
     rows.append([InlineKeyboardButton(text=_LT("cube.btn.back_entry"), callback_data="cube:enter")])
-    await _paint(cb, "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows))
+    await _paint_scene(cb, "cube_shop", "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=rows))
 
 
 async def _has_forge_paper(user_id: int) -> bool:
@@ -314,8 +359,9 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
             key = cr.enemy_key_for(room_type)
             enemy = await _cube_enemy(key, uid)
             ehp = int(enemy["hp"]) if enemy else 1
-            await db.update_cube_run(uid, enemy_key=key, enemy_hp=ehp)
+            await db.update_cube_run(uid, enemy_key=key, enemy_hp=ehp, frost_left=0, enemy_round=0)
             run["enemy_key"], run["enemy_hp"] = key, ehp
+            run["frost_left"], run["enemy_round"] = 0, 0
             notes.append(_LT("cube.run.enemy_appears", enemy=enemy["name"] if enemy else key, ehp=ehp))
         elif room_type == "trap":
             hp = max(0, int(run["hp"]) - config.CUBE_TRAP_DMG)
@@ -371,6 +417,9 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
     if int(run["hp"]) <= 0:
         await _cube_lose(cb, uid)
         return
+    if (run["enemy_key"] or "").startswith("cube_") and int(run["enemy_hp"]) > 0:
+        await _cube_battle_view(cb, uid, run, notes)
+        return
     rep = await db.get_reputation(uid, config.CUBE_FACTION_KEY)
     shown = cr.masked_code(codes[pos], rep) or _LT("cube.run.code_hidden")
     head = _LT("cube.run.room", num=pos + 1, total=config.CUBE_RUN_ROOMS, code=shown,
@@ -411,22 +460,126 @@ async def _cube_room_view(cb: CallbackQuery, uid: int, run: dict, notes: list = 
                                         name=config.CUBE_MASTER_NAME)])
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.smith_enter"), callback_data="cube:smith")])
         rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
-    elif phase_key and phase_key.startswith("cube_") and int(run["enemy_hp"]) > 0:
-        rows.append([InlineKeyboardButton(text=_LT("cube.btn.fight"), callback_data="cube:fight")])
     else:
         if int(run["pos"]) + 1 >= config.CUBE_RUN_ROOMS:
             text += "\n" + _LT("cube.run.final_room")
             rows.append([InlineKeyboardButton(text=_LT("cube.btn.move_outpost"), callback_data="cube:next")])
         else:
             rows.append([InlineKeyboardButton(text=_LT("cube.btn.next"), callback_data="cube:next")])
+    rows += await _cube_slot_rows(uid, run)
+    rows.append([InlineKeyboardButton(text=_LT("cube.btn.leave"), callback_data="cube:leave")])
+    await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+async def _cube_slot_rows(uid: int, run: dict) -> list:
+    rows = []
     for item in json.loads(run.get("loadout") or "[]"):
         inv = await db.get_inventory_item(uid, item["id"])
         qty = int(inv["quantity"]) if inv else 0
         if qty > 0:
             rows.append([InlineKeyboardButton(text=_LT("cube.btn.slot", name=item["name"], qty=qty),
                                               callback_data=f"cube:slot:{item['slot']}")])
-    rows.append([InlineKeyboardButton(text=_LT("cube.btn.leave"), callback_data="cube:leave")])
-    await _paint(cb, text, InlineKeyboardMarkup(inline_keyboard=rows))
+    return rows
+
+
+def _cube_hp_bar(hp: int, hp_max: int) -> str:
+    hp = max(0, int(hp))
+    hp_max = max(1, int(hp_max))
+    filled = round(10 * hp / hp_max)
+    return "█" * filled + "░" * (10 - filled)
+
+
+def _frost_store(run: dict) -> dict:
+    """Боевой store onhit для пилота: обморожение из cube_runs.frost_left."""
+    left = int(run.get("frost_left") or 0)
+    return {"on_hit": {"frostbite": {"rounds_left": left}} if left > 0 else {}}
+
+
+def _frost_mult(run: dict) -> float:
+    return onhit.heal_multiplier(_frost_store(run))
+
+
+def _frost_heal(amount: int, mult: float) -> int:
+    """Лечение с учётом обморожения (×0.5); любое положительное лечение — не меньше 1."""
+    if amount <= 0:
+        return 0
+    return max(1, round(amount * mult))
+
+
+def _frost_tick(run: dict) -> list:
+    """Спад обморожения в конце хода (onhit.end_round). Обновляет run['frost_left'], возвращает фразы."""
+    store = _frost_store(run)
+    lines = onhit.end_round(store)
+    left = (store.get("on_hit") or {}).get("frostbite")
+    run["frost_left"] = int(left["rounds_left"]) if isinstance(left, dict) else 0
+    return lines
+
+
+def _frost_proc(enemy: dict, run: dict, hit: dict) -> list:
+    """Обморожение от попавшего удара врага (шанс и ходы — из on_hit_effects врага)."""
+    if hit.get("dodged"):
+        return []
+    effects = onhit.parse_on_hit_effects(enemy.get("on_hit_effects"))
+    proc = next((p for p in onhit.roll_procs(effects) if p["kind"] == "frostbite"), None)
+    if not proc:
+        return []
+    run["frost_left"] = int(proc["rounds"])
+    return [_LT("battle.on_hit.frostbite", enemy=enemy["name"], rounds=proc["rounds"])]
+
+
+def _cube_enemy_media(enemy: dict) -> tuple:
+    """(photo_id, media_path) врага: image (file_id), иначе локальный файл photo_key, иначе без фото."""
+    if enemy.get("image"):
+        return enemy["image"], None
+    if enemy.get("photo_key"):
+        path = resolve_image(enemy["photo_key"])
+        if os.path.isfile(path):
+            return None, path
+    return None, None
+
+
+def _cube_battle_text(run: dict, enemy: dict, stats: dict, notes: list) -> str:
+    ehp = max(0, int(run["enemy_hp"]))
+    ehp_max = max(1, int(enemy["hp"]))
+    hp = max(0, int(run["hp"]))
+    hp_max = int(stats["hp_max"])
+    lines = [
+        _LT("cube.battle.title", name_up=str(enemy["name"]).upper()),
+        _LT("cube.battle.head", num=int(run["pos"]) + 1, total=config.CUBE_RUN_ROOMS),
+        "",
+        _LT("cube.battle.stats", dmg_min=int(enemy.get("dmg_min") or 0), dmg_max=int(enemy.get("dmg_max") or 0),
+            armor=int(enemy.get("armor") or 0), dodge=int(enemy.get("dodge") or 0)),
+        "",
+        _LT("cube.battle.enemy_hp", bar=_cube_hp_bar(ehp, ehp_max), hp=ehp, hp_max=ehp_max),
+        _LT("cube.battle.you_hp", bar=_cube_hp_bar(hp, hp_max), hp=hp, hp_max=hp_max,
+            armor=int(stats["armor"])),
+    ]
+    if int(run.get("enemy_bleed") or 0) > 0:
+        lines.append(_LT("cube.battle.enemy_bleed", dmg=config.CUBE_BLEED_DMG, turns=int(run["enemy_bleed"])))
+    effects = onhit.active_line(_frost_store(run))
+    if effects:
+        lines.append(f"🧑 {effects}")
+    lines += ["", _LT("cube.battle.round", round=int(run.get("enemy_round") or 0) + 1)]
+    if notes:
+        lines += ["", *notes]
+    return "\n".join(lines)
+
+
+async def _cube_battle_markup(uid: int, run: dict) -> InlineKeyboardMarkup:
+    rows = [[InlineKeyboardButton(text=_LT("cube.btn.fight"), callback_data="cube:fight")]]
+    rows += await _cube_slot_rows(uid, run)
+    rows.append([InlineKeyboardButton(text=_LT("cube.btn.flee"), callback_data="cube:flee")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+async def _cube_battle_view(cb: CallbackQuery, uid: int, run: dict, notes: list = None) -> None:
+    """Экран боя с врагом куба: фото врага с подписью-экраном боя (или текст без фото)."""
+    enemy = await _cube_enemy(run["enemy_key"], uid) or {
+        "name": run["enemy_key"], "hp": run["enemy_hp"], "dmg_min": 0, "dmg_max": 0, "armor": 0, "dodge": 0}
+    stats = await _cube_stats(uid, run)
+    photo_id, media_path = _cube_enemy_media(enemy)
+    await _paint(cb, _cube_battle_text(run, enemy, stats, list(notes or [])),
+                 await _cube_battle_markup(uid, run), photo_id=photo_id, media_path=media_path)
 
 
 @router.callback_query(F.data == "cube:run")
@@ -533,18 +686,27 @@ async def _cube_round(cb: CallbackQuery, uid: int, run: dict, enemy: dict, bonus
             notes.append(_LT("cube.run.round", dmg=pilot["damage"], edmg=hit["damage"]))
         if hit["dodged"]:
             notes.append(_LT("cube.run.dodged"))
+        notes += _frost_tick(run)
+        notes += _frost_proc(enemy, run, hit)
         if int(run.get("tree_left") or 0) > 0 and hp > 0:
-            hp = min(int(stats["hp_max"]), hp + int(run["tree_regen"]))
+            hp = min(int(stats["hp_max"]), hp + _frost_heal(int(run["tree_regen"]), _frost_mult(run)))
     else:
-        notes.append(_LT("cube.run.won", enemy=enemy["name"], rep=config.KNIGHTS_REP_PER_ENEMY))
-        await db.add_reputation(uid, config.CUBE_FACTION_KEY, config.KNIGHTS_REP_PER_ENEMY)
+        rep = config.KNIGHTS_REP_BY_GROUP.get(run["enemy_key"], 0)
+        if rep:
+            notes.append(_LT("cube.run.won", enemy=enemy["name"], rep=rep))
+            await db.add_reputation(uid, config.CUBE_FACTION_KEY, rep)
+        else:
+            notes.append(_LT("cube.run.won_plain", enemy=enemy["name"]))
         await db.sharpen_tick(uid)
     if hp <= 0:
         await db.sharpen_tick(uid)
-    fields = {"hp": hp, "enemy_hp": ehp, **ally}
+    fields = {"hp": hp, "enemy_hp": ehp, "frost_left": int(run.get("frost_left") or 0), **ally}
+    if ehp > 0:
+        fields["enemy_round"] = int(run.get("enemy_round") or 0) + 1
     if ehp <= 0:
         fields["enemy_key"] = CUBE_DONE
         fields["enemy_bleed"] = 0
+        fields["frost_left"] = 0
         from utils import cube_loot
         got = []
         for name, qty, once in cube_loot.roll_loot(run["enemy_key"]):
@@ -625,20 +787,31 @@ async def _cube_slot_flow(cb: CallbackQuery, confirmed: bool):
         await cb.answer(_LT("cube.alert.slot_gone"), show_alert=True)
         return
     await cb.answer()
-    hp = int(run["hp"]) + bp.heal_amount(int(item["heal"]), int(run["hp"]), int(stats["hp_max"]))
+    cured = bool(item.get("cure_frostbite")) and int(run.get("frost_left") or 0) > 0
+    if cured:
+        run["frost_left"] = 0
+    hp = int(run["hp"]) + _frost_heal(bp.heal_amount(int(item["heal"]), int(run["hp"]), int(stats["hp_max"])),
+                                      _frost_mult(run))
     await bp.grant_water_ap(uid, item["name"])
     notes = [_LT("cube.run.slot_used", name=item["name"], heal=item["heal"])]
+    if cured:
+        notes.append(_LT("cube.run.frost_cured"))
     fighting = (run["enemy_key"] or "").startswith("cube_") and int(run["enemy_hp"]) > 0
     enemy = await _cube_enemy(run["enemy_key"], uid) if fighting else None
     if enemy:
         hit = roll_enemy_damage(stats, enemy)
         hp = max(0, hp - hit["damage"])
         notes.append(_LT("cube.run.slot_hit", dmg=hit["damage"]))
+        notes += _frost_tick(run)
+        notes += _frost_proc(enemy, run, hit)
     if hp <= 0:
         await _cube_lose(cb, uid)
         return
-    await db.update_cube_run(uid, hp=hp)
-    run["hp"] = hp
+    fields = {"hp": hp, "frost_left": int(run.get("frost_left") or 0)}
+    if enemy:
+        fields["enemy_round"] = int(run.get("enemy_round") or 0) + 1
+    await db.update_cube_run(uid, **fields)
+    run.update(fields)
     await _cube_room_view(cb, uid, run, notes=notes)
 
 
@@ -1036,6 +1209,18 @@ async def cube_lake_cb(cb: CallbackQuery):
     else:
         notes.append(_LT("cube.run.lake_miss"))
     await _cube_room_view(cb, uid, run, notes=notes)
+
+
+@router.callback_query(F.data == "cube:flee")
+async def cube_flee_cb(cb: CallbackQuery):
+    if not await _cube_guard(cb):
+        return
+    await cb.answer()
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=_LT("cube.btn.flee_confirm"), callback_data="cube:leave")],
+        [InlineKeyboardButton(text=_LT("cube.btn.flee_cancel"), callback_data="cube:room")],
+    ])
+    await _paint(cb, _LT("cube.flee.warn"), kb)
 
 
 @router.callback_query(F.data == "cube:leave")

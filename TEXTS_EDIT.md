@@ -24,6 +24,110 @@
 - ✏️ НОВЫЙ EN:
 
 
+### admin.city.bad_photo
+
+- ТЕКУЩИЙ RU: `"❌ Отправь именно фото (или «-» для очистки)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Send a photo (or «-» to clear)."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.btn_back
+
+- ТЕКУЩИЙ RU: `"🔙 К локациям"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 To locations"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.btn_back_main
+
+- ТЕКУЩИЙ RU: `"🔙 Назад"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.btn_fire
+
+- ТЕКУЩИЙ RU: `"{mark} 🎉 Праздник Круговорота"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{mark} 🎉 Krugovorot holiday"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.btn_fireworks
+
+- ТЕКУЩИЙ RU: `"{mark} 🎆 Фейерверк (31.12)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{mark} 🎆 Fireworks (31.12)"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.btn_newyear
+
+- ТЕКУЩИЙ RU: `"{mark} ❄️ Новогодний ивент"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{mark} ❄️ New Year event"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.btn_seasons
+
+- ТЕКУЩИЙ RU: `"{mark} 🍂 По сезонам и времени суток ({n}/16)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{mark} 🍂 By season and time of day ({n}/16)"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.btn_tod
+
+- ТЕКУЩИЙ RU: `"{mark} 🌄 Без сезона, по времени суток ({n}/4)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{mark} 🌄 No season, by time of day ({n}/4)"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.main
+
+- ТЕКУЩИЙ RU: `"🏙 Заглавная картинка города.\n\nЧто видит пилот (сверху важнее):\n1. 🎆 Фейерверк — окно 31.12 23:59, три часа.\n2. ❄️ Новогодний ивент — картинка из раздела «Новогодний ивент».\n3. 🎉 Праздник Круговорота — пока праздник идёт.\n4. 🍂 По сезону и времени суток.\n5. 🌄 По времени суток без сезона.\n6. Обычная картинка Аркхольма.\n\nВыбери слой:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏙 City main picture.\n\nWhat the pilot sees (higher wins):\n1. 🎆 Fireworks — window 31.12 23:59, three hours.\n2. ❄️ New Year event — the picture from the «New Year event» section.\n3. 🎉 Krugovorot holiday — while the holiday runs.\n4. 🍂 By season and time of day.\n5. 🌄 By time of day, no season.\n6. The default Arkholm picture.\n\nPick a layer:"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.tod_head
+
+- ТЕКУЩИЙ RU: `"🏙 Заглавная картинка города без сезона. Выбери время суток.\nПустой слот — берётся следующий слот того же уровня, иначе обычная картинка Аркхольма."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏙 City main picture without season. Pick a time of day.\nAn empty slot falls back to another slot of the same level, then to the default Arkholm picture."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.tod_prompt
+
+- ТЕКУЩИЙ RU: `"🏙 Фото для времени суток «{label}» (без сезона).\nОтправь фото или «-» чтобы убрать слот."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏙 Photo for time of day «{label}» (no season).\nSend a photo, or «-» to clear the slot."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.tod_removed
+
+- ТЕКУЩИЙ RU: `"✅ Картинка города «{label}» убрана."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ City picture «{label}» removed."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.city.tod_saved
+
+- ТЕКУЩИЙ RU: `"✅ Картинка города «{label}» сохранена."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ City picture «{label}» saved."`
+- ✏️ НОВЫЙ EN:
+
+
 ### admin.fine_ask_amount
 
 - ТЕКУЩИЙ RU: `"Сумма штрафа в НМ (целое число больше нуля):"`
@@ -141,6 +245,262 @@
 - ТЕКУЩИЙ RU: `"⚖️ Штрафы пилотов. Выбери действие:"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"⚖️ Pilot fines. Choose an action:"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.bad_point
+
+- ТЕКУЩИЙ RU: `"❌ Неизвестная точка Нового года."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ Unknown New Year spot."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_back
+
+- ТЕКУЩИЙ RU: `"🔙 Назад"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 Back"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_back_locs
+
+- ТЕКУЩИЙ RU: `"🔙 К редактору локаций"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🔙 To location editor"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_city
+
+- ТЕКУЩИЙ RU: `"🏙 Общий вид города"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏙 City overview"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_cube_entry
+
+- ТЕКУЩИЙ RU: `"🚪 Вход в Ледяной куб"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🚪 Ice Cube entrance"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_cube_holi
+
+- ТЕКУЩИЙ RU: `"🎉 Праздничная картинка"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎉 Holiday picture"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_cube_seasons
+
+- ТЕКУЩИЙ RU: `"🍂 По сезонам и времени суток ({n}/16)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍂 By season and time of day ({n}/16)"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_cube_shop
+
+- ТЕКУЩИЙ RU: `"🛒 Лавка «Походный оплот РП»"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🛒 «Marching Bastion RP» shop"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_cube_tod
+
+- ТЕКУЩИЙ RU: `"🌄 По времени суток ({n}/4)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌄 By time of day ({n}/4)"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.btn_toggle
+
+- ТЕКУЩИЙ RU: `"👁 Смотреть как пилот: {state}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👁 View as pilot: {state}"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.cube_head
+
+- ТЕКУЩИЙ RU: `"{label}\n\nПо времени суток (без сезона): {tod}/4\nПо сезонам и времени суток: {seasons}/16\nПраздничная: {holi}.\n\nВ игре: праздничная (пока ивент идёт) → сезон × время суток → время суток без сезона. Если слота на текущее время нет, берётся другой слот того же уровня."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{label}\n\nBy time of day (no season): {tod}/4\nBy season and time of day: {seasons}/16\nHoliday: {holi}.\n\nIn game: holiday (while the event runs) → season × time of day → time of day without season. If the slot for the current time is empty, another slot of the same level is used."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.has
+
+- ТЕКУЩИЙ RU: `"есть"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"set"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.head
+
+- ТЕКУЩИЙ RU: `"❄️ <b>Новогодний ивент «Ледяной куб»</b>\n\nОкно: с 31.12 23:00 МСК по 10.01 включительно (для всех пилотов).\nСейчас идёт: {active}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ <b>New Year event «Ice Cube»</b>\n\nWindow: 31.12 23:00 MSK to 10.01 inclusive (for all pilots).\nRunning now: {active}."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.hint
+
+- ТЕКУЩИЙ RU: `"Картинки локаций — в редакторе локаций («🏙 Заглавная картинка города» и др.)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Location pictures are set in the location editor («🏙 City main picture» etc.)."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.holiday_word
+
+- ТЕКУЩИЙ RU: `"🎉 праздничная"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🎉 holiday"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.mode_keeper
+
+- ТЕКУЩИЙ RU: `"хранитель (предпросмотр включён)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"keeper (preview on)"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.mode_pilot
+
+- ТЕКУЩИЙ RU: `"как пилот (предпросмотр выключен)"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"as a pilot (preview off)"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.need_photo
+
+- ТЕКУЩИЙ RU: `"❌ Нужно фото (или «-» чтобы убрать). Открой заново: админ → Новогодний ивент."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ A photo is needed (or «-» to remove). Reopen: admin → New Year event."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.no
+
+- ТЕКУЩИЙ RU: `"нет"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"no"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.none
+
+- ТЕКУЩИЙ RU: `"нет"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"none"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.point_prompt
+
+- ТЕКУЩИЙ RU: `"🖼 Картинка «{label}»\nСейчас: {state}.\n\nОтправь фото — станет картинкой этой точки для всех пилотов.\n«-» — убрать картинку."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🖼 Picture «{label}»\nNow: {state}.\n\nSend a photo — it becomes this spot's picture for all pilots.\n«-» — remove the picture."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.removed
+
+- ТЕКУЩИЙ RU: `"✅ Картинка «{label}» удалена (глобально)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Picture «{label}» removed (global)."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.saved
+
+- ТЕКУЩИЙ RU: `"✅ Картинка «{label}» сохранена (глобально)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Picture «{label}» saved (global)."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.season_pick
+
+- ТЕКУЩИЙ RU: `"🍂 {label}: выбери сезон:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍂 {label}: pick a season:"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.season_tod_pick
+
+- ТЕКУЩИЙ RU: `"🍂 {label} · {season}. Выбери время суток:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🍂 {label} · {season}. Pick a time of day:"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.slot_prompt
+
+- ТЕКУЩИЙ RU: `"🖼 {target}\nСейчас: {state}.\n\nОтправь фото — станет картинкой этого слота для всех пилотов.\n«-» — убрать."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🖼 {target}\nNow: {state}.\n\nSend a photo — it becomes this slot's picture for all pilots.\n«-» — remove."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.slot_removed
+
+- ТЕКУЩИЙ RU: `"✅ Слот «{target}» очищен (глобально)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Slot «{target}» cleared (global)."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.slot_saved
+
+- ТЕКУЩИЙ RU: `"✅ Слот «{target}» сохранён (глобально)."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"✅ Slot «{target}» saved (global)."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.tod_pick
+
+- ТЕКУЩИЙ RU: `"🌄 {label}: картинки по времени суток (без сезона). Выбери слот:"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🌄 {label}: pictures by time of day (no season). Pick a slot:"`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.unknown_point
+
+- ТЕКУЩИЙ RU: `"❌ Точка Нового года не распознана. Открой заново: админ → Новогодний ивент."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❌ New Year spot not recognised. Reopen: admin → New Year event."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.view
+
+- ТЕКУЩИЙ RU: `"Ваш вид: {mode}."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Your view: {mode}."`
+- ✏️ НОВЫЙ EN:
+
+
+### admin.ny.yes
+
+- ТЕКУЩИЙ RU: `"да"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"yes"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -1322,9 +1682,9 @@
 
 ### city.knights_tab
 
-- ТЕКУЩИЙ RU: `"🛡 Рыцари Покрова"`
+- ТЕКУЩИЙ RU: `"❄️ Морозная Аномалия"`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"🛡 Knights of the Cover"`
+- ТЕКУЩИЙ EN: `"❄️ Frost Anomaly"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4416,6 +4776,62 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.battle.enemy_bleed
+
+- ТЕКУЩИЙ RU: `"🩸 Кровотечение врага: −{dmg} HP/ход, ещё {turns} х."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🩸 Enemy bleeding: −{dmg} HP/turn, {turns} t. left."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.battle.enemy_hp
+
+- ТЕКУЩИЙ RU: `"👾 HP врага {bar} {hp}/{hp_max}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"👾 Enemy HP {bar} {hp}/{hp_max}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.battle.head
+
+- ТЕКУЩИЙ RU: `"Ледяной куб · комната {num} из {total}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Frozen Cube · room {num} of {total}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.battle.round
+
+- ТЕКУЩИЙ RU: `"Раунд {round}. Бей — или беги."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Round {round}. Strike — or run."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.battle.stats
+
+- ТЕКУЩИЙ RU: `"⚔️ Урон {dmg_min}–{dmg_max} · 🛡 Броня {armor} · 💨 Уклонение {dodge}%"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚔️ Damage {dmg_min}–{dmg_max} · 🛡 Armor {armor} · 💨 Dodge {dodge}%"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.battle.title
+
+- ТЕКУЩИЙ RU: `"❄️ {name_up}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"❄️ {name_up}"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.battle.you_hp
+
+- ТЕКУЩИЙ RU: `"🧑 Ты HP {bar} {hp}/{hp_max} · 🛡 {armor}"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🧑 You HP {bar} {hp}/{hp_max} · 🛡 {armor}"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.btn.back_entry
 
 - ТЕКУЩИЙ RU: `"🔙 Назад"`
@@ -4477,6 +4893,30 @@
 - ТЕКУЩИЙ RU: `"🫙 Наполнить склянку ОМС водой"`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"🫙 Fill the OMS flask with water"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.flee
+
+- ТЕКУЩИЙ RU: `"🏃 Сбежать"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏃 Run away"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.flee_cancel
+
+- ТЕКУЩИЙ RU: `"⚔️ Остаться в бою"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚔️ Stay and fight"`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.btn.flee_confirm
+
+- ТЕКУЩИЙ RU: `"🏃 Да, бежать"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🏃 Yes, run"`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4688,6 +5128,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.flee.warn
+
+- ТЕКУЩИЙ RU: `"Бегство выкинет тебя из пространства куба, и попытка сгорит. Точно бежать?"`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"Running away will throw you out of the cube's space, and the attempt is lost. Run for sure?"`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.forge.head
 
 - ТЕКУЩИЙ RU: `"🔨 Кузня ордена"`
@@ -4722,9 +5170,9 @@
 
 ### cube.knights.intro
 
-- ТЕКУЩИЙ RU: `"Доброго времени, странник. Вижу, ты решил исследовать этот загадочный куб. Нам понятно твоё любопытство, позволь немного помочь тебе и проследить за твоими успехами. С этого момента во вкладке праздника открыт «Походный оплот РП»."`
+- ТЕКУЩИЙ RU: `"Магистр Ордена Рыцарей Покрова:\n«Вижу, стужа уже успела тебя коснуться, пилот. Значит, пора познакомиться официально. Меня зовут Бернхард Айзенвард, я, так сказать, глава этих ребят в странной одежде, ностальгирующих реконструкторов.\n\nВ Ночь Перехода грань истончилась слишком сильно, и этот ледяной монолит выдернуло из запредельных Архивов Севера. Наш орден веками накрывает такие прорывы завесой тайны, чтобы небо над Нордхаймом оставалось спокойным. Но сейчас внутри Куба пропал наш брат — Торвальд, и мы опасаемся, как бы он не поддался скверне зеркал.\n\nМы развернули здесь походный оплот. Дело по закрытию таких прорывов не сиюминутное: внутри тебя могут ждать искажённые комнаты, порождения стужи, а может, и повезёт найти нашего брата Торвальда. Прояви себя — и наши послушники откроют для тебя доступ к снаряжению и кузне, что помогут выжить в этом холоде.\n\nДержи ключ наготове. Покров заметёт твои следы, но шагнуть за порог придётся тебе».\n\nС этого момента во вкладке праздника открыт «Походный оплот РП»."`
 - ✏️ НОВЫЙ RU:
-- ТЕКУЩИЙ EN: `"Greetings, wanderer. I see you've decided to explore this mysterious cube. We understand your curiosity, so allow us to help you a little and follow your progress. From now on, the Field Bastion of the Cover is open in the festival tab."`
+- ТЕКУЩИЙ EN: `"Master of the Order of the Cover Knights:\n“I see the chill has already touched you, pilot. Then it's time we met properly. My name is Bernhard Eisenward, I'm, so to speak, the head of these fellows in odd clothes, nostalgic re-enactors.\n\nOn the Night of Transition the boundary thinned too much, and this ice monolith was torn out of the beyond-Archives of the North. Our Order has for centuries veiled such breaches in mystery, so the sky over Nordheim stays calm. But now our brother Torvald has vanished inside the Cube, and we fear he has succumbed to the mirror's taint.\n\nWe have set up a field bastion here. Closing such breaches is no quick job: inside, you may find warped rooms and creatures of the frost, and perhaps you'll be lucky and find our brother Torvald. Prove yourself, and our novices will open access to gear and the forge that will help you survive this cold.\n\nKeep the key ready. The Cover will hide your tracks, but the step over the threshold is yours to take.”\n\nFrom now on, the Field Bastion of the Cover is open in the festival tab."`
 - ✏️ НОВЫЙ EN:
 
 
@@ -4960,6 +5408,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.run.frost_cured
+
+- ТЕКУЩИЙ RU: `"Напиток снял обморожение."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"The drink cured the frostbite."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.run.glade
 
 - ТЕКУЩИЙ RU: `"Полянка со снежной костяникой. Можно передохнуть или собрать ягоды."`
@@ -5181,6 +5637,14 @@
 - ТЕКУЩИЙ RU: `"{enemy} повержен. Очки рыцарей: +{rep}."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"{enemy} is down. Knights' reputation: +{rep}."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.won_plain
+
+- ТЕКУЩИЙ RU: `"{enemy} повержен."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"{enemy} is down."`
 - ✏️ НОВЫЙ EN:
 
 

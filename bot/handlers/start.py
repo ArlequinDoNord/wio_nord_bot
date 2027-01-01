@@ -108,8 +108,8 @@ async def _city_caption() -> str:
 
 async def _city_media(user_id: int | None = None):
     """(тип, медиа) картинки общего вида города: фейерверк (гифка или фото, 3 часа с 31.12 23:59),
-    новогодняя (ивент или предпросмотр хранителя), праздничная Круговорота (пока праздник идёт)
-    или обычная. Тип: 'photo' или 'animation'."""
+    новогодняя (ивент или предпросмотр хранителя), праздничная Круговорота (пока праздник идёт),
+    по сезону и времени суток, по времени суток без сезона или обычная. Тип: 'photo' или 'animation'."""
     if db.fireworks_active():
         fireworks = await db.get_city_fireworks()
         if fireworks:
@@ -126,6 +126,9 @@ async def _city_media(user_id: int | None = None):
     season_photo = await db.city_season_photo_now()
     if season_photo:
         return ("photo", season_photo)
+    tod_photo = await db.tod_photo_now("city")
+    if tod_photo:
+        return ("photo", tod_photo)
     return ("photo", FSInputFile(resolve_image("city/arkholm")))
 
 

@@ -319,6 +319,10 @@ class AdminCitySlotPhoto(StatesGroup):
     photo = State()         # картинка общего вида города для сезона и времени суток
 
 
+class AdminCityTodPhoto(StatesGroup):
+    photo = State()         # картинка общего вида города для времени суток (без сезона)
+
+
 class AdminLakeSlotPhoto(StatesGroup):
     photo = State()         # картинка озера для сезона и времени суток
 
@@ -6386,10 +6390,8 @@ async def admin_locations(callback: CallbackQuery):
         [InlineKeyboardButton(text="➕ Создать локацию", callback_data="loc:create")],
         [InlineKeyboardButton(text="✏️ Редактировать доступ", callback_data="loc:edit_pick")],
         [InlineKeyboardButton(text="🏛 Редактировать здание", callback_data="loc:building_pick")],
-        [InlineKeyboardButton(text="🏙 Картинка города по сезонам", callback_data="loc:city_seasons")],
+        [InlineKeyboardButton(text="🏙 Заглавная картинка города", callback_data="loc:city_main")],
         [InlineKeyboardButton(text="❄️ Снежная оборона (картинки)", callback_data="loc:snowdef")],
-        [InlineKeyboardButton(text="🏙 Картинка города (праздник)", callback_data="loc:city_fire")],
-        [InlineKeyboardButton(text="🎆 Фейерверк на главной картинке города", callback_data="loc:fireworks")],
         [InlineKeyboardButton(text="❄️ Новогодний ивент (праздник)", callback_data="newyear:menu")],
         [InlineKeyboardButton(text="🔙 В меню", callback_data="admin:menu")],
     ])
@@ -10143,7 +10145,7 @@ async def loc_city_seasons(callback: CallbackQuery):
         rows.append([InlineKeyboardButton(
             text=f"{count}/4 {LOCATION_SEASON_LABEL[season]}" if count else f"— {LOCATION_SEASON_LABEL[season]}",
             callback_data=f"loc:city_season:{season}")])
-    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data="admin:locations")])
+    rows.append([InlineKeyboardButton(text="🔙 Назад", callback_data="loc:city_main")])
     await callback.message.answer(
         "🏙 Картинка общего вида города по сезонам и времени суток.\n"
         "Если слота на текущее время нет, берётся другой слот этого сезона; "
@@ -10212,6 +10214,106 @@ async def loc_city_slot_save(message: Message, state: FSMContext):
     await message.answer(
         f"✅ Слот «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» сохранён." if file_id
         else f"✅ Слот «{LOCATION_SEASON_LABEL[season]} · {TOD_LABEL[tod]}» очищен.")
+
+
+def _city_mark(ok: bool) -> str:
+    return "✅" if ok else "▫️"
+
+
+async def _edit_or_answer(callback: CallbackQuery, text: str, kb) -> None:
+    try:
+        await callback.message.edit_text(text, reply_markup=kb)
+    except Exception:
+        await callback.message.answer(text, reply_markup=kb)
+
+
+@router.callback_query(F.data == "loc:city_main")
+async def loc_city_main(callback: CallbackQuery, state: FSMContext):
+    """Вкладка «Заглавная картинка города»: все слои главной картинки в одном месте."""
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    await state.clear()
+    from database.db import (get_city_season_photos, get_tod_photos, get_city_fire_photo,
+                             get_city_newyear_photo, get_city_fireworks)
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    seasons = await get_city_season_photos()
+    season_n = sum(len([k for k in TOD_KEYS if (seasons.get(s) or {}).get(k)]) for s in LOCATION_SEASONS)
+    tod = await get_tod_photos("city")
+    tod_n = len([k for k in TOD_KEYS if tod.get(k)])
+    rows = [
+        [InlineKeyboardButton(text=t("admin.city.btn_fireworks", mark=_city_mark(bool(await get_city_fireworks()))),
+                              callback_data="loc:fireworks")],
+        [InlineKeyboardButton(text=t("admin.city.btn_newyear", mark=_city_mark(bool(await get_city_newyear_photo()))),
+                              callback_data="newyear:set:city")],
+        [InlineKeyboardButton(text=t("admin.city.btn_fire", mark=_city_mark(bool(await get_city_fire_photo()))),
+                              callback_data="loc:city_fire")],
+        [InlineKeyboardButton(text=t("admin.city.btn_seasons", mark=_city_mark(bool(season_n)), n=season_n),
+                              callback_data="loc:city_seasons")],
+        [InlineKeyboardButton(text=t("admin.city.btn_tod", mark=_city_mark(bool(tod_n)), n=tod_n),
+                              callback_data="loc:city_tod")],
+        [InlineKeyboardButton(text=t("admin.city.btn_back"), callback_data="admin:locations")],
+    ]
+    await _edit_or_answer(callback, t("admin.city.main"), InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data == "loc:city_tod")
+async def loc_city_tod(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    await state.clear()
+    from database.db import get_tod_photos
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    slots = await get_tod_photos("city")
+    rows = [[InlineKeyboardButton(
+        text=f"{'✅' if slots.get(k) else '—'} {TOD_LABEL[k]}",
+        callback_data=f"loc:city_tod_slot:{k}")] for k in TOD_KEYS]
+    rows.append([InlineKeyboardButton(text=t("admin.city.btn_back_main"), callback_data="loc:city_main")])
+    await _edit_or_answer(callback, t("admin.city.tod_head"), InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("loc:city_tod_slot:"))
+async def loc_city_tod_slot(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    if not await has_permission(callback.from_user.id, "can_manage_locations"):
+        return
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+    tod = callback.data.split(":")[2]
+    if tod not in TOD_KEYS:
+        return
+    await state.update_data(city_tod=tod)
+    await state.set_state(AdminCityTodPhoto.photo)
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="❌ Отмена", callback_data="loc:city_tod")]
+    ])
+    await callback.message.answer(t("admin.city.tod_prompt", label=TOD_LABEL[tod]), reply_markup=kb)
+
+
+@router.message(AdminCityTodPhoto.photo)
+async def loc_city_tod_save(message: Message, state: FSMContext):
+    if not await has_permission(message.from_user.id, "can_manage_locations"):
+        await state.clear()
+        return
+    from database.db import update_tod_photo
+    data = await state.get_data()
+    tod = data.get("city_tod")
+    if tod not in TOD_KEYS:
+        await state.clear()
+        return
+    if message.photo:
+        file_id = message.photo[-1].file_id
+    elif message.text and message.text.strip() in ("-", "—"):
+        file_id = None
+    else:
+        await message.answer(t("admin.city.bad_photo"))
+        return
+    await update_tod_photo(tod, file_id, "city")
+    await log_action(message.from_user.id, 'edit_location', None,
+                     f"city_tod {tod}={'file_id' if file_id else 'cleared'}")
+    await state.clear()
+    await message.answer(t("admin.city.tod_saved" if file_id else "admin.city.tod_removed",
+                           label=TOD_LABEL[tod]))
 
 
 @router.callback_query(F.data == "loc:lake_seasons")

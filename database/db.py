@@ -1672,7 +1672,7 @@ async def init_db():
     await _ensure_column(conn, "cube_runs", "choices", "TEXT NOT NULL DEFAULT '[]'")
     await _ensure_column(conn, "cube_runs", "water_used", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "cube_runs", "flask_filled", "INTEGER NOT NULL DEFAULT 0")
-    for column in ("bars_atk", "bars_next", "enemy_bleed"):
+    for column in ("bars_atk", "bars_next", "enemy_bleed", "frost_left", "enemy_round"):
         await _ensure_column(conn, "cube_runs", column, "INTEGER NOT NULL DEFAULT 0")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS cube_power ("
@@ -1713,6 +1713,8 @@ async def init_db():
         "pity_target INTEGER DEFAULT 0, reward_nm INTEGER DEFAULT 0, drops TEXT DEFAULT '[]', "
         "description TEXT, image TEXT, photo_key TEXT, enabled INTEGER DEFAULT 1, "
         "admin_tuned INTEGER DEFAULT 0)")
+    # Эффекты при ударе врагов куба (обморожение и др.), единая система onhit.
+    await _ensure_column(conn, "newyear_enemies", "on_hit_effects", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "glade_photo", "TEXT DEFAULT NULL")
     await _ensure_column(conn, "locations", "clearing_photo", "TEXT DEFAULT NULL")
     # v0.32.0: отдельная картинка 1-го уровня шахт (Железная копь) — по аналогии
@@ -5749,7 +5751,9 @@ async def set_city_fire_photo(file_id: str | None):
         await conn.commit()
 
 
-SEASON_PHOTO_KINDS = ("city", "lake", "fountain", "glade", "clearing", "logging")
+CUBE_PHOTO_KINDS = ("cube_entry", "cube_shop")
+SEASON_PHOTO_KINDS = ("city", "lake", "fountain", "glade", "clearing", "logging") + CUBE_PHOTO_KINDS
+TOD_PHOTO_KINDS = ("city",) + CUBE_PHOTO_KINDS
 CITY_TOD_ORDER = ("dawn", "day", "sunset", "night")
 
 
@@ -5812,6 +5816,85 @@ async def update_city_season_photo(season: str, tod: str, file_id: str | None):
 
 async def city_season_photo_now(now=None) -> str | None:
     return await season_photo_now("city", now)
+
+
+def _tod_setting_key(kind: str) -> str:
+    if kind not in TOD_PHOTO_KINDS:
+        raise ValueError(f"unknown tod photo kind: {kind}")
+    return f"{kind}_tod_photos"
+
+
+async def get_tod_photos(kind: str = "city") -> dict:
+    """Картинки вида без привязки к сезону: {время суток: file_id}."""
+    raw = await get_setting(_tod_setting_key(kind))
+    try:
+        data = json.loads(raw) if raw else {}
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+async def update_tod_photo(tod: str, file_id: str | None, kind: str = "city"):
+    """Задать (file_id) или убрать (None) картинку вида для времени суток, без сезона."""
+    key = _tod_setting_key(kind)
+    data = await get_tod_photos(kind)
+    if file_id:
+        data[tod] = file_id
+    else:
+        data.pop(tod, None)
+    conn = await get_db()
+    if data:
+        await set_setting(key, json.dumps(data, ensure_ascii=False))
+    else:
+        await conn.execute("DELETE FROM settings WHERE key = ?", (key,))
+        await conn.commit()
+
+
+async def tod_photo_now(kind: str = "city", now=None) -> str | None:
+    """Картинка вида без сезона для текущего времени суток (по МСК).
+    Если слота на это время нет, берётся другой слот той же группы."""
+    from utils.helpers import time_of_day_key
+    tod = time_of_day_key(now)
+    slots = await get_tod_photos(kind)
+    for key in (tod,) + tuple(k for k in CITY_TOD_ORDER if k != tod):
+        if slots.get(key):
+            return slots[key]
+    return None
+
+
+def _holiday_setting_key(kind: str) -> str:
+    if kind not in CUBE_PHOTO_KINDS:
+        raise ValueError(f"unknown holiday photo kind: {kind}")
+    return f"{kind}_holiday_photo"
+
+
+async def get_holiday_photo(kind: str) -> str | None:
+    """Праздничная картинка вида (file_id) или None."""
+    return await get_setting(_holiday_setting_key(kind))
+
+
+async def set_holiday_photo(kind: str, file_id: str | None):
+    """Праздничная картинка вида (None — убрать)."""
+    key = _holiday_setting_key(kind)
+    if file_id:
+        await set_setting(key, file_id)
+    else:
+        conn = await get_db()
+        await conn.execute("DELETE FROM settings WHERE key = ?", (key,))
+        await conn.commit()
+
+
+async def cube_photo_now(kind: str, preview: bool = False, now=None) -> str | None:
+    """Картинка входа в куб или лавки: праздничная (пока ивент идёт или предпросмотр),
+    затем слот «сезон × время суток», затем «время суток» без сезона. None — без картинки."""
+    if newyear_event_visible(preview):
+        holiday = await get_holiday_photo(kind)
+        if holiday:
+            return holiday
+    season = await season_photo_now(kind, now)
+    if season:
+        return season
+    return await tod_photo_now(kind, now)
 
 
 async def get_setting(key: str, default: str = None) -> str | None:
@@ -10487,13 +10570,14 @@ async def in_dungeon_run(user_id: int) -> bool:
 
 
 async def cube_loadout_snapshot(user_id: int) -> list:
-    """Расходники из слотов зелий, которые пилот берёт в забег: [{slot, id, name, heal}, ...].
+    """Расходники из слотов зелий, которые пилот берёт в забег: [{slot, id, name, heal, cure_frostbite}, ...].
 
     Набор фиксируется при входе в куб и не меняется до конца забега (как запись в cube_runs.loadout).
     """
     result = []
     for slot, row in await get_equipment_slot_items(user_id, include_smoke=False):
-        result.append({"slot": slot, "id": int(row["id"]), "name": row["name"], "heal": int(row["heal"] or 0)})
+        result.append({"slot": slot, "id": int(row["id"]), "name": row["name"], "heal": int(row["heal"] or 0),
+                       "cure_frostbite": int(row["cure_frostbite"] or 0)})
     iid = (await get_equipment(user_id)).get("weapon_aux")
     if iid:
         aux = await get_item(iid)
@@ -17087,22 +17171,33 @@ CUBE_PLACEHOLDER_ENEMIES = (
 )
 
 
+def cube_enemy_on_hit_effects(key: str) -> list:
+    """Эффекты при ударе врага куба: обморожение с шансом из config.CUBE_ENEMY_FROSTBITE_CHANCE."""
+    chance = int(config.CUBE_ENEMY_FROSTBITE_CHANCE.get(key) or 0)
+    if chance <= 0:
+        return []
+    return [{"kind": "frostbite", "chance": chance,
+             "rounds": config.ON_HIT_EFFECTS["frostbite"].get("default_rounds", 4)}]
+
+
 async def ensure_cube_placeholder_enemies() -> int:
-    """Враги ледяного куба: создаёт скрытыми (enabled = 0) и обновляет статы и имена,
-    пока запись не правили в админке (admin_tuned = 0). Идемпотентно."""
+    """Враги ледяного куба: создаёт скрытыми (enabled = 0) и обновляет статы, имена и
+    эффекты при ударе, пока запись не правили в админке (admin_tuned = 0). Идемпотентно."""
     added = 0
     conn = await get_db()
     for key, name, hp, dmg_min, dmg_max, armor, dodge in CUBE_PLACEHOLDER_ENEMIES:
+        on_hit = json.dumps(cube_enemy_on_hit_effects(key), ensure_ascii=False)
         row = await get_source_enemy_by_key("newyear", key, "cube")
         if row is None:
             await add_source_enemy("newyear", key=key, spot="cube", name=name, hp=hp,
                                    dmg_min=dmg_min, dmg_max=dmg_max, armor=armor, dodge=dodge,
-                                   description="Заглушка до утверждения владельца.", enabled=0)
+                                   description="Заглушка до утверждения владельца.", enabled=0,
+                                   on_hit_effects=on_hit)
             added += 1
         elif not int(row["admin_tuned"] or 0):
             await conn.execute(
-                "UPDATE newyear_enemies SET name = ?, hp = ?, dmg_min = ?, dmg_max = ?, armor = ?, dodge = ? "
-                "WHERE id = ?", (name, hp, dmg_min, dmg_max, armor, dodge, row["id"]))
+                "UPDATE newyear_enemies SET name = ?, hp = ?, dmg_min = ?, dmg_max = ?, armor = ?, dodge = ?, "
+                "on_hit_effects = ? WHERE id = ?", (name, hp, dmg_min, dmg_max, armor, dodge, on_hit, row["id"]))
             await conn.commit()
     return added
 
@@ -17142,6 +17237,9 @@ async def ensure_cube_loot_items() -> int:
         ("Парящий ворон", "special", "Ёлочная игрушка из морозного стекла."),
         ("Башня оплота", "special", "Ёлочная игрушка из морозного стекла."),
         ("Снежный пик", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Снежная сова", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Северный волчонок", "special", "Ёлочная игрушка из морозного стекла."),
+        ("Игрушечный самолётик", "special", "Ёлочная игрушка из морозного стекла."),
         ("Маленький осколок изначального льда", "resource", "Осколок льда, из которого родилось всё, что стоит в Покрове."),
         ("Страница древней книги", "resource", "Пожелтевшая страница, исписанная неизвестным шрифтом."),
         ("Бутылёк с чернилами", "resource", "Чернила, которые не высыхают."),

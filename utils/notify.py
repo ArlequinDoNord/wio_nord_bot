@@ -188,6 +188,32 @@ async def notify_release_update(bot: Bot) -> bool:
     return True
 
 
+NEWYEAR_START_SETTING_KEY = "newyear_start_announced"
+
+
+def newyear_start_text() -> str:
+    """Оповещение в общий чат о старте зимнего ивента (Ночь Перехода)."""
+    return (
+        "❄️ С Ночью Перехода, пилоты!\n"
+        "Год Стального Волка завершает свой бег — наступает Год Сумеречного Ворона.\n"
+        "Испокон веков в Нордхайме верили, что в Ночь Перехода, когда боги передают друг другу стражу, "
+        "грань между мирами истончается. На улицах зажглись праздничные огни, в городе открыта "
+        "новогодняя лотерея и доступны подарки — но будьте осторожны на вылазках: в сумерках между "
+        "старым и новым годом уже шевелятся древние тайны."
+    )
+
+
+async def notify_newyear_start(bot: Bot) -> bool:
+    """Оповещение о старте ивента — один раз (ключ settings newyear_start_announced)."""
+    from database.db import get_setting, set_setting
+    if await get_setting(NEWYEAR_START_SETTING_KEY):
+        return False
+    if not await notify(bot, newyear_start_text()):
+        return False
+    await set_setting(NEWYEAR_START_SETTING_KEY, "1")
+    return True
+
+
 PRIZE_TIER_NONE = 0
 PRIZE_TIER_MASTERY = 1
 PRIZE_TIER_ACE = 2

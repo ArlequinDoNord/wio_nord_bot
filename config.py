@@ -399,6 +399,21 @@ CUBE_BARS_ATTACK_EVERY = (3, 4)         # ...раз в 3 или 4 хода бо�
 CUBE_BARS_BLEED_CHANCE = 30             # % удара барса: кровотечение на врага
 CUBE_BARS_BLEED_TURNS = 3               # кровотечение длится столько ходов
 CUBE_BLEED_DMG = 2                      # урон кровотечения за ход
+# Шанс обморожения (%) при попавшем ударе врага куба: база 5, сильные 10, Крампус 15, Торвальд 20.
+# Снежный барс — союзник, в таблице его нет (шанс 0). Пишется в on_hit_effects врага при сиде.
+CUBE_ENEMY_FROSTBITE_CHANCE = {
+    "cube_basic_1": 5, "cube_basic_2": 5, "cube_basic_3": 5,
+    "cube_strong_1": 10, "cube_strong_2": 10, "cube_strong_3": 10,
+    "cube_sub_boss": 15, "cube_boss": 20,
+}
+# Очки рыцарей за победу над врагом куба (по сложности). KNIGHTS_REP_PER_ENEMY для куба не используется.
+# cube_bars — барс-союзник: репутация отключена (решение владельца 2026-01-01).
+KNIGHTS_REP_BY_GROUP = {
+    "cube_basic_1": 2, "cube_basic_2": 2, "cube_basic_3": 2, "cube_bars": 0,
+    "cube_strong_1": 3, "cube_strong_2": 3, "cube_strong_3": 3,
+    "cube_sub_boss": 4,
+    "cube_boss": 5,
+}
 CUBE_MINE_ATTEMPTS = 2                  # пустая комната — ледяной коридор: попыток отколоть кусок льда
 CUBE_MINE_AP = 15                       # ОД за попытку
 CUBE_MINE_CHANCE = 30                   # % удачной добычи за попытку (кусок железного льда)
