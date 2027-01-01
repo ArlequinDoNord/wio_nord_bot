@@ -10482,6 +10482,16 @@ async def cube_on_death(user_id: int) -> bool:
     return first
 
 
+async def cube_open_faction(user_id: int) -> None:
+    """Открывает оплот рыцарей без гибели: после прохода куба до конца (чтобы можно было купить ключ)."""
+    conn = await get_db()
+    await conn.execute(
+        "INSERT INTO cube_progress (user_id, deaths, intro_seen) VALUES (?, 0, 1) "
+        "ON CONFLICT(user_id) DO UPDATE SET intro_seen = 1",
+        (user_id,))
+    await conn.commit()
+
+
 async def cube_faction_open(user_id: int) -> bool:
     """Открыта ли фракция «Рыцари Покрова» и магазин «Походный оплот РП» (после первой гибели)."""
     conn = await get_db()

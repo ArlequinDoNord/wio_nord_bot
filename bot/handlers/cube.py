@@ -998,6 +998,7 @@ async def _cube_advance(uid: int, run: dict, code: str, room_type: str, jump: bo
 async def _cube_finish_run(cb: CallbackQuery, uid: int) -> None:
     power = await db.add_cube_power(uid)
     await db.end_cube_run(uid)
+    await db.cube_open_faction(uid)
     text = _LT("cube.run.victory", total=config.CUBE_RUN_ROOMS) + "\n\n" + _LT("cube.run.power_up", power=power)
     await _cube_show_entry(cb, text)
 
