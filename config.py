@@ -408,6 +408,12 @@ CUBE_ENEMY_FROSTBITE_CHANCE = {
 }
 # Очки рыцарей за победу над врагом куба (по сложности). KNIGHTS_REP_PER_ENEMY для куба не используется.
 # cube_bars — барс-союзник: репутация отключена (решение владельца 2026-01-01).
+# Электричество врагов куба (решение владельца 2026-01-02): удар с шансом даёт урон, который игнорирует броню,
+# и снижает уворот пилота на dodge_down % на rounds ходов.
+CUBE_SHOCK_ENEMIES = {
+    "cube_strong_3": {"chance": 20, "bonus_dmg": 3, "dodge_down": 10, "rounds": 2},   # Йольский кот
+    "cube_boss": {"chance": 25, "bonus_dmg": 3, "dodge_down": 15, "rounds": 2},       # Торвальд Снелинд
+}
 KNIGHTS_REP_BY_GROUP = {
     "cube_basic_1": 2, "cube_basic_2": 2, "cube_basic_3": 2, "cube_bars": 0,
     "cube_strong_1": 3, "cube_strong_2": 3, "cube_strong_3": 3,

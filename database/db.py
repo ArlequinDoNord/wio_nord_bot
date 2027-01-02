@@ -1672,7 +1672,7 @@ async def init_db():
     await _ensure_column(conn, "cube_runs", "choices", "TEXT NOT NULL DEFAULT '[]'")
     await _ensure_column(conn, "cube_runs", "water_used", "INTEGER NOT NULL DEFAULT 0")
     await _ensure_column(conn, "cube_runs", "flask_filled", "INTEGER NOT NULL DEFAULT 0")
-    for column in ("bars_atk", "bars_next", "enemy_bleed", "frost_left", "enemy_round"):
+    for column in ("bars_atk", "bars_next", "enemy_bleed", "frost_left", "enemy_round", "shock_left"):
         await _ensure_column(conn, "cube_runs", column, "INTEGER NOT NULL DEFAULT 0")
     await conn.execute(
         "CREATE TABLE IF NOT EXISTS cube_power ("
@@ -10480,6 +10480,29 @@ async def cube_on_death(user_id: int) -> bool:
             "UPDATE cube_progress SET intro_seen = 1 WHERE user_id = ?", (user_id,))
     await conn.commit()
     return first
+
+
+CUBE_KEY_COMPENSATION_SETTING = "cube_key_compensation_v1"
+
+
+async def grant_cube_compensation_keys() -> list:
+    """Одноразовая компенсация: пилотам, которые заходили в куб, но оплот не открыли (нет гибели и прохода),
+    выдаётся один ключ ледяного куба, чтобы можно было войти. Возвращает их user_id (для уведомления)."""
+    if await get_setting(CUBE_KEY_COMPENSATION_SETTING):
+        return []
+    key = await get_item_by_name(config.KNIGHTS_KEY_NAME)
+    if not key:
+        return []
+    conn = await get_db()
+    cursor = await conn.execute(
+        "SELECT d.user_id FROM (SELECT user_id FROM cube_daily UNION SELECT user_id FROM cube_runs) d "
+        "LEFT JOIN cube_progress p ON p.user_id = d.user_id "
+        "WHERE COALESCE(p.intro_seen, 0) = 0 ORDER BY d.user_id")
+    users = [int(r["user_id"]) for r in await cursor.fetchall()]
+    for uid in users:
+        await add_inventory_item(uid, key["id"], 1)
+    await set_setting(CUBE_KEY_COMPENSATION_SETTING, "1")
+    return users
 
 
 async def cube_open_faction(user_id: int) -> None:

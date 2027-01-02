@@ -8,6 +8,7 @@
 
 import json
 import os
+import random
 
 import config
 import database.db as db
@@ -679,13 +680,25 @@ async def _cube_round(cb: CallbackQuery, uid: int, run: dict, enemy: dict, bonus
         ally["bars_atk"], ally["bars_next"] = atk, nxt
     ally["enemy_bleed"] = bleed_left
     hp = int(run["hp"])
+    shock_next = 0
     if ehp > 0:
-        hit = roll_enemy_damage(stats, enemy)
+        shock_cur = int(run.get("shock_left") or 0)
+        shock_down = int((config.CUBE_SHOCK_ENEMIES.get(run["enemy_key"]) or {}).get("dodge_down", 0))
+        enemy_stats = stats if shock_cur <= 0 else {
+            **stats, "dodge": max(0, int(stats.get("dodge") or 0) - shock_down)}
+        hit = roll_enemy_damage(enemy_stats, enemy)
         hp = max(0, hp - hit["damage"])
         if not pilot["dodged"]:
             notes.append(_LT("cube.run.round", dmg=pilot["damage"], edmg=hit["damage"]))
         if hit["dodged"]:
             notes.append(_LT("cube.run.dodged"))
+        shock_next = max(0, shock_cur - 1)
+        shock = config.CUBE_SHOCK_ENEMIES.get(run["enemy_key"])
+        if shock and not hit["dodged"] and random.randint(1, 100) <= shock["chance"]:
+            hp = max(0, hp - shock["bonus_dmg"])
+            shock_next = shock["rounds"]
+            notes.append(_LT("cube.run.shock_proc", enemy=enemy["name"], dmg=shock["bonus_dmg"],
+                             dodge=shock["dodge_down"], rounds=shock["rounds"]))
         notes += _frost_tick(run)
         notes += _frost_proc(enemy, run, hit)
         if int(run.get("tree_left") or 0) > 0 and hp > 0:
@@ -700,13 +713,15 @@ async def _cube_round(cb: CallbackQuery, uid: int, run: dict, enemy: dict, bonus
         await db.sharpen_tick(uid)
     if hp <= 0:
         await db.sharpen_tick(uid)
-    fields = {"hp": hp, "enemy_hp": ehp, "frost_left": int(run.get("frost_left") or 0), **ally}
+    fields = {"hp": hp, "enemy_hp": ehp, "frost_left": int(run.get("frost_left") or 0),
+              "shock_left": shock_next, **ally}
     if ehp > 0:
         fields["enemy_round"] = int(run.get("enemy_round") or 0) + 1
     if ehp <= 0:
         fields["enemy_key"] = CUBE_DONE
         fields["enemy_bleed"] = 0
         fields["frost_left"] = 0
+        fields["shock_left"] = 0
         from utils import cube_loot
         got = []
         for name, qty, once in cube_loot.roll_loot(run["enemy_key"]):

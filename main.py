@@ -925,6 +925,19 @@ async def main():
             logger.info("Оповещение о новой версии отправлено в общий чат")
     except Exception as e:
         logger.warning(f"Оповещение о новой версии не отправлено: {e}")
+    try:
+        from database.db import grant_cube_compensation_keys
+        from utils.notify import notify_user_t
+        compensated = await grant_cube_compensation_keys()
+        for uid in compensated:
+            try:
+                await notify_user_t(bot, uid, "cube.notify.key_gift")
+            except Exception:
+                pass
+        if compensated:
+            logger.info(f"Куб: выдан компенсационный ключ {len(compensated)} пилотам")
+    except Exception as e:
+        logger.error(f"Ошибка компенсационных ключей куба: {e}", exc_info=True)
 
     job_task = asyncio.create_task(scheduled_jobs(bot))
     lottery_task = asyncio.create_task(lottery_draw_job(bot))

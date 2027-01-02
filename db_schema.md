@@ -3,7 +3,7 @@
 > **Сгенерировано** `tools/export_db_schema.py`. Перегенерация:
 > `.venv\Scripts\python.exe tools/export_db_schema.py`.
 >
-> Дата генерации: 2027-01-01.
+> Дата генерации: 2027-01-02.
 > Источник: `init_db()` из `database/db.py` (CREATE TABLE IF NOT EXISTS и миграции
 > `_ensure_column`) на временной пустой базе. Структура читается из `sqlite_master`
 > и `PRAGMA table_info / index_list / index_info`. Данные не выгружаются.
@@ -44,7 +44,7 @@
 - [`cube_pool`](#cube_pool) — колонок: 2, индексов: 1
 - [`cube_power`](#cube_power) — колонок: 2, индексов: 0
 - [`cube_progress`](#cube_progress) — колонок: 4, индексов: 0
-- [`cube_runs`](#cube_runs) — колонок: 30, индексов: 0
+- [`cube_runs`](#cube_runs) — колонок: 31, индексов: 0
 - [`cube_sharpen`](#cube_sharpen) — колонок: 4, индексов: 0
 - [`daily_limits`](#daily_limits) — колонок: 3, индексов: 1
 - [`duel_runs`](#duel_runs) — колонок: 17, индексов: 2
@@ -626,6 +626,7 @@
 | `enemy_bleed` | INTEGER | да | 0 |  |
 | `frost_left` | INTEGER | да | 0 |  |
 | `enemy_round` | INTEGER | да | 0 |  |
+| `shock_left` | INTEGER | да | 0 |  |
 
 Индексов нет.
 

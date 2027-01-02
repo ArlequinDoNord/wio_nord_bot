@@ -5208,6 +5208,14 @@
 - ✏️ НОВЫЙ EN:
 
 
+### cube.notify.key_gift
+
+- ТЕКУЩИЙ RU: `"🗝 Тебе выдан ключ ледяного куба — в подарок, один раз. Он нужен, чтобы войти в куб: заходи через «Морозную Аномалию»."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"🗝 You've been given an ice cube key as a one-time gift. You need it to enter the cube: go through «Frost Anomaly»."`
+- ✏️ НОВЫЙ EN:
+
+
 ### cube.prog.boss
 
 - ТЕКУЩИЙ RU: `"Через программатор к главному боссу не попасть. Заряд сохранён."`
@@ -5573,6 +5581,14 @@
 - ТЕКУЩИЙ RU: `"Мощная инкрустированная странными письменами дверь. Все усилия по её открытию не увенчались успехом."`
 - ✏️ НОВЫЙ RU:
 - ТЕКУЩИЙ EN: `"A massive door inlaid with strange writing. Every attempt to open it has failed."`
+- ✏️ НОВЫЙ EN:
+
+
+### cube.run.shock_proc
+
+- ТЕКУЩИЙ RU: `"⚡ {enemy} бьёт током: +{dmg} урона, броня не защищает. Уворот снижен на {dodge}% на {rounds} хода."`
+- ✏️ НОВЫЙ RU:
+- ТЕКУЩИЙ EN: `"⚡ {enemy} strikes with electricity: +{dmg} damage, armor doesn't protect. Dodge −{dodge}% for {rounds} turns."`
 - ✏️ НОВЫЙ EN:
 
 
